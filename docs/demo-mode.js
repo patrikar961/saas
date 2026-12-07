@@ -4,7 +4,7 @@
   'use strict';
   function afficherRepereDemo() {
     if (!document.body || window.CORNER69_EN_LIGNE === true) return;
-    if (document.querySelector('[data-c69-demo-bar]')) return;
+    if (document.querySelector('[data-c69-demo-bar], #bandeau.demo-bande')) return;
 
     var bandeau = document.createElement('aside');
     bandeau.className = 'c69-demo-bar';

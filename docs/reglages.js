@@ -56,9 +56,9 @@
         '<p class="g-logo">CORNER<b>69</b></p>' +
         '<h1 class="titre" style="font-size:20px">Réglages de la boutique</h1>' +
         '<p class="plomb">Coordonnées, notifications, livraison et apparence.</p>' +
-        (API.enLigne ? '' :
-          '<div class="bandeau bandeau--accent"><b>Mode démonstration.</b> Essayez les réglages : ' +
-          'nom, thème, canaux de contact, livraison. Rien n\'est envoyé, tout se retient dans ce navigateur.</div>') +
+        (!API.enLigne
+          ? '<p class="r-aide">Mode démo : les réglages sont conservés sur cet appareil.</p>'
+          : '') +
         '<div class="bloc-champ"><label class="etiquette" for="rMdp">Mot de passe de gestion</label>' +
           '<input class="champ" id="rMdp" type="password" autocomplete="current-password" ' +
             'placeholder="••••••••"></div>' +
@@ -589,7 +589,8 @@
       r0.accueil = accueil;
       ecrire("corner69.reglages.demo", r0);
       ETAT.r = r0;
-      if (window.Corner69Theme) window.Corner69Theme.appliquer(r0.theme);
+      if (window.Corner69StoreConfig) window.Corner69StoreConfig.apply(r0);
+      else if (window.Corner69Theme) window.Corner69Theme.appliquer(r0.theme);
       ecrire("corner69.theme", r0.theme);
       dire("Réglages enregistrés (démonstration)", "ok");
       if (b) { b.disabled = false; b.textContent = "Enregistrer les réglages"; }

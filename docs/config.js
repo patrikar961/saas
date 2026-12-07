@@ -7,8 +7,8 @@
      navigateur (localStorage), commandes et suivi compris.
      C'est ce que voit un visiteur qui ouvre la page sans rien
      configurer. Rien ne casse, rien n'est envoyé.
-   - url + cle remplis ->  MODE RÉEL. Catalogue, commandes,
-     avis et suivi passent par Supabase, en RPC sécurisées.
+   - runtime central validé -> MODE RÉEL. Le catalogue, les commandes,
+     avis et le suivi utiliseront les RPC tenant-aware du projet central.
 
    ---------------------------------------------------------
    CE QUI VA ICI ET CE QUI N'Y VA JAMAIS
@@ -23,8 +23,9 @@
    ---------------------------------------------------------
    ========================================================= */
 
-var URL_BASE  = "";   /* ex. https://xxxxxxxx.supabase.co */
-var CLE_PUBLIQUE = ""; /* ex. sb_publishable_xxxxxxxxxxxx  */
+var _C69_CENTRAL = window.CORNER69_TENANT_CONFIG || {};
+var URL_BASE = window.CORNER69_TENANT ? (_C69_CENTRAL.centralUrl || "") : ""; /* projet central unique */
+var CLE_PUBLIQUE = window.CORNER69_TENANT ? (_C69_CENTRAL.centralPublishableKey || "") : ""; /* clé publishable centrale uniquement */
 
 var CORNER69 = {
 
@@ -37,7 +38,8 @@ var CORNER69 = {
   telegramIdHelpUrl: "https://t.me/userinfobot",
 
   /* Tables et fonctions attendues dans Supabase.
-     Les noms des colonnes sont figés par supabase/schema.sql. */
+     Les noms des colonnes historiques viennent de supabase/schema.sql ;
+   les RPC doivent être migrées tenant-aware avant toute activation multi-boutique. */
   db: {
     tables: {
       produits:   "produits",

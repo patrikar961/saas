@@ -476,8 +476,12 @@
   });
 
   function demarrer() {
-    var theme = (window.CORNER69 && window.CORNER69.identite && window.CORNER69.identite.theme) || "nuit-cafe";
-    if (window.Corner69Theme) window.Corner69Theme.appliquer(theme);
+    if (window.Corner69StoreConfig) {
+      window.Corner69StoreConfig.apply();
+    } else {
+      var theme = (window.CORNER69 && window.CORNER69.identite && window.CORNER69.identite.theme) || "nuit-cafe";
+      if (window.Corner69Theme) window.Corner69Theme.appliquer(theme);
+    }
     if (API.enLigne && mdp()) charger(false);
     else rendreConnexion();
   }

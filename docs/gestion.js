@@ -92,11 +92,9 @@
         '<p class="g-logo">CORNER<b>69</b></p>' +
         '<h1 class="titre" style="font-size:20px">Espace gestion</h1>' +
         '<p class="plomb">Commandes, avancement des étapes, avis et chiffres de la boutique.</p>' +
-        (API.enLigne
-          ? ''
-          : '<div class="bandeau bandeau--accent"><b>Mode démonstration.</b> ' +
-            'Les commandes passées dans ce navigateur apparaissent ici. Aucune base requise : ' +
-            'vous pouvez tout essayer, faire avancer les commandes, valider les paiements.</div>') +
+        (!API.enLigne
+          ? '<p class="r-aide">Mode démo : les essais restent sur cet appareil.</p>'
+          : '') +
         '<div class="bloc-champ"><label class="etiquette" for="gMdp">Mot de passe de gestion</label>' +
           '<input class="champ" id="gMdp" type="password" autocomplete="current-password" ' +
             'placeholder="••••••••"></div>' +
@@ -1711,7 +1709,8 @@
     var theme = (function () { try { return JSON.parse(localStorage.getItem("corner69.theme")) || null; } catch (e) { return null; } })() || (window.CORNER69 && window.CORNER69.identite && window.CORNER69.identite.theme) || "nuit-cafe";
     var disposition = (function () { try { return JSON.parse(localStorage.getItem("corner69.dashboard.layout")) || "classic"; } catch (e) { return "classic"; } })();
     document.documentElement.setAttribute("data-dashboard-layout", disposition);
-    if (window.Corner69Theme) window.Corner69Theme.appliquer(theme);
+    if (window.Corner69StoreConfig) window.Corner69StoreConfig.apply();
+    else if (window.Corner69Theme) window.Corner69Theme.appliquer(theme);
     var maj = $("#gTheme");
     if (maj) maj.hidden = true;
     if (mdp()) charger(); else rendreConnexion();

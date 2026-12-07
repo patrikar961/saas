@@ -180,6 +180,7 @@
     if (th && window.Corner69Theme) window.Corner69Theme.appliquer(th);
     var layoutCatalogue = lire("corner69.catalogue.layout", (ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.catalogue_layout) || ((window.Corner69Theme && window.Corner69Theme.secteurs[secteurBoutique]) || {}).layout || "grid");
     document.documentElement.setAttribute("data-catalog-layout", layoutCatalogue);
+    if (window.Corner69StoreConfig) window.Corner69StoreConfig.apply(ETAT.reglages || {});
     ETAT.panier = lire(CLE.panier, []) || [];
     ETAT.mesRefs = lire(CLE.mesRefs, []) || [];
     ETAT.profil = lire(CLE.profil, { nom: "", telephone: "", adresse: "", codePostal: "", ville: "" }) || {};
@@ -206,6 +207,7 @@
         document.documentElement.setAttribute("data-catalog-layout", r[1].infos.catalogue_layout);
         ecrire("corner69.catalogue.layout", r[1].infos.catalogue_layout);
       }
+      if (window.Corner69StoreConfig) window.Corner69StoreConfig.apply(ETAT.reglages || {});
     }).catch(function () {});
   }
 
