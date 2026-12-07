@@ -1,0 +1,2167 @@
+/* =========================================================
+   CORNER69 — MINI APP
+   Une seule page, cinq vues : Boutique, Panier, Suivi, Avis,
+   Infos. Le même code tourne dans deux contextes :
+     - Telegram (window.Telegram.WebApp présent) : on récupère
+       le prénom et l'identifiant, on colore l'en-tête, on
+       remonte le bouton principal ;
+     - navigateur simple : la page est une démo complète, et
+       tout ce qui est écrit reste dans localStorage.
+   Si URL_BASE et CLE_PUBLIQUE sont remplis, tout ce qui est
+   lecture/écriture passe par Supabase.
+   ========================================================= */
+(function () {
+  "use strict";
+
+  var tg = (window.Telegram && window.Telegram.WebApp) || null;
+  var API = window.Corner69API || { enLigne: false };
+  var CFG = window.CORNER69 || {};
+  var CLE = (CFG.stockage) || {};
+
+  var ETAT = {
+    produits: [],
+    reglages: null,
+    panier: [],
+    avis: [],
+    mesRefs: [],
+    profil: { nom: "", telephone: "", adresse: "", codePostal: "", ville: "" },
+    vue: "boutique",
+    filtre: "",
+    recherche: "",
+    tri: "populaire",
+    ficheId: null,
+    option: null,
+    quantite: 1,
+    mode: "",
+    paiement: "especes",
+    codeParrain: "",
+    contactClient: "",
+    numWhatsApp: "",
+    idTelegram: "",
+    whatsappOuvert: false,
+    monCode: null,
+    monCodeEnCours: false,
+    remise: 0,
+    remiseInfo: null,
+    suivi: null,
+    avisEnCours: 0
+  };
+
+  /* =======================================================
+     OUTILS
+     ======================================================= */
+  function $(s, c) { return (c || document).querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
+  function euros(n) {
+    var v = Number(n);
+    if (!isFinite(v)) v = 0;
+    return v.toFixed(2).replace(".", ",") + " €";
+  }
+  function lire(cle, defaut) {
+    try {
+      var v = localStorage.getItem(cle);
+      return v === null ? defaut : JSON.parse(v);
+    } catch (e) { return defaut; }
+  }
+  function ecrire(cle, valeur) {
+    try {
+      var contenu = JSON.stringify(valeur);
+      localStorage.setItem(cle, contenu);
+      return localStorage.getItem(cle) === contenu;
+    } catch (e) {
+      return false;
+    }
+  }
+  function sansAccents(s) {
+    return String(s).toLowerCase().normalize ? String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : String(s).toLowerCase();
+  }
+  function esc(v) {
+    return String(v === null || v === undefined ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function dateCourte(iso) {
+    if (!iso) return "";
+    try {
+      return new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
+    } catch (e) { return ""; }
+  }
+  function heure(iso) {
+    if (!iso) return "";
+    try { return new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return ""; }
+  }
+  function uid(prefixe) {
+    var s = (typeof API.jeton === "function") ? API.jeton(6) : Math.random().toString(16).slice(2, 14);
+    return (prefixe || "C69") + "-" + s.toUpperCase().slice(0, 6);
+  }
+
+  /* =======================================================
+     MESSAGES
+     ======================================================= */
+  function dire(txt, genre) {
+    var zone = $("#messages");
+    var m = document.createElement("div");
+    m.className = "msg" + (genre ? " msg--" + genre : "");
+    m.textContent = txt;
+    zone.appendChild(m);
+    /* Assez court pour ne pas gêner des appuis répétés, assez
+       long pour être lu : une seconde et demie. */
+    setTimeout(function () {
+      m.style.transition = "opacity .25s ease";
+      m.style.opacity = "0";
+      setTimeout(function () { m.remove(); }, 260);
+    }, 1500);
+  }
+
+  /* =======================================================
+     CATALOGUE
+     ======================================================= */
+  function normaliser(p, i) {
+    var options = p.options && p.options.length ? p.options : [{ id: "std", nom: p.format || "", prix: Number(p.prix) || 0 }];
+    return {
+      id: p.id,
+      nom: p.nom || p.title || "Produit",
+      rayon: p.rayon || p.category || "divers",
+      emoji: p.emoji || "🛒",
+      format: p.format || (options[0] && options[0].nom) || "",
+      prix: Number(p.prix) || 0,
+      promo: (p.promo === null || p.promo === undefined) ? null : Number(p.promo),
+      stock: p.stock || "disponible",
+      badge: p.badge || "",
+      description: p.description || "",
+      note: Number(p.note || p.rating || 0),
+      nbAvis: Number(p.nbAvis || p.reviews || 0),
+      options: options.map(function (o) {
+        return { id: o.id || "std", nom: o.nom || "", prix: Number(o.prix) || 0 };
+      }),
+      medias: (p.medias || []).filter(function (m) { return typeof m === "string"; }),
+      video: p.video || "",
+      position: (p.position === undefined ? i : p.position)
+    };
+  }
+
+  function rayonDe(id) {
+    var cats = (window.CORNER69_CATEGORIES || []);
+    for (var i = 0; i < cats.length; i++) if (cats[i].id === id) return cats[i];
+    return { id: id, nom: id, emoji: "🛒" };
+  }
+
+  function charger() {
+    /* Le catalogue peut avoir été modifié depuis la gestion : les
+       produits ajoutés, épuisés ou supprimés vivent dans le navigateur.
+       On les lit en priorité, sinon on part du catalogue d'origine. */
+    var perso = null;
+    try { perso = JSON.parse(localStorage.getItem("corner69.produits.perso")); } catch (e) {}
+    var source = (perso && perso.length) ? perso : (window.CORNER69_PRODUITS || []);
+    var depart = source.map(normaliser);
+    ETAT.produits = depart;
+    ETAT.reglages = CFG.identite || window.CORNER69_REGLAGES || null;
+
+    /* Les réglages enregistrés depuis la page Réglages vivent dans le
+       navigateur. Sans cette relecture, la boutique ignorait le
+       parrainage, les canaux de contact, les modes de service et le
+       wallet crypto : d'où un bloc parrainage masqué et aucun envoi. */
+    try {
+      var reg = JSON.parse(localStorage.getItem("corner69.reglages.demo"));
+      if (reg) {
+        ETAT.reglages = Object.assign({}, ETAT.reglages || {}, reg);
+        if (reg.modes) { ETAT.reglages.modes = reg.modes; ETAT.reglages.modes_publics = reg.modes; }
+        if (reg.contact) ETAT.reglages.contact = reg.contact;
+      }
+    } catch (e) {}
+
+    /* Le profil sectoriel définit l'identité visuelle de chaque boutique. */
+    var secteurBoutique = (ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.secteur) || "cafe";
+    document.documentElement.setAttribute("data-sector", secteurBoutique);
+    var templateInitial = ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.template_id;
+    if (window.Corner69Templates) window.Corner69Templates.apply(secteurBoutique, templateInitial);
+    var th = lire("corner69.theme", null) || (ETAT.reglages && ETAT.reglages.theme) || ((window.Corner69Theme && window.Corner69Theme.secteurs[secteurBoutique]) || {}).palette;
+    if (th && window.Corner69Theme) window.Corner69Theme.appliquer(th);
+    var layoutCatalogue = lire("corner69.catalogue.layout", (ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.catalogue_layout) || ((window.Corner69Theme && window.Corner69Theme.secteurs[secteurBoutique]) || {}).layout || "grid");
+    document.documentElement.setAttribute("data-catalog-layout", layoutCatalogue);
+    ETAT.panier = lire(CLE.panier, []) || [];
+    ETAT.mesRefs = lire(CLE.mesRefs, []) || [];
+    ETAT.profil = lire(CLE.profil, { nom: "", telephone: "", adresse: "", codePostal: "", ville: "" }) || {};
+
+    if (!API.enLigne) {
+      ETAT.avis = lire("corner69.avis.demo", []).concatAvis() || [];
+      return Promise.resolve();
+    }
+    return Promise.all([
+      API.catalogue().catch(function () { return null; }),
+      API.reglages().catch(function () { return null; }),
+      API.avis().catch(function () { return null; })
+    ]).then(function (r) {
+      if (r[0] && r[0].length) ETAT.produits = r[0].map(normaliser);
+      if (r[1]) ETAT.reglages = Object.assign({}, ETAT.reglages, r[1]);
+      if (r[2]) ETAT.avis = r[2];
+      if (r[1] && r[1].infos) {
+        var secteurEnLigne = r[1].infos.secteur || "cafe";
+        document.documentElement.setAttribute("data-sector", secteurEnLigne);
+        if (window.Corner69Theme && r[1].theme) window.Corner69Theme.appliquer(r[1].theme);
+        if (r[1].infos.catalogue_layout) document.documentElement.setAttribute("data-catalog-layout", r[1].infos.catalogue_layout);
+      }
+      if (r[1] && r[1].infos && r[1].infos.catalogue_layout) {
+        document.documentElement.setAttribute("data-catalog-layout", r[1].infos.catalogue_layout);
+        ecrire("corner69.catalogue.layout", r[1].infos.catalogue_layout);
+      }
+    }).catch(function () {});
+  }
+
+  /* petit utilitaire : Array.prototype.concatAvis n'existe pas,
+     on évite une faute de frappe silencieuse. */
+  Array.prototype.concatAvis = function () { return this; };
+
+  /* =======================================================
+     PRIX ET FRAIS
+     ======================================================= */
+  function prixDe(p) { return p.promo !== null ? p.promo : p.prix; }
+  function enRupture(p) { return p.stock === "rupture"; }
+  function articleDe(id) {
+    for (var i = 0; i < ETAT.produits.length; i++) if (ETAT.produits[i].id === id) return ETAT.produits[i];
+    return null;
+  }
+  function totalPanier() {
+    return ETAT.panier.reduce(function (t, l) {
+      var p = articleDe(l.id);
+      if (!p) return t;
+      var o = optionDe(p, l.option);
+      return t + (o ? o.prix : prixDe(p)) * l.qte;
+    }, 0);
+  }
+  function optionDe(p, id) {
+    if (!p) return null;
+    for (var i = 0; i < p.options.length; i++) if (p.options[i].id === id) return p.options[i];
+    return p.options[0] || null;
+  }
+  function nbArticles() {
+    return ETAT.panier.reduce(function (t, l) { return t + l.qte; }, 0);
+  }
+  /* Livraison ou envoi : c'est ce qui decide quels moyens de
+     paiement sont proposés. Les espèces ne valent que pour une
+     remise en main propre, le reste pour un colis. */
+  /* Les modes ouverts par le commerçant. Un mode éteint
+     n'apparaît pas : on ne propose pas ce qu'on ne peut pas
+     honorer. */
+  function modesOuverts() {
+    if (!window.Corner69Paiement) return ["livraison"];
+    var r = ETAT.reglages || {};
+    var m = r.modes_publics || r.modes || {};
+    var l = window.Corner69Paiement.modesOuverts({ modes: m });
+    return l.length ? l : ["livraison"];
+  }
+
+  function modeReception() {
+    var l = modesOuverts();
+    if (l.indexOf(ETAT.mode) !== -1) return ETAT.mode;
+    ETAT.mode = l[0];
+    return ETAT.mode;
+  }
+
+  function modeInfos() {
+    return (window.Corner69Paiement && window.Corner69Paiement.modeDe(modeReception())) ||
+      { adresse: true, frais: true, label: "Livraison" };
+  }
+
+  function lieuMeetup() {
+    var m = (ETAT.reglages && (ETAT.reglages.modes_publics || ETAT.reglages.modes)) || {};
+    return m.lieu_meetup || "";
+  }
+
+  function moyensPaiement() {
+    if (!window.Corner69Paiement) return ["especes"];
+    var l = window.Corner69Paiement.pourMode(modeReception());
+    return l.length ? l : ["especes"];
+  }
+
+  function livraison() {
+    var r = (ETAT.reglages && ETAT.reglages.livraison) || {};
+    return {
+      frais: Number(r.frais === undefined ? 3.5 : r.frais),
+      seuil: Number(r.gratuiteAPartirDe === undefined ? 45 : r.gratuiteAPartirDe),
+      minimum: Number(r.minimum === undefined ? 15 : r.minimum),
+      zone: r.zone || ""
+    };
+  }
+  function frais(sous) {
+    var l = livraison();
+    return sous >= l.seuil ? 0 : l.frais;
+  }
+
+  /* =======================================================
+     PANIER
+     ======================================================= */
+  function enregistrerPanier() {
+    ecrire(CLE.panier, ETAT.panier);
+    majPastille();
+  }
+  function ajouter(id, optionId, qte) {
+    var p = articleDe(id);
+    if (!p || enRupture(p)) return;
+    var opt = optionId || (p.options[0] && p.options[0].id);
+    var l = null;
+    /* Même produit ET même variante : sinon deux variantes se fusionnaient. */
+    for (var i = 0; i < ETAT.panier.length; i++) {
+      if (ETAT.panier[i].id === id && ETAT.panier[i].option === opt) { l = ETAT.panier[i]; break; }
+    }
+    if (l) l.qte = Math.min(99, l.qte + (qte || 1));
+    else ETAT.panier.push({ id: id, option: opt, qte: qte || 1 });
+    enregistrerPanier();
+    dire(p.nom + " ajouté au panier", "ok");
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+  }
+  function majPastille() {
+    var n = nbArticles();
+    var b = $("#pastillePanier");
+    if (b) { b.textContent = n; b.hidden = n === 0; }
+    var o = $("#pastilleOnglet");
+    if (o) { o.textContent = n; o.hidden = n === 0; }
+  }
+
+  /* =======================================================
+     RENDU — BOUTIQUE
+     ======================================================= */
+  function listeFiltree() {
+    var q = sansAccents(ETAT.recherche);
+    var l = ETAT.produits.filter(function (p) {
+      if (ETAT.filtre && p.rayon !== ETAT.filtre) return false;
+      if (!q) return true;
+      return sansAccents(p.nom + " " + p.description + " " + rayonDe(p.rayon).nom).indexOf(q) !== -1;
+    });
+    if (ETAT.tri === "prix-asc") l.sort(function (a, b) { return prixDe(a) - prixDe(b); });
+    else if (ETAT.tri === "prix-desc") l.sort(function (a, b) { return prixDe(b) - prixDe(a); });
+    else if (ETAT.tri === "note") l.sort(function (a, b) { return b.note - a.note; });
+    return l;
+  }
+
+  function carteHTML(p) {
+    var cat = rayonDe(p.rayon);
+    var rupture = enRupture(p);
+    var arch = document.documentElement.getAttribute("data-storefront-card") || "editorial";
+    var visuel = p.medias && p.medias[0]
+      ? '<img src="' + esc(p.medias[0]) + '" alt="' + esc(p.nom) + '" loading="lazy">'
+      : '<span class="carte__placeholder">' + esc(p.emoji || "✦") + '</span>';
+    var etat = rupture
+      ? '<span class="carte__etat carte__etat--rupture">Épuisé</span>'
+      : (p.badge ? '<span class="carte__etat carte__etat--badge">' + esc(p.badge) + '</span>' : "");
+    var prix = '<span class="prix">' + euros(prixDe(p)) + '</span>';
+    var note = p.note ? '<span class="note"><i>★</i> ' + String(p.note).replace(".", ",") + '</span>' : "";
+    var format = p.options[0] ? p.options[0].nom : (p.format || "");
+    var plus = '<span class="mini-plus" data-ajout="' + esc(p.id) + '" role="button" aria-label="Ajouter">+</span>';
+    var common = '<span class="carte__media">' + visuel + etat + '</span>';
+    var body = '<span class="carte__corps"><span class="carte__rayon">' + esc(cat.nom) + '</span><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(format) + '</span><span class="carte__bas"><span>' + prix + note + '</span>' + plus + '</span></span>';
+    var inner;
+    if (arch === "menu" || arch === "grocery") {
+      inner = '<span class="carte__media">' + visuel + '</span><span class="carte__corps"><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(p.description || format || cat.nom) + '</span><span class="carte__bas"><span>' + prix + note + '</span>' + plus + '</span></span>';
+    } else if (arch === "service") {
+      inner = '<span class="carte__service-icone">' + (p.medias && p.medias[0] ? visuel : esc(p.emoji || "✦")) + '</span><span class="carte__corps"><span class="carte__rayon">' + esc(cat.nom) + '</span><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(p.description || format || "Prestation sur réservation") + '</span><span class="carte__bas"><span>' + prix + '</span>' + plus + '</span></span>';
+    } else if (arch === "floral" || arch === "home" || arch === "artisan") {
+      inner = common + '<span class="carte__corps"><span class="carte__rayon">' + esc(cat.nom) + '</span><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(p.description || format || "Sélection de la boutique") + '</span><span class="carte__bas"><span>' + prix + note + '</span>' + plus + '</span></span>';
+    } else {
+      inner = common + body;
+    }
+    return '<button class="carte carte--' + esc(arch) + '" data-ouvrir="' + esc(p.id) + '" type="button">' + inner + '</button>';
+  }
+
+  /* =======================================================
+     BANDEAU D'ACCUEIL
+     La photo de tête, en grand, comme les grandes enseignes.
+     Le commerçant l'active d'un interrupteur dans sa gestion,
+     et choisit le produit mis en avant.
+     ======================================================= */
+  function bandeauReglages() {
+    try { return JSON.parse(localStorage.getItem("corner69.bandeau")) || {}; }
+    catch (e) { return {}; }
+  }
+
+  function blocBandeauBoutique() {
+    var b = bandeauReglages();
+    if (!b.actif) return "";
+    var p = b.produit ? articleDe(b.produit) : null;
+    var photo = b.photo || (p && p.medias && p.medias[0]) || "";
+    if (!photo) return "";
+    var titre = b.titre || (p ? p.nom : "Notre sélection");
+    var contenu = '<img src="' + esc(photo) + '" alt="' + esc(titre) + '" loading="eager">' +
+      '<span class="banniere__voile"></span>' +
+      '<span class="banniere__txt">' +
+        '<span class="banniere__titre">CORNER69 · À LA UNE</span>' +
+        '<span class="banniere__nom">' + esc(titre) + '</span>' +
+        (b.texte ? '<span class="banniere__accroche">' + esc(b.texte) + '</span>' : '') +
+        (p ? '<span class="banniere__prix">' + euros(prixDe(p)) + '</span>' : '') +
+      '</span>';
+    if (p) return '<button class="banniere" type="button" data-ouvrir="' + esc(p.id) + '">' + contenu + '</button>';
+    return '<div class="banniere banniere--statique">' + contenu + '</div>';
+  }
+
+  function lancerDefilementBanniere() { /* Bandeau volontairement fixe : une seule image choisie. */ }
+
+  function rendreBoutique() {
+    var l = listeFiltree();
+    var r = ETAT.reglages || {};
+    var secteurId = (r.infos && r.infos.secteur) || document.documentElement.getAttribute("data-sector") || "cafe";
+    var profilSecteur = (window.Corner69Theme && window.Corner69Theme.secteurs[secteurId]) || { hero:"Découvrez", accent:"notre sélection", description:"Une sélection choisie avec soin." };
+    var templateId = r.infos && r.infos.template_id;
+    if (window.Corner69Templates) window.Corner69Templates.apply(secteurId, templateId);
+    $("#herosTitre").innerHTML = esc(profilSecteur.hero) + '<br><em>' + esc(profilSecteur.accent) + '</em>';
+    $("#herosTexte").textContent = r.accroche || profilSecteur.description || "";
+    var oeilHero = document.querySelector(".heros .oeil"); if (oeilHero) oeilHero.textContent = r.slogan || r.nom || profilSecteur.nom || "La boutique";
+    $("#herosNote").textContent = (r.livraison && r.livraison.zone) ? ("Livraison : " + r.livraison.zone) : "";
+    $("#compteProduits").textContent = l.length + (l.length > 1 ? " références" : " référence");
+    $("#banniere") && ($("#banniere").innerHTML = blocBandeauBoutique());
+    lancerDefilementBanniere();
+    $("#grille").innerHTML = l.length
+      ? l.map(carteHTML).join("")
+      : '<div class="vide" style="grid-column:1/-1"><p class="vide__ico">🔍</p><p>Aucun produit ne correspond.</p></div>';
+    rendreFiltres();
+  }
+
+  function rendreFiltres() {
+    var cats = [{ id: "", nom: "Tout", emoji: "✦" }].concat(window.CORNER69_CATEGORIES || []);
+    $("#filtres").innerHTML = cats.map(function (c) {
+      return '<button class="puce" type="button" data-filtre="' + esc(c.id) + '" aria-pressed="' +
+        (ETAT.filtre === c.id ? "true" : "false") + '">' + esc(c.emoji || "") + " " + esc(c.nom) + '</button>';
+    }).join("");
+  }
+
+  /* =======================================================
+     RENDU — FICHE PRODUIT
+     ======================================================= */
+  /* Le visuel de la fiche : plusieurs photos qui défilent, et la
+     vidéo si le commerçant en a mis une. Un lien YouTube ou Vimeo
+     passe par le lecteur intégré ; un fichier court est lu
+     directement par le navigateur. */
+  function mediasFiche(p) {
+    var l = (p.medias || []).filter(function (m) { return typeof m === "string" && m; })
+      .map(function (src) { return { type: "image", src: src }; });
+    if (p.video) l.push({ type: "video", src: p.video });
+    return l;
+  }
+
+  function contenuMediaFiche(media, index, total) {
+    var visuel = media.type === "video"
+      ? lecteurVideo(media.src)
+      : '<img src="' + esc(media.src) + '" alt="Photo du produit" id="fichePhoto">';
+    return '<div class="fiche__visuel" data-carrousel-index="' + index + '">' + visuel +
+      (total > 1 ? '<button class="carrousel__nav carrousel__nav--prev" type="button" data-carrousel-prev aria-label="Média précédent">‹</button>' +
+        '<button class="carrousel__nav carrousel__nav--next" type="button" data-carrousel-next aria-label="Média suivant">›</button>' +
+        '<span class="carrousel__compteur">' + (index + 1) + ' / ' + total + '</span>' : '') +
+      '</div>';
+  }
+
+  function blocVisuelFiche(p) {
+    var medias = mediasFiche(p);
+    if (!medias.length) return '<div class="fiche__visuel fiche__visuel--vide">' + esc(p.emoji || "🛒") + '</div>';
+    var html = '<div class="fiche-carrousel" id="ficheCarrousel" data-total="' + medias.length + '">' +
+      contenuMediaFiche(medias[0], 0, medias.length);
+    if (medias.length > 1) {
+      html += '<div class="carrousel__vignettes" aria-label="Choisir un média">' + medias.map(function (m, i) {
+        return '<button class="carrousel__vignette" type="button" data-carrousel-go="' + i + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '">' +
+          (m.type === 'video' ? '<span class="carrousel__video-ico">▶</span>' : '<img src="' + esc(m.src) + '" alt="">') +
+        '</button>';
+      }).join('') + '</div>';
+    }
+    return html + '</div>';
+  }
+
+  function lecteurVideo(v) {
+    var m = String(v).match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,})/);
+    if (m) {
+      return '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(m[1]) +
+        '" allow="encrypted-media; fullscreen" allowfullscreen loading="lazy" ' +
+        'title="Vidéo du produit"></iframe>';
+    }
+    var vim = String(v).match(/vimeo\.com\/(\d+)/);
+    if (vim) {
+      return '<iframe src="https://player.vimeo.com/video/' + esc(vim[1]) +
+        '" allow="fullscreen" allowfullscreen loading="lazy" title="Vidéo du produit"></iframe>';
+    }
+    return '<video src="' + esc(v) + '" controls playsinline></video>';
+  }
+
+  function rendreFiche() {
+    var p = articleDe(ETAT.ficheId);
+    if (!p) { aller("boutique"); return; }
+    var cat = rayonDe(p.rayon);
+    var o = optionDe(p, ETAT.option);
+    if (!o) { ETAT.option = p.options[0] && p.options[0].id; o = optionDe(p, ETAT.option); }
+    $("#fiche").innerHTML =
+      '<button class="btn btn--fantome btn--mini" data-retour type="button">← Retour</button>' +
+      blocVisuelFiche(p) +
+      '<p class="oeil">' + esc(cat.nom) + '</p>' +
+      '<h1 class="fiche__nom">' + esc(p.nom) + '</h1>' +
+      '<p class="plomb" style="margin-bottom:0">' + (p.note ? "<i style='color:var(--c-accent)'>★</i> " + String(p.note).replace(".", ",") + " · " + p.nbAvis + " avis" : "Nouveau") + '</p>' +
+      '<p class="fiche__prix">' + euros(o ? o.prix : prixDe(p)) + '</p>' +
+      '<p class="fiche__desc">' + esc(p.description) + '</p>' +
+      '<div class="choix"><span class="etiquette">Format</span><div class="choix__ligne">' +
+        p.options.map(function (x) {
+          return '<button class="option" type="button" data-option="' + esc(x.id) + '" aria-pressed="' +
+            (x.id === ETAT.option ? "true" : "false") + '">' + esc(x.nom) + ' · ' + euros(x.prix) + '</button>';
+        }).join("") +
+      '</div></div>' +
+      '<div class="quantite"><span class="etiquette" style="margin:0">Quantité</span>' +
+        '<button class="pas" type="button" data-moins ' + (ETAT.quantite <= 1 ? "disabled" : "") + '>−</button>' +
+        '<b id="qteVue">' + ETAT.quantite + '</b>' +
+        '<button class="pas" type="button" data-plus>+</button></div>' +
+      (enRupture(p)
+        ? '<div class="bandeau bandeau--alerte">Produit épuisé. Revenez bientôt, nous torréfions chaque semaine.</div>' +
+          '<button class="btn btn--fantome btn--large" type="button" data-me-prevenir>Me prévenir du retour</button>'
+        : '<div class="btn__groupe"><button class="btn btn--accent btn--large" type="button" data-ajouter-fiche>Ajouter au panier</button></div>');
+
+    if (enRupture(p)) {
+      var b = $("[data-me-prevenir]", $("#fiche"));
+      if (b) b.addEventListener("click", function () {
+        dire("Nous vous préviendrons dès le retour en stock.", "ok");
+      });
+    }
+    var ra = $("[data-retour]", $("#fiche"));
+    if (ra) ra.addEventListener("click", function () { aller("boutique"); });
+  }
+
+  /* =======================================================
+     RENDU — PANIER
+     ======================================================= */
+  function rendrePanier() {
+    var host = $("#panierContenu");
+    if (!ETAT.panier.length) {
+      host.innerHTML = '<div class="vide"><p class="vide__ico">🛍️</p><p>Votre panier est vide.</p></div>' +
+        '<button class="btn btn--accent btn--large" type="button" data-aller="boutique">Découvrir la boutique</button>';
+      return;
+    }
+    var sous = totalPanier();
+    var f = frais(sous);
+    var l = livraison();
+    var manque = l.minimum - sous;
+
+    host.innerHTML =
+      (manque > 0
+        ? '<div class="bandeau bandeau--accent">Encore ' + euros(manque) + " pour atteindre le minimum de commande (" + euros(l.minimum) + ").</div>"
+        : (sous >= l.seuil
+          ? '<div class="bandeau bandeau--ok">Livraison offerte 🎉</div>'
+          : '<div class="bandeau">Plus que ' + euros(l.seuil - sous) + " pour la livraison offerte.</div>")) +
+      ETAT.panier.map(function (x, i) {
+        var p = articleDe(x.id);
+        if (!p) return "";
+        var o = optionDe(p, x.option);
+        return '<div class="ligne">' +
+          '<span class="ligne__ico">' + esc(p.emoji) + '</span>' +
+          '<span><span class="ligne__nom">' + esc(p.nom) + '</span>' +
+          '<span class="ligne__meta">' + esc(o ? o.nom : "") + ' · ' + euros((o ? o.prix : prixDe(p)) * x.qte) + '</span></span>' +
+          '<span class="ligne__cote">' +
+            '<span class="quantite" style="margin:0;gap:6px">' +
+              '<button class="pas" style="width:30px;height:30px;font-size:16px" type="button" data-qte-moins="' + i + '">−</button>' +
+              '<b style="min-width:16px;text-align:center">' + x.qte + '</b>' +
+              '<button class="pas" style="width:30px;height:30px;font-size:16px" type="button" data-qte-plus="' + i + '">+</button>' +
+            '</span>' +
+            '<button class="ligne__retirer" type="button" data-ligne-retirer="' + i + '">Retirer</button>' +
+          '</span>' +
+        '</div>';
+      }).join("") +
+      '<div class="totaux">' +
+        '<div class="total-ligne"><span>Sous-total</span><b>' + euros(sous) + '</b></div>' +
+        '<div class="total-ligne"><span>Livraison</span><b>' + (f === 0 ? "Offerte" : euros(f)) + '</b></div>' +
+        '<div class="total-ligne total-ligne--grand"><span>Total</span><b>' + euros(sous + f) + '</b></div>' +
+      '</div>' +
+      '<button class="btn btn--accent btn--large" style="margin-top:14px" type="button" data-aller="commander"' +
+        (manque > 0 ? " disabled" : "") + '>' +
+        (manque > 0 ? "Minimum non atteint" : "Passer commande") + '</button>';
+  }
+
+  /* =======================================================
+     RENDU — COMMANDER (coordonnées)
+     ======================================================= */
+  /* Capture ce que le client a tapé AVANT de redessiner le
+     formulaire. Sans ça, chaque clic sur un mode, un moyen de
+     paiement ou un canal effaçait la saisie : c'était le défaut
+     le plus agaçant du tunnel de commande. */
+  function capturerSaisie() {
+    var champs = {
+      nom: "cNom", telephone: "cTel", adresse: "cAdr",
+      codePostal: "cCp", ville: "cVille", note: "cNote"
+    };
+    var p = ETAT.profil || {};
+    Object.keys(champs).forEach(function (cle) {
+      var el = document.getElementById(champs[cle]);
+      if (el && typeof el.value === "string") p[cle] = el.value;
+    });
+    var creneau = document.getElementById("cCreneau");
+    if (creneau) ETAT.creneau = creneau.value;
+    var parrain = document.getElementById("cParrain");
+    if (parrain) ETAT.codeParrain = parrain.value.trim().toUpperCase();
+    var wa = document.getElementById("cWhatsApp");
+    if (wa) ETAT.numWhatsApp = wa.value.trim();
+    var tgi = document.getElementById("cTelegram");
+    if (tgi) ETAT.idTelegram = tgi.value.trim();
+    ETAT.profil = p;
+    return p;
+  }
+
+  /* =======================================================
+     MESSAGE D'ACCUEIL
+     À l'ouverture, un panneau propose d'installer la boutique
+     sur l'écran d'accueil : plus besoin de repasser par une
+     application à la prochaine commande. Le commerçant
+     l'active dans ses Réglages, et choisit les canaux cités.
+     Il ne revient plus une fois fermé.
+     ======================================================= */
+  var CLE_ACCUEIL_VU = "corner69.accueil.v3.vu";
+
+  function accueilReglages() {
+    var r = (ETAT.reglages && ETAT.reglages.accueil) || null;
+    if (!r) {
+      try {
+        var reg = JSON.parse(localStorage.getItem("corner69.reglages.demo")) || {};
+        r = reg.accueil || null;
+      } catch (e) { r = null; }
+    }
+    r = r || {};
+    /* Une ancienne configuration partielle ne doit pas désactiver
+       silencieusement le panneau : seul actif:false le désactive. */
+    return {
+      actif: r.actif !== false,
+      telegram: r.telegram !== false,
+      potato: r.potato !== undefined ? !!r.potato : !!r.pota,
+      delai: r.delai === undefined ? 3 : r.delai,
+      titre: r.titre || "Ajouter à l’écran d’accueil",
+      commentaire: r.commentaire || "Installez la boutique sur votre écran d’accueil pour y accéder en un clic, afin d’y accéder rapidement et de l’ouvrir directement depuis votre écran d’accueil.",
+      bouton: r.bouton || "J’ai compris", style: r.style || "gold", taille: r.taille || "standard", cadre: r.cadre || "round",
+      fond: r.fond || "#15141b", bordure: r.bordure || "#c69a50", accent: r.accent || "#e9a83b", icone: r.icone || "＋",
+      duree: r.duree || "0", frequence: r.frequence || "once"
+    };
+  }
+
+  function contexteTelegramActif() {
+    /* Le script Telegram définit aussi un objet WebApp dans certains
+       navigateurs ordinaires. La présence de l'objet ne suffit pas :
+       initData est injecté lorsque la page est réellement ouverte
+       dans une Mini App Telegram. */
+    return !!(tg && typeof tg.initData === "string" && tg.initData.length > 0);
+  }
+
+  function surIOS() {
+    var ua = navigator.userAgent || "";
+    return /iPhone|iPad|iPod/i.test(ua) ||
+      (navigator.platform === "MacIntel" && Number(navigator.maxTouchPoints) > 1);
+  }
+
+  function surTelephone() {
+    return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "") ||
+      (navigator.platform === "MacIntel" && Number(navigator.maxTouchPoints) > 1);
+  }
+
+  function phraseCanaux(a) {
+    var l = [];
+    if (a.telegram) l.push("Telegram");
+    if (a.potato !== undefined ? a.potato : a.pota) l.push("Potato");
+    if (!l.length) return "";
+    if (l.length === 1) return "Plus besoin de rouvrir " + l[0] + " :";
+    return "Plus besoin de rouvrir " + l[0] + " ou " + l[1] + " :";
+  }
+
+  /* Le nom du commerce vient des Réglages : « CORNER69 » aujourd'hui,
+     le nom du prochain client demain. Jamais écrit en dur. */
+  function nomBoutique() {
+    var r = ETAT.reglages || {};
+    return r.nom || (window.CORNER69 && window.CORNER69.identite && window.CORNER69.identite.nom) || "la boutique";
+  }
+
+  function proposerAccueil() {
+    var a = accueilReglages();
+    if (!a.actif) return;
+    /* Ne pas afficher dans Telegram, où l'application est déjà intégrée. */
+    if (contexteTelegramActif()) return;
+    /* Ne pas proposer l'installation si la boutique est déjà installée. */
+    var dejaInstallee = navigator.standalone === true ||
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    if (dejaInstallee || !surTelephone()) return;
+    var frequence = a.frequence || "once", cleJour = "corner69.accueil.jour";
+    if (frequence === "session" && sessionStorage.getItem("corner69.accueil.session")) return;
+    if (frequence === "day" && localStorage.getItem(cleJour) === new Date().toISOString().slice(0,10)) return;
+    if (frequence === "once" && lire(CLE_ACCUEIL_VU, false)) return;
+
+    var delai = Math.max(0, Math.min(30, Number(a.delai === undefined ? 3 : a.delai) || 0)) * 1000;
+    window.setTimeout(function () {
+      if (lire(CLE_ACCUEIL_VU, false) || document.getElementById("accueilInvite")) return;
+      var z = document.createElement("div");
+      z.className = "accueil-invite";
+      z.id = "accueilInvite";
+      z.setAttribute("role", "dialog");
+      z.setAttribute("aria-modal", "true");
+      z.setAttribute("aria-labelledby", "accueilInviteTitre");
+      var ios = surIOS();
+      var nom = nomBoutique();
+      var etapes = ios
+        ? '<span><i>1</i><span><b>Partager</b><small>Appuyez sur le bouton Partager dans Safari</small></span></span>' +
+          '<span><i>2</i><span><b>Sur l’écran d’accueil</b><small>Choisissez cette option dans le menu, puis validez avec Ajouter</small></span></span>'
+        : '<span><i>1</i><span><b>Ouvrez le menu du navigateur</b><small>Appuyez sur ⋮ ou sur le bouton de partage</small></span></span>' +
+          '<span><i>2</i><span><b>Ajouter à l’écran d’accueil</b><small>Suivez la confirmation proposée par votre navigateur</small></span></span>';
+      z.classList.add("accueil-invite--" + (a.style || "gold"), "accueil-invite--" + (a.taille || "standard"), "accueil-invite--" + (a.cadre || "round"));
+      z.style.setProperty("--accueil-fond", a.fond || "#15141b");
+      z.style.setProperty("--accueil-bordure", a.bordure || "#c69a50");
+      z.style.setProperty("--accueil-accent", a.accent || "#e9a83b");
+      z.innerHTML =
+        '<div class="accueil-invite__boite">' +
+          '<button class="accueil-invite__fermer" type="button" data-accueil-ok aria-label="Fermer">×</button>' +
+          '<div class="accueil-invite__icone" aria-hidden="true">' + esc(a.icone) + '</div>' +
+          '<div class="accueil-invite__contenu">' +
+            '<p class="accueil-invite__titre" id="accueilInviteTitre">' + esc(a.titre) + '</p>' +
+            '<p class="accueil-invite__txt">' + (ios ? 'Sur iPhone / iPad avec Safari :' : 'Pour retrouver ' + esc(nom) + ' directement depuis votre écran d’accueil :') + '</p>' +
+            '<div class="accueil-invite__etapes">' + etapes + '</div>' +
+            '<div class="accueil-invite__raison"><b>Pourquoi ?</b><p>' + esc(a.commentaire) + '</p>' + (phraseCanaux(a) ? '<small class="accueil-invite__canaux">' + esc(phraseCanaux(a)) + '</small>' : '') + '</div>' +
+            '<button class="btn btn--accent accueil-invite__ok" type="button" data-accueil-ok>' + esc(a.bouton) + '</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(z);
+      if (frequence === "once") ecrire(CLE_ACCUEIL_VU, true);
+      if (frequence === "session") { try { sessionStorage.setItem("corner69.accueil.session", "1"); } catch (x) {} }
+      if (frequence === "day") { try { localStorage.setItem(cleJour, new Date().toISOString().slice(0,10)); } catch (x) {} }
+      requestAnimationFrame(function () { z.classList.add("ouverte"); });
+      var duree = Math.max(0, Math.min(60, Number(a.duree) || 0));
+      if (duree > 0) window.setTimeout(function(){
+        if (z.isConnected) { z.classList.remove("ouverte"); window.setTimeout(function(){ if(z.isConnected)z.remove(); },260); }
+      }, duree * 1000);
+    }, delai);
+  }
+
+  /* =======================================================
+     COPIER
+     Sur iPhone, navigator.clipboard refuse hors d'un geste
+     direct, et la promesse échoue en silence : le bouton
+     semblait mort. On essaie, puis on se rabat sur une
+     sélection du texte, qui marche partout.
+     ======================================================= */
+  function copierTexte(texte) {
+    var t = String(texte || "");
+    if (!t) return;
+
+    function repli() {
+      /* On sélectionne le texte : l'utilisateur n'a plus qu'à
+         appuyer longuement pour copier. C'est le seul moyen
+         fiable dans un WebView. */
+      try {
+        var el = document.querySelector('[data-copie="' + t + '"]');
+        if (el && window.getSelection) {
+          var plage = document.createRange();
+          plage.selectNodeContents(el);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(plage);
+        }
+      } catch (e) {}
+      dire("Texte sélectionné : appuyez longuement pour copier.", "");
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () {
+        dire("Code copié", "ok");
+      }).catch(function () {
+        repli();
+      });
+      return;
+    }
+    repli();
+  }
+
+  /* =======================================================
+     NOTIFICATIONS
+     Tout est écrit dès maintenant. En démonstration, ce qui
+     peut partir sans serveur part (WhatsApp s'ouvre, Telegram
+     s'ouvre). Le jour où Supabase est branché, la fonction
+     notify prend le relais : rien à réécrire, juste brancher.
+     ======================================================= */
+  function canalDuClient(c) {
+    return (c && (c.contact || ETAT.contactClient)) || "";
+  }
+
+  /* Le message qui part au commerçant, à la confirmation. */
+  function notifierCommerçant(c, resume) {
+    var canaux = canauxContact();
+    if (!canaux.length) return;
+
+    /* En ligne : la fonction notify fait le travail, côté serveur. */
+    if (API.enLigne && API.notifierCommande) {
+      API.notifierCommande(c, resume).catch(function () {
+        /* Un échec d'envoi ne doit jamais faire échouer la commande. */
+      });
+      return;
+    }
+
+    /* Hors ligne : rien ne part tout seul. Le client dispose du bouton
+       WhatsApp visible sur l'écran de confirmation. */
+  }
+
+  /* Le message qui part au client, sur le canal qu'il a choisi. */
+  function notifierClientCommande(c, resume) {
+    if (!API.enLigne) return;
+    var canal = canalDuClient(c);
+    var cible = (canal === "whatsapp")
+      ? (ETAT.numWhatsApp || c.client_tel || "")
+      : (ETAT.idTelegram || (utilisateurTelegram() ? utilisateurTelegram().id : ""));
+    if (!cible) return;
+    if (API.notifierClient) API.notifierClient(c, cible, resume, canal).catch(function () {});
+  }
+
+  /* =======================================================
+     AUTOCOMPLÉTION D'ADRESSE
+     La Base Adresse Nationale, celle de l'État, est gratuite,
+     publique et sans clé : api-adresse.data.gouv.fr. On
+     interroge au fil de la frappe, avec un délai pour ne pas
+     marteler le serveur, et on remplit le code postal et la
+     ville quand le client choisit une proposition.
+     ======================================================= */
+  var minuteurAdresse = null;
+
+  function chercherAdresse(q) {
+    if (!q || q.length < 3) return Promise.resolve([]);
+    var url = "https://api-adresse.data.gouv.fr/search/?limit=5&q=" + encodeURIComponent(q);
+    return fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+      return (d && d.features) ? d.features : [];
+    }).catch(function () {
+      /* API injoignable : on rend la main, le champ reste normal. */
+      return [];
+    });
+  }
+
+  function proposerAdresses(liste) {
+    var zone = document.getElementById("suggestionsAdresse");
+    if (!zone) return;
+    if (!liste.length) { zone.hidden = true; zone.innerHTML = ""; return; }
+    zone.hidden = false;
+    zone.innerHTML = liste.map(function (f) {
+      var p = f.properties || {};
+      return '<button type="button" class="suggestion" ' +
+        'data-rue="' + esc(p.name || "") + '" ' +
+        'data-cp="' + esc(p.postcode || "") + '" ' +
+        'data-ville="' + esc(p.city || "") + '">' +
+        '<b>' + esc(p.label || "") + '</b>' +
+      '</button>';
+    }).join("");
+  }
+
+  function brancherAdresse() {
+    var champ = document.getElementById("cAdr");
+    if (!champ) return;
+    champ.setAttribute("autocomplete", "off");
+    champ.addEventListener("input", function () {
+      var q = champ.value;
+      capturerSaisie();
+      if (minuteurAdresse) clearTimeout(minuteurAdresse);
+      if (q.trim().length < 3) { proposerAdresses([]); return; }
+      minuteurAdresse = setTimeout(function () {
+        chercherAdresse(q).then(proposerAdresses);
+      }, 280);
+    });
+  }
+
+  function rendreCommander() {
+    /* On récupère la saisie en cours, puis on redessine. */
+    capturerSaisie();
+    var p = ETAT.profil || {};
+    var sous = totalPanier();
+    $("#commandeContenu").innerHTML =
+      '<button class="btn btn--fantome btn--mini" type="button" data-aller="panier">← Panier</button>' +
+      '<h1 class="titre" style="margin-top:10px">Vos coordonnées</h1>' +
+      '<p class="plomb">Renseignez vos coordonnées, puis choisissez comment régler.</p>' +
+      '<div class="bloc-champ"><label class="etiquette" for="cNom">Nom</label>' +
+        '<input class="champ" id="cNom" autocomplete="name" value="' + esc(p.nom) + '" placeholder="Prénom et nom"></div>' +
+      '<div class="bloc-champ"><label class="etiquette" for="cTel">Téléphone</label>' +
+        '<input class="champ" id="cTel" type="tel" autocomplete="tel" value="' + esc(p.telephone) + '" placeholder="06 12 34 56 78"></div>' +
+      (modeInfos().adresse
+        ? '<div class="bloc-champ"><label class="etiquette" for="cAdr">Adresse</label>' +
+            '<input class="champ" id="cAdr" autocomplete="off" value="' + esc(p.adresse) + '" ' +
+              'placeholder="Tapez votre adresse…"></div>' +
+            '<div class="suggestions" id="suggestionsAdresse" hidden></div>' +
+          '<div style="display:flex;gap:9px">' +
+            '<div class="bloc-champ" style="flex:0 0 110px"><label class="etiquette" for="cCp">Code postal</label>' +
+              '<input class="champ" id="cCp" inputmode="numeric" autocomplete="postal-code" value="' + esc(p.codePostal) + '" placeholder="56100"></div>' +
+            '<div class="bloc-champ" style="flex:1"><label class="etiquette" for="cVille">Ville</label>' +
+              '<input class="champ" id="cVille" autocomplete="address-level2" value="' + esc(p.ville) + '" placeholder="Lorient"></div>' +
+          '</div>'
+        : '<div class="bandeau" style="margin-bottom:13px">' +
+            '<b>Retrait sur place.</b> Le point de rendez-vous vous sera envoyé par la boutique ' +
+            'après votre commande, sur le canal que vous avez choisi.' +
+            (lieuMeetup() ? '<br>Lieu habituel : ' + esc(lieuMeetup()) : '') +
+          '</div>') +
+      '<div class="bloc-champ"><label class="etiquette" for="cCreneau">Créneau souhaité</label>' +
+        '<select class="champ" id="cCreneau">' +
+          ((ETAT.reglages && ETAT.reglages.livraison && ETAT.reglages.livraison.creneaux) || ["Dès que possible"])
+            .map(function (c) {
+              return '<option' + (c === ETAT.creneau ? " selected" : "") + '>' + esc(c) + '</option>';
+            }).join("") +
+        '</select></div>' +
+      '<div class="bloc-champ"><label class="etiquette" for="cNote">Note pour la boutique (optionnel)</label>' +
+        '<textarea class="champ" id="cNote" rows="2" placeholder="Sonnette, code, étage…">' +
+          esc(p.note || "") + '</textarea></div>' +
+      '<div class="totaux" style="margin-bottom:14px">' +
+        '<div class="total-ligne"><span>Sous-total</span><b>' + euros(sous) + '</b></div>' +
+        (modeInfos().frais
+          ? '<div class="total-ligne"><span>Livraison</span><b>' + (frais(sous) === 0 ? "Offerte" : euros(frais(sous))) + '</b></div>'
+          : '') +
+        '<div class="total-ligne total-ligne--grand"><span>Total</span><b>' +
+          euros(sous + (modeInfos().frais ? frais(sous) : 0)) + '</b></div>' +
+      '</div>' +
+      blocMode() +
+      blocContactClient() +
+      blocParrainage() +
+      blocMoyens() +
+      '<button class="btn btn--accent btn--large" type="button" data-envoyer-commande>Confirmer la commande</button>' +
+      '<p class="plomb" style="margin-top:12px;text-align:center;font-size:12px">' +
+        (API.enLigne ? "Commande enregistrée dans Supabase, la boutique est prévenue sur Telegram." : "Mode démo : la commande reste dans ce navigateur.") + '</p>';
+  }
+
+  /* =======================================================
+     LES MODES DE SERVICE
+     Meet-up, livraison ou envoi. Seuls les modes ouverts par le
+     commerçant sont proposés, et tout le formulaire s'y adapte :
+     l'adresse, les créneaux, les frais et les moyens de paiement.
+     ======================================================= */
+  function blocMode() {
+    var l = modesOuverts();
+    if (!window.Corner69Paiement || l.length < 1) return "";
+    var P = window.Corner69Paiement;
+    if (l.length === 1) {
+      /* Un seul mode ouvert : on le dit sans faire choisir. */
+      var m0 = P.modeDe(l[0]);
+      return '<div class="bandeau bandeau--accent" style="margin-bottom:14px">' +
+        '<b>' + esc(m0.label) + '</b> — ' + esc(m0.note) + '</div>';
+    }
+    return '<div class="choix" style="margin-bottom:16px">' +
+      '<span class="etiquette">Comment souhaitez-vous être servi ?</span>' +
+      '<div class="moyens">' +
+      l.map(function (k) {
+        var m = P.modeDe(k);
+        return '<button class="moyen" type="button" data-mode="' + esc(k) + '" aria-pressed="' +
+          (k === modeReception() ? "true" : "false") + '">' +
+          '<span class="moyen__ico" aria-hidden="true">' + esc(m.emoji) + '</span>' +
+          '<span class="moyen__txt"><b>' + esc(m.label) + '</b><small>' + esc(m.note) + '</small></span>' +
+        '</button>';
+      }).join("") +
+      '</div></div>';
+  }
+
+  /* =======================================================
+     COMMENT LE CLIENT VEUT ÊTRE PRÉVENU
+     On ne propose que les canaux que le commerçant a allumés.
+     Deux réalités, dites franchement :
+       - Telegram : le client vient de la mini app, on a son
+         identifiant, le message partira tout seul ;
+       - WhatsApp : Meta interdit d'initier la conversation. On
+         propose donc un bouton qui OUVRE la discussion — c'est
+         le client qui écrit, donc c'est autorisé.
+     ======================================================= */
+  var LIBELLE_CANAL = { whatsapp: "WhatsApp", phone: "Appel téléphonique", telegram: "Telegram", sms: "SMS" };
+  var ICONE_CANAL = { whatsapp: "💬", phone: "📞", telegram: "✈️", sms: "✉️" };
+  /* Un canal n'est proposé que s'il est allumé ET renseigné par le commerçant. */
+  function canauxContact() {
+    var liste = (ETAT.reglages && ETAT.reglages.contact) || [];
+    if (!Array.isArray(liste)) return [];
+    var ordre = ["whatsapp", "phone", "telegram", "sms"];
+    return liste.filter(function (c) {
+      return c && c.actif && String(c.valeur || "").trim() && ordre.indexOf(c.cle) !== -1;
+    }).sort(function (a, b) { return ordre.indexOf(a.cle) - ordre.indexOf(b.cle); });
+  }
+
+  /* Le client choisit comment être joint, et DONNE sa coordonnée.
+     Sans identifiant, aucun message ne peut lui parvenir : c'est la
+     différence entre « je veux du WhatsApp » et « voici mon numéro ». */
+  function blocContactClient() {
+    var dispo = canauxContact();
+    if (!dispo.length) return "";
+    var u = utilisateurTelegram();
+    var choisi = ETAT.contactClient || (ETAT.profil && ETAT.profil.contact) || "";
+    if (!dispo.some(function (c) { return c.cle === choisi; })) choisi = "";
+    ETAT.contactClient = choisi;
+
+    var bloc = '<div class="choix" style="margin-bottom:16px" id="blocContact">' +
+      '<span class="etiquette">Par quel canal voulez-vous être recontacté ?</span>' +
+      '<div class="moyens">' +
+      dispo.map(function (c) {
+        var note = c.cle === "telegram"
+          ? (u ? "Votre compte Telegram est déjà connu." : "Indiquez votre identifiant Telegram ci-dessous.")
+          : c.cle === "phone" ? "La boutique vous appellera au numéro indiqué plus haut."
+          : "La boutique vous écrira au numéro indiqué plus haut.";
+        return '<button class="moyen" type="button" data-contact="' + esc(c.cle) + '" aria-pressed="' +
+          (c.cle === choisi ? "true" : "false") + '">' +
+          '<span class="moyen__ico" aria-hidden="true">' + ICONE_CANAL[c.cle] + '</span>' +
+          '<span class="moyen__txt"><b>' + LIBELLE_CANAL[c.cle] + '</b><small>' + esc(note) + '</small></span>' +
+        '</button>';
+      }).join("") +
+      '</div>';
+
+    if (choisi === "telegram" && !u) {
+      bloc += '<div class="bloc-champ" style="margin-top:11px">' +
+        '<label class="etiquette" for="cTelegram">Votre identifiant Telegram</label>' +
+        '<input class="champ" id="cTelegram" autocomplete="off" value="' + esc(ETAT.idTelegram || "") + '" placeholder="@mon_pseudo">' +
+        '<p class="r-aide">Votre @pseudo Telegram, pour que la boutique puisse vous écrire.</p>' +
+      '</div>';
+    }
+    return bloc + '</div>';
+  }
+
+  /* Le message récapitulatif adressé au vendeur. Il est PRÊT mais pas
+     envoyé : c'est le client qui appuie sur « Envoyer » dans WhatsApp. */
+  function messageVendeur(c) {
+    var P = window.Corner69Paiement;
+    var m = P && P.moyenDe ? P.moyenDe(c.paiement) : null;
+    var mode = c.mode === "envoi" ? "Envoi de colis" : c.mode === "meetup" ? "Meet-up (retrait sur place)" : "Livraison";
+    var L = ["Bonjour, je viens de passer la commande " + c.ref + ".", ""];
+    (c.articles || []).forEach(function (a) {
+      L.push("• " + a.qte + " × " + a.nom + (a.option ? " (" + a.option + ")" : "") + " — " + euros(a.prix * a.qte));
+    });
+    L.push("");
+    L.push("Mode de réception : " + mode);
+    if (c.mode !== "meetup") {
+      var adr = [c.adresse, c.code_postal, c.ville].filter(Boolean).join(", ");
+      if (adr) L.push("Adresse : " + adr);
+    }
+    if (c.creneau) L.push("Créneau : " + c.creneau);
+    if (c.remise_parrainage) L.push("Remise parrainage : −" + euros(c.remise_parrainage));
+    if (c.mode !== "meetup") L.push("Frais : " + (c.frais ? euros(c.frais) : "offerts"));
+    L.push("Total : " + euros(c.total));
+    L.push("Paiement : " + (m ? m.label : (c.paiement || "à convenir")));
+    L.push("");
+    L.push("Client : " + (c.client_nom || "—") + " — " + (c.client_tel || "—"));
+    if (c.contact_canal) L.push("Je souhaite être recontacté par : " + (LIBELLE_CANAL[c.contact_canal] || c.contact_canal));
+    return L.join("\n");
+  }
+
+  /* Bouton visible, jamais automatique. Il n'apparaît que si le
+     commerçant a réellement configuré un numéro WhatsApp. */
+  function blocWhatsAppVendeur(c) {
+    var wa = canauxContact().filter(function (x) { return x.cle === "whatsapp"; })[0];
+    if (!wa) return "";
+    return '<div class="bandeau" style="margin-top:12px"><b>Prévenir le vendeur sur WhatsApp</b><br>' +
+      'Votre commande est déjà enregistrée. Ce bouton ouvre WhatsApp avec un message prêt : ' +
+      'il ne part que si vous appuyez sur « Envoyer » dans WhatsApp.</div>' +
+      '<button class="btn btn--accent" style="margin-top:10px" type="button" data-whatsapp="' + esc(c.ref) + '">' +
+      '💬 Notifier le vendeur instantanément</button>';
+  }
+
+  /* Ouvre la discussion WhatsApp, message pré-rempli. C'est le
+     client qui l'envoie : la règle de Meta est respectée. */
+  function ouvrirWhatsApp(c, texte) {
+    var canal = canauxContact().filter(function (x) { return x.cle === "whatsapp"; })[0];
+    if (!canal) return;
+    var num = String(canal.valeur).replace(/\D/g, "");
+    var t = encodeURIComponent(texte || ("Bonjour, je viens de commander " + c.ref + " sur la boutique."));
+    var url = "https://wa.me/" + num + "?text=" + t;
+    if (tg && tg.openLink) { try { tg.openLink(url); return; } catch (e) {} }
+    window.open(url, "_blank", "noopener");
+  }
+
+  /* =======================================================
+     PARRAINAGE
+     Le client saisit un code, la remise s'affiche TOUT DE
+     SUITE — avant de valider. La base reste le juge : elle
+     recalcule au moment de la commande, et refuse un code
+     inconnu, le sien, ou un code déjà utilisé.
+     ======================================================= */
+  function blocParrainage() {
+    var r = (ETAT.reglages && ETAT.reglages.parrainage) || {};
+    /* Le parrainage coupé ne s'affiche pas du tout : le
+       commerçant l'allume depuis sa gestion. */
+    if (!r.actif) return "";
+    var type = r.type === "fixe" ? "€" : " %";
+    var info = ETAT.remiseInfo;
+    var message = "";
+    if (info && info.ok) {
+      message = '<p class="parrain__ok">Code valide — remise de ' + euros(info.remise) +
+        ' appliquée' + (info.parrain_nom ? ', merci ' + esc(info.parrain_nom) : "") + '.</p>';
+    } else if (info && info.erreur) {
+      message = '<p class="parrain__ko">' + esc(info.erreur) + '</p>';
+    }
+    return '<div class="choix" style="margin-bottom:16px">' +
+      '<label class="etiquette" for="cParrain">Code parrainage (facultatif)</label>' +
+      '<input class="champ" id="cParrain" autocomplete="off" placeholder="C69-XXXXX" value="' +
+        esc(ETAT.codeParrain) + '" style="text-transform:uppercase">' +
+      '<p class="form__aide">Un code vous a été donné ? Saisissez-le : la remise s\'applique ' +
+        'immédiatement à votre panier.' + esc(type) + '</p>' +
+      message +
+    '</div>';
+  }
+
+  /* Vérifie le code auprès de la base et met l'écran à jour. */
+  function verifierCode() {
+    var champ = $("#cParrain");
+    if (!champ) return;
+    var code = champ.value.trim().toUpperCase();
+    ETAT.codeParrain = code;
+    if (!code) {
+      ETAT.remise = 0;
+      ETAT.remiseInfo = null;
+      rendreCommander(); brancherAdresse();
+      return;
+    }
+    var tel = $("#cTel") ? $("#cTel").value.trim() : "";
+
+    if (!API.enLigne) {
+      /* Mode démonstration : on explique plutôt que de faire
+         croire à une remise que rien ne viendrait confirmer. */
+      ETAT.remiseInfo = { ok: false, erreur: "Mode démonstration : les codes ne peuvent pas être vérifiés." };
+      rendreCommander(); brancherAdresse();
+      return;
+    }
+
+    var zone = $("#cParrain");
+    zone.classList.add("champ--attente");
+    API.verifierCodeParrain(code, tel, totalPanier()).then(function (r) {
+      ETAT.remiseInfo = r || { ok: false, erreur: "Vérification impossible." };
+      ETAT.remise = (r && r.ok) ? Number(r.remise) : 0;
+      rendreCommander();
+      if (r && r.ok) dire("Remise de " + euros(r.remise) + " appliquée", "ok");
+    }).catch(function (e) {
+      ETAT.remiseInfo = { ok: false, erreur: e.message };
+      ETAT.remise = 0;
+      rendreCommander();
+    });
+  }
+
+  /* =======================================================
+     LES MOYENS DE PAIEMENT
+     Le mode de réception décide de la liste : espèces pour une
+     remise en main propre, crypto / PCS / virement pour un colis.
+     ======================================================= */
+  function blocMoyens() {
+    if (!window.Corner69Paiement) return "";
+    var dispo = moyensPaiement();
+    if (dispo.indexOf(ETAT.paiement) === -1) ETAT.paiement = dispo[0];
+    var P = window.Corner69Paiement;
+    return '<div class="choix" style="margin-bottom:16px">' +
+      '<span class="etiquette">Comment réglez-vous ?</span>' +
+      '<div class="moyens">' +
+      dispo.map(function (k) {
+        var m = P.moyenDe(k);
+        return '<button class="moyen" type="button" data-moyen="' + esc(k) + '" aria-pressed="' +
+          (k === ETAT.paiement ? "true" : "false") + '">' +
+          '<span class="moyen__ico" aria-hidden="true">' + esc(m.emoji) + '</span>' +
+          '<span class="moyen__txt"><b>' + esc(m.label) + '</b><small>' + esc(m.note) + '</small></span>' +
+        '</button>';
+      }).join("") +
+      '</div></div>';
+  }
+
+  /* =======================================================
+     RENDU — PAIEMENT
+     Calqué sur le tunnel du dépôt `jeu` : des étapes
+     numérotées, puis la déclaration. Rien ne part tant que la
+     boutique n'a pas validé.
+     ======================================================= */
+  function rendrePaiement() {
+    var c = ETAT.suivi;
+    var host = $("#paiementContenu");
+    if (!c) { aller("boutique"); return; }
+    var P = window.Corner69Paiement;
+    var m = P ? P.moyenDe(c.paiement) : null;
+    var r = (ETAT.reglages && ETAT.reglages.reglement) || {};
+    var etat = P ? P.etatDe(c) : "attendu";
+
+    var tete = '<div class="suivi-tete" style="display:block">' +
+      '<p class="oeil">Paiement</p>' +
+      '<p class="suivi-tete__etat">' + esc(m ? m.label : c.paiement) + '</p>' +
+      '<p class="fiche__prix" style="margin:8px 0 4px">' + euros(c.total) + '</p>' +
+      '<span class="suivi-tete__ref">Commande ' + esc(c.ref) + '</span>' +
+      '<span class="etat-paie etat-paie--' + esc(P ? P.etats[etat].classe : "att") + '">' +
+        esc(P ? P.etats[etat].label : "") + '</span>' +
+    '</div>';
+
+    var corps = "";
+
+    if (!m) {
+      corps = '<div class="bandeau">Moyen de paiement inconnu.</div>';
+    } else if (c.paiement === "especes") {
+      corps =
+        '<div class="paiement__etapes">' +
+          '<div class="paiement__etape"><span>1</span><p>Votre commande est enregistrée.</p></div>' +
+          '<div class="paiement__etape"><span>2</span><p>Préparez <b>' + euros(c.total) + '</b> en espèces.</p></div>' +
+          '<div class="paiement__etape"><span>3</span><p>' +
+            (c.mode === "meetup"
+              ? "Vous réglez sur place, quand vous venez chercher votre commande. " +
+                "Le point de rendez-vous vous sera envoyé par la boutique."
+              : "Le livreur encaisse à la remise. Aucun paiement en ligne.") +
+          '</p></div>' +
+        '</div>' +
+        '<button class="btn btn--accent btn--large" type="button" data-aller="suivi">Voir ma commande</button>';
+
+    } else if (c.paiement === "crypto") {
+      /* L'adresse vient du wallet enregistré par le commerçant dans
+         sa page de gestion. Sans wallet, on le dit franchement. */
+      var wallet = {};
+      try { wallet = JSON.parse(localStorage.getItem("corner69.crypto")) || {}; } catch (e) {}
+      var adr = r.crypto_adresse || wallet.adresse || "";
+      var res = r.crypto_reseau || wallet.reseau || "";
+      corps =
+        '<div class="paiement__etapes">' +
+          '<div class="paiement__etape"><span>1</span><p>Envoyez <b>' + euros(c.total) +
+            '</b>' + (res ? ' en <b>' + esc(res) + '</b>' : ' en crypto') + ' à l\'adresse ci-dessous.</p></div>' +
+          '<div class="paiement__etape"><span>2</span><p>' +
+            (adr ? 'Adresse : <b class="copiable" data-copie="' + esc(adr) + '">' + esc(adr) + '</b>' +
+              (res ? ' <small>(' + esc(res) + ')</small>' : '')
+                 : 'La boutique vous envoie son adresse par Telegram ou WhatsApp.') +
+            '</p></div>' +
+          '<div class="paiement__etape"><span>3</span><p>Collez le hash de la transaction ci-dessous.</p></div>' +
+        '</div>' +
+        '<form class="paiement" data-declarer="' + esc(c.ref) + '" novalidate>' +
+          '<label class="etiquette" for="decHash">Hash de la transaction</label>' +
+          '<input class="champ" id="decHash" autocomplete="off" placeholder="0x… ou 64 caractères">' +
+          '<p class="form__note" id="decErreur" role="alert" hidden></p>' +
+          '<button class="btn btn--accent btn--large" style="margin-top:11px" type="submit">J\'ai payé</button>' +
+        '</form>';
+
+    } else if (c.paiement === "pcs") {
+      corps =
+        '<div class="paiement__etapes">' +
+          '<div class="paiement__etape"><span>1</span><p>Procurez-vous un coupon PCS.</p></div>' +
+          '<div class="paiement__etape"><span>2</span><p>Chargez <b>' + euros(c.total) + '</b> dessus.</p></div>' +
+          '<div class="paiement__etape"><span>3</span><p>Recopiez les codes de rechargement, un par ligne.</p></div>' +
+        '</div>' +
+        '<form class="paiement" data-declarer="' + esc(c.ref) + '" novalidate>' +
+          '<label class="etiquette" for="decCodes">Vos codes de rechargement</label>' +
+          '<textarea class="champ" id="decCodes" rows="3" placeholder="Un code par ligne"></textarea>' +
+          '<p class="form__aide">Ces codes valent de l\'argent : ils ne servent qu\'à vérifier votre paiement.</p>' +
+          '<p class="form__note" id="decErreur" role="alert" hidden></p>' +
+          '<button class="btn btn--accent btn--large" style="margin-top:11px" type="submit">J\'ai payé</button>' +
+        '</form>';
+
+    } else {
+      var iban = r.iban || "";
+      var tit = r.titulaire || "";
+      corps =
+        '<div class="paiement__etapes">' +
+          '<div class="paiement__etape"><span>1</span><p>Faites un virement instantané de <b>' + euros(c.total) + '</b>.</p></div>' +
+          '<div class="paiement__etape"><span>2</span><p>' +
+            (iban ? 'IBAN : <b class="copiable" data-copie="' + esc(iban) + '">' + esc(iban) + '</b>' +
+              (tit ? ' <small>' + esc(tit) + '</small>' : '')
+                 : 'La boutique vous envoie ses coordonnées par Telegram ou WhatsApp.') +
+            '</p></div>' +
+          '<div class="paiement__etape"><span>3</span><p>Mettez <b>' + esc(c.ref) + '</b> en motif, puis indiquez la référence.</p></div>' +
+        '</div>' +
+        '<form class="paiement" data-declarer="' + esc(c.ref) + '" novalidate>' +
+          '<label class="etiquette" for="decRef">Référence de votre virement</label>' +
+          '<input class="champ" id="decRef" autocomplete="off" placeholder="Ex. VIR-2026-1206">' +
+          '<p class="form__note" id="decErreur" role="alert" hidden></p>' +
+          '<button class="btn btn--accent btn--large" style="margin-top:11px" type="submit">J\'ai payé</button>' +
+        '</form>';
+    }
+
+    if (c.mode === "envoi" && etat !== "recu") {
+      corps += '<p class="suivi__attente"><b>Votre colis partira dès que la boutique ' +
+        'aura confirmé la réception des fonds.</b> Pour un règlement en crypto, cela peut ' +
+        'prendre quelques minutes : le temps que la transaction soit confirmée sur le réseau.</p>';
+    }
+
+    host.innerHTML = tete + corps +
+      blocWhatsAppVendeur(c) +
+      '<button class="btn btn--fantome" style="margin-top:10px" type="button" data-aller="suivi">Voir le suivi de ma commande</button>';
+  }
+
+  /* Le client déclare son paiement. */
+  function declarerPaiement(ref) {
+    var c = ETAT.suivi;
+    if (!c || c.ref !== ref) return;
+    var P = window.Corner69Paiement;
+    var champ = $("#decHash") || $("#decCodes") || $("#decRef");
+    var zone = $("#decErreur");
+    if (!champ) return;
+    var v = champ.value.trim();
+    var ctrl = P.validerDeclaration(c.paiement, v);
+    if (!ctrl.ok) {
+      if (zone) { zone.hidden = false; zone.textContent = ctrl.erreur; }
+      else dire(ctrl.erreur, "ko");
+      return;
+    }
+
+    if (!API.enLigne) {
+      c.paye_etat = "declare";
+      if (c.paiement === "crypto") c.hash_crypto = ctrl.valeur;
+      if (c.paiement === "pcs") c.codes_pcs = ctrl.valeur;
+      if (c.paiement === "virement") c.ref_virement = ctrl.valeur;
+      var loc = lire("corner69.commandes.demo", {}) || {};
+      if (loc[c.ref]) {
+        loc[c.ref].paye_etat = "declare";
+        if (c.paiement === "crypto") loc[c.ref].hash_crypto = ctrl.valeur;
+        if (c.paiement === "pcs") loc[c.ref].codes_pcs = ctrl.valeur;
+        if (c.paiement === "virement") loc[c.ref].ref_virement = ctrl.valeur;
+        loc[c.ref].maj_le = new Date().toISOString();
+        ecrire("corner69.commandes.demo", loc);
+      }
+      dire("Paiement déclaré. Mode démo : rien n'a été envoyé.", "ok");
+      rendrePaiement();
+      return;
+    }
+
+    API.declarerPaiement(c.ref, c.jeton, c.paiement, ctrl.valeur).then(function (r) {
+      if (!r || !r.ok) throw new Error((r && r.erreur) || "Déclaration refusée.");
+      c.paye_etat = "declare";
+      dire(r.message || "Paiement déclaré, la boutique vérifie.", "ok");
+      rendrePaiement();
+    }).catch(function (e) {
+      if (zone) { zone.hidden = false; zone.textContent = e.message; }
+      else dire(e.message, "ko");
+    });
+  }
+
+  function envoyerCommande() {
+    var f = {
+      nom: $("#cNom"), tel: $("#cTel"), adr: $("#cAdr"),
+      cp: $("#cCp"), ville: $("#cVille"), creneau: $("#cCreneau"), note: $("#cNote")
+    };
+    /* En meet-up, les champs adresse, code postal et ville n'existent
+       pas dans le formulaire : lire f.adr.value levait une erreur et le
+       bouton ne répondait plus du tout. On lit chaque champ s'il existe. */
+    function v(el) { return el && typeof el.value === "string" ? el.value.trim() : ""; }
+    var nom = v(f.nom), tel = v(f.tel), adr = v(f.adr);
+    if (nom.length < 2) {
+      dire("Indiquez votre nom pour continuer.", "ko");
+      var f0 = document.getElementById("cNom"); if (f0) f0.focus();
+      return;
+    }
+    if (tel.replace(/\D/g, "").length < 9) { dire("Indiquez un téléphone valide.", "ko"); return; }
+    /* En meet-up, il n'y a pas d'adresse à demander : le point de
+       rendez-vous est transmis par la boutique. */
+    if (modeInfos().adresse && adr.length < 4) {
+      dire("Indiquez votre adresse.", "ko");
+      return;
+    }
+    if (!modeInfos().adresse) adr = "Retrait sur place";
+
+    var sous = totalPanier();
+    if (sous < livraison().minimum) { dire("Minimum de commande non atteint.", "ko"); return; }
+
+    /* Canal de contact : choix explicite quand le vendeur en propose. */
+    var canal = ETAT.contactClient || "";
+    var tgi = document.getElementById("cTelegram");
+    if (tgi) ETAT.idTelegram = tgi.value.trim();
+    if (canauxContact().length) {
+      if (!canal) {
+        dire("Choisissez comment vous souhaitez être recontacté.", "ko");
+        var bc = document.getElementById("blocContact"); if (bc && bc.scrollIntoView) bc.scrollIntoView({ block: "center" });
+        return;
+      }
+      if (canal === "telegram" && !utilisateurTelegram() && !/^@?[A-Za-z0-9_]{3,40}$/.test(ETAT.idTelegram || "")) {
+        dire("Indiquez un identifiant Telegram valide (ex. @mon_pseudo).", "ko");
+        return;
+      }
+    }
+    var canalValeur = canal === "telegram"
+      ? (utilisateurTelegram() ? String(utilisateurTelegram().id) : (ETAT.idTelegram || ""))
+      : (canal ? tel : "");
+
+    ETAT.profil = {
+      nom: nom, telephone: tel, adresse: adr,
+      codePostal: v(f.cp), ville: v(f.ville), note: v(f.note),
+      contact: canal
+    };
+    ecrire(CLE.profil, ETAT.profil);
+
+    var articles = ETAT.panier.map(function (x) {
+      var p = articleDe(x.id);
+      var o = optionDe(p, x.option);
+      return {
+        id: x.id, nom: p.nom, option: o ? o.nom : "",
+        prix: o ? o.prix : prixDe(p), qte: x.qte
+      };
+    });
+
+    var corps = {
+      articles: articles,
+      nom: nom, telephone: tel, adresse: adr,
+      codePostal: ETAT.profil.codePostal, ville: ETAT.profil.ville,
+      mode: modeReception(),
+      creneau: v(f.creneau),
+      paiement: ETAT.paiement,
+      codeParrain: ETAT.codeParrain,
+      contact: canal,
+      contactValeur: canalValeur,
+      note: v(f.note),
+      sousTotal: sous,
+      frais: modeInfos().frais ? frais(sous) : 0,
+      total: sous + (modeInfos().frais ? frais(sous) : 0),
+      telegram: utilisateurTelegram() ? utilisateurTelegram().id : ""
+    };
+
+    var bouton = $("[data-envoyer-commande]");
+    if (bouton) { bouton.disabled = true; bouton.textContent = "Enregistrement…"; }
+
+    if (!API.enLigne) {
+      try {
+        var locale = creerCommandeLocale(corps);
+        finir(locale);
+      } catch (e) {
+        if (bouton) { bouton.disabled = false; bouton.textContent = "Confirmer la commande"; }
+        dire(e && e.message ? e.message : "La commande n'a pas pu être enregistrée sur cet appareil. Vérifiez l'espace disponible puis réessayez.", "ko");
+      }
+      return;
+    }
+    API.creerCommande(corps).then(function (r) {
+      if (!r) throw new Error("La base n'a rien renvoyé.");
+      finir({
+        ref: r.ref || r.reference,
+        jeton: r.suivi_jeton || r.jeton || "",
+        etape: Number(r.etape || 0),
+        cree_le: r.cree_le || new Date().toISOString(),
+        total: corps.total,
+        mode: corps.mode,
+        adresse: corps.adresse,
+        code_postal: corps.codePostal, ville: corps.ville,
+        creneau: corps.creneau, frais: corps.frais,
+        client_nom: corps.nom, client_tel: corps.telephone,
+        paiement: corps.paiement, paye_etat: "attendu",
+        contact_canal: corps.contact, contact_valeur: corps.contactValeur,
+        articles: articles,
+        demo: false
+      });
+    }).catch(function (e) {
+      if (bouton) { bouton.disabled = false; bouton.textContent = "Confirmer la commande"; }
+      dire("Commande refusée : " + e.message, "ko");
+    });
+  }
+
+  /* En mode démonstration, la commande est écrite EN ENTIER
+     dans le navigateur, dans la même forme que la gestion
+     attend : c'est ce qui permet au futur commerçant d'ouvrir
+     l'espace gestion et d'y voir ses commandes de test, sans
+     aucune base de données. */
+  function creerCommandeLocale(corps) {
+    var c = {
+      ref: uid("C69"),
+      jeton: (typeof API.jeton === "function") ? API.jeton(12) : "demo",
+      etape: 0,
+      statut: "en_cours",
+      paiement: corps.paiement || "especes",
+      paye_etat: "attendu",
+      client_nom: corps.nom,
+      client_tel: corps.telephone,
+      telegraph: "",
+      adresse: corps.adresse,
+      code_postal: corps.codePostal,
+      ville: corps.ville,
+      mode: corps.mode,
+      creneau: corps.creneau,
+      note: corps.note,
+      contact_canal: corps.contact || "",
+      contact_valeur: corps.contactValeur || "",
+      contact: corps.contact || "",
+      sous_total: corps.sousTotal,
+      remise_parrainage: corps.remise || 0,
+      code_parrain: corps.codeParrain || "",
+      frais: corps.frais,
+      total: corps.total,
+      articles: corps.articles,
+      cree_le: new Date().toISOString(),
+      maj_le: new Date().toISOString(),
+      demo: true
+    };
+    /* Un registre à part donne l'étape : la gestion et le livreur
+       l'avancent, la boutique la relit. */
+    etapesLocal = lire("corner69.commandes.demo", {}) || {};
+    etapesLocal[c.ref] = c;
+    if (!ecrire("corner69.commandes.demo", etapesLocal)) {
+      throw new Error("Commande non enregistrée : le navigateur ne peut pas écrire dans son stockage local. Libérez de l'espace ou utilisez un autre navigateur, puis réessayez.");
+    }
+    var controle = lire("corner69.commandes.demo", {}) || {};
+    if (!controle[c.ref] || controle[c.ref].ref !== c.ref) {
+      throw new Error("Commande non confirmée : la vérification de l'enregistrement a échoué. Votre panier est conservé, vous pouvez réessayer.");
+    }
+
+    var refs = lire(CLE.mesRefs, []) || [];
+    if (refs.indexOf(c.ref) === -1) refs.unshift(c.ref);
+    ecrire(CLE.mesRefs, refs.slice(0, 20));
+    return c;
+  }
+  var etapesLocal = null;
+
+  function finir(c) {
+    ETAT.mesRefs = [c.ref].concat(ETAT.mesRefs.filter(function (r) { return r !== c.ref; })).slice(0, 20);
+    ecrire(CLE.mesRefs, ETAT.mesRefs);
+    ETAT.panier = [];
+    enregistrerPanier();
+    ETAT.suivi = c;
+    /* Le message au commerçant part de son côté (Telegram).
+       Ici, si le client a choisi WhatsApp, on lui ouvre la
+       discussion : c'est lui qui envoie, donc c'est permis. */
+    if (window.Corner69Paiement) {
+      var P = window.Corner69Paiement;
+      var recapitulatif = P.messageClient(c, etapesRef());
+
+      /* Au commerçant : sur le canal qu'il a activé. */
+      notifierCommerçant(c, recapitulatif);
+      /* Au client : sur celui qu'il a choisi. */
+      notifierClientCommande(c, recapitulatif);
+
+      /* Aucune ouverture automatique de WhatsApp : un bouton visible
+         est proposé sur l'écran de confirmation (voir rendrePaiement). */
+    }
+    /* Le tunnel ne s'arrête pas à la commande : on enchaîne sur
+       le paiement, comme dans le dépôt d'origine. La notification
+       partira plus loin, à la confirmation. */
+    /* Verrou anti double-appui : un second appui sur « Confirmer » ne doit
+       pas déclencher le bouton WhatsApp qui prend sa place à l'écran. */
+    ETAT.verrouClic = Date.now() + 900;
+    ETAT.vue = "paiement";
+    afficher();
+    dire("Commande " + c.ref + " enregistrée", "ok");
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+    var racine = window.location.href.split("#")[0];
+    try { history.replaceState(null, "", racine + "#/paiement"); } catch (e) {}
+  }
+
+  /* =======================================================
+     COMMENTAIRE POUR LE LIVREUR
+     Le commerçant écrit un mot que le livreur lira sur sa
+     tournée : code de porte, étage, consigne. Il ne s'affiche
+     jamais au client.
+     ======================================================= */
+  function messageLivreurDe(c) {
+    var local = lire("corner69.messages.livreur", {}) || {};
+    return local[c.ref] || c.message_livreur || "";
+  }
+  function ecrireMessageLivreur(ref, texte) {
+    var local = lire("corner69.messages.livreur", {}) || {};
+    local[ref] = String(texte || "").slice(0, 400);
+    ecrire("corner69.messages.livreur", local);
+  }
+
+  function blocMessageLivreur(c) {
+    return '<div class="bloc-champ" style="margin-top:11px">' +
+      '<label class="etiquette" for="mLiv' + esc(c.ref) + '">' +
+        'Mot pour le livreur (il ne le voit que sur sa tournée)</label>' +
+      '<textarea class="champ" id="mLiv' + esc(c.ref) + '" rows="2" ' +
+        'placeholder="Code porte 1234, 3e étage, laisser chez la voisine…">' +
+        esc(messageLivreurDe(c)) + '</textarea>' +
+    '</div>';
+  }
+
+  /* =======================================================
+     RENDU — SUIVI
+     ======================================================= */
+  function etapesRef() {
+    var defaut = window.CORNER69_REGLAGES.etapes;
+    var source = ETAT.reglages && Array.isArray(ETAT.reglages.etapes) ? ETAT.reglages.etapes : [];
+    return defaut.map(function (base, i) {
+      var e = source[i] || {};
+      var r = Object.assign({}, base || {}, e);
+      if (i === 0) { r.label = "Commande reçue"; r.texte = "Nous avons bien reçu votre commande. Le paiement est en attente de vérification ou de règlement."; }
+      if (i === 1) { r.label = "Commande en préparation"; r.texte = "Votre commande est validée par la boutique et en cours de préparation."; }
+      return r;
+    });
+  }
+
+  function notesLivreurClient(ref) {
+    var toutes = lire("corner69.notes.client", {}) || {};
+    return Array.isArray(toutes[ref]) ? toutes[ref] : [];
+  }
+
+  function rendreSuivi() {
+    var host = $("#suiviContenu");
+    if (!ETAT.mesRefs.length) {
+      host.innerHTML = '<div class="vide"><p class="vide__ico">🧾</p><p>Aucune commande pour l\'instant.</p></div>' +
+        '<button class="btn btn--accent btn--large" type="button" data-aller="boutique">Commander</button>';
+      return;
+    }
+    host.innerHTML = '<div class="squelette" style="height:110px"></div>';
+    var ref = ETAT.mesRefs[0];
+    chercherSuivi(ref).then(function (c) {
+      if (!c) {
+        var telConnu = ETAT.profil && ETAT.profil.telephone;
+        host.innerHTML = '<div class="bandeau bandeau--alerte">' +
+          (API.enLigne && !telConnu
+            ? 'Pour protéger vos informations, renseignez le numéro de téléphone utilisé lors de la commande dans votre compte, puis revenez au suivi.'
+            : 'Commande introuvable ou coordonnées non reconnues. Vérifiez le numéro de téléphone utilisé lors de la commande.') +
+          '</div>' +
+          '<button class="btn btn--fantome" type="button" data-oublier-ref>Oublier cette référence</button>';
+        var b = $("[data-oublier-ref]");
+        if (b) b.addEventListener("click", function () {
+          ETAT.mesRefs = ETAT.mesRefs.filter(function (r) { return r !== ref; });
+          ecrire(CLE.mesRefs, ETAT.mesRefs);
+          rendreSuivi();
+        });
+        return;
+      }
+      ETAT.suivi = c;
+      var et = etapesRef();
+      if (c.mode === "envoi") {
+        et[2] = Object.assign({}, et[2], { label: "Colis prêt à expédier", texte: "Votre colis est préparé et attend son expédition." });
+        et[3] = Object.assign({}, et[3], { label: "Colis expédié", texte: "Votre colis a été remis au transporteur." });
+      }
+      var i = Math.max(0, Math.min(et.length - 1, Number(c.etape || 0)));
+      var paiement = window.Corner69Paiement;
+      var etatPaiement = paiement ? paiement.etatDe(c) : "attendu";
+      var libellePaiement = paiement && paiement.etats[etatPaiement] ? paiement.etats[etatPaiement].label : "Paiement en attente";
+      var classePaiement = paiement && paiement.etats[etatPaiement] ? paiement.etats[etatPaiement].classe : "att";
+      host.innerHTML =
+        '<div class="suivi-tete">' +
+          '<span class="anneau" style="--pct:' + Math.round(((i + 1) / et.length) * 100) + '"><span>' + (i + 1) + '/' + et.length + '</span></span>' +
+          '<span><span class="suivi-tete__ref">' + esc(c.ref) + '</span>' +
+          '<p class="suivi-tete__etat">' + esc(et[i].label) + '</p>' +
+          '<span class="suivi-tete__ref">' + esc(dateCourte(c.cree_le)) + ' · ' + euros(c.total) + '</span>' +
+          '<span class="etat-paie etat-paie--' + esc(classePaiement) + '">💳 ' + esc(libellePaiement) + '</span></span>' +
+        '</div>' +
+        '<ol class="frise">' + et.map(function (e, k) {
+          var classe = k < i ? "etape etape--faite" : (k === i ? "etape etape--faite etape--courante" : "etape etape--avenir");
+          return '<li class="' + classe + '">' +
+            '<span class="etape__point">' + esc(e.emoji) + '</span>' +
+            '<span><span class="etape__titre">' + esc(e.label) + '</span>' +
+            '<p class="etape__txt">' + esc(k <= i ? e.texte : "À venir") + '</p>' +
+            (k === i ? '<p class="etape__heure">mise à jour ' + heure(c.maj_le || c.cree_le) + '</p>' : '') +
+            '</span></li>';
+        }).join("") + '</ol>' +
+        '<div class="info-bloc" style="margin-top:6px"><h3>Articles</h3>' +
+          (c.articles || []).map(function (a) {
+            return '<p>' + a.qte + ' × ' + esc(a.nom) + (a.option ? " (" + esc(a.option) + ")" : "") + ' — ' + euros(a.prix * a.qte) + '</p>';
+          }).join("") +
+          '<p style="margin-top:8px">Adresse : ' + esc(c.adresse) + '</p></div>' +
+        (!API.enLigne ? (function () {
+          var messages = notesLivreurClient(c.ref);
+          return messages.length
+            ? '<section class="info-bloc" style="margin-top:12px"><h3>Messages du livreur</h3>' +
+              messages.map(function (m) {
+                return '<article class="note-livreur-client"><p>' + esc(m.texte || "") + '</p>' +
+                  '<small>' + esc(m.livreur || "Livreur") + ' · ' + esc(heure(m.date)) + '</small></article>';
+              }).join("") + '</section>'
+            : '';
+        })() : '') +
+        (c.ref && c.jeton
+          ? '<button class="btn btn--fantome" type="button" data-ajouter-panier>Commander à nouveau</button>'
+          : "");
+      var b2 = $("[data-ajouter-panier]");
+      if (b2) b2.addEventListener("click", function () {
+        (c.articles || []).forEach(function (a) { ajouter(a.id, null, a.qte); });
+        aller("panier");
+      });
+    });
+  }
+
+  function chercherSuivi(ref) {
+    if (!API.enLigne) {
+      var local = lire("corner69.commandes.demo", {}) || {};
+      var e = local[ref];
+      if (!e) return Promise.resolve(null);
+      var c = {};
+      for (var k in e) if (Object.prototype.hasOwnProperty.call(e, k)) c[k] = e[k];
+      c.ref = ref;
+      c.demo = true;
+      /* L'étape a pu être avancée depuis la gestion ou la tournée :
+         on relit la valeur courante, pas celle de la commande. */
+      if (typeof e.etape !== "undefined") c.etape = Number(e.etape || 0);
+      if (e.statut) c.statut = e.statut;
+      return Promise.resolve(c);
+    }
+    var contact = ETAT.profil && ETAT.profil.telephone
+      ? ETAT.profil.telephone : "";
+    if (!contact) return Promise.resolve(null);
+    return API.suivre(ref, contact).then(function (r) {
+      if (!r || r.ok !== true) return null;
+      return r;
+    }).catch(function () { return null; });
+  }
+
+  /* =======================================================
+     RENDU — AVIS
+     ======================================================= */
+  function rendreAvis() {
+    var l = ETAT.avis || [];
+    $("#avisListe").innerHTML = l.length
+      ? l.map(function (a) {
+        var n = Number(a.note) || 0;
+        return '<article class="avis">' +
+          '<div class="avis__tete"><span class="avis__auteur">' + esc(a.auteur || "Anonyme") + '</span>' +
+          '<span class="avis__etoiles">' + "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n) + '</span></div>' +
+          '<p class="avis__texte">' + esc(a.texte || "") + '</p>' +
+          '<p class="avis__date">' + dateCourte(a.cree_le) + '</p></article>';
+      }).join("")
+      : '<div class="vide"><p class="vide__ico">💬</p><p>Soyez le premier à donner votre avis.</p></div>';
+  }
+
+  function envoyerAvis() {
+    var note = ETAT.avisEnCours;
+    if (note < 1) { dire("Choisissez une note.", "ko"); return; }
+    var texte = $("#avisTexte").value.trim();
+    if (texte.length < 5) { dire("Écrivez quelques mots de plus.", "ko"); return; }
+    var que = $("#avisQui").value;
+    var auteur = (que === "moi" && utilisateurTelegram()) ? utilisateurTelegram().prenom : ETAT.profil.nom || "Client";
+
+    if (!API.enLigne) {
+      ETAT.avis = [{ note: note, auteur: auteur, texte: texte, cree_le: new Date().toISOString() }].concat(ETAT.avis).slice(0, 20);
+      ecrire("corner69.avis.demo", ETAT.avis);
+      $("#avisTexte").value = "";
+      ETAT.avisEnCours = 0;
+      rendreAvis();
+      majEtoiles();
+      dire("Merci pour votre avis !", "ok");
+      return;
+    }
+    API.laisserAvis(note, auteur, texte, ETAT.mesRefs[0] || null).then(function () {
+      dire("Merci, votre avis sera publié après relecture.", "ok");
+      $("#avisTexte").value = "";
+      ETAT.avisEnCours = 0;
+      majEtoiles();
+      return API.avis().then(function (l) { if (l) { ETAT.avis = l; rendreAvis(); } });
+    }).catch(function (e) { dire("Avis non envoyé : " + e.message, "ko"); });
+  }
+
+  function majEtoiles() {
+    $$("#etoiles .etoile").forEach(function (b, i) {
+      b.setAttribute("aria-pressed", (i + 1) <= ETAT.avisEnCours ? "true" : "false");
+      b.textContent = (i + 1) <= ETAT.avisEnCours ? "★" : "☆";
+    });
+  }
+
+  /* =======================================================
+     RENDU — INFOS
+     ======================================================= */
+  function rendreInfos() {
+    var r = ETAT.reglages || {};
+    var i = r.infos || {};
+    var l = r.livraison || {};
+    $("#infosContenu").innerHTML =
+      '<h1 class="titre">Infos pratiques</h1>' +
+      '<p class="plomb">' + esc(r.slogan || "") + " · " + esc(r.baseline || "") + '</p>' +
+      '<div class="info-bloc"><h3>Livraison</h3>' +
+        '<p>Zone : ' + esc(l.zone || "—") + '</p>' +
+        '<p>Frais : ' + euros(l.frais) + ' · offerts dès ' + euros(l.gratuiteAPartirDe) + '</p>' +
+        '<p>Minimum de commande : ' + euros(l.minimum) + '</p>' +
+        '<p>Créneaux : ' + esc((l.creneaux || []).join(" · ")) + '</p></div>' +
+      '<div class="info-bloc"><h3>Horaires</h3><p>' + esc(i.horaires || "—") + '</p>' +
+        '<p>' + esc(i.retrait || "") + '</p></div>' +
+      '<div class="info-bloc"><h3>Paiement</h3><p>' + esc(i.paiement || "Paiement à la remise.") + '</p></div>' +
+      '<div class="info-bloc"><h3>Retour</h3><p>' + esc(i.retour || "14 jours.") + '</p></div>' +
+      (window.Corner69Contacts && ETAT.reglages && ETAT.reglages.contact
+        ? window.Corner69Contacts.rangee(ETAT.reglages.contact)
+        : "") +
+      '<div class="info-bloc"><h3>Boutique</h3>' +
+        '<p>Contact : ' + esc(r.contact || "—") + '</p>' +
+        '<p>Mini app : ' + esc(r.mini_app || "—") + '</p>' +
+        '<p>Base de données : ' + (API.enLigne ? "Supabase connectée ✅" : "démo locale (non connectée)") + '</p></div>' +
+      '<button class="btn btn--fantome" type="button" data-fermer-mini-app>Fermer la mini app</button>' +
+      '<button class="btn btn--fantome" type="button" data-installer>Ajouter à l\'écran d\'accueil</button>';
+
+    var f = $("[data-fermer-mini-app]");
+    if (f) f.addEventListener("click", function () {
+      if (tg && tg.close) tg.close();
+    });
+    var inst = $("[data-installer]");
+    if (inst) inst.addEventListener("click", function () {
+      if (tg && tg.addToHomeScreen) { tg.addToHomeScreen(); return; }
+      dire("Partager, puis « Ajouter à l'écran d'accueil ».", "");
+    });
+  }
+
+  /* =======================================================
+     COMPTE
+     ======================================================= */
+  function utilisateurTelegram() {
+    if (!tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user) return null;
+    var u = tg.initDataUnsafe.user;
+    return {
+      id: String(u.id || ""),
+      prenom: u.first_name || u.username || "Client",
+      nom: u.last_name || "",
+      pseudo: u.username ? "@" + u.username : "",
+      photo: u.photo_url || "",
+      langue: u.language_code || "fr"
+    };
+  }
+
+  /* Le code du client : fabriqué par la base à sa première
+     commande, puis affiché ici pour qu'il le partage. */
+  function blocMonCode() {
+    var r = (ETAT.reglages && ETAT.reglages.parrainage) || {};
+    if (!r.actif) return "";
+    if (!ETAT.monCode) {
+      demanderMonCode();
+      return '<div class="code-parrain"><span><span class="code-parrain__lbl">Mon code parrainage</span>' +
+        '<span class="code-parrain__val">…</span></span></div>';
+    }
+    if (ETAT.monCode.attente) {
+      return '<h2 class="titre--sec" style="margin:18px 0 10px">Parrainage</h2>' +
+        '<div class="code-parrain"><span><span class="code-parrain__lbl">Mon code parrainage</span>' +
+        '<span class="code-parrain__val">à venir</span></span></div>' +
+        '<p class="code-parrain__aide">Votre code personnel se crée à votre première commande. ' +
+        'Partagez-le ensuite : votre filleul gagne une remise, et vous aussi.</p>';
+    }
+    return '<h2 class="titre--sec" style="margin:18px 0 10px">Parrainage</h2>' +
+      '<div class="code-parrain">' +
+        '<span><span class="code-parrain__lbl">Mon code parrainage</span>' +
+        '<span class="code-parrain__val">' + esc(ETAT.monCode.code) + '</span></span>' +
+        '<button class="btn btn--accent btn--mini" type="button" data-copie="' +
+          esc(ETAT.monCode.code) + '">Copier</button>' +
+      '</div>' +
+      '<p class="code-parrain__aide">Partagez-le : votre filleul gagne une remise sur sa première ' +
+        'commande, et vous aussi. ' + (Number(ETAT.monCode.filleuls) > 0
+          ? 'Filleuls parrainés : ' + ETAT.monCode.filleuls + '.'
+          : 'Vous n\'avez encore parrainé personne.') + '</p>';
+  }
+
+  /* Un code parrainage, fabriqué sur place quand il n'y a pas de
+     base : en démonstration, la fonction Supabase ne peut rien
+     renvoyer, et le client ne voyait jamais son code. */
+  function codeLocal(telephone, telegram) {
+    var graine = String(telephone || telegram || "client");
+    var h = 0;
+    for (var i = 0; i < graine.length; i++) {
+      h = ((h << 5) - h) + graine.charCodeAt(i);
+      h = h & h;
+    }
+    var alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    var s2 = "";
+    var v = Math.abs(h) || 1234567;
+    for (var j = 0; j < 5; j++) {
+      s2 += alphabet.charAt(v % alphabet.length);
+      v = Math.floor(v / alphabet.length) + 17;
+    }
+    return "C69-" + s2;
+  }
+
+  function demanderMonCode() {
+    if (ETAT.monCodeEnCours) return;
+    ETAT.monCodeEnCours = true;
+    var u = utilisateurTelegram();
+    var p = ETAT.profil || {};
+
+    if (!API.enLigne) {
+      /* Hors ligne : pas d'identité stable tant que le client n'a pas
+         commandé. On n'affiche le code qu'après une première commande. */
+      var refs = ETAT.mesRefs || [];
+      if (!refs.length) {
+        ETAT.monCodeEnCours = false;
+        ETAT.monCode = { code: "À VENIR", filleuls: 0, gains: 0, attente: true };
+        if (ETAT.vue === "compte") rendreCompte();
+        return;
+      }
+      var local = lire("corner69.parrains.demo", {}) || {};
+      var cle = p.telephone || (u ? u.id : "") || refs[0];
+      if (!local[cle]) {
+        local[cle] = { code: codeLocal(cle), filleuls: 0, gains: 0 };
+        ecrire("corner69.parrains.demo", local);
+      }
+      ETAT.monCode = local[cle];
+      ETAT.monCodeEnCours = false;
+      if (ETAT.vue === "compte") rendreCompte();
+      return;
+    }
+
+    API.monCodeParrain(u ? u.id : "", p.telephone || "", p.nom || "").then(function (r) {
+      ETAT.monCodeEnCours = false;
+      if (r && r.ok) { ETAT.monCode = r; if (ETAT.vue === "compte") rendreCompte(); }
+    }).catch(function () { ETAT.monCodeEnCours = false; });
+  }
+
+  function rendreCompte() {
+    var u = utilisateurTelegram();
+    var p = ETAT.profil || {};
+    var nom = u ? (u.prenom + (u.nom ? " " + u.nom : "")) : (p.nom || "Invité");
+    var initiale = nom.trim().charAt(0).toUpperCase() || "?";
+    $("#compteContenu").innerHTML =
+      '<div class="carte-profil">' +
+        '<span class="avatar"' + (u && u.photo ? ' style="background-image:url(' + esc(u.photo) + ')"' : '') + '>' + (u && u.photo ? "" : esc(initiale)) + '</span>' +
+        '<span><p class="carte-profil__nom">' + esc(nom) + '</p>' +
+        '<span class="carte-profil__id">' + esc(u ? (u.pseudo || "id " + u.id) : "Session navigateur") + '</span></span>' +
+      '</div>' +
+      '<div class="bandeau">' + (u
+        ? "Connecté via Telegram : " + esc(u.prenom) + ". Vos commandes sont rattachées à ce compte."
+        : "Ouvert dans un navigateur : les commandes restent dans ce navigateur. Dans Telegram, le prénom et le suivi se synchronisent.") + '</div>' +
+      '<h2 class="titre--sec" style="margin:18px 0 10px">Mes commandes</h2>' +
+      (ETAT.mesRefs.length
+        ? '<div class="liste">' + ETAT.mesRefs.map(function (r) {
+            return '<button class="liste__item" type="button" data-voir-ref="' + esc(r) + '">' +
+              '<span>' + esc(r) + '</span><b>Voir le suivi →</b></button>';
+          }).join("") + '</div>'
+        : '<div class="bandeau">Aucune commande enregistrée pour l\'instant.</div>') +
+      blocMonCode() +
+      '<h2 class="titre--sec" style="margin:18px 0 10px">Mes coordonnées</h2>' +
+      '<div class="liste">' +
+        '<div class="liste__item"><span>Téléphone</span><b>' + esc(p.telephone || "—") + '</b></div>' +
+        '<div class="liste__item"><span>Adresse</span><b>' + esc(p.adresse || "—") + '</b></div>' +
+        '<div class="liste__item"><span>Ville</span><b>' + esc((p.codePostal || "") + " " + (p.ville || "")) + '</b></div>' +
+      '</div>' +
+      '<button class="btn btn--fantome" style="margin-top:18px" type="button" data-vider-panier>Vider le panier</button>';
+  }
+
+  /* =======================================================
+     NAVIGATION
+     ======================================================= */
+  var VUES = ["boutique", "panier", "commander", "paiement", "suivi", "avis", "infos", "fiche", "compte"];
+
+  function aller(vue) {
+    if (VUES.indexOf(vue) === -1) vue = "boutique";
+    ETAT.vue = vue;
+    if (vue !== "fiche") ETAT.ficheId = ETAT.ficheId;
+    afficher();
+    var racine = window.location.href.split("#")[0];
+    try { history.replaceState(null, "", racine + (vue === "boutique" ? "" : "#/" + vue)); } catch (e) {}
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function afficher() {
+    $$(".vue").forEach(function (v) {
+      v.classList.toggle("actif", v.getAttribute("data-vue") === ETAT.vue);
+    });
+    var onglet = ETAT.vue === "fiche" ? "boutique" : ETAT.vue;
+    $$(".onglet").forEach(function (a) {
+      a.classList.toggle("actif", a.getAttribute("data-aller") === onglet);
+    });
+    if (ETAT.vue === "boutique") rendreBoutique();
+    if (ETAT.vue === "fiche") rendreFiche();
+    if (ETAT.vue === "panier") rendrePanier();
+    if (ETAT.vue === "commander") { rendreCommander(); brancherAdresse(); }
+    if (ETAT.vue === "paiement") rendrePaiement();
+    if (ETAT.vue === "suivi") rendreSuivi();
+    if (ETAT.vue === "avis") { rendreAvis(); majEtoiles(); }
+    if (ETAT.vue === "infos") rendreInfos();
+    if (ETAT.vue === "compte") rendreCompte();
+  }
+
+  /* =======================================================
+     ÉVÉNEMENTS (délégation : un seul écouteur par document)
+     ======================================================= */
+  function brancher() {
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+
+      var aller_ = t.closest("[data-aller]");
+      if (aller_) { e.preventDefault(); aller(aller_.getAttribute("data-aller")); return; }
+
+      /* Le « + » est DANS la carte cliquable : il doit être testé avant,
+         sinon un clic sur « + » ouvrirait la fiche au lieu d'ajouter. */
+      var plus = t.closest("[data-ajout]");
+      if (plus) { e.preventDefault(); e.stopPropagation(); ajouter(plus.getAttribute("data-ajout"), null, 1); return; }
+
+      var ouvrir = t.closest("[data-ouvrir]");
+      if (ouvrir) {
+        ETAT.ficheId = ouvrir.getAttribute("data-ouvrir");
+        ETAT.quantite = 1;
+        ETAT.option = null;
+        aller("fiche");
+        return;
+      }
+      var filtre = t.closest("[data-filtre]");
+      if (filtre) { ETAT.filtre = filtre.getAttribute("data-filtre"); rendreBoutique(); return; }
+
+      var opt = t.closest("[data-option]");
+      if (opt) { ETAT.option = opt.getAttribute("data-option"); rendreFiche(); return; }
+
+      if (t.closest("[data-plus]")) { ETAT.quantite = Math.min(20, ETAT.quantite + 1); rendreFiche(); return; }
+      if (t.closest("[data-moins]")) { ETAT.quantite = Math.max(1, ETAT.quantite - 1); rendreFiche(); return; }
+      if (t.closest("[data-ajouter-fiche]")) { ajouter(ETAT.ficheId, ETAT.option, ETAT.quantite); aller("panier"); return; }
+
+      var qm = t.closest("[data-qte-moins]");
+      if (qm) {
+        var i1 = Number(qm.getAttribute("data-qte-moins"));
+        ETAT.panier[i1].qte -= 1;
+        if (ETAT.panier[i1].qte < 1) ETAT.panier.splice(i1, 1);
+        enregistrerPanier(); rendrePanier(); return;
+      }
+      var qp = t.closest("[data-qte-plus]");
+      if (qp) {
+        var i2 = Number(qp.getAttribute("data-qte-plus"));
+        ETAT.panier[i2].qte = Math.min(99, ETAT.panier[i2].qte + 1);
+        enregistrerPanier(); rendrePanier(); return;
+      }
+      var ret = t.closest("[data-ligne-retirer]");
+      if (ret) { ETAT.panier.splice(Number(ret.getAttribute("data-ligne-retirer")), 1); enregistrerPanier(); rendrePanier(); return; }
+
+      if (t.closest("[data-envoyer-commande]")) { envoyerCommande(); return; }
+
+      var galerie = t.closest("[data-carrousel-go], [data-carrousel-prev], [data-carrousel-next]");
+      if (galerie) {
+        var car = document.getElementById("ficheCarrousel");
+        var produitCourant = articleDe(ETAT.ficheId);
+        var mediasCourants = produitCourant ? mediasFiche(produitCourant) : [];
+        if (!car || !mediasCourants.length) return;
+        var zoneActive = car.querySelector("[data-carrousel-index]");
+        var actuel = Number(zoneActive ? zoneActive.getAttribute("data-carrousel-index") : 0);
+        var suivant = galerie.hasAttribute("data-carrousel-prev") ? (actuel - 1 + mediasCourants.length) % mediasCourants.length
+          : (galerie.hasAttribute("data-carrousel-next") ? (actuel + 1) % mediasCourants.length : Number(galerie.getAttribute("data-carrousel-go")));
+        suivant = Math.max(0, Math.min(mediasCourants.length - 1, suivant));
+        zoneActive.outerHTML = contenuMediaFiche(mediasCourants[suivant], suivant, mediasCourants.length);
+        car.querySelectorAll("[data-carrousel-go]").forEach(function (b, i) { b.setAttribute("aria-pressed", i === suivant ? "true" : "false"); });
+        return;
+      }
+
+      var sug = t.closest("[data-rue]");
+      if (sug) {
+        var rue = sug.getAttribute("data-rue") || "";
+        var cp = sug.getAttribute("data-cp") || "";
+        var ville = sug.getAttribute("data-ville") || "";
+        var a1 = document.getElementById("cAdr");
+        var a2 = document.getElementById("cCp");
+        var a3 = document.getElementById("cVille");
+        if (a1) a1.value = rue;
+        if (a2) a2.value = cp;
+        if (a3) a3.value = ville;
+        capturerSaisie();
+        proposerAdresses([]);
+        return;
+      }
+
+      var wa = t.closest("[data-whatsapp]");
+      if (wa && Date.now() < (ETAT.verrouClic || 0)) { return; }
+      if (wa && ETAT.suivi && window.Corner69Paiement) {
+        ouvrirWhatsApp(ETAT.suivi, messageVendeur(ETAT.suivi));
+        return;
+      }
+
+      var mo2 = t.closest("[data-mode]");
+      if (mo2) {
+        ETAT.mode = mo2.getAttribute("data-mode");
+        /* Le moyen de paiement et la remise se recalculent : ils
+           dépendent du mode choisi. */
+        var dispo = moyensPaiement();
+        if (dispo.indexOf(ETAT.paiement) === -1) ETAT.paiement = dispo[0];
+        ETAT.remise = 0;
+        ETAT.remiseInfo = null;
+        rendreCommander(); brancherAdresse();
+        return;
+      }
+
+      var cc = t.closest("[data-contact]");
+      if (cc) {
+        ETAT.contactClient = cc.getAttribute("data-contact");
+        rendreCommander(); brancherAdresse();
+        return;
+      }
+
+      var mo = t.closest("[data-moyen]");
+      if (mo) {
+        ETAT.paiement = mo.getAttribute("data-moyen");
+        rendreCommander(); brancherAdresse();
+        return;
+      }
+
+      if (t.closest("[data-accueil-ok]") || t.closest("[data-accueil-non]")) {
+        var ar = accueilReglages(), fr = ar.frequence || "once";
+        if (fr === "once") ecrire(CLE_ACCUEIL_VU, true);
+        if (fr === "session") { try { sessionStorage.setItem("corner69.accueil.session", "1"); } catch (x) {} }
+        if (fr === "day") { try { localStorage.setItem("corner69.accueil.jour", new Date().toISOString().slice(0,10)); } catch (x) {} }
+        var z0 = document.getElementById("accueilInvite");
+        if (z0) { z0.classList.remove("ouverte"); setTimeout(function () { z0.remove(); }, 260); }
+        return;
+      }
+
+      var cp = t.closest("[data-copie]");
+      if (cp) {
+        var texte = cp.getAttribute("data-copie");
+        copierTexte(texte);
+        return;
+      }
+
+      var etoile = t.closest("#etoiles .etoile");
+      if (etoile) { ETAT.avisEnCours = Number(etoile.getAttribute("data-note")); majEtoiles(); return; }
+      if (t.closest("[data-envoyer-avis]")) { envoyerAvis(); return; }
+
+      var vr = t.closest("[data-voir-ref]");
+      if (vr) {
+        ETAT.mesRefs = [vr.getAttribute("data-voir-ref")].concat(ETAT.mesRefs.filter(function (r) { return r !== vr.getAttribute("data-voir-ref"); }));
+        ecrire(CLE.mesRefs, ETAT.mesRefs);
+        aller("suivi"); return;
+      }
+      var th = t.closest("[data-theme]");
+      if (th) {
+        var nom = th.getAttribute("data-theme");
+        window.Corner69Theme.appliquer(nom);
+        ecrire("corner69.theme", nom);
+        /* Le changement est visible : pas besoin de l'annoncer. */
+        rendreCompte();
+        return;
+      }
+      if (t.closest("[data-vider-panier]")) {
+        ETAT.panier = []; enregistrerPanier(); rendreCompte(); return;
+      }
+
+      if (t.closest("[data-fermer-panier]")) { fermerTiroir(); return; }
+    });
+
+    document.addEventListener("input", function (e) {
+      if (e.target.id === "recherche") {
+        ETAT.recherche = e.target.value;
+        var l = listeFiltree();
+        $("#grille").innerHTML = l.length ? l.map(carteHTML).join("")
+          : '<div class="vide" style="grid-column:1/-1"><p class="vide__ico">🔍</p><p>Aucun produit ne correspond.</p></div>';
+        $("#compteProduits").textContent = l.length + " référence" + (l.length > 1 ? "s" : "");
+      }
+    });
+
+    document.addEventListener("submit", function (e) {
+      var f = e.target.closest("[data-declarer]");
+      if (f) { e.preventDefault(); declarerPaiement(f.getAttribute("data-declarer")); }
+    });
+
+    /* On quitte le champ code : on vérifie tout de suite. */
+    document.addEventListener("blur", function (e) {
+      if (e.target && e.target.id === "cParrain") verifierCode();
+    }, true);
+
+    document.addEventListener("change", function (e) {
+      if (e.target.id === "tri") { ETAT.tri = e.target.value; rendreBoutique(); }
+      /* Le code est lié au contact : changer le numéro oblige à
+         revérifier, sinon un client pourrait emprunter le code
+         d'un autre en changeant son téléphone après coup. */
+      if (e.target.id === "cTel" && ETAT.codeParrain) verifierCode();
+    });
+
+    var bp = $("#btnPanier");
+    if (bp) bp.addEventListener("click", function () { aller("panier"); });
+    var bs = $("#btnRecherche");
+    if (bs) bs.addEventListener("click", function () {
+      var z = $("#zoneRecherche");
+      z.hidden = !z.hidden;
+      if (!z.hidden) $("#recherche").focus();
+    });
+  }
+
+  function fermerTiroir() { var t = $("#drawer"); if (t) t.classList.remove("ouvert"); }
+
+  /* =======================================================
+     DÉMARRAGE
+     ======================================================= */
+  function demarrer() {
+    var secteurInitial = (CFG.identite && CFG.identite.infos && CFG.identite.infos.secteur) || "cafe";
+    var profilInitial = window.Corner69Theme.secteurs[secteurInitial] || window.Corner69Theme.secteurs.cafe;
+    var theme = lire("corner69.theme", null) || (CFG.identite && CFG.identite.theme) || profilInitial.palette || "nuit-cafe";
+    window.Corner69Theme.appliquer(theme);
+    document.documentElement.setAttribute("data-sector", secteurInitial);
+
+    if (tg) {
+      tg.ready();
+      try { tg.expand(); } catch (e) {}
+      if (tg.setHeaderColor) { try { tg.setHeaderColor("secondary_bg_color"); } catch (e) {} }
+      if (tg.disableVerticalSwipes) { try { tg.disableVerticalSwipes(); } catch (e) {} }
+    }
+
+    brancher();
+    var route = (window.location.hash || "").replace(/^#\/?/, "");
+    if (route && VUES.indexOf(route) !== -1) ETAT.vue = route;
+
+    charger().then(function () {
+      var r = ETAT.reglages || {};
+      $("#marqueNom").innerHTML = esc(r.nom || "CORNER69").replace(/(\d+)$/, "<b>$1</b>");
+      $("#marqueTag").textContent = r.slogan || "";
+      document.title = (r.nom || "CORNER69") + (r.slogan ? " — " + r.slogan : "");
+      var descriptionMeta = document.querySelector('meta[name="description"]');
+      var profilMeta = (r.infos && window.Corner69Theme.secteurs[r.infos.secteur || "cafe"]) || window.Corner69Theme.secteurs.cafe;
+      if (descriptionMeta) descriptionMeta.setAttribute("content", (r.nom || "La boutique") + " — " + (profilMeta.description || "Découvrez la sélection de la boutique."));
+      $("#bandeau").innerHTML = '<b>Démo</b><span>' +
+        (API.enLigne
+          ? "Boutique en ligne : les commandes sont transmises à la boutique."
+          : "Mode démonstration : tout s'exploite ici, commandes comprises.") +
+        (API.enLigne ? "" : ' <a href="gestion.html" style="color:inherit;text-decoration:underline">Espace commerçant</a>') +
+        '</span>';
+      var u = utilisateurTelegram();
+      if (u && !$("#avisQui").dataset.rempli) {
+        var opt = document.createElement("option");
+        opt.value = "moi"; opt.textContent = "Signer " + u.prenom;
+        $("#avisQui").appendChild(opt);
+        $("#avisQui").dataset.rempli = "1";
+        opt.selected = true;
+      }
+      majPastille();
+      afficher();
+      proposerAccueil();
+      var ce = $("#chargeEcran");
+      if (ce) { ce.classList.add("fini"); setTimeout(function () { ce.remove(); }, 320); }
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer);
+  else demarrer();
+})();
