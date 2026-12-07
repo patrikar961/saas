@@ -1,0 +1,44 @@
+/* Tests unitaires V27 — moteur de templates, sans navigateur ni serveur. */
+"use strict";
+const fs = require("fs");
+const vm = require("vm");
+const source = fs.readFileSync(__dirname + "/docs/storefront-templates.js", "utf8");
+const store = new Map();
+const document = { documentElement: { setAttribute() {} } };
+const sandbox = {
+  window: {}, document,
+  localStorage: {
+    getItem(key) { return store.has(key) ? store.get(key) : null; },
+    setItem(key, value) { store.set(key, String(value)); }
+  },
+  Date, Math, JSON, Object, Array, String, Number, RegExp, Error
+};
+vm.runInNewContext(source, sandbox, { filename: "storefront-templates.js" });
+const api = sandbox.window.Corner69Templates;
+function assert(condition, message) { if (!condition) throw new Error(message); }
+assert(api.list.length === 50, "Le registre doit contenir 50 modèles de base");
+assert(Object.keys(api.architectures).length === 10, "Dix architectures doivent être présentes");
+assert(api.families.length === 5, "Cinq familles visuelles doivent être présentes");
+const original = api.list[0].id;
+const next = api.list[6].id;
+assert(api.recordSelection(original, next) === true, "Le changement doit être historisé");
+assert(api.history().length === 1, "L'historique doit contenir un changement");
+assert(api.rollbackSelection(next) === original, "Le retour arrière doit restituer l'identifiant précédent");
+assert(api.history().length === 0, "Le retour arrière doit consommer l'entrée correspondante");
+assert(api.recordSelection(next, next) === false, "Une sélection identique ne doit pas créer d'entrée");
+for (let i = 0; i < 25; i++) api.recordSelection("from-" + i, "to-" + i);
+assert(api.history().length === 20, "L'historique doit être limité aux 20 dernières entrées");
+assert(api.rollbackSelection("not-the-current") === null, "Un retour arrière incohérent doit être refusé");
+const businessSnapshot = JSON.stringify({ products: [{ id: "p1", stock: 7 }], orders: [{ id: "o1" }] });
+store.set("corner69.catalogue.demo", businessSnapshot);
+api.apply("cafe", next);
+assert(store.get("corner69.catalogue.demo") === businessSnapshot, "L'application d'un modèle ne doit pas toucher au catalogue ou aux commandes");
+const custom = api.create({ name: "Test V27", architecture: "cafe", family: "minimal" });
+assert(custom.status === "draft", "Un nouveau modèle personnalisé doit être un brouillon");
+api.update(custom.id, { status: "published" });
+assert(api.get(custom.id).status === "published", "La publication locale doit être persistée");
+api.archive(custom.id);
+assert(api.get(custom.id).status === "archived", "L'archivage doit conserver le modèle sans l'afficher dans la galerie");
+console.log("PASS V27 — 50 modèles / 10 architectures / 5 styles");
+console.log("PASS V27 — historique local, limite 20, retour arrière et rejet incohérent");
+console.log("PASS V27 — création, publication et archivage de modèle personnalisé");
