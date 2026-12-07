@@ -9,7 +9,9 @@
   var base=String(cfg.platformBaseDomain||"").toLowerCase();
   var local=/^(localhost|127\.0\.0\.1)$/.test(host);
   var rootHost=base&&(host===base||host==="www."+base);
-  var shouldResolve=!!slug||(!local&&!rootHost);
+  var pagesHost=/\.github\.io$/.test(host);
+  var notConfigured=/VOTRE/i.test(String(cfg.centralUrl||""))||!cfg.centralPublishableKey||/VOTRE/i.test(String(cfg.centralPublishableKey||""));
+  var shouldResolve=!!slug||(!local&&!rootHost&&!pagesHost&&!notConfigured);
   var path=location.pathname.toLowerCase();
   var common=["catalog.js","config.js","supabase.js","theme.js","template-design.js?v=36","store-config.js?v=36"];
   var pages={
