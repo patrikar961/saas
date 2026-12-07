@@ -18,8 +18,9 @@ gestion = (ROOT / 'gestion.js').read_text(encoding='utf-8')
 config = (ROOT / 'config.js').read_text(encoding='utf-8')
 
 # Le mode démo reste désactivé côté réseau par défaut.
-assert 'var URL_BASE  = ""' in config
-assert 'var CLE_PUBLIQUE = ""' in config
+assert 'window.CORNER69_TENANT ? (_C69_CENTRAL.centralUrl || \"\")' in config
+assert 'window.CORNER69_TENANT ? (_C69_CENTRAL.centralPublishableKey || \"\")' in config
+assert 'tenant-loader.js' in (ROOT / 'index.html').read_text(encoding='utf-8')
 
 # Les indicateurs du tableau de bord sont des boutons et leur clic est délégué.
 for key in ('ca', 'toutes', 'attente', 'livree'):
@@ -119,7 +120,7 @@ settings_html = (ROOT / "reglages.html").read_text(encoding="utf-8")
 settings_js = (ROOT / "reglages.js").read_text(encoding="utf-8")
 migration = (Path(__file__).parent / "supabase/migrations/20261207_corner69_verification_foundation.sql").read_text(encoding="utf-8")
 verification_doc = (ROOT / "VERIFICATION-CLIENT.md").read_text(encoding="utf-8")
-assert 'storefront-templates.js' in settings_html
+assert 'storefront-templates.js' in (ROOT / 'tenant-loader.js').read_text(encoding='utf-8')
 assert 'rTemplateGrid' in settings_js and 'data-template-preview' in settings_js
 assert 'rTemplateModal' in settings_js and 'ouvrirApercuTemplate' in settings_js and 'appliquerTemplateEnCours' in settings_js
 assert 'rTemplateMetier' in settings_js and 'rTemplateFiltre' in settings_js
@@ -167,7 +168,7 @@ for phrase in ('DÉMO LOCALE ACTIVE', 'Aucun paiement réel', 'Ne pas utiliser c
 assert 'URL_BASE = ""' in server_doc and 'CLE_PUBLIQUE' in server_doc
 assert 'service_role' in server_doc and 'TELEGRAM_TOKEN' in server_doc
 assert 'localStorage' in demo_doc and 'iPhone' in demo_doc
-assert 'var URL_BASE  = ""' in config and 'var CLE_PUBLIQUE = ""' in config
+assert 'window.CORNER69_TENANT ? (_C69_CENTRAL.centralUrl || \"\")' in config and 'centralPublishableKey' in config
 assert 'service_role =' not in config and 'TELEGRAM_TOKEN =' not in config
 print('PASS — V19 : hub de démo, quatre espaces, avertissements et liens présents')
 print('PASS — V19 : préparation serveur documentée, connexion distante désactivée et aucun secret côté client')
@@ -177,9 +178,9 @@ demo_js = (ROOT / "demo-mode.js").read_text(encoding="utf-8")
 demo_css = (ROOT / "demo-mode.css").read_text(encoding="utf-8")
 for page_name in ("index.html", "gestion.html", "livreur.html", "reglages.html"):
     page = (ROOT / page_name).read_text(encoding="utf-8")
-    assert 'demo-mode.css?v=20' in page, f"CSS du repère démo absent : {page_name}"
-    assert 'demo-mode.js?v=20' in page, f"JS du repère démo absent : {page_name}"
+    assert 'tenant-loader.js' in page, f"bootstrap absent : {page_name}"
 assert "DÉMO LOCALE — vos essais restent sur cet appareil" in demo_js
+assert "demo-mode.js?v=36" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8")
 assert "window.CORNER69_EN_LIGNE === true" in demo_js
 assert "lancer.html" in demo_js and "aria-label" in demo_js
 assert ".c69-demo-bar" in demo_css and "safe-area-inset-left" in demo_css
@@ -264,7 +265,7 @@ assert "function rollbackSelection(currentId)" in engine_v27
 assert "HISTORY_LIMIT = 20" in engine_v27
 assert "rTemplateRollback" in settings_v27 and "revenirTemplatePrecedent" in settings_v27
 assert "recordSelection(ancienTemplateId, t.id)" in settings_v27
-assert "storefront-templates.js?v=210" in settings_html_v27 and "reglages.js?v=29" in settings_html_v27 and "gestion.css?v=29" in settings_html_v27
+assert "storefront-templates.js?v=210" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "reglages.js?v=36" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "gestion.css?v=30" in settings_html_v27
 assert (Path(__file__).parent / "tests-templates-v27.js").exists()
 print("PASS — V27 : historique local borné, retour arrière contrôlé et cache navigateur renouvelé")
 
@@ -295,8 +296,23 @@ assert "Corner69TemplateDesign.save" in settings_v29 and "Corner69TemplateDesign
 assert "data-template-device" in settings_v29 and "rTemplateDesignSave" in settings_v29
 assert "Appliquer « " in settings_v29 and "seront conservés" in settings_v29
 assert "data-corner69-design" in settings_css_v29 and "data-show-workflow" in settings_css_v29
-assert "template-design.js?v=29" in settings_html_v29 and "reglages.js?v=29" in settings_html_v29 and "gestion.css?v=29" in settings_html_v29
+assert "template-design.js?v=36" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "reglages.js?v=36" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "gestion.css?v=30" in settings_html_v29
 assert (Path(__file__).parent / "tests-template-design-v29.js").exists()
 print("PASS — V29 : studio visuel, couleurs, typographies, boutons et blocs")
 print("PASS — V29 : aperçu ordinateur, tablette et mobile")
 print("PASS — V29 : stockage visuel local séparé par template et confirmation avant application")
+
+
+# V30 — configuration d'affichage partagée entre les espaces.
+store_config_v30 = (ROOT / "store-config.js").read_text(encoding="utf-8")
+assert "Corner69StoreConfig" in store_config_v30 and "function appliquer(source)" in store_config_v30
+assert "Corner69StoreConfig.apply" in (ROOT / "app.js").read_text(encoding="utf-8")
+assert "Corner69StoreConfig.apply" in (ROOT / "livreur.js").read_text(encoding="utf-8")
+assert "Corner69StoreConfig.apply" in (ROOT / "gestion.js").read_text(encoding="utf-8")
+assert "Corner69StoreConfig.apply(r0)" in settings
+assert "data-corner69-template-design" in store_config_v30
+assert "data-c69-demo-bar], #bandeau.demo-bande" in (ROOT / "demo-mode.js").read_text(encoding="utf-8")
+assert (Path(__file__).parent / "tests-store-config-v30.js").exists()
+print("PASS — V30 : configuration commune chargée par boutique, gestion, réglages et livreur")
+print("PASS — V30 : réglages du studio appliqués au rendu réel")
+print("PASS — V30 : bandeaux de démonstration non dupliqués")
