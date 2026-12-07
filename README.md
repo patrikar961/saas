@@ -1,6 +1,10 @@
-# CORNER69 — V20
+# CORNER69 — V30
 
-## État actuel — démo locale
+## État actuel — V30, démonstration locale
+
+Correctifs V30 : configuration d'affichage commune, application des personnalisations V29 sur les interfaces, et suppression du doublon de bandeau. Voir `CHANGELOG-V30.md` et `RAPPORT-TESTS-V30.md`.
+
+## État antérieur — démo locale
 
 La V19 améliore le centre de démonstration et formalise la préparation du futur branchement serveur sans l'activer. `docs/config.js` reste volontairement vide (`URL_BASE` et `CLE_PUBLIQUE`) : la démo locale reste le mode par défaut.
 
@@ -36,6 +40,13 @@ La palette passe à 49 couleurs, dont 22 nouvelles teintes sobres : ivoire, sabl
 ## V13 — Envois intégrés à Commandes
 
 Dans Gestion, « Envois » n'est plus un onglet principal. Il se trouve dans **Commandes**, comme sous-rubrique à côté de la liste des commandes. Les filtres et les étapes d'expédition existants sont conservés ; les colis restent séparés des tournées des livreurs locaux.
+
+## Accès aux espaces (démo actuelle)
+
+- Gestion commerçant : `gestion.html`, mot de passe de démonstration `corner69`.
+- Réglages commerçant : `reglages.html`, même mot de passe `corner69`.
+- Livreur : `livreur.html`, code de démonstration `1234`.
+- **Console administrateur de la plateforme : non créée dans cette version.** Le gestionnaire de modèles existant est un outil local intégré aux réglages commerçant, pas une console administrateur sécurisée.
 
 ## Pages (une fois publié)
 
@@ -188,3 +199,18 @@ L'aperçu des modèles expose maintenant les options, la structure de catalogue,
 ## V27 — historique local et retour au modèle précédent
 
 La sélection d’un template peut maintenant être annulée dans la démo locale : le moteur conserve les 20 derniers changements (identifiants de modèles uniquement) et propose de revenir au choix précédent. Le choix restauré doit être enregistré dans les réglages. Cet historique reste propre au navigateur et n’est ni synchronisé ni disponible en mode connecté. Voir `CHANGELOG-V27.md`.
+
+## Console administrateur plateforme (V31)
+
+Une première console centrale est disponible dans `docs/admin.html`. Son installation et ses limites sont documentées dans `ADMIN-PLATEFORME.md`. Elle nécessite un projet Supabase central, une migration, une Edge Function et un compte administrateur autorisé. Les clés service_role ne doivent jamais être placées dans les fichiers du navigateur.
+
+
+## V35 — préflight d'activation Supabase
+
+La console admin vérifie côté serveur les tables `produits`, `categories`, `reglages` et `avis` du projet client. L'activation est bloquée si le schéma minimum n'est pas accessible. Voir `CHANGELOG-V35.md`, `RAPPORT-TESTS-V35.md` et `ADMIN-PLATEFORME.md`.
+
+## V36 — architecture centrale multi-boutique
+
+La V36 introduit les fondations d'un projet Supabase central, un compte propriétaire par boutique, les sous-domaines CORNER69, les domaines personnalisés en attente de vérification et le catalogue de templates versionnés. Voir `AUDIT-PLAN-SUITE-V36.md` et `ADMIN-PLATEFORME.md`.
+
+**Important :** le runtime métier multi-tenant n'est pas encore activé. Les RPC et tables historiques restent mono-boutique ; les boutiques sont bloquées en mode préparation jusqu'à la migration tenant-aware et la recette RLS V37.

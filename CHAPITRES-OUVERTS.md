@@ -71,3 +71,46 @@ Ce document suit les trois chantiers structurants. Une fondation ou un écran de
 - **FERMÉ** : tous les critères de sortie sont démontrés et documentés.
 
 **Statut à la V29 : les trois chapitres restent OUVERTS.** Le moteur de templates progresse : V28 apporte une simulation multi-pages et V29 un studio de personnalisation visuelle local. La recette interactive, la validation visuelle réelle sur appareils, l'attribution par boutique, la publication contrôlée et la validation complète de la préservation des données restent à réaliser. Le serveur reste déconnecté ; ce registre ne prétend pas rendre les fonctions opérationnelles.
+
+
+## Complément V33 — routage Telegram
+
+**Développé localement :** Edge Function centrale `telegram-router`, secret webhook distinct par boutique (hashé dans le registre), token bot déchiffré côté serveur, destination commerçant configurable depuis l'admin et notifications de changement d'étape vers `telegram_id`.
+
+**Reste ouvert :** migration centrale, redéploiement, configuration du Database Webhook dans chaque projet client, recette réelle sur deux boutiques et validation du schéma de données client. Le routage Telegram est donc développé mais pas encore activé ni certifié en production.
+
+
+## Complément V34 — audit de continuité et durcissement
+
+- Corrigé localement : le secret webhook n'est plus tourné à chaque édition ; rotation explicite seulement.
+- Corrigé localement : le ciphertext Telegram existant est relu et préservé si aucun nouveau token n'est fourni.
+- Ajouté : activation/désactivation du bot depuis l'admin.
+- Ajouté : validation du schéma/table et traitement strict INSERT/UPDATE.
+- Ajouté : idempotence par boutique pour réduire les notifications répétées lors des retries.
+- Reste ouvert : compilation Deno, migration centrale, déploiement, recette réelle sur deux boutiques, validation des retries concurrents, politiques RLS métier et isolation complète.
+
+Les trois chapitres (vérification, templates, multiboutique) restent **OUVERTS**. Voir `AUDIT-PLAN-SUITE-V34.md` pour les priorités, les consignes de continuité et la checklist de recette.
+
+
+## Complément V35 — préflight Supabase à l'activation
+
+- Ajouté : action admin authentifiée qui teste en lecture seule les tables `produits`, `categories`, `reglages` et `avis` du projet client avec sa clé publique.
+- Ajouté : le bouton de test de la console utilise le contrôle serveur et indique les tables manquantes/inaccessibles.
+- Ajouté : l'activation est refusée si le préflight échoue, et le contrôle est rejoué au moment de l'activation.
+- Limite : ce contrôle ne valide pas les RPC, les colonnes complètes, les policies RLS, les triggers ni les parcours métier. Il n'est pas une certification de production.
+- Décision d'architecture à respecter : V35 conserve un projet Supabase distinct par boutique, conformément au branchement des identifiants de chaque client. Le partage d'un même projet entre plusieurs boutiques n'est pas supporté ni certifié ; ne pas le présenter comme isolé tant qu'une vraie RLS tenant-aware n'est pas implémentée et testée.
+
+Les trois chapitres structurants restent **OUVERTS**.
+
+
+## Décision V36 — architecture centrale multi-tenant
+
+Décision validée : un seul projet Supabase central pour toutes les boutiques ; un compte propriétaire par boutique ; sous-domaine CORNER69 automatique et domaine personnalisé en option.
+
+- V36 ajoute le registre des propriétaires, les domaines, le catalogue de templates versionnés et l'affectation de template.
+- La console ne demande plus de projet Supabase client.
+- Les identifiants Supabase client historiques sont dépréciés ; le résolveur ne les renvoie plus.
+- L'activation et le runtime restent bloqués tant que les tables/RPC métier ne sont pas tenant-aware et que la RLS n'a pas été testée.
+- La vérification DNS des domaines personnalisés reste à développer.
+
+**V37 prioritaire :** migrer toutes les tables et RPC métier vers `boutique_id`, contraintes composites, RLS par rôle et tests négatifs sur deux boutiques. Ne jamais simplement pointer les anciennes RPC mono-boutique vers le projet central.
