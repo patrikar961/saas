@@ -98,8 +98,10 @@
   function jeton(n) {
     n = n || 16;
     var octets = new Uint8Array(n);
-    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(octets);
-    else for (var i = 0; i < n; i++) octets[i] = Math.floor(Math.random() * 256);
+    if (!window.crypto || typeof window.crypto.getRandomValues !== "function") {
+      throw new Error("Ce navigateur ne permet pas de générer un jeton de suivi sécurisé. Utilisez une connexion HTTPS à jour puis réessayez.");
+    }
+    window.crypto.getRandomValues(octets);
     var s = "", j;
     for (j = 0; j < octets.length; j++) s += ("0" + octets[j].toString(16)).slice(-2);
     return s;
