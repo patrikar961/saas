@@ -1,9 +1,11 @@
 /* Configuration publique du résolveur CENTRAL CORNER69.
-   La clé doit être la clé publishable/anon du projet central uniquement.
+   Utiliser uniquement la clé publishable du projet central.
    Ne jamais y placer service_role, clé secrète, token Telegram ou secret webhook. */
 window.CORNER69_TENANT_CONFIG = {
-  centralUrl: "https://VOTRE-PROJET-CENTRAL.supabase.co",
-  centralPublishableKey: "VOTRE_CLE_PUBLISHABLE_CENTRALE",
+  centralUrl: "https://wsyhjliujvgsarjcnuzt.supabase.co",
+  centralPublishableKey: "sb_publishable_f6Dj945hR1dFobp65-_T4A_Uk90nj1H",
   resolveFunction: "boutique-resolve",
-  platformBaseDomain: "VOTRE-DOMAINE-CORNER69.FR"
+  // À remplacer par le domaine CORNER69 réellement configuré (DNS + routage).
+  // GitHub Pages ne permet pas à lui seul de créer des sous-domaines boutiques.
+  platformBaseDomain: "A_CONFIGURER_DOMAINE_CORNER69"
 };

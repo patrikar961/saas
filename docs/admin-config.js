@@ -1,8 +1,7 @@
-/* Configuration locale de la console plateforme.
-   Remplir avec les informations PUBLIQUES du projet central uniquement.
+/* Configuration publique de la console plateforme CORNER69.
    Ne jamais ajouter de clé service_role, secret ou token Telegram ici. */
 window.CORNER69_ADMIN_CONFIG = {
-  supabaseUrl: "",
-  publishableKey: "",
+  supabaseUrl: "https://wsyhjliujvgsarjcnuzt.supabase.co",
+  publishableKey: "sb_publishable_f6Dj945hR1dFobp65-_T4A_Uk90nj1H",
   functionName: "admin-boutiques"
 };
