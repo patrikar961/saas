@@ -57,19 +57,25 @@ async function findOrInviteOwner(db: ReturnType<typeof createClient>, email: str
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "GET" && req.method !== "POST") return json({ error: "Méthode non autorisée." }, 405);
+  // Correctif V48.1 : l'identité administrateur est vérifiée AVANT de lire ou de
+  // mentionner un secret de configuration. Un appelant non admin ne reçoit jamais
+  // le nom d'un secret manquant ni un message d'erreur interne.
+  let isAdmin = false;
   try {
     const auth = req.headers.get("Authorization") ?? "";
     if (!auth.startsWith("Bearer ")) return json({ error: "Authentification requise." }, 401);
-    const url = required("SUPABASE_URL");
-    const serviceKey = required("SUPABASE_SERVICE_ROLE_KEY");
-    const baseDomain = required("PLATFORM_BASE_DOMAIN").toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
-    if (!validHost(baseDomain)) return json({ error: "PLATFORM_BASE_DOMAIN invalide." }, 503);
+    const url = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const adminIds = (Deno.env.get("ADMIN_USER_IDS") ?? "").split(",").map(x => x.trim()).filter(Boolean);
-    if (!adminIds.length) return json({ error: "ADMIN_USER_IDS n'est pas configuré." }, 503);
+    if (!url || !serviceKey || !adminIds.length) return json({ error: "Service d'administration non configuré." }, 503);
     const db = createClient(url, serviceKey, { auth: { persistSession: false } });
     const token = auth.slice(7);
-    const { data: { user }, error: authError } = await db.auth.getUser(token);
+    const { data: authData, error: authError } = await db.auth.getUser(token);
+    const user = authData?.user;
     if (authError || !user || !adminIds.includes(user.id)) return json({ error: "Accès administrateur refusé." }, 403);
+    isAdmin = true;
+    const baseDomain = required("PLATFORM_BASE_DOMAIN").toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
+    if (!validHost(baseDomain)) return json({ error: "PLATFORM_BASE_DOMAIN invalide." }, 503);
 
     if (req.method === "GET") {
       const { data: boutiques, error } = await db.from("platform_boutiques").select(
@@ -92,17 +98,29 @@ Deno.serve(async (req) => {
       return json({ boutiques: result, platform_base_domain: baseDomain });
     }
 
-    const body = await req.json();
+    let body: Record<string, unknown>;
+    try {
+      const parsed = await req.json();
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return json({ error: "Corps JSON invalide." }, 400);
+      body = parsed as Record<string, unknown>;
+    } catch {
+      return json({ error: "Corps JSON invalide." }, 400);
+    }
     const slug = String(body.slug ?? "").trim().toLowerCase();
     const nom = String(body.nom ?? "").trim();
     const ownerEmail = cleanEmail(body.owner_email);
     if (!/^[a-z0-9][a-z0-9-]{1,48}$/.test(slug)) return json({ error: "Identifiant URL invalide (2 à 49 caractères)." }, 400);
     if (!nom || nom.length > 100) return json({ error: "Nom de boutique requis (100 caractères maximum)." }, 400);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail) || ownerEmail.length > 254) return json({ error: "Adresse e-mail du propriétaire invalide." }, 400);
-    const statut = ["brouillon", "suspendue", "archivee", "active"].includes(body.statut) ? body.statut : "brouillon";
-    if (statut === "active") {
-      const { data: current } = await db.from("platform_boutiques").select("central_runtime_status").eq("slug", slug).maybeSingle();
-      if (current?.central_runtime_status !== "ready") {
+    const { data: existing, error: existingError } = await db.from("platform_boutiques")
+      .select("id,statut,central_runtime_status,telegram_token_cipher,telegram_token_iv,telegram_active,telegram_webhook_secret_hash,telegram_bot_username,owner_email")
+      .eq("slug", slug).maybeSingle();
+    if (existingError) throw existingError;
+    // Correctif V48.1 : sans statut explicite, une boutique existante garde son statut.
+    const statut = ["brouillon", "suspendue", "archivee", "active"].includes(String(body.statut))
+      ? String(body.statut) : (existing?.statut ?? "brouillon");
+    if (statut === "active" && existing?.statut !== "active") {
+      if (existing?.central_runtime_status !== "ready") {
         return json({ error: "Activation bloquée : le runtime multi-boutique central n'a pas encore passé la recette RLS. La boutique peut être préparée en brouillon." }, 422);
       }
     }
@@ -117,10 +135,6 @@ Deno.serve(async (req) => {
       botUsername = result.result.username ?? "";
       telegram = await encryptSecret(botToken);
     }
-    const { data: existing, error: existingError } = await db.from("platform_boutiques")
-      .select("id,telegram_token_cipher,telegram_token_iv,telegram_active,telegram_webhook_secret_hash,telegram_bot_username,owner_email")
-      .eq("slug", slug).maybeSingle();
-    if (existingError) throw existingError;
     const customDomain = String(body.custom_domain ?? "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
     let oldDomain: any = null;
     if (customDomain) {
@@ -211,6 +225,6 @@ Deno.serve(async (req) => {
     });
   } catch (error) {
     console.error("admin-boutiques", error);
-    return json({ error: error instanceof Error ? error.message : "Erreur serveur." }, 500);
+    return json({ error: isAdmin && error instanceof Error ? error.message : "Erreur serveur." }, 500);
   }
 });
