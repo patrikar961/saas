@@ -92,8 +92,11 @@
     catch (e) { return ""; }
   }
   function uid(prefixe) {
-    var s = (typeof API.jeton === "function") ? API.jeton(6) : Math.random().toString(16).slice(2, 14);
-    return (prefixe || "C69") + "-" + s.toUpperCase().slice(0, 6);
+    if (!API || typeof API.jeton !== "function") {
+      throw new Error("Le générateur sécurisé des références est indisponible. Rechargez la boutique puis réessayez.");
+    }
+    var s = API.jeton(8);
+    return (prefixe || "C69") + "-" + s.toUpperCase().slice(0, 16);
   }
 
   /* =======================================================
