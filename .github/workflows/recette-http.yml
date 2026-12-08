@@ -1,0 +1,46 @@
+name: Recette HTTP V48.2
+
+# Lancement manuel uniquement : la recette envoie de vrais appels HTTP au projet
+# Supabase Corner69 (comptes de test rc-a à rc-g). Elle ne doit pas tourner
+# automatiquement à chaque modification du dépôt.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Une seule recette à la fois (évite les limitations de débit Auth).
+concurrency:
+  group: recette-http-v48-2
+  cancel-in-progress: false
+
+jobs:
+  recette:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Exécuter la recette HTTP V48.2
+        env:
+          SUPABASE_URL: ${{ secrets.RECETTE_SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.RECETTE_SUPABASE_PUBLISHABLE_KEY }}
+          RC_PASSWORD: ${{ secrets.RECETTE_RC_PASSWORD }}
+          ADMIN_ORIGIN: ${{ secrets.RECETTE_ADMIN_ORIGIN }}
+          RECETTE_OUT: recette-http-v48-2.json
+        run: python3 tests/recette-http-v48-2.py
+
+      - name: Conserver le rapport détaillé
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recette-http-v48-2
+          path: recette-http-v48-2.json
+          if-no-files-found: warn
+          retention-days: 30
