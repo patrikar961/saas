@@ -1,0 +1,230 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": Deno.env.get("ADMIN_ORIGIN") ?? "",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Vary": "Origin",
+};
+const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), {
+  status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" },
+});
+const required = (key: string) => {
+  const value = Deno.env.get(key);
+  if (!value) throw new Error(`Secret serveur manquant : ${key}`);
+  return value;
+};
+const cleanEmail = (value: unknown) => String(value ?? "").trim().toLowerCase();
+const validHost = (value: string) => value.length <= 253 && value.length >= 4 &&
+  !value.includes("/") && !value.includes("@") && !value.includes(":") &&
+  value.split(".").length >= 2 && value.split(".").every(label =>
+    label.length >= 1 && label.length <= 63 && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label));
+
+async function cryptoKey() {
+  const raw = required("PLATFORM_ENCRYPTION_KEY");
+  const bytes = Uint8Array.from(atob(raw), c => c.charCodeAt(0));
+  if (bytes.length !== 32) throw new Error("PLATFORM_ENCRYPTION_KEY doit être une clé base64 de 32 octets.");
+  return crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["encrypt"]);
+}
+async function hashSecret(value: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return btoa(String.fromCharCode(...new Uint8Array(digest)));
+}
+function randomSecret() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+}
+async function encryptSecret(value: string) {
+  if (!value) return { cipher: "", iv: "" };
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await cryptoKey(), new TextEncoder().encode(value));
+  const b64 = (b: Uint8Array) => btoa(String.fromCharCode(...b));
+  return { cipher: b64(new Uint8Array(cipher)), iv: b64(iv) };
+}
+
+async function findOrInviteOwner(db: ReturnType<typeof createClient>, email: string) {
+  const { data: invited, error: inviteError } = await db.auth.admin.inviteUserByEmail(email);
+  if (!inviteError && invited.user) return { user: invited.user, invitationSent: true };
+  // Un compte existant peut déjà être présent dans Auth : on le rattache sans
+  // créer de second utilisateur. La pagination est volontairement bornée.
+  const { data: users, error: listError } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  if (listError) throw listError;
+  const existing = users.users.find(user => user.email?.toLowerCase() === email);
+  if (existing) return { user: existing, invitationSent: false };
+  throw inviteError ?? new Error("Impossible d'inviter le compte client.");
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "GET" && req.method !== "POST") return json({ error: "Méthode non autorisée." }, 405);
+  // Correctif V48.1 : l'identité administrateur est vérifiée AVANT de lire ou de
+  // mentionner un secret de configuration. Un appelant non admin ne reçoit jamais
+  // le nom d'un secret manquant ni un message d'erreur interne.
+  let isAdmin = false;
+  try {
+    const auth = req.headers.get("Authorization") ?? "";
+    if (!auth.startsWith("Bearer ")) return json({ error: "Authentification requise." }, 401);
+    const url = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const adminIds = (Deno.env.get("ADMIN_USER_IDS") ?? "").split(",").map(x => x.trim()).filter(Boolean);
+    if (!url || !serviceKey || !adminIds.length) return json({ error: "Service d'administration non configuré." }, 503);
+    const db = createClient(url, serviceKey, { auth: { persistSession: false } });
+    const token = auth.slice(7);
+    const { data: authData, error: authError } = await db.auth.getUser(token);
+    const user = authData?.user;
+    if (authError || !user || !adminIds.includes(user.id)) return json({ error: "Accès administrateur refusé." }, 403);
+    isAdmin = true;
+    const baseDomain = required("PLATFORM_BASE_DOMAIN").toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
+    if (!validHost(baseDomain)) return json({ error: "PLATFORM_BASE_DOMAIN invalide." }, 503);
+
+    if (req.method === "GET") {
+      const { data: boutiques, error } = await db.from("platform_boutiques").select(
+        "id,slug,nom,secteur,template_id,owner_email,telegram_bot_username,telegram_active,telegram_chat_id,statut,central_runtime_status,notes,cree_le,maj_le"
+      ).order("cree_le", { ascending: false });
+      if (error) throw error;
+      const ids = (boutiques ?? []).map(b => b.id);
+      if (!ids.length) return json({ boutiques: [], platform_base_domain: baseDomain });
+      const [{ data: domains, error: domainError }, { data: memberships, error: membershipError }] = await Promise.all([
+        db.from("platform_boutique_domains").select("boutique_id,hostname,kind,statut,is_primary,verified_le").in("boutique_id", ids),
+        db.from("platform_boutique_memberships").select("boutique_id,email,statut").in("boutique_id", ids),
+      ]);
+      if (domainError) throw domainError;
+      if (membershipError) throw membershipError;
+      const result = (boutiques ?? []).map(b => ({
+        ...b,
+        domains: (domains ?? []).filter(d => d.boutique_id === b.id),
+        owner: (memberships ?? []).find(m => m.boutique_id === b.id) ?? null,
+      }));
+      return json({ boutiques: result, platform_base_domain: baseDomain });
+    }
+
+    let body: Record<string, unknown>;
+    try {
+      const parsed = await req.json();
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return json({ error: "Corps JSON invalide." }, 400);
+      body = parsed as Record<string, unknown>;
+    } catch {
+      return json({ error: "Corps JSON invalide." }, 400);
+    }
+    const slug = String(body.slug ?? "").trim().toLowerCase();
+    const nom = String(body.nom ?? "").trim();
+    const ownerEmail = cleanEmail(body.owner_email);
+    if (!/^[a-z0-9][a-z0-9-]{1,48}$/.test(slug)) return json({ error: "Identifiant URL invalide (2 à 49 caractères)." }, 400);
+    if (!nom || nom.length > 100) return json({ error: "Nom de boutique requis (100 caractères maximum)." }, 400);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail) || ownerEmail.length > 254) return json({ error: "Adresse e-mail du propriétaire invalide." }, 400);
+    const { data: existing, error: existingError } = await db.from("platform_boutiques")
+      .select("id,statut,central_runtime_status,telegram_token_cipher,telegram_token_iv,telegram_active,telegram_webhook_secret_hash,telegram_bot_username,owner_email")
+      .eq("slug", slug).maybeSingle();
+    if (existingError) throw existingError;
+    // Correctif V48.1 : sans statut explicite, une boutique existante garde son statut.
+    const statut = ["brouillon", "suspendue", "archivee", "active"].includes(String(body.statut))
+      ? String(body.statut) : (existing?.statut ?? "brouillon");
+    if (statut === "active" && existing?.statut !== "active") {
+      if (existing?.central_runtime_status !== "ready") {
+        return json({ error: "Activation bloquée : le runtime multi-boutique central n'a pas encore passé la recette RLS. La boutique peut être préparée en brouillon." }, 422);
+      }
+    }
+
+    const botToken = String(body.telegram_bot_token ?? "").trim();
+    let botUsername = "";
+    let telegram = { cipher: "", iv: "" };
+    if (botToken) {
+      const check = await fetch(`https://api.telegram.org/bot${botToken}/getMe`);
+      const result = await check.json();
+      if (!check.ok || !result.ok) return json({ error: "Le token Telegram n'a pas été accepté par Telegram." }, 400);
+      botUsername = result.result.username ?? "";
+      telegram = await encryptSecret(botToken);
+    }
+    const customDomain = String(body.custom_domain ?? "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
+    let oldDomain: any = null;
+    if (customDomain) {
+      if (!validHost(customDomain) || customDomain === baseDomain || customDomain.endsWith(`.${baseDomain}`)) {
+        return json({ error: "Domaine personnalisé invalide ou réservé au domaine CORNER69." }, 400);
+      }
+      const { data, error: oldDomainError } = await db.from("platform_boutique_domains")
+        .select("id,boutique_id,verification_token_hash,statut").eq("hostname", customDomain).maybeSingle();
+      if (oldDomainError) throw oldDomainError;
+      oldDomain = data;
+      if (oldDomain && oldDomain.boutique_id !== existing?.id) {
+        return json({ error: "Ce domaine est déjà associé à une autre boutique." }, 409);
+      }
+    }
+    const rotateWebhookSecret = !existing || !existing.telegram_webhook_secret_hash || body.rotate_webhook_secret === true;
+    const webhookSecret = rotateWebhookSecret ? randomSecret() : "";
+    const webhookSecretHash = rotateWebhookSecret ? await hashSecret(webhookSecret) : existing.telegram_webhook_secret_hash;
+    const row: Record<string, unknown> = {
+      slug, nom, secteur: String(body.secteur ?? "commerce").slice(0, 60),
+      template_id: String(body.template_id ?? "").slice(0, 100),
+      owner_email: ownerEmail,
+      // Les champs Supabase client sont volontairement NULL : runtime central.
+      supabase_url: null, supabase_publishable_key: null,
+      telegram_bot_username: botToken ? botUsername : (existing?.telegram_bot_username || ""),
+      telegram_chat_id: String(body.telegram_chat_id ?? "").trim().slice(0, 100),
+      telegram_webhook_secret_hash: webhookSecretHash,
+      telegram_token_cipher: telegram.cipher || existing?.telegram_token_cipher || "",
+      telegram_token_iv: telegram.iv || existing?.telegram_token_iv || "",
+      telegram_active: botToken ? true : (existing?.telegram_active ?? false),
+      statut,
+      notes: String(body.notes ?? "").slice(0, 2000), maj_le: new Date().toISOString(),
+    };
+    if (typeof body.telegram_active === "boolean") row.telegram_active = body.telegram_active;
+    const { data: boutique, error: saveError } = await db.from("platform_boutiques").upsert(row, { onConflict: "slug" })
+      .select("id,slug,nom,secteur,template_id,owner_email,telegram_bot_username,telegram_active,telegram_chat_id,statut,central_runtime_status,notes,cree_le,maj_le").single();
+    if (saveError) throw saveError;
+
+    let ownerInvited = false;
+    const { data: oldMembership, error: oldMembershipError } = await db.from("platform_boutique_memberships")
+      .select("user_id,email").eq("boutique_id", boutique.id).maybeSingle();
+    if (oldMembershipError) throw oldMembershipError;
+    if (!oldMembership || oldMembership.email.toLowerCase() !== ownerEmail) {
+      const ownerResult = await findOrInviteOwner(db, ownerEmail);
+      const owner = ownerResult.user;
+      const { error: memberError } = await db.from("platform_boutique_memberships").upsert({
+        boutique_id: boutique.id, user_id: owner.id, email: ownerEmail, role: "owner",
+        statut: owner.email_confirmed_at ? "active" : "invited", maj_le: new Date().toISOString(),
+      }, { onConflict: "boutique_id" });
+      if (memberError) throw memberError;
+      ownerInvited = ownerResult.invitationSent;
+    }
+
+    const platformHost = `${slug}.${baseDomain}`;
+    const { error: platformDomainError } = await db.from("platform_boutique_domains").upsert({
+      boutique_id: boutique.id, hostname: platformHost, kind: "platform_subdomain", statut: "pending",
+      is_primary: oldDomain?.statut !== "verified", verified_le: null,
+    }, { onConflict: "hostname" });
+    if (platformDomainError) throw platformDomainError;
+
+    let customDomainChallenge: string | null = null;
+    if (customDomain) {
+      if (oldDomain && oldDomain.statut === "verified") {
+        await db.from("platform_boutique_domains").update({ is_primary: false }).eq("boutique_id", boutique.id);
+      } else {
+        customDomainChallenge = randomSecret();
+      }
+      const tokenHash = customDomainChallenge ? await hashSecret(customDomainChallenge) : (oldDomain?.verification_token_hash ?? "");
+      const { error: customError } = await db.from("platform_boutique_domains").upsert({
+        boutique_id: boutique.id, hostname: customDomain, kind: "custom_domain",
+        statut: oldDomain?.statut === "verified" ? "verified" : "pending",
+        is_primary: oldDomain?.statut === "verified", verification_token_hash: tokenHash,
+        verified_le: oldDomain?.statut === "verified" ? new Date().toISOString() : null,
+      }, { onConflict: "hostname" });
+      if (customError) throw customError;
+    }
+
+    const { data: domains, error: domainsError } = await db.from("platform_boutique_domains")
+      .select("hostname,kind,statut,is_primary").eq("boutique_id", boutique.id);
+    if (domainsError) throw domainsError;
+    return json({
+      boutique: { ...boutique, domains: domains ?? [] },
+      owner_invited: ownerInvited,
+      telegram_token_saved: Boolean(botToken),
+      webhook_secret_created: rotateWebhookSecret,
+      ...(rotateWebhookSecret ? { telegram_webhook_secret: webhookSecret } : {}),
+      ...(customDomainChallenge ? { custom_domain_dns: { type: "TXT", name: `_corner69-verification.${customDomain}`, value: customDomainChallenge } } : {}),
+      runtime_ready: boutique.central_runtime_status === "ready",
+    });
+  } catch (error) {
+    console.error("admin-boutiques", error);
+    return json({ error: isAdmin && error instanceof Error ? error.message : "Erreur serveur." }, 500);
+  }
+});
