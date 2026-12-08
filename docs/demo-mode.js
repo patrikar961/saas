@@ -19,12 +19,13 @@
     point.setAttribute('aria-hidden', 'true');
     var texte = document.createElement('span');
     texte.className = 'c69-demo-bar__text';
-    texte.textContent = 'DÉMO LOCALE — vos essais restent sur cet appareil';
+    texte.textContent = 'DÉMO LOCALE — aucun serveur connecté, données sur cet appareil';
     label.append(point, texte);
 
     var lien = document.createElement('a');
     lien.className = 'c69-demo-bar__link';
-    lien.href = 'lancer.html';
+    var tenantSlug = window.CORNER69_TENANT && window.CORNER69_TENANT.slug;
+    lien.href = 'lancer.html?mode=local&boutique=' + encodeURIComponent(tenantSlug || 'prospect-demo');
     lien.textContent = 'Centre de démo';
     lien.setAttribute('aria-label', 'Retour au centre de démonstration CORNER69');
 

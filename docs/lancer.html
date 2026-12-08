@@ -19,6 +19,25 @@ a{color:inherit;text-decoration:none}.wrap{width:min(1080px,100%);margin:auto;pa
 .footer{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:25px;padding-top:18px;border-top:1px solid var(--line);color:#788399;font-size:11px;line-height:1.6}.footer strong{color:#b4bdce}.tag{display:inline-block;padding:3px 7px;border-radius:6px;background:#ffffff0a;color:#c5ccda;font-size:10px;font-weight:700;letter-spacing:.04em}
 @media(max-width:640px){.top{margin-bottom:38px}.spaces{grid-template-columns:1fr}.space{min-height:160px;padding:19px}.steps{grid-template-columns:1fr;gap:13px}.section-head{align-items:start;flex-direction:column}.hero h1{font-size:clamp(39px,12vw,56px)}.notice{margin:25px 0 30px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+.offer-intro{margin:28px 0 34px}.offer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.offer{padding:23px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,#171d2c,#101522);display:flex;flex-direction:column;min-height:260px}
+.offer.featured{border-color:#697a4d;background:linear-gradient(145deg,#1b241b,#111725)}
+.offer-kicker{font-size:10px;font-weight:850;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.offer h2{font-size:22px;letter-spacing:-.03em;margin:0 0 9px}.offer p{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 13px}
+.offer ul{padding-left:18px;margin:0 0 18px;color:#dce2ed;font-size:12px;line-height:1.8}
+.offer-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:auto;padding:12px 15px;border-radius:12px;background:var(--accent);color:#10150a;font-size:13px;font-weight:850;border:0;cursor:pointer}
+.offer-action.secondary{background:#ffffff0b;color:var(--ink);border:1px solid #3a455d}
+.offer-note{font-size:11px!important;color:#9da8bb!important;margin-top:10px!important}
+.dialog{width:min(480px,calc(100% - 28px));padding:0;border:1px solid #3b465d;border-radius:22px;background:#111522;color:var(--ink);box-shadow:0 24px 90px #000b}
+.dialog::backdrop{background:#03050bd9;backdrop-filter:blur(5px)}
+.dialog-inner{padding:24px}.dialog h2{font-size:24px;letter-spacing:-.04em;margin:0 0 8px}.dialog p{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 18px}
+.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:12px;font-weight:750}.field input,.field select{width:100%;padding:13px 14px;border:1px solid #3a455d;border-radius:11px;background:#0b0f19;color:var(--ink);font:inherit}
+.dialog-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.dialog-actions button{padding:12px 15px;border:1px solid #3a455d;border-radius:11px;background:#ffffff0b;color:var(--ink);font-weight:750;cursor:pointer}
+.dialog-actions button.primary{background:var(--accent);border-color:var(--accent);color:#10150a}
+@media(max-width:640px){.offer-grid{grid-template-columns:1fr}.offer{min-height:unset}.offer-action{width:100%}.dialog-inner{padding:20px}}
+
 </style>
 </head>
 <body>
@@ -30,30 +49,61 @@ a{color:inherit;text-decoration:none}.wrap{width:min(1080px,100%);margin:auto;pa
   <section class="hero" aria-labelledby="hero-title">
     <p class="eyebrow">Centre de démonstration</p>
     <h1 id="hero-title">Une boutique.<br><span>Quatre espaces.</span></h1>
-    <p class="lead">Explorez le parcours complet de CORNER69 : commande côté client, pilotage commerçant, livraison et personnalisation de la boutique. Cette version est volontairement isolée du serveur.</p>
+    <p class="lead">Lancez votre commerce avec CORNER69 : choisissez une boutique créée pour vous, ou prenez la main et construisez-la vous-même avec notre solution SaaS. Découvrez ensuite les quatre espaces de votre boutique.</p>
   </section>
+
+  <section class="offer-intro" aria-labelledby="offers-title">
+    <div class="section-head"><h2 id="offers-title">Deux façons de lancer votre boutique</h2><p>Choisissez l'accompagnement qui vous correspond.</p></div>
+    <div class="offer-grid">
+      <article class="offer">
+        <div class="offer-kicker">Offre accompagnée</div>
+        <h2>La boutique clé en main</h2>
+        <p>Vous nous confiez votre projet : ShopTaVitrine crée et prépare votre boutique selon votre activité et vos besoins. Vous vous concentrez ensuite sur votre commerce.</p>
+        <ul>
+          <li>Création et configuration de la boutique</li>
+          <li>Personnalisation de son identité</li>
+          <li>Préparation des espaces et du catalogue</li>
+        </ul>
+        <a class="offer-action secondary" href="#espaces-demo">Voir un exemple de boutique <span aria-hidden="true">↓</span></a>
+        <p class="offer-note" id="offre-cle-en-main">ShopTaVitrine prépare la boutique selon votre activité et vos besoins.</p>
+      </article>
+      <article class="offer featured">
+        <div class="offer-kicker">Offre en autonomie</div>
+        <h2>La boutique SaaS</h2>
+        <p>Vous créez votre espace et construisez votre boutique vous-même avec CORNER69. Vous gardez la main sur sa présentation et sa gestion quotidienne.</p>
+        <ul>
+          <li>Création autonome de votre espace</li>
+          <li>Personnalisation de la boutique</li>
+          <li>Gestion des produits et des commandes</li>
+        </ul>
+        <button class="offer-action" type="button" id="open-create-demo">Créer ma boutique de démonstration <span aria-hidden="true">↗</span></button>
+        <p class="offer-note">Essayez gratuitement en local, sans inscription et sans serveur.</p>
+      </article>
+    </div>
+  </section>
+
   <aside class="notice" role="note">
     <span class="ico" aria-hidden="true">🛡️</span>
     <div><strong>Environnement de démonstration sécurisé</strong><p>Les essais sont enregistrés uniquement dans le stockage local de ce navigateur. Aucun paiement réel n'est encaissé, aucune notification externe n'est envoyée et aucun compte serveur n'est créé. N'utilisez pas de vraies données personnelles.</p></div>
   </aside>
-  <div class="section-head"><h2>Choisir un espace</h2><p>Commencez par la boutique pour créer une commande de test.</p></div>
+  <div class="section-head" id="espaces-demo"><h2>Explorer les quatre espaces</h2><p>Parcourez les différents rôles de la boutique de démonstration.</p></div>
   <nav class="spaces" aria-label="Espaces CORNER69">
-    <a class="space" href="index.html" style="--glow:#b8ff45">
+    <a class="space" href="index.html?mode=local&boutique=prospect-demo" style="--glow:#b8ff45">
       <div class="space-head"><span class="space-icon" aria-hidden="true">🛍️</span><span class="tag">PARCOURS CLIENT</span></div>
       <h3>Boutique client</h3><p>Découvrir le catalogue, choisir des options, remplir le panier et passer une commande de démonstration.</p>
       <div class="space-foot"><span>Ouvrir la boutique</span><span class="arrow" aria-hidden="true">↗</span></div>
     </a>
-    <a class="space" href="gestion.html" style="--glow:#8eb7ff">
+    <a class="space" href="gestion.html?mode=local&boutique=prospect-demo" style="--glow:#8eb7ff">
       <div class="space-head"><span class="space-icon" aria-hidden="true">🧾</span><span class="tag">PILOTAGE</span></div>
       <h3>Espace commerçant</h3><p>Retrouver les commandes, gérer le catalogue, suivre les paiements simulés et organiser l'activité.</p>
       <div class="space-foot"><span>Accéder à la gestion</span><span class="credential">Code démo : <b>corner69</b></span></div>
     </a>
-    <a class="space" href="livreur.html" style="--glow:#ffbd70">
+    <a class="space" href="livreur.html?mode=local&boutique=prospect-demo" style="--glow:#ffbd70">
       <div class="space-head"><span class="space-icon" aria-hidden="true">🛵</span><span class="tag">LIVRAISON</span></div>
       <h3>Espace livreur</h3><p>Consulter les commandes attribuées, faire avancer les étapes et ajouter une note au suivi client.</p>
       <div class="space-foot"><span>Ouvrir l'espace livreur</span><span class="credential">Code démo : <b>1234</b></span></div>
     </a>
-    <a class="space" href="reglages.html" style="--glow:#c59cff">
+    <a class="space" href="reglages.html?mode=local&boutique=prospect-demo" style="--glow:#c59cff">
       <div class="space-head"><span class="space-icon" aria-hidden="true">⚙️</span><span class="tag">PERSONNALISATION</span></div>
       <h3>Réglages & studio</h3><p>Modifier l'identité, les couleurs, les présentations du catalogue et gérer les modèles personnalisés.</p>
       <div class="space-foot"><span>Personnaliser la boutique</span><span class="credential">Code démo : <b>corner69</b></span></div>
@@ -68,7 +118,111 @@ a{color:inherit;text-decoration:none}.wrap{width:min(1080px,100%);margin:auto;pa
     </div>
   </section>
   <p style="margin-top:22px;font-size:12px"><a href="admin.html" style="color:#b8ff45">Accès administration plateforme</a> · réservé à l’administrateur autorisé</p>
-  <footer class="footer"><span><strong>CORNER69 · V21</strong><br>Préparation serveur séparée — connexion distante désactivée.</span><span>Codes affichés ici réservés à la démo.<br><strong>Ne pas utiliser comme identifiants de production.</strong></span></footer>
+  <footer class="footer"><span><strong>CORNER69 · V40</strong><br>Mode local-first — aucun branchement Supabase requis pour tester.</span><span>Codes affichés ici réservés à la démo.<br><strong>Ne pas utiliser comme identifiants de production.</strong></span></footer>
 </main>
+
+<dialog class="dialog" id="create-demo-dialog" aria-labelledby="create-demo-title">
+  <form class="dialog-inner" id="create-demo-form">
+    <h2 id="create-demo-title">Créer votre boutique d'essai</h2>
+    <p>Donnez un nom à votre boutique et choisissez votre activité. Un espace de démonstration isolé sera créé dans ce navigateur.</p>
+    <div class="field">
+      <label for="demo-store-name">Nom de la boutique</label>
+      <input id="demo-store-name" name="storeName" maxlength="48" placeholder="Ex. La boutique de Marie" required autocomplete="organization">
+    </div>
+    <div class="field">
+      <label for="demo-store-sector">Votre activité</label>
+      <select id="demo-store-sector" name="sector">
+        <option value="cafe">Restaurant, café ou snacking</option>
+        <option value="mode">Mode et accessoires</option>
+        <option value="beaute">Beauté et bien-être</option>
+        <option value="artisanat">Artisanat et création</option>
+        <option value="commerce">Commerce général</option>
+        <option value="services">Prestations de services</option>
+      </select>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" id="cancel-create-demo">Annuler</button>
+      <button class="primary" type="submit">Créer ma démo</button>
+    </div>
+  </form>
+</dialog>
+<script>
+(function () {
+  "use strict";
+  var dialog = document.getElementById("create-demo-dialog");
+  var openButton = document.getElementById("open-create-demo");
+  var cancelButton = document.getElementById("cancel-create-demo");
+  var form = document.getElementById("create-demo-form");
+  var nameInput = document.getElementById("demo-store-name");
+  var sectorInput = document.getElementById("demo-store-sector");
+  var links = Array.prototype.slice.call(document.querySelectorAll(".spaces a.space"));
+  var activeSlug = "prospect-demo";
+
+  function slugify(value) {
+    var slug = String(value || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 34);
+    var suffix = Math.random().toString(36).slice(2, 7);
+    return (slug || "ma-boutique") + "-" + suffix;
+  }
+
+  function updateSpaceLinks(slug) {
+    links.forEach(function (link) {
+      var url = new URL(link.getAttribute("href"), window.location.href);
+      url.searchParams.set("mode", "local");
+      url.searchParams.set("boutique", slug);
+      url.searchParams.set("nom", nameInput.value.trim());
+      url.searchParams.set("secteur", sectorInput.value);
+      link.href = url.pathname + url.search + url.hash;
+    });
+  }
+
+  openButton.addEventListener("click", function () {
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else {
+      var name = window.prompt("Nom de votre boutique de démonstration");
+      if (name && name.trim()) {
+        nameInput.value = name.trim();
+        form.requestSubmit();
+      }
+    }
+    window.setTimeout(function () { nameInput.focus(); }, 30);
+  });
+  cancelButton.addEventListener("click", function () { dialog.close(); });
+  dialog.addEventListener("click", function (event) {
+    if (event.target === dialog) dialog.close();
+  });
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var name = nameInput.value.trim();
+    if (!name) { nameInput.focus(); return; }
+    activeSlug = slugify(name);
+    updateSpaceLinks(activeSlug);
+    try {
+      window.localStorage.setItem("corner69.demo.last-created", JSON.stringify({
+        slug: activeSlug,
+        name: name,
+        sector: sectorInput.value,
+        createdAt: new Date().toISOString()
+      }));
+    } catch (error) {
+      /* La démo reste utilisable même si le navigateur bloque le stockage de confort. */
+    }
+    dialog.close();
+    var storeUrl = new URL("index.html", window.location.href);
+    storeUrl.searchParams.set("mode", "local");
+    storeUrl.searchParams.set("boutique", activeSlug);
+    storeUrl.searchParams.set("nom", name);
+    storeUrl.searchParams.set("secteur", sectorInput.value);
+    window.location.href = storeUrl.pathname + storeUrl.search;
+  });
+  updateSpaceLinks(activeSlug);
+}());
+</script>
+
 </body>
 </html>

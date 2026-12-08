@@ -207,6 +207,15 @@
         document.documentElement.setAttribute("data-catalog-layout", r[1].infos.catalogue_layout);
         ecrire("corner69.catalogue.layout", r[1].infos.catalogue_layout);
       }
+      /* Les personnalisations des modèles sont centralisées dans infos :
+         la vitrine les recharge avant d'appliquer le thème et le template. */
+      var designsDistant = r[1] && r[1].infos && r[1].infos.template_designs;
+      if (designsDistant && typeof designsDistant === "object" && !Array.isArray(designsDistant)) {
+        Object.keys(designsDistant).forEach(function (id) {
+          if (!id || !designsDistant[id] || typeof designsDistant[id] !== "object") return;
+          try { localStorage.setItem("corner69.template.design.v1." + id, JSON.stringify(designsDistant[id])); } catch (e) {}
+        });
+      }
       if (window.Corner69StoreConfig) window.Corner69StoreConfig.apply(ETAT.reglages || {});
     }).catch(function () {});
   }
@@ -968,14 +977,19 @@
      différence entre « je veux du WhatsApp » et « voici mon numéro ». */
   function blocContactClient() {
     var dispo = canauxContact();
-    if (!dispo.length) return "";
     var u = utilisateurTelegram();
+    if (!dispo.length) {
+      return '<div class="choix" style="margin-bottom:16px" id="blocContact">' +
+        '<span class="etiquette">Choisissez votre canal de communication pour le suivi de commande</span>' +
+        '<p class="r-aide">Aucun canal de communication client n’est actuellement configuré par la boutique.</p>' +
+      '</div>';
+    }
     var choisi = ETAT.contactClient || (ETAT.profil && ETAT.profil.contact) || "";
     if (!dispo.some(function (c) { return c.cle === choisi; })) choisi = "";
     ETAT.contactClient = choisi;
 
     var bloc = '<div class="choix" style="margin-bottom:16px" id="blocContact">' +
-      '<span class="etiquette">Par quel canal voulez-vous être recontacté ?</span>' +
+      '<span class="etiquette">Choisissez votre canal de communication pour le suivi de commande</span>' +
       '<div class="moyens">' +
       dispo.map(function (c) {
         var note = c.cle === "telegram"
@@ -990,12 +1004,25 @@
       }).join("") +
       '</div>';
 
-    if (choisi === "telegram" && !u) {
-      bloc += '<div class="bloc-champ" style="margin-top:11px">' +
-        '<label class="etiquette" for="cTelegram">Votre identifiant Telegram</label>' +
-        '<input class="champ" id="cTelegram" autocomplete="off" value="' + esc(ETAT.idTelegram || "") + '" placeholder="@mon_pseudo">' +
-        '<p class="r-aide">Votre @pseudo Telegram, pour que la boutique puisse vous écrire.</p>' +
-      '</div>';
+    if (choisi === "telegram") {
+      /* Dans la Mini App, Telegram fournit déjà l'identifiant numérique
+         du compte. On le récupère directement : aucun pseudo à saisir. */
+      if (u && u.id) {
+        ETAT.idTelegram = String(u.id);
+        bloc += '<div class="bloc-champ" style="margin-top:11px">' +
+          '<label class="etiquette" for="cTelegram">Votre identifiant Telegram</label>' +
+          '<input class="champ" id="cTelegram" inputmode="numeric" readonly value="' + esc(ETAT.idTelegram) + '">' +
+          '<p class="r-aide" role="status">Identifiant détecté automatiquement depuis Telegram.</p>' +
+          '<button class="btn btn--fantome" type="button" data-telegram-find>Trouver mon ID</button>' +
+        '</div>';
+      } else {
+        bloc += '<div class="bloc-champ" style="margin-top:11px">' +
+          '<label class="etiquette" for="cTelegram">Votre identifiant Telegram numérique</label>' +
+          '<input class="champ" id="cTelegram" inputmode="numeric" autocomplete="off" value="' + esc(ETAT.idTelegram || "") + '" placeholder="Ex. 123456789">' +
+          '<button class="btn btn--fantome" style="margin-top:8px" type="button" data-telegram-find>Trouver mon ID</button>' +
+          '<p class="r-aide">Dans un navigateur classique, ouvrez le lien Telegram pour récupérer votre ID numérique, puis revenez le saisir. Un @pseudo ne suffit pas pour recevoir un message du bot.</p>' +
+        '</div>';
+      }
     }
     return bloc + '</div>';
   }
@@ -1339,8 +1366,8 @@
         var bc = document.getElementById("blocContact"); if (bc && bc.scrollIntoView) bc.scrollIntoView({ block: "center" });
         return;
       }
-      if (canal === "telegram" && !utilisateurTelegram() && !/^@?[A-Za-z0-9_]{3,40}$/.test(ETAT.idTelegram || "")) {
-        dire("Indiquez un identifiant Telegram valide (ex. @mon_pseudo).", "ko");
+      if (canal === "telegram" && !utilisateurTelegram() && !/^[1-9][0-9]{4,19}$/.test(ETAT.idTelegram || "")) {
+        dire("Indiquez votre ID Telegram numérique (pas votre @pseudo).", "ko");
         return;
       }
     }
@@ -1961,6 +1988,23 @@
       }
       var ret = t.closest("[data-ligne-retirer]");
       if (ret) { ETAT.panier.splice(Number(ret.getAttribute("data-ligne-retirer")), 1); enregistrerPanier(); rendrePanier(); return; }
+
+      var trouverTelegram = t.closest("[data-telegram-find]");
+      if (trouverTelegram) {
+        var compteTelegram = utilisateurTelegram();
+        if (compteTelegram && compteTelegram.id) {
+          ETAT.idTelegram = String(compteTelegram.id);
+          capturerSaisie();
+          rendreCommander();
+          dire("Votre ID Telegram a été détecté automatiquement.", "ok");
+        } else {
+          var aideTelegram = "https://t.me/userinfobot";
+          if (tg && typeof tg.openTelegramLink === "function") tg.openTelegramLink(aideTelegram);
+          else window.open(aideTelegram, "_blank", "noopener");
+          dire("Récupérez votre ID numérique dans Telegram, puis revenez le saisir ici.", "");
+        }
+        return;
+      }
 
       if (t.closest("[data-envoyer-commande]")) { envoyerCommande(); return; }
 

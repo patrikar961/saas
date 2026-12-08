@@ -187,6 +187,80 @@
     try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch (e) {}
   }
 
+  /* Synchronisation des préférences d'affichage.
+     Les personnalisations visuelles restent disponibles hors ligne,
+     mais leur copie de référence est également conservée dans reglages.infos
+     afin de suivre le compte sur un autre appareil. */
+  var PREFIX_DESIGN = "corner69.template.design.v1.";
+  function collecterDesignsLocaux() {
+    var designs = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var cle = localStorage.key(i);
+        if (!cle || cle.indexOf(PREFIX_DESIGN) !== 0) continue;
+        var id = cle.slice(PREFIX_DESIGN.length);
+        try { designs[id] = JSON.parse(localStorage.getItem(cle) || "null"); } catch (e) {}
+      }
+    } catch (e) {}
+    return designs;
+  }
+  function restaurerDesignsServeur(infos) {
+    var designs = infos && infos.template_designs;
+    if (!designs || typeof designs !== "object" || Array.isArray(designs)) return;
+    /* Quand le serveur possède une bibliothèque, elle fait autorité :
+       on retire aussi les anciennes copies locales absentes du compte. */
+    try {
+      var aSupprimer = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var cle = localStorage.key(i);
+        if (cle && cle.indexOf(PREFIX_DESIGN) === 0 && !Object.prototype.hasOwnProperty.call(designs, cle.slice(PREFIX_DESIGN.length))) aSupprimer.push(cle);
+      }
+      aSupprimer.forEach(function (cle) { localStorage.removeItem(cle); });
+    } catch (e) {}
+    Object.keys(designs).forEach(function (id) {
+      if (!id || !designs[id] || typeof designs[id] !== "object") return;
+      ecrire(PREFIX_DESIGN + id, designs[id]);
+    });
+  }
+  function synchroniserInfosLocales(infos) {
+    infos = infos || {};
+    restaurerDesignsServeur(infos);
+    if (infos.dashboard_layout) ecrire("corner69.dashboard.layout", infos.dashboard_layout);
+    if (infos.catalogue_layout) ecrire("corner69.catalogue.layout", infos.catalogue_layout);
+  }
+  function enregistrerInfosAffichage() {
+    ETAT.r = ETAT.r || {};
+    ETAT.r.infos = ETAT.r.infos || {};
+    ETAT.r.infos.dashboard_layout = lire("corner69.dashboard.layout", ETAT.r.infos.dashboard_layout || "classic");
+    ETAT.r.infos.catalogue_layout = lire("corner69.catalogue.layout", ETAT.r.infos.catalogue_layout || "grid");
+    ETAT.r.infos.template_designs = collecterDesignsLocaux();
+    return ETAT.r.infos;
+  }
+  function persisterInfosAffichage(messageOk) {
+    var infos = enregistrerInfosAffichage();
+    if (!API.enLigne) {
+      var demo = ETAT.r || {};
+      ecrire("corner69.reglages.demo", demo);
+      if (messageOk) dire(messageOk + " (sur cet appareil en démonstration).", "ok");
+      return Promise.resolve({ ok: true, demo: true });
+    }
+    return API.reglagesEcrire({
+      p_mot_de_passe: mdp(),
+      p_reglages: {},
+      p_contact: null,
+      p_notif: null,
+      p_livraison: {},
+      p_infos: infos
+    }).then(function (resultat) {
+      if (!resultat || !resultat.ok) throw new Error((resultat && resultat.erreur) || "Le serveur a refusé la synchronisation.");
+      if (messageOk) dire(messageOk + " Synchronisation serveur confirmée.", "ok");
+      return resultat;
+    }).catch(function (erreur) {
+      dire("Personnalisation conservée sur cet appareil, mais synchronisation impossible : " + erreur.message, "ko");
+      throw erreur;
+    });
+  }
+
   function charger() {
     if (!mdp()) { rendreConnexion(); return; }
     if (!API.enLigne) { reglagesDemo(); return; }
@@ -195,6 +269,7 @@
     API.reglagesGestion(mdp()).then(function (r) {
       if (!r || !r.ok) throw new Error((r && r.erreur) || "Accès refusé.");
       ETAT.r = r.reglages || {};
+      synchroniserInfosLocales(ETAT.r.infos || {});
       if (window.Corner69Theme) {
         var secteurInitial = (ETAT.r.infos && ETAT.r.infos.secteur) || "cafe";
         document.documentElement.setAttribute("data-sector", secteurInitial);
@@ -481,9 +556,68 @@
       details.appendChild(body);
       section.replaceWith(details);
     });
+    installerNavigationReglages();
     filtrerTemplates();
     rendreGestionnaireTemplates();
     apercuAccueil();
+  }
+
+  /* Navigation de la page Réglages : accès rapide par domaine,
+     recherche locale et état explicite des modifications. */
+  function installerNavigationReglages() {
+    var corps = $("#gCorpsReglages");
+    if (!corps || $("#rNavigation")) return;
+    var sections = $$(".r-accordion", corps);
+    var groupes = [
+      { id: "boutique", nom: "Boutique", ico: "✦" },
+      { id: "commandes", nom: "Commandes", ico: "▣" },
+      { id: "notifications", nom: "Notifications", ico: "◉" },
+      { id: "livraison", nom: "Livraison", ico: "↗" },
+      { id: "catalogue", nom: "Catalogue", ico: "▦" },
+      { id: "apparence", nom: "Apparence", ico: "◈" },
+      { id: "securite", nom: "Sécurité", ico: "⌑" }
+    ];
+    function groupePour(titre) {
+      var t = String(titre || "").toLowerCase();
+      if (t.indexOf("telegram") >= 0 || t.indexOf("recevoir les commandes") >= 0) return "notifications";
+      if (t.indexOf("livraison") >= 0) return "livraison";
+      if (t.indexOf("mode de service") >= 0) return "commandes";
+      if (t.indexOf("catalogue") >= 0 || t.indexOf("template") >= 0 || t.indexOf("modèles") >= 0) return "catalogue";
+      if (t.indexOf("personnalisation") >= 0 || t.indexOf("profil de boutique") >= 0 || t.indexOf("apparence") >= 0) return "apparence";
+      if (t.indexOf("vérification") >= 0 || t.indexOf("accès") >= 0) return "securite";
+      return "boutique";
+    }
+    sections.forEach(function (section, index) {
+      var titre = section.querySelector("summary .r-titre");
+      var nom = titre ? titre.textContent.trim() : "Réglage " + (index + 1);
+      var groupe = groupePour(nom);
+      section.id = "rSection" + index;
+      section.setAttribute("data-r-group", groupe);
+      section.setAttribute("data-r-title", nom.toLowerCase());
+    });
+    var barre = document.createElement("section");
+    barre.className = "r-dashboard";
+    barre.id = "rNavigation";
+    barre.innerHTML =
+      '<div class="r-dashboard__intro"><div><span class="r-dashboard__eyebrow">CENTRE DE CONTRÔLE</span><h1>Configurez votre boutique</h1><p>Retrouvez chaque réglage par thème. Vos produits et vos commandes restent inchangés.</p></div><span class="r-save-state" id="rSaveState" data-state="clean" aria-live="polite">✓ Tout est enregistré</span></div>' +
+      '<label class="r-search"><span aria-hidden="true">⌕</span><input id="rSearchSettings" type="search" placeholder="Rechercher un réglage…" autocomplete="off"><kbd>⌘ K</kbd></label>' +
+      '<nav class="r-settings-nav" aria-label="Familles de réglages"><button type="button" class="is-active" data-r-filter="all">Tout</button>' +
+      groupes.map(function (g) { return '<button type="button" data-r-filter="' + g.id + '">' + g.ico + ' ' + g.nom + '</button>'; }).join("") +
+      '</nav><p class="r-filter-count" id="rFilterCount" aria-live="polite">' + sections.length + ' rubriques</p>';
+    corps.insertBefore(barre, corps.firstChild);
+  }
+
+  function marquerModifie() {
+    var state = $("#rSaveState");
+    if (state) { state.textContent = "● Modifications non enregistrées"; state.setAttribute("data-state", "dirty"); }
+    var b = $("#rEnregistrer");
+    if (b && !b.disabled) b.textContent = "Enregistrer les modifications";
+  }
+  function marquerEnregistre() {
+    var state = $("#rSaveState");
+    if (state) { state.textContent = "✓ Tout est enregistré"; state.setAttribute("data-state", "clean"); }
+    var b = $("#rEnregistrer");
+    if (b && !b.disabled) b.textContent = "Enregistrer les réglages";
   }
 
   function champ(id, label, valeur, placeholder, type, aide) {
@@ -539,7 +673,7 @@
         minimum: nombre("#rMinimum"),
         creneaux: val("#rCreneaux").split(",").map(function (x) { return x.trim(); }).filter(Boolean)
       },
-      p_infos: { retrait: val("#rRetrait"), secteur: (ETAT.r.infos && ETAT.r.infos.secteur) || "cafe", catalogue_layout: lire("corner69.catalogue.layout", (ETAT.r.infos && ETAT.r.infos.catalogue_layout) || "grid"), template_id: (ETAT.r.infos && ETAT.r.infos.template_id) || "", verification_client: { actif: false, activation_demandee: !!($("#rVerifActif") && $("#rVerifActif").checked), telegram_url: val("#rVerifTelegram"), phrase: val("#rVerifPhrase"), agent_secours: !!($("#rVerifAgent") && $("#rVerifAgent").checked) } },
+      p_infos: { retrait: val("#rRetrait"), secteur: (ETAT.r.infos && ETAT.r.infos.secteur) || "cafe", catalogue_layout: lire("corner69.catalogue.layout", (ETAT.r.infos && ETAT.r.infos.catalogue_layout) || "grid"), dashboard_layout: lire("corner69.dashboard.layout", (ETAT.r.infos && ETAT.r.infos.dashboard_layout) || "classic"), template_designs: collecterDesignsLocaux(), template_id: (ETAT.r.infos && ETAT.r.infos.template_id) || "", verification_client: { actif: false, activation_demandee: !!($("#rVerifActif") && $("#rVerifActif").checked), telegram_url: val("#rVerifTelegram"), phrase: val("#rVerifPhrase"), agent_secours: !!($("#rVerifAgent") && $("#rVerifAgent").checked) } },
       p_modes: {
         meetup: $("#mMeetup") ? $("#mMeetup").checked : false,
         livraison: $("#mLivraison") ? $("#mLivraison").checked : false,
@@ -592,21 +726,33 @@
       if (window.Corner69StoreConfig) window.Corner69StoreConfig.apply(r0);
       else if (window.Corner69Theme) window.Corner69Theme.appliquer(r0.theme);
       ecrire("corner69.theme", r0.theme);
+      marquerEnregistre();
       dire("Réglages enregistrés (démonstration)", "ok");
       if (b) { b.disabled = false; b.textContent = "Enregistrer les réglages"; }
       return;
     }
+    var modesEnregistres = false;
     API.gestionModesEcrire(mdp(), modes).then(function (mm) {
       if (!mm || !mm.ok) throw new Error((mm && mm.erreur) || "Modes refusés.");
+      modesEnregistres = true;
       return API.reglagesEcrire(charge);
     }).then(function (r) {
       if (!r || !r.ok) throw new Error((r && r.erreur) || "Enregistrement refusé.");
+      ETAT.r = ETAT.r || {}; ETAT.r.infos = ETAT.r.infos || {};
+      ETAT.r.infos.dashboard_layout = charge.p_infos.dashboard_layout;
+      ETAT.r.infos.template_designs = charge.p_infos.template_designs;
+      synchroniserInfosLocales(ETAT.r.infos);
+      marquerEnregistre();
       dire("Réglages enregistrés", "ok");
       return API.reglagesGestion(mdp()).then(function (x) {
         if (x && x.ok) { ETAT.r = x.reglages || ETAT.r; ETAT.contact = contactsVersObjet(ETAT.r.contact); ETAT.notif = (ETAT.r.notif && !Array.isArray(ETAT.r.notif)) ? ETAT.r.notif : {}; }
+      }).catch(function (e) {
+        dire("Réglages enregistrés, mais leur relecture a échoué : " + e.message, "ko");
       });
-    }).catch(function (e) { dire(e.message, "ko"); })
-      .then(function () { if (b) { b.disabled = false; b.textContent = "Enregistrer les réglages"; } });
+    }).catch(function (e) {
+      dire((modesEnregistres ? "Modes de service enregistrés, mais les autres réglages ont échoué : " : "Enregistrement impossible : ") + e.message, "ko");
+      marquerModifie();
+    }).then(function () { if (b) { b.disabled = false; b.textContent = "Enregistrer les réglages"; } });
   }
 
   function changerMdp() {
@@ -845,7 +991,8 @@
     mettreAJourDesignDepuisCommandes();
     try {
       templateDesignDraft = window.Corner69TemplateDesign.save(templateEnApercu, templateDesignDraft);
-      dire("Personnalisation enregistrée localement pour ce modèle.", "ok");
+      persisterInfosAffichage("Personnalisation du modèle enregistrée").catch(function () {});
+      if (!API.enLigne) dire("Personnalisation enregistrée localement pour ce modèle.", "ok");
     } catch (e) { dire("Échec de sauvegarde de la personnalisation : " + (e.message || "stockage indisponible"), "ko"); }
   }
   function reinitialiserDesignTemplate() {
@@ -854,7 +1001,9 @@
     try {
       templateDesignDraft = window.Corner69TemplateDesign.reset(templateEnApercu);
       remplirCommandesDesignTemplate(); appliquerDesignApercuTemplate();
-      dire("Réglages visuels réinitialisés. Les données commerciales sont inchangées.", "ok");
+      if (ETAT.r && ETAT.r.infos && ETAT.r.infos.template_designs) delete ETAT.r.infos.template_designs[templateEnApercu];
+      persisterInfosAffichage("Réglages visuels réinitialisés").catch(function () {});
+      if (!API.enLigne) dire("Réglages visuels réinitialisés. Les données commerciales sont inchangées.", "ok");
     } catch (e) { dire("Réinitialisation impossible : " + (e.message || "erreur de stockage"), "ko"); }
   }
   function afficherPageApercuTemplate() {
@@ -1049,6 +1198,7 @@
       var sectorState = $("#rSectorEtat"); if (sectorState) sectorState.textContent = "Profil « " + profilSecteur.nom + " » appliqué : couleurs, catalogue et identité visuelle adaptés. Vous pouvez encore personnaliser les réglages.";
       var themeState = $("#rThemeEtat"); if (themeState) themeState.textContent = "Palette « " + window.Corner69Theme.palettes[profilSecteur.palette].nom + " » appliquée.";
       var catState = $("#rCatalogEtat"); if (catState) catState.textContent = "Présentation « " + profilSecteur.layout + " » appliquée automatiquement pour ce secteur.";
+      marquerModifie();
       dire("Profil de boutique appliqué", "ok");
       return;
     }
@@ -1063,6 +1213,7 @@
       try { localStorage.setItem("corner69.theme", JSON.stringify(nomPalette)); } catch (err) {}
       var themeEtat = $("#rThemeEtat");
       if (themeEtat && window.Corner69Theme) themeEtat.textContent = "Palette « " + window.Corner69Theme.palettes[nomPalette].nom + " » appliquée. Pensez à enregistrer.";
+      marquerModifie();
       return;
     }
     var catalogue = e.target.closest("[data-catalog-layout]");
@@ -1078,6 +1229,7 @@
       });
       var etatCatalogue = $("#rCatalogEtat");
       if (etatCatalogue) etatCatalogue.textContent = "Aperçu appliqué immédiatement. Enregistrez les réglages pour synchroniser ce choix. Les données du catalogue n’ont pas été modifiées.";
+      marquerModifie();
       dire("Style du catalogue appliqué", "ok");
       return;
     }
@@ -1086,6 +1238,7 @@
     if (disposition) {
       var choix = disposition.getAttribute("data-dashboard-layout");
       try { localStorage.setItem("corner69.dashboard.layout", JSON.stringify(choix)); } catch (err) {}
+      ETAT.r = ETAT.r || {}; ETAT.r.infos = ETAT.r.infos || {}; ETAT.r.infos.dashboard_layout = choix;
       document.documentElement.setAttribute("data-dashboard-layout", choix);
       $$("[data-dashboard-layout]").forEach(function (b) {
         var actif = b.getAttribute("data-dashboard-layout") === choix;
@@ -1095,10 +1248,46 @@
       });
       var etat = $("#rDispositionEtat");
       if (etat) etat.textContent = "Style appliqué immédiatement et mémorisé sur cet appareil.";
+      marquerModifie();
       dire("Présentation du tableau de bord mise à jour", "ok");
       return;
     }
 
+  });
+
+  /* Navigation, recherche et suivi des modifications du formulaire. */
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.id === "rSearchSettings") {
+      var q = e.target.value.trim().toLowerCase(), visibles = 0;
+      $$(".r-accordion", $("#gCorpsReglages")).forEach(function (section) {
+        var match = !q || section.textContent.toLowerCase().indexOf(q) >= 0;
+        section.hidden = !match;
+        if (match) { visibles++; if (q) section.open = true; }
+      });
+      var count = $("#rFilterCount");
+      if (count) count.textContent = visibles + " rubrique" + (visibles > 1 ? "s" : "");
+      return;
+    }
+    if (e.target && e.target.closest("#gCorpsReglages") && !e.target.closest(".r-dashboard")) marquerModifie();
+    if(e.target && /^a(Titre|Commentaire|Bouton|Style|Taille|Cadre|Fond|Bordure|Accent|Icone)$/.test(e.target.id))apercuAccueil();
+  });
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.closest("#gCorpsReglages") && !e.target.closest(".r-dashboard")) marquerModifie();
+  });
+  document.addEventListener("click", function (e) {
+    var filtre = e.target.closest("[data-r-filter]");
+    if (!filtre) return;
+    var id = filtre.getAttribute("data-r-filter"), visibles = 0;
+    $$(".r-settings-nav [data-r-filter]").forEach(function (b) { b.classList.toggle("is-active", b === filtre); });
+    $$(".r-accordion", $("#gCorpsReglages")).forEach(function (section) {
+      var match = id === "all" || section.getAttribute("data-r-group") === id;
+      section.hidden = !match;
+      if (match) visibles++;
+    });
+    var recherche = $("#rSearchSettings");
+    if (recherche) recherche.value = "";
+    var count = $("#rFilterCount");
+    if (count) count.textContent = visibles + " rubrique" + (visibles > 1 ? "s" : "");
   });
 
   /* Le thème se choisit dans une liste déroulante : un clic, un

@@ -543,3 +543,55 @@ code{
 .tp-device[data-workflow-position="after"] .tp-content{order:3}
 .tp-device[data-workflow-position="after"] .tp-bottom{order:5}
 .tp-device[data-corner69-design="true"] h2,.tp-device[data-corner69-design="true"] h3{font-size:var(--tp-custom-title-size)!important}
+
+
+/* =========================================================
+   V37 — Refonte du centre de réglages
+   ========================================================= */
+.r-dashboard{
+  position:relative;z-index:5;margin:0 0 16px;padding:18px;
+  border:1px solid color-mix(in srgb,var(--c-accent) 32%,var(--c-bordure));
+  border-radius:20px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c-accent) 10%,var(--c-carte)),var(--c-carte) 58%);
+  box-shadow:0 14px 34px rgba(0,0,0,.16);
+}
+.r-dashboard__intro{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.r-dashboard__eyebrow{display:block;color:var(--c-accent);font-size:9px;font-weight:900;letter-spacing:1.6px;margin-bottom:6px}
+.r-dashboard__intro h1{font-size:clamp(20px,4vw,27px);line-height:1.12;letter-spacing:-.7px;margin:0}
+.r-dashboard__intro p{font-size:12px;line-height:1.5;color:var(--c-doux);margin:7px 0 0;max-width:560px}
+.r-save-state{flex:0 0 auto;padding:7px 10px;border:1px solid var(--c-bordure);border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap;background:rgba(255,255,255,.035);color:var(--c-doux)}
+.r-save-state[data-state="dirty"]{color:#f2bd6d;border-color:rgba(242,189,109,.42);background:rgba(242,189,109,.08)}
+.r-search{display:flex;align-items:center;gap:9px;margin-top:16px;padding:0 12px;min-height:44px;border:1px solid var(--c-bordure);border-radius:12px;background:rgba(0,0,0,.16)}
+.r-search>span{font-size:22px;color:var(--c-accent);line-height:1}
+.r-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--c-texte);font:inherit;font-size:13px}
+.r-search input::placeholder{color:var(--c-doux)}
+.r-search kbd{font-size:9px;color:var(--c-doux);border:1px solid var(--c-bordure);border-radius:5px;padding:3px 5px}
+.r-settings-nav{display:flex;gap:7px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:thin}
+.r-settings-nav button{flex:0 0 auto;border:1px solid var(--c-bordure);border-radius:999px;background:rgba(255,255,255,.025);color:var(--c-texte);padding:8px 11px;font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.r-settings-nav button.is-active{background:var(--c-accent);border-color:var(--c-accent);color:#17120b}
+.r-filter-count{font-size:10px;color:var(--c-doux);margin:8px 0 0}
+.r-accordion[hidden]{display:none!important}
+.r-accordion{overflow:hidden;padding:0!important;scroll-margin-top:12px}
+.r-accordion>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px;padding:15px 17px;cursor:pointer;list-style:none}
+.r-accordion>summary::-webkit-details-marker{display:none}
+.r-accordion>summary .r-titre{margin:0;font-size:13px;letter-spacing:-.1px}
+.r-accordion>summary:after{content:"＋";display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;border:1px solid var(--c-bordure);border-radius:50%;font-size:15px;color:var(--c-accent)}
+.r-accordion[open]>summary:after{content:"−"}
+.r-accordion__body{padding:0 17px 18px;border-top:1px solid color-mix(in srgb,var(--c-bordure) 65%,transparent)}
+.r-accordion__body>.r-titre{display:none}
+.r-accordion__body>.r-aide:first-child{margin-top:13px}
+.r-accordion__body .r-bloc{box-shadow:none}
+#rEnregistrer{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;width:100%;box-shadow:0 8px 26px rgba(0,0,0,.32);backdrop-filter:blur(12px)}
+@media(min-width:760px){
+  .r-dashboard{padding:22px;margin-bottom:18px}
+  .r-accordion>summary{padding:17px 20px}
+  .r-accordion__body{padding:0 20px 21px}
+}
+@media(max-width:520px){
+  .r-dashboard{padding:15px;border-radius:17px}
+  .r-dashboard__intro{display:block}
+  .r-save-state{display:inline-flex;margin-top:12px}
+  .r-settings-nav{margin-right:-4px}
+  .r-accordion>summary{min-height:54px;padding:13px 14px}
+  .r-accordion__body{padding:0 14px 15px}
+}

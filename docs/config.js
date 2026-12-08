@@ -24,8 +24,9 @@
    ========================================================= */
 
 var _C69_CENTRAL = window.CORNER69_TENANT_CONFIG || {};
-var URL_BASE = window.CORNER69_TENANT ? (_C69_CENTRAL.centralUrl || "") : ""; /* projet central unique */
-var CLE_PUBLIQUE = window.CORNER69_TENANT ? (_C69_CENTRAL.centralPublishableKey || "") : ""; /* clé publishable centrale uniquement */
+var _C69_REMOTE_TENANT = !!(window.CORNER69_TENANT && !window.CORNER69_TENANT.localDemo);
+var URL_BASE = _C69_REMOTE_TENANT ? (_C69_CENTRAL.centralUrl || "") : ""; /* projet central unique */
+var CLE_PUBLIQUE = _C69_REMOTE_TENANT ? (_C69_CENTRAL.centralPublishableKey || "") : ""; /* clé publishable centrale uniquement */
 
 var CORNER69 = {
 

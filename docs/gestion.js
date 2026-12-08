@@ -200,7 +200,8 @@
       API.gestionRecap(mdp()).catch(function (e) { return { ok: false, erreur: e.message }; }),
       API.avis().catch(function () { return []; }),
       API.catalogue().catch(function () { return []; }),
-      API.gestionParrainage(mdp()).catch(function () { return null; })
+      API.gestionParrainage(mdp()).catch(function () { return null; }),
+      API.reglagesGestion(mdp()).catch(function () { return null; })
     ]).then(function (r) {
       if (r[0] && r[0].ok === false && /mot de passe/i.test(r[0].erreur || "")) {
         garderMdp("");
@@ -213,6 +214,12 @@
       ETAT.avis = Array.isArray(r[2]) ? r[2] : [];
       ETAT.produits = Array.isArray(r[3]) ? r[3] : [];
       ETAT.parrainage = (r[4] && r[4].ok) ? r[4] : null;
+      var prefs = r[5] && r[5].ok ? (r[5].reglages || {}) : {};
+      var infosPrefs = prefs.infos || {};
+      if (infosPrefs.dashboard_layout) {
+        try { localStorage.setItem("corner69.dashboard.layout", JSON.stringify(infosPrefs.dashboard_layout)); } catch (e) {}
+        document.documentElement.setAttribute("data-dashboard-layout", infosPrefs.dashboard_layout);
+      }
       rendre();
     });
   }
