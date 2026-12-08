@@ -18,8 +18,8 @@ gestion = (ROOT / 'gestion.js').read_text(encoding='utf-8')
 config = (ROOT / 'config.js').read_text(encoding='utf-8')
 
 # Le mode démo reste désactivé côté réseau par défaut.
-assert 'window.CORNER69_TENANT ? (_C69_CENTRAL.centralUrl || \"\")' in config
-assert 'window.CORNER69_TENANT ? (_C69_CENTRAL.centralPublishableKey || \"\")' in config
+assert '_C69_REMOTE_TENANT = !!(window.CORNER69_TENANT && !window.CORNER69_TENANT.localDemo)' in config
+assert 'var CLE_PUBLIQUE = _C69_REMOTE_TENANT' in config
 assert 'tenant-loader.js' in (ROOT / 'index.html').read_text(encoding='utf-8')
 
 # Les indicateurs du tableau de bord sont des boutons et leur clic est délégué.
@@ -161,14 +161,14 @@ launcher = (ROOT / "lancer.html").read_text(encoding="utf-8")
 server_doc = (ROOT / "PREPARATION-SERVEUR.md").read_text(encoding="utf-8")
 demo_doc = (ROOT / "GUIDE-DEMO.md").read_text(encoding="utf-8")
 for href in ('index.html', 'gestion.html', 'livreur.html', 'reglages.html'):
-    assert f'href="{href}"' in launcher, f"espace absent du hub : {href}"
+    assert (f'href="{href}"' in launcher or f'href="{href}?mode=local&boutique=prospect-demo"' in launcher), f"espace absent du hub : {href}"
     assert (ROOT / href).exists(), f"page absente : {href}"
 for phrase in ('DÉMO LOCALE ACTIVE', 'Aucun paiement réel', 'Ne pas utiliser comme identifiants de production'):
     assert phrase in launcher, f"avertissement démo absent : {phrase}"
 assert 'URL_BASE = ""' in server_doc and 'CLE_PUBLIQUE' in server_doc
 assert 'service_role' in server_doc and 'TELEGRAM_TOKEN' in server_doc
 assert 'localStorage' in demo_doc and 'iPhone' in demo_doc
-assert 'window.CORNER69_TENANT ? (_C69_CENTRAL.centralUrl || \"\")' in config and 'centralPublishableKey' in config
+assert '_C69_REMOTE_TENANT = !!(window.CORNER69_TENANT && !window.CORNER69_TENANT.localDemo)' in config
 assert 'service_role =' not in config and 'TELEGRAM_TOKEN =' not in config
 print('PASS — V19 : hub de démo, quatre espaces, avertissements et liens présents')
 print('PASS — V19 : préparation serveur documentée, connexion distante désactivée et aucun secret côté client')
@@ -179,8 +179,8 @@ demo_css = (ROOT / "demo-mode.css").read_text(encoding="utf-8")
 for page_name in ("index.html", "gestion.html", "livreur.html", "reglages.html"):
     page = (ROOT / page_name).read_text(encoding="utf-8")
     assert 'tenant-loader.js' in page, f"bootstrap absent : {page_name}"
-assert "DÉMO LOCALE — vos essais restent sur cet appareil" in demo_js
-assert "demo-mode.js?v=36" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8")
+assert "aucun serveur connecté" in demo_js
+assert "demo-mode.js?v=39" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8")
 assert "window.CORNER69_EN_LIGNE === true" in demo_js
 assert "lancer.html" in demo_js and "aria-label" in demo_js
 assert ".c69-demo-bar" in demo_css and "safe-area-inset-left" in demo_css
@@ -265,7 +265,7 @@ assert "function rollbackSelection(currentId)" in engine_v27
 assert "HISTORY_LIMIT = 20" in engine_v27
 assert "rTemplateRollback" in settings_v27 and "revenirTemplatePrecedent" in settings_v27
 assert "recordSelection(ancienTemplateId, t.id)" in settings_v27
-assert "storefront-templates.js?v=210" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "reglages.js?v=36" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "gestion.css?v=30" in settings_html_v27
+assert "storefront-templates.js?v=210" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "reglages.js?v=39" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "gestion.css?v=38" in settings_html_v27
 assert (Path(__file__).parent / "tests-templates-v27.js").exists()
 print("PASS — V27 : historique local borné, retour arrière contrôlé et cache navigateur renouvelé")
 
@@ -296,7 +296,7 @@ assert "Corner69TemplateDesign.save" in settings_v29 and "Corner69TemplateDesign
 assert "data-template-device" in settings_v29 and "rTemplateDesignSave" in settings_v29
 assert "Appliquer « " in settings_v29 and "seront conservés" in settings_v29
 assert "data-corner69-design" in settings_css_v29 and "data-show-workflow" in settings_css_v29
-assert "template-design.js?v=36" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "reglages.js?v=36" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "gestion.css?v=30" in settings_html_v29
+assert "template-design.js?v=39" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "reglages.js?v=39" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "gestion.css?v=38" in settings_html_v29
 assert (Path(__file__).parent / "tests-template-design-v29.js").exists()
 print("PASS — V29 : studio visuel, couleurs, typographies, boutons et blocs")
 print("PASS — V29 : aperçu ordinateur, tablette et mobile")
@@ -316,3 +316,31 @@ assert (Path(__file__).parent / "tests-store-config-v30.js").exists()
 print("PASS — V30 : configuration commune chargée par boutique, gestion, réglages et livreur")
 print("PASS — V30 : réglages du studio appliqués au rendu réel")
 print("PASS — V30 : bandeaux de démonstration non dupliqués")
+
+
+# V37.1 — refonte du centre de réglages et retour de sauvegarde.
+settings_v37 = (ROOT / "reglages.js").read_text(encoding="utf-8")
+settings_css_v37 = (ROOT / "gestion.css").read_text(encoding="utf-8")
+assert "installerNavigationReglages" in settings_v37
+assert "rSearchSettings" in settings_v37 and "data-r-filter" in settings_v37
+assert "marquerModifie" in settings_v37 and "marquerEnregistre" in settings_v37
+assert "Modes de service enregistrés, mais les autres réglages ont échoué" in settings_v37
+assert ".r-dashboard" in settings_css_v37 and ".r-settings-nav" in settings_css_v37
+print("PASS — V37.1 : navigation par domaines et recherche des réglages")
+print("PASS — V37.1 : état des modifications et sauvegarde explicite")
+print("PASS — V37.1 : échec partiel de sauvegarde signalé sans faux succès")
+
+# Régression V39 : mode local-first, isolation par boutique et override local.
+loader = (ROOT / "tenant-loader.js").read_text(encoding="utf-8")
+hub = (ROOT / "lancer.html").read_text(encoding="utf-8")
+demo = (ROOT / "demo-mode.js").read_text(encoding="utf-8")
+assert 'params.get("mode") === "local"' in loader
+assert 'if (forceLocal || !centralConfigured)' in loader
+assert 'namespaceLocalStorage(slug)' in loader
+assert 'corner69.local.' in loader
+assert 'localDemo: true' in loader
+assert 'next.searchParams.set("boutique", slug)' in loader
+assert 'mode=local&boutique=prospect-demo' in hub
+assert 'window.CORNER69_TENANT.localDemo' in config
+assert 'aucun serveur connecté' in demo
+print('PASS — V39 local-first, override local et isolation de stockage par boutique')

@@ -7,10 +7,11 @@ for term in ['searchParams.get("slug")','searchParams.get("host")','eq("hostname
     assert term in resolver, term
 for forbidden in ['telegram_token_cipher','telegram_token_iv','supabase_publishable_key','supabase_url']:
     assert forbidden not in resolver, forbidden
-assert 'runtime_ready!==true' in loader
+assert 'data.runtime_ready !== true' in loader
 assert 'cfg.centralUrl' in loader and 'cfg.centralPublishableKey' in loader
 assert 'platformBaseDomain' in config
 for page in ['index.html','gestion.html','livreur.html','reglages.html']:
     html=(root/'docs'/page).read_text()
     assert 'tenant-loader.js' in html, page
-print('PASS V36 — résolveur central slug/domaine, aucun identifiant client exposé, runtime fermé par défaut')
+assert 'forceLocal' in loader and 'centralConfigured' in loader
+print('PASS V39 — résolveur central sécurisé et mode local forcé disponible')

@@ -27,7 +27,7 @@ checks = {
     "resolver never returns client Supabase credentials": "supabase_publishable_key" not in resolver and "supabase_url" not in resolver,
     "resolver blocks runtime pending": "TENANT_RUNTIME_NOT_READY" in resolver and "central_runtime_status !== \"ready\"" in resolver,
     "loader uses central credentials only": "cfg.centralUrl" in loader and "b.supabase_url" not in loader,
-    "loader does not load app before runtime ready": "runtime_ready!==true" in loader,
+    "loader does not load app before runtime ready": "data.runtime_ready !== true" in loader,
     "custom domains are resolved by exact verified hostname": '.eq("hostname", host).eq("statut", "verified")' in resolver,
     "public config contains no privileged secrets": "service_role" not in config.lower() or "ne jamais" in config.lower(),
 }
