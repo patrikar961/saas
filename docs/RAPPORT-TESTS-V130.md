@@ -1,0 +1,4 @@
+# RAPPORT DE TESTS V130
+- Recette SQL en production (transaction annulée, boutique gazier) : Alice commande (50,00) et obtient son code ; Bob utilise le code (45,00, remise 5,00) ; avoir avant livraison 0 ; après livraison 2,50 ; Alice recommande avec un autre format de téléphone (+33…) : total 47,50, avoir 2,50 déduit, solde 0 ; rejeu de la même clé : replayed, solde inchangé ; annulation : solde 2,50 restitué ; deuxième annulation sans doublon (3 lignes de grand livre) ; Carol sans code ni avoir : total 50,00, aucune clé d'avoir. Production revérifiée à 0 commande / 0 produit / 0 réglage / 0 code / 0 usage / 0 ligne de grand livre.
+- Test statique V130 : 10/10. TypeScript : 0 diagnostic. Régression : Python, Node, E2E, 0 échec.
+- NON VÉRIFIÉ : appels HTTP réels, affichage de l'avoir dans un navigateur réel (pas de test E2E dédié), avoir côté vue commerçant (le total commande est correct, la ligne d'avoir n'y est pas détaillée).

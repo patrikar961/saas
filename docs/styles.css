@@ -440,6 +440,8 @@ img{max-width:100%;display:block}
 .charge-ecran__logo{display:block;width:120px;height:120px;margin:0 auto 16px;border-radius:26px;box-shadow:0 0 44px rgba(255,140,40,.35)}
 .charge-ecran__nom{font-size:21px;font-weight:800;letter-spacing:-.5px}
 .charge-ecran__nom b{color:var(--c-accent)}
+/* V134 : le logo ShopTavitrine n'apparait que sur la boutique de demonstration (mode local) ; les vraies boutiques n'affichent que la barre de chargement. */
+html:not([data-corner69-mode="local"]) .charge-ecran__logo,html:not([data-corner69-mode="local"]) .charge-ecran__nom{display:none}
 .charge-ecran__barre{width:96px;height:3px;border-radius:9px;background:var(--c-carte2);margin:14px auto 0;overflow:hidden}
 .charge-ecran__barre i{display:block;height:100%;width:40%;background:var(--c-accent);animation:va-et-vient 1s infinite ease-in-out}
 @keyframes va-et-vient{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
