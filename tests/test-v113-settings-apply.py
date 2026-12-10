@@ -21,14 +21,14 @@ checks = {
     # mode central : plus de page Réglages cassée
     "loader central : Réglages redirigé vers la gestion centrale": 'page === "reglages.html"' in ldr and 'gestion.html" + location.search + "#reglages"' in ldr,
     "gestion centrale : #reglages ouvre l'onglet Réglages": 'location.hash === "#reglages" ? "settings"' in cen,
-    "gestion centrale : réglages d'apparence structurés": all(x in cen for x in ('id="c46-theme"', 'id="c46-dash"', 'id="c46-cat"')),
+    "gestion centrale : réglages d'apparence structurés": all(x in cen for x in ('carrousel("c46-theme"', 'carrousel("c46-dash"', 'carrousel("c46-cat"')),
     "gestion centrale : apparence appliquée au chargement ET au rafraîchissement": cen.count("appliquerApparence(state.settings)") >= 2,
     "gestion centrale : enregistrement fusionne theme/dashboard_layout/catalogue_layout": '["theme", "dashboard_layout", "catalogue_layout"].forEach' in cen and 'parsed[cle] = sel.value' in cen,
     "gestion centrale : valeurs inconnues ignorées (liste blanche)": "DISPOSITIONS.some" in cen and "T.palettes[st.theme]" in cen,
     "gestion centrale : les 5 dispositions ont une règle CSS": all(('data-dashboard-layout="%s"' % k) in cen for k in ("neon", "compact", "minimal", "orders", "business")),
     "gestion centrale : couleurs pilotées par le thème": "var(--c-fond,#171411)" in cen and "var(--c-accent,#d7a86e)" in cen,
     # cache navigateur : plus de ?v=39/63 figés pour les scripts modifiés
-    "loader : scripts versionnés ?v=142": ldr.count("?v=142") >= 15 and "?v=39" not in ldr and "?v=63" not in ldr,
+    "loader : scripts versionnés ?v=143": ldr.count("?v=143") >= 15 and "?v=39" not in ldr and "?v=63" not in ldr,
 }
 for label, ok in checks.items():
     print(("OK" if ok else "FAIL") + " - " + label)
