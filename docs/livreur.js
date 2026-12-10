@@ -218,7 +218,7 @@
     if (window.Corner69LivreurMap && window.Corner69LivreurMap.detruire) window.Corner69LivreurMap.detruire();
     $("#pileLivreur").innerHTML =
       '<div class="g-connexion">' +
-        '<p class="g-logo">CORNER<b>69</b></p>' +
+        '<p class="g-logo">Shop<b>Tavitrine</b></p>' +
         '<h1 class="titre" style="font-size:20px">Espace livreur</h1>' +
         '<p class="plomb">Votre tournée du jour, les adresses et les étapes à valider.</p>' +
         (API.enLigne ? '' :
@@ -272,7 +272,7 @@
   function charger(demoForce) {
     $("#pileLivreur").innerHTML =
       '<div class="g-tete">' +
-        '<div><p class="g-logo">CORNER<b>69</b></p>' +
+        '<div><p class="g-logo">Shop<b>Tavitrine</b></p>' +
         '<span class="g-sous">Tournée</span></div>' +
         '<button class="btn btn--fantome btn--mini" id="lQuitter" type="button">Quitter</button>' +
       '</div>' +
@@ -721,7 +721,7 @@
     var m = /(?:^|[#&])acces=([A-Za-z0-9]{20,80})/.exec(location.hash || "");
     if (!m) return false;
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
-    $("#pileLivreur").innerHTML = '<div class="g-connexion"><p class="g-logo">CORNER<b>69</b></p><p class="plomb">Vérification de votre lien…</p></div>';
+    $("#pileLivreur").innerHTML = '<div class="g-connexion"><p class="g-logo">Shop<b>Tavitrine</b></p><p class="plomb">Vérification de votre lien…</p></div>';
     API.livreurVerifier(m[1]).then(function () { charger(false); }).catch(function (e) {
       rendreConnexion();
       dire(/réseau/i.test(e.message) ? e.message : "Ce lien n'est plus valable (déjà utilisé ou expiré). Demandez-en un nouveau à la boutique.", "ko");

@@ -89,7 +89,7 @@
   function rendreConnexion() {
     $("#pileGestion").innerHTML =
       '<div class="g-connexion">' +
-        '<p class="g-logo">CORNER<b>69</b></p>' +
+        '<p class="g-logo">Shop<b>Tavitrine</b></p>' +
         '<h1 class="titre" style="font-size:20px">Espace gestion</h1>' +
         '<p class="plomb">Commandes, avancement des étapes, avis et chiffres de la boutique.</p>' +
         (!API.enLigne
@@ -159,7 +159,7 @@
     document.documentElement.setAttribute("data-dashboard-layout", disposition);
     $("#pileGestion").innerHTML =
       '<div class="g-tete">' +
-        '<div><p class="g-logo">CORNER<b>69</b></p>' +
+        '<div><p class="g-logo">Shop<b>Tavitrine</b></p>' +
         '<span class="g-sous">Espace gestion</span></div>' +
         '<button class="btn btn--fantome btn--mini" id="gSortir" type="button">Quitter</button>' +
       '</div>' +

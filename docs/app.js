@@ -2412,9 +2412,9 @@
 
     charger().then(function () {
       var r = ETAT.reglages || {};
-      $("#marqueNom").innerHTML = esc(r.nom || "SHOPTAVITRINE").replace(/(\d+)$/, "<b>$1</b>");
+      $("#marqueNom").innerHTML = esc(r.nom || "ShopTavitrine").replace(/(\d+)$/, "<b>$1</b>");
       $("#marqueTag").textContent = r.slogan || "";
-      document.title = (r.nom || "SHOPTAVITRINE") + (r.slogan ? " — " + r.slogan : "");
+      document.title = (r.nom || "ShopTavitrine") + (r.slogan ? " — " + r.slogan : "");
       var descriptionMeta = document.querySelector('meta[name="description"]');
       var profilMeta = (r.infos && window.Corner69Theme.secteurs[r.infos.secteur || "cafe"]) || window.Corner69Theme.secteurs.cafe;
       if (descriptionMeta) descriptionMeta.setAttribute("content", (r.nom || "La boutique") + " — " + (profilMeta.description || "Découvrez la sélection de la boutique."));

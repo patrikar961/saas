@@ -3,7 +3,7 @@
    Chaque adresse propose trois applications, avec le bon lien
    pour chacune. Le livreur choisit celle qu'il a sur son
    téléphone : Google Maps ou Waze.
-   Les tournées restent organisées dans Shoptavitrine ; aucun service
+   Les tournées restent organisées dans ShopTavitrine ; aucun service
    tiers n'est supposé installé sur le téléphone.
    ========================================================= */
 (function () {
