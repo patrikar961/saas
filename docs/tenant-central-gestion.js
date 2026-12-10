@@ -24,7 +24,7 @@
     telegram: undefined,
     tgCode: null,
     settings: {},
-    businessResource: "payments",
+    businessResource: "reviews",
     couriers: [],
     tour: {},
     tourOrders: [],
@@ -274,7 +274,7 @@
           '<button data-tab="orders" class="' + (state.tab === "orders" ? "active" : "") + '">Commandes</button>' +
           '<button data-tab="settings" class="' + (state.tab === "settings" ? "active" : "") + '">Réglages</button>' +
           '<button data-tab="couriers" class="' + (state.tab === "couriers" ? "active" : "") + '">Livreurs &amp; tournées</button>' +
-          '<button data-tab="business" class="' + (state.tab === "business" ? "active" : "") + '">Fonctions métier</button>' +
+          '<button data-tab="business" class="' + (state.tab === "business" ? "active" : "") + '">Avis et parrainage</button>' +
         '</nav>' +
         '<p id="c46-message" class="c46-message" role="status" aria-live="polite"></p>' +
         '<div id="c46-content">' + content + '</div>' +
@@ -868,25 +868,40 @@
     }
     return h + '<div class="c46-actions"><button class="c46-primary" data-c46="tg-save">Enregistrer les notifications</button> <button data-c46="tg-test">Envoyer un message de test</button></div>';
   }
+  function donneesLisibles(d) {
+    d = d && typeof d === "object" ? d : {};
+    return Object.keys(d).map(function (k) {
+      var v = d[k];
+      if (v && typeof v === "object") v = Array.isArray(v) ? v.join(", ") : Object.keys(v).map(function (x) { return x + " : " + v[x]; }).join(" · ");
+      return escapeHtml(k.replace(/_/g, " ")) + " : " + escapeHtml(String(v));
+    }).join("<br>");
+  }
   function businessView() {
-    var resources = ["payments", "reviews", "referrals", "notifications"];
-    var labels = { payments: "Paiements", reviews: "Avis", referrals: "Parrainage", notifications: "Notifications" };
+    var resources = ["reviews", "referrals"];
+    var labels = { reviews: "Avis clients", referrals: "Parrainage" };
+    var avis = state.businessResource === "reviews";
     var rows = state.businessItems.map(function (item) {
-      return '<tr><td><strong>' + escapeHtml(item.id) + '</strong></td><td><code>' +
-        escapeHtml(JSON.stringify(item.donnees || {})) + '</code></td><td>' + (state.businessResource === "referrals" ? "" : '<button data-c46="delete-business" data-id="' +
-        escapeHtml(item.id) + '">Supprimer</button>') + (state.businessResource === "reviews"
-          ? ' <button data-c46="toggle-review" data-id="' + escapeHtml(item.id) + '">' + ((item.donnees || {}).statut === "publie" ? "Masquer" : "Publier") + '</button>' : '') + '</td></tr>';
+      var d = item.donnees || {};
+      if (avis) {
+        var note = Math.min(5, Math.max(0, Number(d.note) || 0));
+        var publie = d.statut === "publie";
+        return '<tr><td><strong>' + escapeHtml(d.auteur || "Client") + '</strong><br><small>' + "★".repeat(note) + "☆".repeat(5 - note) + '</small></td>' +
+          '<td>' + escapeHtml(d.texte || "") + '</td><td>' + (publie ? "Publié" : "En attente") + '</td>' +
+          '<td><button data-c46="toggle-review" data-id="' + escapeHtml(item.id) + '">' + (publie ? "Masquer" : "Publier") + '</button> ' +
+          '<button data-c46="delete-business" data-id="' + escapeHtml(item.id) + '">Supprimer</button></td></tr>';
+      }
+      return '<tr><td><strong>' + escapeHtml(item.id) + '</strong></td><td>' + donneesLisibles(d) + '</td></tr>';
     }).join("");
-    return '<div class="c46-card"><h2>Modules métier — ' + labels[state.businessResource] + '</h2>' +
-      '<p class="c46-muted">Avis : un avis client arrive « en_attente » ; le bouton Publier le rend visible sur la boutique. Parrainage : lecture seule, alimenté par les commandes.</p>' +
+    var entete = avis ? '<th>Client</th><th>Avis</th><th>État</th><th>Action</th>' : '<th>Référence</th><th>Détail</th>';
+    return '<div class="c46-card"><h2>' + labels[state.businessResource] + '</h2>' +
+      '<p class="c46-muted">' + (avis
+        ? 'Un avis client arrive « en attente » : touchez Publier pour qu’il apparaisse sur votre boutique, ou Supprimer pour l’écarter.'
+        : 'Suivi du parrainage, alimenté automatiquement par les commandes de vos clients.') + '</p>' +
       '<div class="c46-actions">' + resources.map(function (r) {
         return '<button data-business-resource="' + r + '"' + (r === state.businessResource ? ' class="c46-primary"' : '') + '>' + labels[r] + '</button>';
-      }).join("") + '</div>' +
-      (state.businessResource === "referrals" ? '' : '<form id="c46-business-record"><label for="c46-business-json">Nouvel enregistrement (objet JSON avec un champ id obligatoire)</label>' +
-      '<textarea id="c46-business-json" spellcheck="false">{"id":"exemple-001"}</textarea>' +
-      '<div class="c46-actions"><button class="c46-primary" type="submit">Enregistrer</button></div></form>') + '</div>' +
-      '<div class="c46-card c46-table" style="margin-top:14px"><table><thead><tr><th>Identifiant</th><th>Données</th><th>Action</th></tr></thead><tbody>' +
-      (rows || '<tr><td colspan="3">Aucun enregistrement pour cette boutique.</td></tr>') + '</tbody></table></div>';
+      }).join("") + '</div></div>' +
+      '<div class="c46-card c46-table" style="margin-top:14px"><table><thead><tr>' + entete + '</tr></thead><tbody>' +
+      (rows || '<tr><td colspan="4">' + (avis ? "Aucun avis pour le moment." : "Aucune donnée de parrainage pour le moment.") + '</td></tr>') + '</tbody></table></div>';
   }
   function render() {
     var content = state.tab === "orders" ? ordersView() : state.tab === "settings" ? settingsView() :
@@ -1077,7 +1092,7 @@
       return;
     }
     if (name === "delete-business") {
-      if (!window.confirm("Supprimer cet enregistrement de cette boutique ?")) return;
+      if (!window.confirm("Supprimer cet élément ?")) return;
       call(state.businessResource, "delete", { id: action.getAttribute("data-id") })
         .then(function () { return refreshCurrent(); }).then(render)
         .catch(function (e) { message(e.message, "error"); });
@@ -1252,17 +1267,6 @@
         voir_montants: document.getElementById("c46-lm").checked, voir_articles: document.getElementById("c46-la").checked })
         .then(function (r) { state.secretReveal = { nom: r.livreur.nom, mode: r.livreur.mode_acces, secret: r.secret }; return loadCouriers(); })
         .then(function () { render(); message("Livreur créé.", "success"); }).catch(function (e) { message(e.message, "error"); });
-      return;
-    }
-    if (event.target.id === "c46-business-record") {
-      event.preventDefault();
-      try {
-        var record = JSON.parse(document.getElementById("c46-business-json").value);
-        if (!record || typeof record !== "object" || Array.isArray(record) || !record.id) throw new Error("Un objet JSON avec id est requis.");
-        call(state.businessResource, "save", { id: String(record.id), data: record })
-          .then(function () { return refreshCurrent(); }).then(render)
-          .catch(function (e) { message(e.message, "error"); });
-      } catch (e) { message("JSON invalide : " + e.message, "error"); }
       return;
     }
     if (event.target.id === "c46-category") {
