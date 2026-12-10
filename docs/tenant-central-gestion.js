@@ -423,6 +423,82 @@
       .then(function () { return loadAll(); });
   }
 
+  var VARIANTES_COURANTES = [
+    ["Tailles", ["XS", "S", "M", "L", "XL", "XXL", "Taille unique"]],
+    ["Contenance", ["25 cl", "33 cl", "50 cl", "75 cl", "1 L", "1,5 L", "2 L"]],
+    ["Poids", ["100 g", "250 g", "500 g", "1 kg", "2 kg", "5 kg"]],
+    ["Quantité / lot", ["À l’unité", "Lot de 2", "Lot de 3", "Lot de 6", "Lot de 12", "Boîte de 24"]],
+    ["Portion", ["Petite", "Moyenne", "Grande", "Familiale"]],
+    ["Format", ["Mini", "Standard", "Maxi", "Pack économique"]]
+  ];
+  /* Variantes déjà utilisées dans les produits de cette boutique (nom + prix), sans doublon. */
+  function variantesPropres() {
+    var vues = Object.create(null), out = [];
+    (state.products || []).forEach(function (p) {
+      var o = p && p.contenu && Array.isArray(p.contenu.options) ? p.contenu.options : [];
+      o.forEach(function (v) {
+        var nom = v && String(v.nom || "").trim();
+        if (!nom || vues[nom.toLowerCase()]) return;
+        vues[nom.toLowerCase()] = true;
+        out.push({ nom: nom, prix: v.prix });
+      });
+    });
+    return out;
+  }
+  function selecteurVariantes() {
+    var propres = variantesPropres();
+    var html = '<label for="c46-opt-pick">Choisir dans la liste</label><select id="c46-opt-pick"><option value="">Choisir une variante courante…</option>';
+    if (propres.length) {
+      html += '<optgroup label="Vos variantes">' + propres.map(function (v, i) {
+        return '<option value="p:' + i + '">' + escapeHtml(v.nom) + '</option>';
+      }).join("") + '</optgroup>';
+    }
+    VARIANTES_COURANTES.forEach(function (g, gi) {
+      html += '<optgroup label="' + escapeHtml(g[0]) + '">' + g[1].map(function (nom, i) {
+        return '<option value="s:' + gi + ':' + i + '">' + escapeHtml(nom) + '</option>';
+      }).join("") + '</optgroup>';
+    });
+    return html + '</select><p class="c46-muted">Vous ne trouvez pas la vôtre ? Utilisez « Ajouter une variante » pour la saisir librement.</p>';
+  }
+  function optionRowHtml(o) {
+    o = o && typeof o === "object" ? o : {};
+    return '<div class="c46-option-row" data-id="' + escapeHtml(o.id || "") + '" style="display:grid;grid-template-columns:1fr 110px auto;gap:8px;align-items:end;margin:8px 0">' +
+      '<div><label>Nom de la variante</label><input class="c46-opt-nom" maxlength="100" placeholder="ex. Grande taille" value="' + escapeHtml(o.nom || "") + '"></div>' +
+      '<div><label>Prix (€)</label><input class="c46-opt-prix" inputmode="decimal" placeholder="0,00" value="' + (o.prix === undefined || o.prix === null || o.prix === "" ? "" : escapeHtml(String(o.prix).replace(".", ","))) + '"></div>' +
+      '<button type="button" data-c46="remove-option" aria-label="Retirer cette variante">✕</button></div>';
+  }
+  function slugVariante(texte) {
+    var base = String(texte || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+    return base || "variante";
+  }
+  /* Lit les lignes de variantes du formulaire. Les identifiants existants sont conservés
+     (les commandes passées y font référence) ; les nouveaux sont créés à partir du nom. */
+  function lireVariantes() {
+    var rows = Array.prototype.slice.call(document.querySelectorAll("#c46-options-list .c46-option-row"));
+    var used = Object.create(null);
+    rows.forEach(function (row) { var id = row.getAttribute("data-id"); if (id) used[id] = true; });
+    var out = [];
+    rows.forEach(function (row, index) {
+      var nom = row.querySelector(".c46-opt-nom").value.trim();
+      var brut = row.querySelector(".c46-opt-prix").value.trim().replace(",", ".");
+      if (!nom && !brut) return;
+      if (!nom) throw new Error("Variante " + (index + 1) + " : le nom est obligatoire.");
+      var prix = Number(brut);
+      if (brut === "" || !Number.isFinite(prix) || prix < 0 || prix > 10000000 || Math.round(prix * 100) !== prix * 100) {
+        throw new Error("Variante « " + nom + " » : indiquez un prix valide (2 décimales maximum).");
+      }
+      var id = row.getAttribute("data-id");
+      if (!id) {
+        var base = slugVariante(nom), n = 1;
+        id = base;
+        while (used[id]) { n += 1; id = base + "-" + n; }
+        used[id] = true;
+      }
+      out.push({ id: id, nom: nom, prix: prix });
+    });
+    if (out.length > 100) throw new Error("100 variantes maximum par produit.");
+    return out;
+  }
   function productsView() {
     var editing = state.products.find(function (p) { return p.id === state.editingProductId; }) || null;
     var content = editing && editing.contenu && typeof editing.contenu === "object" ? editing.contenu : {};
@@ -443,7 +519,10 @@
       '<label for="c46-price">Prix (€)</label><input id="c46-price" type="number" min="0" max="10000000" step="0.01" required value="' + escapeHtml(editing ? editing.prix : '') + '">' +
       '<label for="c46-category">Catégorie / rayon</label><input id="c46-category" maxlength="80" value="' + escapeHtml(editing ? editing.rayon : 'divers') + '">' +
       '<label for="c46-description">Description</label><textarea id="c46-description" rows="3" placeholder="Description du produit">' + escapeHtml(content.description || '') + '</textarea>' +
-      '<label for="c46-options">Variantes (JSON : tableau avec id, nom et prix)</label><textarea id="c46-options" rows="5" spellcheck="false" placeholder="[{&quot;id&quot;:&quot;standard&quot;,&quot;nom&quot;:&quot;Taille unique&quot;,&quot;prix&quot;:19.90}]">' + escapeHtml(JSON.stringify(options, null, 2)) + '</textarea>' +
+      '<h3>Variantes (facultatif)</h3><p class="c46-muted">Taille, parfum, contenance… Ajoutez une ligne par choix proposé au client, avec son prix. Sans variante, le prix du produit s’applique.</p>' +
+      selecteurVariantes() +
+      '<div id="c46-options-list">' + options.map(optionRowHtml).join("") + '</div>' +
+      '<div class="c46-actions"><button type="button" class="c46-secondary" data-c46="add-option">+ Ajouter une variante</button></div>' +
       '<h3>Photos et vidéos de la fiche</h3><p class="c46-muted">Ajoutez plusieurs photos et vidéos depuis votre téléphone ou ordinateur. Images : 8 Mo maximum. Vidéos : 4 Mo maximum (limite de transfert de cette première version). Les fichiers sont stockés durablement dans l’espace de cette boutique.</p>' +
       '<label for="c46-product-media">Ajouter des photos</label><input id="c46-product-media" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple>' +
       '<label for="c46-product-video">Ajouter une vidéo</label><input id="c46-product-video" type="file" accept="video/mp4,video/webm,video/quicktime">' +
@@ -855,6 +934,21 @@
   }
 
   root.addEventListener("click", function (event) {
+    var optBtn = event.target.closest("[data-c46=\"add-option\"],[data-c46=\"remove-option\"]");
+    if (optBtn) {
+      if (optBtn.getAttribute("data-c46") === "add-option") {
+        var list = document.getElementById("c46-options-list");
+        if (list) {
+          list.insertAdjacentHTML("beforeend", optionRowHtml({}));
+          var last = list.querySelector(".c46-option-row:last-child .c46-opt-nom");
+          if (last) last.focus();
+        }
+      } else {
+        var row = optBtn.closest(".c46-option-row");
+        if (row) row.remove();
+      }
+      return;
+    }
     var tab = event.target.closest("[data-tab]");
     if (tab) {
       state.tab = tab.getAttribute("data-tab");
@@ -1037,6 +1131,24 @@
   }
   root.addEventListener("input", surFormStudio);
   root.addEventListener("change", function (event) {
+    if (event.target && event.target.id === "c46-opt-pick") {
+      var val = event.target.value, list = document.getElementById("c46-options-list");
+      if (val && list) {
+        var parts = val.split(":"), nom = "", prix = "";
+        if (parts[0] === "p") { var v = variantesPropres()[Number(parts[1])]; if (v) { nom = v.nom; prix = v.prix; } }
+        else if (parts[0] === "s") { var g = VARIANTES_COURANTES[Number(parts[1])]; nom = g ? g[1][Number(parts[2])] : ""; }
+        if (nom) {
+          var deja = Array.prototype.some.call(list.querySelectorAll(".c46-opt-nom"), function (i) { return i.value.trim().toLowerCase() === nom.toLowerCase(); });
+          if (!deja) {
+            list.insertAdjacentHTML("beforeend", optionRowHtml({ nom: nom, prix: prix }));
+            var champ = list.querySelector(".c46-option-row:last-child .c46-opt-prix");
+            if (champ && !champ.value) champ.focus();
+          }
+        }
+      }
+      event.target.value = "";
+      return;
+    }
     surFormStudio(event);
     var t = event.target;
     if (t && t.getAttribute && t.getAttribute("data-c46-apparence")) {
@@ -1180,23 +1292,9 @@
     var contenu = existing && existing.contenu && typeof existing.contenu === "object" ? Object.assign({}, existing.contenu) : {};
     var options;
     try {
-      options = JSON.parse(document.getElementById("c46-options").value || "[]");
-      if (!Array.isArray(options)) throw new Error("Les variantes doivent former un tableau JSON.");
-      if (options.length > 100) throw new Error("100 variantes maximum par produit.");
-      var optionIds = Object.create(null);
-      options.forEach(function (option, index) {
-        var optionId = option && typeof option === "object" && !Array.isArray(option) ? String(option.id || "").trim() : "";
-        var optionName = option && typeof option === "object" && !Array.isArray(option) ? String(option.nom || "").trim() : "";
-        if (!optionId || optionId.length > 120 || !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,119}$/.test(optionId) ||
-            !optionName || optionName.length > 100 || optionIds[optionId] ||
-            !Number.isFinite(Number(option.prix)) || Number(option.prix) < 0 || Number(option.prix) > 10000000 ||
-            Math.round(Number(option.prix) * 100) !== Number(option.prix) * 100) {
-          throw new Error("Variante " + (index + 1) + " invalide : identifiant unique, nom et prix à 2 décimales maximum requis.");
-        }
-        optionIds[optionId] = true;
-      });
+      options = lireVariantes();
       if (description.length > 5000) { message("La description est limitée à 5 000 caractères.", "error"); return; }
-    } catch (e) { message("Variantes invalides : " + e.message, "error"); return; }
+    } catch (e) { message(e.message, "error"); return; }
     if (!id || !name || !Number.isFinite(price) || price < 0 || price > 10000000 || Math.round(price * 100) !== price * 100) {
       message("Identifiant, nom et prix valide (2 décimales maximum) obligatoires.", "error");
       return;
