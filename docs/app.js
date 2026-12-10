@@ -467,6 +467,15 @@
     }
     if (preuveFrais && mo) preuveFrais.hidden = !(mo.indexOf ? mo.indexOf("livraison") !== -1 || mo.indexOf("envoi") !== -1 : true);
     if (p2 && p2.querySelector("b")) p2.querySelector("b").textContent = ((r.etapes && r.etapes.length) || 5) + " étapes";
+    /* V134 : textes des trois pastilles modifiables par le commerçant (vide = texte automatique). */
+    var pastilles = (r.infos && Array.isArray(r.infos.pastilles)) ? r.infos.pastilles : [];
+    [p1, p2, preuveFrais].forEach(function (li, k) {
+      var pa = pastilles[k], b = li && li.querySelector("b"), sp = li && li.querySelector("span");
+      if (!pa || !b || !sp) return;
+      if (pa.b) b.textContent = pa.b;
+      if (pa.s) sp.textContent = pa.s;
+      if (pa.b || pa.s) li.hidden = false;
+    });
     $("#herosNote").textContent = (r.livraison && r.livraison.zone) ? ("Livraison : " + r.livraison.zone) : "";
     $("#compteProduits").textContent = l.length + (l.length > 1 ? " références" : " référence");
     $("#banniere") && ($("#banniere").innerHTML = blocBandeauBoutique());
@@ -1984,7 +1993,7 @@
         '<p>Créneaux : ' + esc((l.creneaux || []).join(" · ")) + '</p></div>' +
       '<div class="info-bloc"><h3>Horaires</h3><p>' + esc(r.baseline || i.horaires || "—") + '</p>' +
         '<p>' + esc(i.retrait || "") + '</p></div>' +
-      '<div class="info-bloc"><h3>Paiement</h3><p>' + esc(i.paiement || "Paiement à la remise.") + '</p></div>' +
+      '<div class="info-bloc"><h3>Paiement</h3><p>' + esc(i.paiement || (API.central && modesOuverts().length === 1 && modesOuverts()[0] === "envoi" ? "Le règlement vous est indiqué après votre commande." : "Paiement en espèces à la remise.")) + '</p></div>' +
       ((i.retour || !API.central) ? '<div class="info-bloc"><h3>Retour</h3><p>' + esc(i.retour || "14 jours.") + '</p></div>' : '') +
       (window.Corner69Contacts && ETAT.reglages && ETAT.reglages.contact
         ? window.Corner69Contacts.rangee(ETAT.reglages.contact)

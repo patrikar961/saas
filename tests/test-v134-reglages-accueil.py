@@ -28,4 +28,6 @@ gl = (R/"docs/gestion.js").read_text(encoding="utf-8"); rl = (R/"docs/reglages.j
 check("gestion_changer_mot_de_passe" not in gl, "le nom d'une fonction SQL n'est plus affiché au commerçant")
 check("<code>corner69</code>" not in gl and "<code>corner69</code>" not in rl, "plus de mot de passe de démo « corner69 » affiché")
 check('"shoptavitrine"' in gl and '"shoptavitrine"' in rl, "mot de passe de démo ShopTavitrine accepté")
+check("\"c46-r-pa\" + k" in g and "infos.pastilles" in g, "pastilles d'accueil saisissables et enregistrées")
+check("r.infos.pastilles" in a and "Paiement en espèces à la remise." in a, "pastilles appliquées et texte de paiement précis")
 print("TOTAL", ok, "contrôles OK")
