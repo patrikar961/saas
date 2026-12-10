@@ -13,7 +13,14 @@
   var host = String(location.hostname || "").toLowerCase();
   var base = String(cfg.platformBaseDomain || "").toLowerCase();
   var isLocalHost = /^(localhost|127\.0\.0\.1)$/.test(host);
-  var isRootHost = !!base && (host === base || host === "www." + base);
+  /* Accès propriétaire via GitHub Pages : patrikar961.github.io/saas/ est la
+     plateforme principale, jamais un domaine de boutique cliente à résoudre. */
+  var isGitHubPagesPlatform =
+    host === "patrikar961.github.io" &&
+    /^\/saas(?:\/|$)/i.test(String(location.pathname || "/"));
+  var isRootHost =
+    (!!base && (host === base || host === "www." + base)) ||
+    isGitHubPagesPlatform;
   var centralConfigured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cfg.centralUrl || "") &&
     !!cfg.centralPublishableKey &&
     !/VOTRE|YOUR_|CHANGE_ME|PLACEHOLDER/i.test(String(cfg.centralPublishableKey));
