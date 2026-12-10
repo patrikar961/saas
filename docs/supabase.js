@@ -1,5 +1,5 @@
 /* =========================================================
-   CORNER69 — COUCHE SUPABASE
+   SHOPTAVITRINE — COUCHE SUPABASE
    Écrit à la main, sans bibliothèque : trois requêtes REST et
    un appel RPC suffisent, et la page reste légère pour un
    WebView Telegram.

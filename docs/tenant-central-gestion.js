@@ -1,4 +1,4 @@
-/* CORNER69 V47 — console commerçant centrale.
+/* SHOPTAVITRINE V47 — console commerçant centrale.
    Utilisée uniquement pour une boutique résolue sur le runtime central.
    Authentification Supabase Auth (mot de passe), puis Edge Function métier.
    Aucun accès direct aux tables tenant_* depuis le navigateur.
@@ -230,9 +230,9 @@
   function shell(content) {
     root.innerHTML =
       '<section class="c46">' +
-        '<header class="c46-head"><div><p class="c46-kicker">CORNER69 · ESPACE COMMERÇANT</p>' +
+        '<header class="c46-head"><div><p class="c46-kicker">SHOPTAVITRINE · ESPACE COMMERÇANT</p>' +
         '<h1>' + escapeHtml(tenant.nom || tenant.slug || "Ma boutique") + '</h1>' +
-        '<p class="c46-muted">Console centrale sécurisée · boutique ' + escapeHtml(tenant.slug || "") + '</p></div>' +
+        '<p class="c46-muted">Espace sécurisé · boutique ' + escapeHtml(tenant.slug || "") + '</p></div>' +
         '<button class="c46-button c46-secondary" data-c46="logout">Déconnexion</button></header>' +
         '<nav class="c46-tabs" aria-label="Gestion de la boutique">' +
           '<button data-tab="products" class="' + (state.tab === "products" ? "active" : "") + '">Catalogue</button>' +
@@ -244,7 +244,7 @@
         '</nav>' +
         '<p id="c46-message" class="c46-message" role="status" aria-live="polite"></p>' +
         '<div id="c46-content">' + content + '</div>' +
-        '<p class="c46-foot">Les données affichées sont chargées depuis le moteur central. Le mode démonstration local reste indépendant.</p>' +
+        '<p class="c46-foot">Les données affichées sont celles de votre boutique en ligne.</p>' +
       '</section>' + styleTag();
   }
   function styleTag() {
@@ -272,7 +272,7 @@
   function renderLogin(errorText) {
     root.innerHTML =
       '<section class="c46 c46-login">' +
-        '<p class="c46-kicker">CORNER69 · ESPACE COMMERÇANT</p>' +
+        '<p class="c46-kicker">SHOPTAVITRINE · ESPACE COMMERÇANT</p>' +
         '<h1>Connexion à votre boutique</h1>' +
         '<p class="c46-muted">Connectez-vous avec le compte propriétaire qui a été associé à cette boutique.</p>' +
         (errorText ? '<p class="c46-message" data-type="error">' + escapeHtml(errorText) + '</p>' : '') +
@@ -290,7 +290,7 @@
       button.textContent = "Connexion…";
       authRequest(email, password).then(acceptPendingInvitations).then(loadAll).catch(function (error) {
         if (state.token) {
-          shell('<div class="c46-empty">La connexion est établie, mais le service métier n’est pas encore accessible.</div>');
+          shell('<div class="c46-empty">Vous êtes connecté, mais votre espace n’est pas encore accessible. Réessayez dans un instant.</div>');
           message(error.message, "error");
         } else {
           renderLogin(error.message);
@@ -707,7 +707,7 @@
           ? ' <button data-c46="toggle-review" data-id="' + escapeHtml(item.id) + '">' + ((item.donnees || {}).statut === "publie" ? "Masquer" : "Publier") + '</button>' : '') + '</td></tr>';
     }).join("");
     return '<div class="c46-card"><h2>Modules métier — ' + labels[state.businessResource] + '</h2>' +
-      '<p class="c46-muted">Stockage central cloisonné par boutique. Avis : un avis client arrive « en_attente » ; le bouton Publier le rend visible sur la boutique. Parrainage : lecture seule, alimenté par les commandes.</p>' +
+      '<p class="c46-muted">Avis : un avis client arrive « en_attente » ; le bouton Publier le rend visible sur la boutique. Parrainage : lecture seule, alimenté par les commandes.</p>' +
       '<div class="c46-actions">' + resources.map(function (r) {
         return '<button data-business-resource="' + r + '"' + (r === state.businessResource ? ' class="c46-primary"' : '') + '>' + labels[r] + '</button>';
       }).join("") + '</div>' +
@@ -741,9 +741,9 @@
       state.settings = (results[3].settings && results[3].settings.donnees) || {};
       appliquerApparence(state.settings);
       render();
-      message("Données chargées depuis le moteur central.", "success");
+      message("Données à jour.", "success");
     }).catch(function (error) {
-      shell('<div class="c46-empty">Le service métier n’a pas pu charger les données. Vérifiez le statut du runtime et les droits du compte.</div>');
+      shell('<div class="c46-empty">Impossible de charger vos données pour le moment. Réessayez dans un instant ou reconnectez-vous.</div>');
       message(error.message, "error");
       throw error;
     });
@@ -758,7 +758,7 @@
   }
 
   if (!root || !tenant || !tenant.slug || !cfg.centralUrl || !cfg.centralPublishableKey) {
-    if (root) root.textContent = "Configuration centrale incomplète. Vérifiez tenant-config.js.";
+    if (root) root.textContent = "Cette boutique n’est pas encore prête. Réessayez plus tard.";
     return;
   }
 

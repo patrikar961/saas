@@ -1,5 +1,5 @@
 /* =========================================================
-   CORNER69 — PAIEMENTS
+   SHOPTAVITRINE — PAIEMENTS
    Le tunnel est calqué sur celui du dépôt `jeu` :
      - chaque moyen déclare pour quel mode de réception il vaut
        (espèces en livraison, PCS / crypto / virement en envoi) ;

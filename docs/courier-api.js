@@ -1,5 +1,5 @@
 /* =========================================================
-   CORNER69 V50 — CLIENT API LIVREUR (mode central)
+   SHOPTAVITRINE V50 — CLIENT API LIVREUR (mode central)
    Parle uniquement à l'Edge Function tenant-courier-api.
    - Aucun secret Supabase : seulement la clé publishable.
    - Le livreur n'a pas de compte Supabase : il s'identifie avec

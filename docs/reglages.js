@@ -1,5 +1,5 @@
 /* =========================================================
-   CORNER69 — RÉGLAGES DU COMMERÇANT
+   SHOPTAVITRINE — RÉGLAGES DU COMMERÇANT
    Tout ce qui se change sans repasser par le SQL : nom, slogan,
    adresse, frais de port, thème, et surtout les coordonnées de
    notification (WhatsApp, Telegram) pour recevoir les commandes.
@@ -109,7 +109,7 @@
     var enregistre = lire("corner69.reglages.demo", null);
     var base = (window.CORNER69 && window.CORNER69.identite) || {};
     ETAT.r = enregistre || {
-      nom: base.nom || "CORNER69", slogan: base.slogan || "", baseline: base.baseline || "",
+      nom: base.nom || "SHOPTAVITRINE", slogan: base.slogan || "", baseline: base.baseline || "",
       accroche: base.accroche || "", theme: base.theme || "nuit-cafe",
       livraison: base.livraison || {}, infos: base.infos || {},
       contact: [], parrainage: { actif: true, type: "pct", parrain: 10, filleul: 10, minimum: 20, max_remise: 30 }
@@ -320,7 +320,7 @@
     $("#gCorpsReglages").innerHTML =
       /* --- Identité ------------------------------------------- */
       '<section class="r-bloc"><h2 class="r-titre">La boutique</h2>' +
-        champ("rNom", "Nom affiché", r.nom, "CORNER69") +
+        champ("rNom", "Nom affiché", r.nom, "SHOPTAVITRINE") +
         champ("rSlogan", "Slogan", r.slogan, "Café de spécialité — Lorient") +
         champ("rBaseline", "Ligne d'horaires", r.baseline, "Lun–Sam 8h–19h") +
         champ("rAccroche", "Accroche d'accueil", r.accroche, "Torréfié le jour même.") +
@@ -329,7 +329,7 @@
       /* --- Notifications --------------------------------------- */
       '<section class="r-bloc r-bloc--accent r-telegram-config">' +
         '<h2 class="r-titre">Telegram — notifications instantanées</h2>' +
-        '<p class="r-aide">Le commerçant renseigne ici la destination. Le token du bot reste exclusivement dans les secrets Supabase.</p>' +
+        '<p class="r-aide">Le commerçant renseigne ici la destination. Le token du bot est conservé chiffré et n\'est jamais réaffiché.</p>' +
         champ("rTelegramChatId", "Identifiant de conversation Telegram (chat ID)", n.telegram_chat_id || "", "Ex. 123456789 ou -1001234567890", "text") +
         '<p class="r-aide">Pour une conversation privée, le commerçant doit d’abord ouvrir le bot et appuyer sur Démarrer. Pour un groupe, ajoute le bot au groupe puis utilise le chat ID du groupe.</p>' +
         '<div class="r-telegram-actions"><a class="btn btn--fantome" id="rTrouverTelegram" href="' + esc((window.CORNER69 && window.CORNER69.telegramIdHelpUrl) || "https://t.me/userinfobot") + '" target="_blank" rel="noopener">Trouver mon identifiant</a>' +
@@ -444,7 +444,7 @@
       /* --- Personnalisation de l'espace commerçant -------------- */
       '<div class="r-theme-layouts">' +
       '<section class="r-bloc r-bloc--accent"><h2 class="r-titre">Personnalisation de l&#39;espace commerçant</h2>' +
-        '<p class="r-aide">Choisissez la présentation de votre tableau de bord. Ce réglage ne modifie ni les commandes, ni les produits, ni les données. Le choix est mémorisé sur cet appareil en attendant le branchement Supabase.</p>' +
+        '<p class="r-aide">Choisissez la présentation de votre tableau de bord. Ce réglage ne modifie ni les commandes, ni les produits, ni les données. Le choix est mémorisé sur cet appareil.</p>' +
         '<div class="r-dispositions r-dispositions--slider" role="group" aria-label="Choisir la présentation du tableau de bord">' +
           [
             ["neon","Néon premium","Noir profond, halos orange et violet","✦"],
@@ -548,7 +548,7 @@
         '<label class="r-toggle-line"><span><b>Demander l’activation de la vérification</b><small>Préconfiguration uniquement : le blocage des commandes n’est pas encore actif.</small></span><input id="rVerifActif" type="checkbox" '+((i.verification_client&&(i.verification_client.activation_demandee||i.verification_client.actif))?'checked':'')+'></label>' +
         '<div class="bloc-champ"><label class="etiquette" for="rVerifTelegram">Lien du bot Telegram</label><input class="champ" id="rVerifTelegram" type="url" value="'+esc((i.verification_client&&i.verification_client.telegram_url)||'')+'" placeholder="https://t.me/MonBot"><p class="r-aide">Utilisé comme point d’entrée. Le lien final devra être signé et associé à une demande temporaire.</p></div>' +
         '<div class="bloc-champ"><label class="etiquette" for="rVerifPhrase">Phrase de défi vidéo</label><input class="champ" id="rVerifPhrase" type="text" maxlength="180" value="'+esc((i.verification_client&&i.verification_client.phrase)||'')+'" placeholder="Ex. : Je confirme ma commande chez [nom de la boutique]."><p class="r-aide">Éviter une phrase statique réutilisable : le système final devra générer un texte aléatoire et temporaire.</p></div>' +
-        '<label class="r-toggle-line"><span><b>Autoriser la validation par un agent CORNER69</b><small>Solution de secours si le bot est indisponible.</small></span><input id="rVerifAgent" type="checkbox" '+((!i.verification_client||i.verification_client.agent_secours!==false)?'checked':'')+'></label>' +
+        '<label class="r-toggle-line"><span><b>Autoriser la validation par un agent SHOPTAVITRINE</b><small>Solution de secours si le bot est indisponible.</small></span><input id="rVerifAgent" type="checkbox" '+((!i.verification_client||i.verification_client.agent_secours!==false)?'checked':'')+'></label>' +
         '<p class="r-aide"><b>État : préparation uniquement.</b> L’interrupteur enregistre la demande d’activation, mais la commande ne sera pas bloquée tant que le bot, les contrôles serveur et l’espace agents ne seront pas déployés et testés. Les pièces d’identité et vidéos ne sont pas collectées par ce formulaire. Elles nécessitent un dépôt sécurisé distinct, un accès limité aux agents habilités et une durée de conservation définie. Ne pas demander l’envoi de documents dans un chat Telegram ordinaire.</p>' +
       '</section>' +
       '</div>' +
@@ -818,7 +818,7 @@
     var b = $("#rTest");
     if (!chatTelegramValide()) { if (zone) zone.textContent = MSG_CHAT_ID; return; }
     if (!API.enLigne) {
-      if (zone) zone.textContent = "Mode démonstration : les coordonnées sont enregistrées sur cet appareil, mais aucun message Telegram réel ne peut être envoyé avant le branchement Supabase.";
+      if (zone) zone.textContent = "Mode démonstration : les coordonnées sont enregistrées sur cet appareil, mais aucun message Telegram réel ne peut être envoyé tant que la boutique n'est pas en ligne.";
       return;
     }
     if (b) { b.disabled = true; b.textContent = "Envoi du test…"; }

@@ -1,4 +1,4 @@
-/* CORNER69 V47 — résolution de boutique avec repli local-first.
+/* SHOPTAVITRINE V47 — résolution de boutique avec repli local-first.
    - ?mode=local force une boutique fictive, même si Supabase est configuré.
    - Sans configuration centrale valide, la démo fonctionne en local.
    - Avec configuration centrale valide + ?boutique=slug, résolution distante.
@@ -18,13 +18,13 @@
     !!cfg.centralPublishableKey &&
     !/VOTRE|YOUR_|CHANGE_ME|PLACEHOLDER/i.test(String(cfg.centralPublishableKey));
   var pagePath = location.pathname.toLowerCase();
-  var common = ["catalog.js?v=131", "config.js?v=131", "supabase.js?v=131", "theme.js?v=131",
-    "template-design.js?v=131", "store-config.js?v=131"];
+  var common = ["catalog.js?v=132", "config.js?v=132", "supabase.js?v=132", "theme.js?v=132",
+    "template-design.js?v=132", "store-config.js?v=132"];
   var pages = {
-    "gestion.html": ["gestion.js?v=131", "demo-mode.js?v=131"],
-    "livreur.html": ["nav.js?v=131", "courier-api.js?v=131", "livreur-map.js?v=131", "livreur.js?v=131", "demo-mode.js?v=131"],
-    "reglages.html": ["storefront-templates.js?v=131", "reglages.js?v=131", "demo-mode.js?v=131"],
-    "index.html": ["storefront-templates.js?v=131", "contacts.js?v=131", "paiement.js?v=131", "courier-api.js?v=131", "app.js?v=131", "demo-mode.js?v=131"]
+    "gestion.html": ["gestion.js?v=132", "demo-mode.js?v=132"],
+    "livreur.html": ["nav.js?v=132", "courier-api.js?v=132", "livreur-map.js?v=132", "livreur.js?v=132", "demo-mode.js?v=132"],
+    "reglages.html": ["storefront-templates.js?v=132", "reglages.js?v=132", "demo-mode.js?v=132"],
+    "index.html": ["storefront-templates.js?v=132", "contacts.js?v=132", "paiement.js?v=132", "courier-api.js?v=132", "app.js?v=132", "demo-mode.js?v=132"]
   };
   var page = Object.keys(pages).find(function (name) {
     return pagePath.endsWith("/" + name) || pagePath === name;
@@ -179,13 +179,13 @@
     });
   }).then(function (data) {
     if (!data.boutique || data.runtime_ready !== true) {
-      throw new Error("Le moteur central de cette boutique n'est pas encore activé.");
+      throw new Error("Cette boutique n'est pas encore ouverte.");
     }
     window.CORNER69_TENANT = data.boutique;
     window.URL_BASE = String(cfg.centralUrl).replace(/\/$/, "");
     window.CLE_PUBLIQUE = cfg.centralPublishableKey;
     document.documentElement.setAttribute("data-corner69-store", data.boutique.slug);
-    document.title = data.boutique.nom + " — CORNER69";
+    document.title = data.boutique.nom + " — SHOPTAVITRINE";
 
     /* V118 — checkout central tenant-aware.
        Le garde-fou V58 est levé : la vitrine ne parle plus aux RPC/tables historiques
@@ -193,7 +193,7 @@
        recalculés côté serveur, commande idempotente, suivi par jeton haché). Le module
        tenant-central-storefront.js remplace Corner69API AVANT app.js. */
     if (page === "index.html") {
-      return charger(common.concat(["tenant-central-storefront.js?v=131"], pages["index.html"]));
+      return charger(common.concat(["tenant-central-storefront.js?v=132"], pages["index.html"]));
     }
 
     /* V113 : les réglages historiques (mot de passe + RPC globales) n'existent pas sur le
@@ -205,11 +205,11 @@
     }
 
     var centralPageScripts = page === "gestion.html"
-      ? ["storefront-templates.js?v=131", "tenant-central-gestion.js?v=131"]
+      ? ["storefront-templates.js?v=132", "tenant-central-gestion.js?v=132"]
       : pages[page];
     return charger(common.concat(centralPageScripts));
   }).catch(function (error) {
-    afficherErreur(error.message || "Impossible de charger cette boutique.",
+    afficherErreur(error.code === "TENANT_RUNTIME_NOT_READY" ? "Cette boutique ouvre bientôt. Revenez dans quelques instants." : (error.message || "Impossible de charger cette boutique."),
       error.code === "TENANT_RUNTIME_NOT_READY" ? "Boutique en préparation" : "Boutique indisponible");
   });
 }());

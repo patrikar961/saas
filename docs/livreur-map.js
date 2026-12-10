@@ -1,5 +1,5 @@
 /* =========================================================
-   CORNER69 V75 — CARTE INTERACTIVE ET INFORMATION GPS LIVREUR
+   SHOPTAVITRINE V75 — CARTE INTERACTIVE ET INFORMATION GPS LIVREUR
    Fournisseurs réels, aucune image statique :
    - Fond de carte : OpenStreetMap (tuiles) affiché avec Leaflet 1.9.4.
    - Adresse -> coordonnées : Nominatim (OpenStreetMap), 1 requête/s,
