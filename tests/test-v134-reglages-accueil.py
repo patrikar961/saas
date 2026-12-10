@@ -24,4 +24,8 @@ check("'<p>Mini app : '" not in a and "'<p>Boutique : ' + (API.enLigne" not in a
 check("if (API.central) { $(\"#bandeau\").innerHTML = \"\"" in a, "pas de bandeau Démo sur une vraie boutique")
 e = (R/"supabase/functions/tenant-storefront-api/index.ts").read_text(encoding="utf-8")
 check("lieu_meetup" in e and "modes_publics: lieu" in e, "le lieu de rendez-vous est transmis au client")
+gl = (R/"docs/gestion.js").read_text(encoding="utf-8"); rl = (R/"docs/reglages.js").read_text(encoding="utf-8")
+check("gestion_changer_mot_de_passe" not in gl, "le nom d'une fonction SQL n'est plus affiché au commerçant")
+check("<code>corner69</code>" not in gl and "<code>corner69</code>" not in rl, "plus de mot de passe de démo « corner69 » affiché")
+check('"shoptavitrine"' in gl and '"shoptavitrine"' in rl, "mot de passe de démo ShopTavitrine accepté")
 print("TOTAL", ok, "contrôles OK")
