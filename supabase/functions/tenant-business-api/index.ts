@@ -169,11 +169,30 @@ Deno.serve(async (req) => {
       }
       if (action === "save") {
         if (!isObject(body.data) || jsonBytes(body.data) > 12000) return fail("Réglages invalides ou trop volumineux.", 400, origin);
-        const { data, error } = await db.from(table).upsert({
-          boutique_id: boutique.id, donnees: body.data, maj_le: now(),
-        }, { onConflict: "boutique_id" }).select("donnees,version,maj_le").single();
+        if (body.data.catalogue_medias !== undefined) {
+          if (!Array.isArray(body.data.catalogue_medias) || body.data.catalogue_medias.length > 20) {
+            return fail("Les médias du catalogue sont limités à 20 éléments.", 400, origin);
+          }
+          for (const [index, media] of body.data.catalogue_medias.entries()) {
+            if (!isObject(media) || !["image", "video"].includes(str(media.type, 8))) return fail(`Média catalogue ${index + 1} invalide.`, 400, origin);
+            const path = str(media.path, 500);
+            if (!path.startsWith(`${boutique.id}/catalog/`) || path.includes("..")) return fail(`Chemin du média catalogue ${index + 1} invalide.`, 400, origin);
+            const { data: publicData } = db.storage.from("corner69-tenant-media").getPublicUrl(path);
+            media.url = publicData.publicUrl;
+            media.name = str(media.name, 180);
+          }
+        }
+        // La sauvegarde et la purge GPS sont exécutées dans une seule
+        // transaction SQL. Évite un état partiel (réglages sauvés, purge échouée).
+        const { data, error } = await db.rpc("tenant_settings_save_atomic", {
+          p_boutique_id: boutique.id,
+          p_donnees: body.data,
+        });
         if (error) throw error;
-        return json({ settings: data }, 200, origin);
+        if (!isObject(data) || !isObject(data.settings)) {
+          throw new Error("Réponse invalide de la sauvegarde transactionnelle des réglages.");
+        }
+        return json({ settings: data.settings }, 200, origin);
       }
       return fail("Action non autorisée pour les réglages.", 400, origin);
     }
@@ -215,6 +234,44 @@ Deno.serve(async (req) => {
       }
       if ((data.stock !== undefined && !isObject(data.stock)) ||
           (data.contenu !== undefined && !isObject(data.contenu))) return fail("Stock ou contenu invalide.", 400, origin);
+      // Les variantes sont des données métier saisies par le commerçant :
+      // validation serveur obligatoire, même si l'interface les contrôle déjà.
+      const contenu = isObject(data.contenu) ? data.contenu : {};
+      if (contenu.description !== undefined &&
+          (typeof contenu.description !== "string" || contenu.description.length > 5000)) {
+        return fail("Description invalide (5 000 caractères maximum).", 400, origin);
+      }
+      if (contenu.media_gallery !== undefined) {
+        if (!Array.isArray(contenu.media_gallery) || contenu.media_gallery.length > 30) {
+          return fail("Galerie invalide : 30 médias maximum par produit.", 400, origin);
+        }
+        for (const [index, media] of contenu.media_gallery.entries()) {
+          if (!isObject(media) || !["image", "video"].includes(str(media.type, 8))) return fail(`Média produit ${index + 1} invalide.`, 400, origin);
+          const path = str(media.path, 500);
+          if (!path.startsWith(`${boutique.id}/products/${productId}/`) || path.includes("..")) return fail(`Chemin du média produit ${index + 1} invalide.`, 400, origin);
+          const { data: publicData } = db.storage.from("corner69-tenant-media").getPublicUrl(path);
+          media.url = publicData.publicUrl;
+          media.name = str(media.name, 180);
+        }
+      }
+      if (contenu.options !== undefined) {
+        if (!Array.isArray(contenu.options) || contenu.options.length > 100) {
+          return fail("Variantes invalides : un tableau de 100 éléments maximum est requis.", 400, origin);
+        }
+        const optionIds = new Set<string>();
+        for (const [index, option] of contenu.options.entries()) {
+          if (!isObject(option)) return fail(`Variante ${index + 1} invalide.`, 400, origin);
+          const optionId = str(option.id, 120);
+          const optionName = str(option.nom, 100);
+          const optionPrice = Number(option.prix);
+          if (!validRecordId(optionId) || !optionName ||
+              !Number.isFinite(optionPrice) || optionPrice < 0 || optionPrice > 10000000 ||
+              Math.round(optionPrice * 100) !== optionPrice * 100 || optionIds.has(optionId)) {
+            return fail(`Variante ${index + 1} invalide : identifiant unique, nom et prix à deux décimales maximum requis.`, 400, origin);
+          }
+          optionIds.add(optionId);
+        }
+      }
       const row = {
         boutique_id: boutique.id, id: productId, nom: name,
         rayon: str(data.rayon, 80) || "divers", prix: price,
@@ -246,12 +303,28 @@ Deno.serve(async (req) => {
       const allowed = ["en_cours", "confirmee", "preparee", "expediee", "livree", "annulee", "archivee"];
       const status = str(data.statut, 24);
       if (!id || !allowed.includes(status)) return fail("Statut de commande invalide.", 400, origin);
-      const { data: saved, error } = await db.from(table).update({ statut: status, maj_le: now() })
-        .eq("boutique_id", boutique.id).eq("id", id)
-        .select("id,ref,statut,maj_le").maybeSingle();
-      if (error) throw error;
-      if (!saved) return fail("Commande introuvable dans cette boutique.", 404, origin);
-      return json({ item: saved }, 200, origin);
+
+      // V99 : la transition propriétaire partage le verrou boutique du GPS,
+      // de la tournée et des lectures commerçant. Aucun statut terminal ne
+      // peut donc changer en parallèle d'une validation d'affectation/position.
+      const { data: result, error } = await db.rpc("tenant_business_order_set_status_atomic_v99", {
+        p_boutique_id: boutique.id,
+        p_order_id: id,
+        p_new_status: status,
+      });
+      if (error) {
+        if (["22023", "P0001"].includes(String(error.code))) {
+          return fail("Transition refusée ou commande modifiée. Actualisez la liste avant de réessayer.", 409, origin);
+        }
+        throw error;
+      }
+      if (!isObject(result)) throw new Error("Réponse invalide de la transition atomique de commande.");
+      if (result.reason === "not_found") return fail("Commande introuvable dans cette boutique.", 404, origin);
+      if (result.reason === "invalid_transition") {
+        return fail("Transition refusée : " + str(result.previous, 24) + " → " + status + ". Suivez les étapes de traitement dans l'ordre.", 409, origin);
+      }
+      if (!isObject(result.item)) throw new Error("Commande non retournée après transition atomique.");
+      return json({ item: result.item }, 200, origin);
     }
 
     return fail("Action non prise en charge.", 400, origin);
