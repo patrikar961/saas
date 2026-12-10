@@ -1,7 +1,7 @@
 import sys
 s=open("docs/tenant-central-gestion.js",encoding="utf-8").read()
-c=[("aperçu téléphone de l'accueil",'data-live=\\"identite\\"' in s and "c46-phone" in s),
-("aperçus panier, modes et fenêtre",all(('data-live=\\"%s\\"'%k) in s for k in ("livraison","modes","accueil"))),
+c=[("aperçu téléphone de l'accueil",'data-live="identite"' in s and "c46-phone" in s),
+("aperçus panier, modes et fenêtre",all(('data-live="%s"'%k) in s for k in ("livraison","modes","accueil"))),
 ("mise à jour pendant la saisie","majApercusLive" in s and 'root.addEventListener("input", function (e)' in s),
 ("surbrillance de l'endroit modifié","CHAMP_VERS_APERCU" in s and "c46-hl" in s),
 ("couleurs de la vitrine utilisées","paletteVitrine" in s),
