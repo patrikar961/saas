@@ -332,6 +332,22 @@
       '.c46 .c46-pick{flex:0 0 156px;scroll-snap-align:center;padding:8px;border:2px solid var(--c46-bord,#443a31);border-radius:14px;background:var(--c46-champ,#100e0c);text-align:center;position:relative}.c46 .c46-pick[aria-pressed="true"]{border-color:var(--c-accent,#e8a33d);background:color-mix(in srgb,var(--c-accent,#e8a33d) 12%,var(--c46-champ,#100e0c))}' +
       '.c46-pick[aria-pressed="true"]::after{content:"✓";position:absolute;top:4px;right:8px;color:var(--c-accent,#e8a33d);font-weight:800}.c46-pick b{display:block;font-size:13px;margin-top:6px}.c46-pick small{display:block;font-size:11px;color:var(--c-doux,#b8aea4);line-height:1.3;margin-top:2px}' +
       '.c46-mock{height:116px;border-radius:9px;background:#1b1612;border:1px solid rgba(127,127,127,.18);padding:6px;display:flex;flex-direction:column;gap:5px;overflow:hidden;text-align:left}.c46-mock i{display:block;border-radius:3px;background:#3a3129}.c46-mock .a{background:var(--c-accent,#e8a33d)}.c46-mock .r{display:flex;gap:4px;align-items:center}.c46-mock .g{flex:1}' +
+      /* V148 : catalogue en cartes, catégories, envoi de fichiers. */
+      '.c46-titre-ligne{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.c46-titre-ligne h2{margin:0}.c46 h2 small{font-size:.6em;color:var(--c-doux,#b8aea4);font-weight:500}' +
+      '.c46-prodgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}' +
+      '.c46-prod{display:flex;flex-direction:column;border:1px solid var(--c46-bord,#443a31);border-radius:16px;overflow:hidden;background:var(--c-carte2,#28221d)}.c46-prod.off{opacity:.6}' +
+      '.c46-prod-img{position:relative;aspect-ratio:4/3;background:var(--c46-champ,#100e0c);display:flex;align-items:center;justify-content:center;font-size:38px}.c46-prod-img img{width:100%;height:100%;object-fit:cover}' +
+      '.c46-prod-badge{position:absolute;top:8px;left:8px;font-style:normal;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(0,0,0,.65);color:#fff}' +
+      '.c46-prod-body{padding:10px 12px 4px;display:flex;flex-direction:column;gap:2px}.c46-prod-body small{color:var(--c-doux,#b8aea4);font-size:11px}.c46-prod-body b{font-size:14px;line-height:1.25}.c46-prod-prix{color:var(--c-accent,#e8a33d);font-weight:800}' +
+      '.c46-prod-actions{display:flex;gap:5px;padding:8px 8px 10px;margin-top:auto}.c46-prod-actions button{min-height:38px;padding:6px 8px;font-size:13px}.c46-prod-actions .c46-primary{flex:1}' +
+      '.c46-inline{display:flex;gap:8px}.c46-inline select{flex:1}.c46-inline button{flex:0 0 46px;padding:0;font-size:20px}' +
+      '.c46 textarea.c46-texte{min-height:90px;font-family:inherit;font-size:15px}' +
+      '.c46-upload{display:grid;grid-template-columns:1fr 1fr;gap:8px}.c46 .c46-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}' +
+      '.c46 label.c46-upload-btn{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;min-height:56px;border:2px dashed var(--c46-bord2,#665747);border-radius:14px;color:var(--c-texte,#fff);font-weight:600;cursor:pointer;text-align:center}.c46 label.c46-upload-btn:active{transform:scale(.98)}' +
+      '.c46-pcard{padding:0;overflow:hidden;max-width:280px}.c46-pcard-img{aspect-ratio:4/3;background:var(--p-carte2);display:flex;align-items:center;justify-content:center;font-size:34px;opacity:.9}.c46-pcard-img img{width:100%;height:100%;object-fit:cover}' +
+      '.c46-pcard-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px}.c46-pcard-body small{color:var(--p-doux);font-size:11px}.c46-pcard-body p{margin:3px 0;color:var(--p-doux);font-size:11.5px;line-height:1.4}.c46-pcard-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.c46-pcard-prix{color:var(--p-accent);font-weight:800}.c46-pcard .c46-ph-cta{margin:0}' +
+      '.c46-catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}.c46-catcard{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--c46-bord,#443a31);border-radius:14px;background:var(--c-carte2,#28221d)}.c46-catcard div{flex:1;display:flex;flex-direction:column}.c46-catcard small{color:var(--c-doux,#b8aea4)}.c46-cat-emoji{font-size:28px}.c46-catcard button{min-height:38px;padding:6px 10px}' +
+      '.c46-emojis{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.c46 .c46-emojis button{min-height:42px;width:42px;padding:0;font-size:20px;box-shadow:none}.c46 .c46-emojis button.on{border-color:var(--c-accent,#e8a33d);background:color-mix(in srgb,var(--c-accent,#e8a33d) 20%,transparent)}' +
       /* V145 : aperçus en direct (téléphone, panier, modes, fenêtre). */
       '.c46-live{margin:8px 0 14px}.c46-live-sticky{position:sticky;top:6px;z-index:6}.c46-live-legend{margin:6px 0 0;text-align:center;font-size:11.5px;color:var(--c-doux,#b8aea4)}' +
       '.c46-phone{position:relative;max-width:300px;margin:0 auto;border-radius:30px;padding:12px 12px 10px;background:var(--p-fond);color:var(--p-texte);border:6px solid #0a0a0a;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 18px 40px rgba(0,0,0,.45);overflow:hidden;font-size:12px}' +
@@ -584,63 +600,79 @@
     if (out.length > 100) throw new Error("100 variantes maximum par produit.");
     return out;
   }
+  function idUnique(nom, existants) {
+    var base = slugVariante(nom) || "element", id = base, n = 1;
+    while (existants.indexOf(id) >= 0) { n += 1; id = base + "-" + n; }
+    return id;
+  }
+  function premiereImage(p) {
+    var g = p && p.contenu && Array.isArray(p.contenu.media_gallery) ? p.contenu.media_gallery : [];
+    for (var i = 0; i < g.length; i++) if (g[i] && g[i].url && g[i].type !== "video") return g[i].url;
+    return "";
+  }
+  function categorieDe(id) { return state.categories.find(function (c) { return c.id === id; }) || null; }
   function productsView() {
     var editing = state.products.find(function (p) { return p.id === state.editingProductId; }) || null;
     var content = editing && editing.contenu && typeof editing.contenu === "object" ? editing.contenu : {};
     var options = Array.isArray(content.options) ? content.options : [];
     var currentMedia = (Array.isArray(content.media_gallery) ? content.media_gallery : []).concat(state.pendingProductMedia[(editing && editing.id) || ""] || []);
-    var rows = state.products.map(function (p) {
-      var meta = p.contenu && typeof p.contenu === "object" ? p.contenu : {};
-      return '<tr><td><strong>' + escapeHtml(p.nom) + '</strong><br><small>' + escapeHtml(p.id) + '</small>' +
-        (meta.description ? '<br><small>' + escapeHtml(meta.description) + '</small>' : '') + '</td>' +
-        '<td>' + Number(p.prix || 0).toFixed(2).replace(".", ",") + ' €</td><td>' + (p.actif ? "Actif" : "Masqué") + '</td>' +
-        '<td><button data-c46="edit-product" data-id="' + escapeHtml(p.id) + '">Modifier</button> ' +
-        '<button data-c46="toggle-product" data-id="' + escapeHtml(p.id) + '" data-active="' + (!p.actif) + '">' + (p.actif ? "Masquer" : "Activer") + '</button> ' +
-        '<button data-c46="delete-product" data-id="' + escapeHtml(p.id) + '">Supprimer</button></td></tr>';
+    var cartes = state.products.map(function (p) {
+      var img = premiereImage(p), cat = categorieDe(p.rayon);
+      return '<div class="c46-prod' + (p.actif ? "" : " off") + '">' +
+        '<div class="c46-prod-img">' + (img ? '<img loading="lazy" src="' + escapeHtml(img) + '" alt="">' : '<span>' + escapeHtml((cat && cat.emoji) || "🛍️") + '</span>') +
+        (p.actif ? "" : '<em class="c46-prod-badge">Masqué</em>') + '</div>' +
+        '<div class="c46-prod-body"><small>' + escapeHtml(cat ? cat.nom : "Sans catégorie") + '</small><b>' + escapeHtml(p.nom) + '</b><span class="c46-prod-prix">' + euros(p.prix) + '</span></div>' +
+        '<div class="c46-prod-actions"><button class="c46-primary" data-c46="edit-product" data-id="' + escapeHtml(p.id) + '">Modifier</button>' +
+        '<button data-c46="toggle-product" data-id="' + escapeHtml(p.id) + '" data-active="' + (!p.actif) + '" title="' + (p.actif ? "Masquer aux clients" : "Afficher aux clients") + '">' + (p.actif ? "🙈" : "👁️") + '</button>' +
+        '<button data-c46="delete-product" data-id="' + escapeHtml(p.id) + '" title="Supprimer">🗑️</button></div></div>';
     }).join("");
-    return '<div class="c46-grid"><div class="c46-card"><h2>' + (editing ? 'Modifier le produit' : 'Ajouter un produit') + '</h2><form id="c46-product">' +
-      '<label for="c46-pid">Identifiant (unique dans cette boutique)</label><input id="c46-pid" required maxlength="120" placeholder="ex. cafe-noisette" value="' + escapeHtml(editing ? editing.id : '') + '"' + (editing ? ' readonly' : '') + '>' +
-      '<label for="c46-pname">Nom</label><input id="c46-pname" required maxlength="160" value="' + escapeHtml(editing ? editing.nom : '') + '">' +
-      '<label for="c46-price">Prix (€)</label><input id="c46-price" type="number" min="0" max="10000000" step="0.01" required value="' + escapeHtml(editing ? editing.prix : '') + '">' +
-      '<label for="c46-category">Catégorie / rayon</label><input id="c46-category" maxlength="80" value="' + escapeHtml(editing ? editing.rayon : 'divers') + '">' +
-      '<label for="c46-description">Description</label><textarea id="c46-description" rows="3" placeholder="Description du produit">' + escapeHtml(content.description || '') + '</textarea>' +
-      '<h3>Variantes (facultatif)</h3><p class="c46-muted">Taille, parfum, contenance… Ajoutez une ligne par choix proposé au client, avec son prix. Sans variante, le prix du produit s’applique.</p>' +
+    var catOptions = [["divers", "Sans catégorie"]].concat(state.categories.map(function (c) { return [c.id, ((c.emoji ? c.emoji + " " : "") + c.nom)]; }));
+    var rayon = editing ? (editing.rayon || "divers") : (state.lastRayon || "divers");
+    if (!catOptions.some(function (o) { return o[0] === rayon; })) catOptions.push([rayon, rayon]);
+    var liste = '<div class="c46-card"><div class="c46-titre-ligne"><h2>Mes produits <small>(' + state.products.length + ')</small></h2>' +
+      '<button class="c46-primary" data-c46="new-product">+ Ajouter un produit</button></div>' +
+      (cartes ? '<div class="c46-prodgrid">' + cartes + '</div>' : '<div class="c46-empty">Aucun produit pour l’instant. Touchez « Ajouter un produit » pour créer le premier.</div>') + '</div>';
+    var form = '<div class="c46-card" id="c46-product-card"><h2>' + (editing ? 'Modifier « ' + escapeHtml(editing.nom) + ' »' : 'Nouveau produit') + '</h2><form id="c46-product">' +
+      '<div class="c46-live" data-live="produit" aria-label="Aperçu de la fiche produit"></div>' +
+      '<input type="hidden" id="c46-pid" value="' + escapeHtml(editing ? editing.id : '') + '">' +
+      '<label for="c46-pname">Nom du produit</label><input id="c46-pname" required maxlength="160" placeholder="ex. Café noisette" value="' + escapeHtml(editing ? editing.nom : '') + '">' +
+      '<label for="c46-price">Prix (€)</label><input id="c46-price" type="number" inputmode="decimal" min="0" max="10000000" step="0.01" required placeholder="0,00" value="' + escapeHtml(editing ? editing.prix : '') + '">' +
+      '<label for="c46-category">Catégorie</label><div class="c46-inline"><select id="c46-category">' + optionsListe(catOptions, rayon) + '</select><button type="button" data-tab="categories" title="Gérer les catégories">＋</button></div>' +
+      '<label for="c46-description">Description</label><textarea id="c46-description" class="c46-texte" rows="3" placeholder="Ce qui rend ce produit unique…">' + escapeHtml(content.description || '') + '</textarea>' +
+      '<h3>Photos et vidéos</h3><p class="c46-muted">La première photo sert de vignette. Photos : 8 Mo maximum, vidéo : 4 Mo maximum.</p>' +
+      '<div class="c46-upload"><label class="c46-upload-btn" for="c46-product-media">📷 Ajouter des photos</label><input id="c46-product-media" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple>' +
+      '<label class="c46-upload-btn" for="c46-product-video">🎬 Ajouter une vidéo</label><input id="c46-product-video" class="c46-file" type="file" accept="video/mp4,video/webm,video/quicktime"></div>' +
+      '<div class="c46-media-grid" id="c46-product-media-list">' + mediaCards(currentMedia, "product", editing ? editing.id : "") + '</div>' +
+      '<h3>Variantes (facultatif)</h3><p class="c46-muted">Taille, parfum, contenance… Une ligne par choix proposé au client, avec son prix.</p>' +
       selecteurVariantes() +
       '<div id="c46-options-list">' + options.map(optionRowHtml).join("") + '</div>' +
       '<div class="c46-actions"><button type="button" class="c46-secondary" data-c46="add-option">+ Ajouter une variante</button></div>' +
-      '<h3>Photos et vidéos de la fiche</h3><p class="c46-muted">Ajoutez plusieurs photos et vidéos depuis votre téléphone ou ordinateur. Images : 8 Mo maximum. Vidéos : 4 Mo maximum (limite de transfert de cette première version). Les fichiers sont stockés durablement dans l’espace de cette boutique.</p>' +
-      '<label for="c46-product-media">Ajouter des photos</label><input id="c46-product-media" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple>' +
-      '<label for="c46-product-video">Ajouter une vidéo</label><input id="c46-product-video" type="file" accept="video/mp4,video/webm,video/quicktime">' +
-      '<div class="c46-media-grid" id="c46-product-media-list">' + mediaCards(currentMedia, "product", editing ? editing.id : "") + '</div>' +
-      '<p class="c46-muted">Les médias en attente seront associés à la fiche lors de son enregistrement. Pour une nouvelle fiche, indiquez d’abord son identifiant.</p>' +
-      '<p class="c46-muted">Le stock existant reste inchangé lors d’une modification ; sa gestion par variante sera raccordée avec la transaction de commande.</p>' +
-      '<div class="c46-actions"><button class="c46-primary" type="submit">' + (editing ? 'Enregistrer les modifications' : 'Enregistrer le produit') + '</button>' +
-      (editing ? ' <button type="button" data-c46="cancel-product-edit">Annuler</button>' : '') + '</div></form></div>' +
-      '<div class="c46-card"><h2>Visuels du catalogue</h2><p class="c46-muted">Ajoutez plusieurs bannières, photos ou vidéos qui seront affichées dans le catalogue public lorsque le storefront central sera ouvert.</p>' +
-      '<label for="c46-catalog-media">Ajouter des photos de catalogue</label><input id="c46-catalog-media" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple>' +
-      '<label for="c46-catalog-video">Ajouter une vidéo de catalogue</label><input id="c46-catalog-video" type="file" accept="video/mp4,video/webm,video/quicktime">' +
-      '<div class="c46-media-grid" id="c46-catalog-media-list">' + mediaCards(state.settings && state.settings.catalogue_medias, "catalog", "") + '</div>' +
-      '<p class="c46-muted">Médias enregistrés dans les réglages de cette boutique, indépendamment des fiches produits.</p>' +
-      '<hr><p>' + state.products.length + ' produit(s) dans cette boutique.</p><p class="c46-muted">Les commandes centrales restent fermées tant que le contrôle transactionnel des stocks n’est pas livré.</p></div></div>' +
-      '<div class="c46-card c46-table" style="margin-top:14px"><table><thead><tr><th>Produit</th><th>Prix</th><th>État</th><th>Actions</th></tr></thead><tbody>' +
-      (rows || '<tr><td colspan="4">Aucun produit enregistré.</td></tr>') + '</tbody></table></div>';
+      '<div class="c46-actions c46-sticky"><button class="c46-primary" type="submit">' + (editing ? 'Enregistrer les modifications' : 'Enregistrer le produit') + '</button>' +
+      (editing ? ' <button type="button" data-c46="cancel-product-edit">Annuler</button>' : '') + '</div></form></div>';
+    var visuels = '<details class="c46-acc" data-acc="Visuels du catalogue"' + (state.accOpen["Visuels du catalogue"] ? " open" : "") + '><summary><span>🖼️</span> Bannières du catalogue</summary><div class="c46-acc-body">' +
+      '<p class="c46-muted">Photos ou vidéos affichées en bannière en haut de votre catalogue.</p>' +
+      '<div class="c46-upload"><label class="c46-upload-btn" for="c46-catalog-media">📷 Ajouter des photos</label><input id="c46-catalog-media" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple>' +
+      '<label class="c46-upload-btn" for="c46-catalog-video">🎬 Ajouter une vidéo</label><input id="c46-catalog-video" class="c46-file" type="file" accept="video/mp4,video/webm,video/quicktime"></div>' +
+      '<div class="c46-media-grid" id="c46-catalog-media-list">' + mediaCards(state.settings && state.settings.catalogue_medias, "catalog", "") + '</div></div></details>';
+    return (editing ? form + liste : liste + form) + visuels;
   }
+  var EMOJIS_CATEGORIES = ["☕", "🍵", "🥐", "🍰", "🍫", "🍕", "🍔", "🥗", "🍷", "🍺", "🥤", "🍎", "🥖", "🧀", "🌿", "💐", "👗", "👟", "💄", "💍", "🧴", "🎁", "📱", "💻", "🛋️", "⚽", "🧸", "📚", "🐾", "✨"];
   function categoriesView() {
-    var rows = state.categories.map(function (c) {
-      return '<tr><td>' + escapeHtml(c.emoji || "") + ' <strong>' + escapeHtml(c.nom) + '</strong></td>' +
-        '<td>' + escapeHtml(c.id) + '</td><td>' + Number(c.position || 0) + '</td>' +
-        '<td><button data-c46="delete-category" data-id="' + escapeHtml(c.id) + '">Supprimer</button></td></tr>';
+    var cartes = state.categories.slice().sort(function (x, y) { return Number(x.position || 0) - Number(y.position || 0); }).map(function (c) {
+      var n = state.products.filter(function (p) { return p.rayon === c.id; }).length;
+      return '<div class="c46-catcard"><span class="c46-cat-emoji">' + escapeHtml(c.emoji || "🏷️") + '</span><div><b>' + escapeHtml(c.nom) + '</b><small>' + n + ' produit' + (n > 1 ? 's' : '') + '</small></div>' +
+        '<button data-c46="delete-category" data-id="' + escapeHtml(c.id) + '" title="Supprimer">🗑️</button></div>';
     }).join("");
-    return '<div class="c46-grid"><div class="c46-card"><h2>Ajouter une catégorie</h2><form id="c46-category">' +
-      '<label for="c46-cid">Identifiant</label><input id="c46-cid" required maxlength="120" placeholder="ex. boissons">' +
-      '<label for="c46-cname">Nom</label><input id="c46-cname" required maxlength="100">' +
-      '<label for="c46-cemoji">Emoji (facultatif)</label><input id="c46-cemoji" maxlength="8">' +
-      '<label for="c46-cposition">Position</label><input id="c46-cposition" type="number" min="-10000" max="10000" step="1" value="0">' +
-      '<div class="c46-actions"><button class="c46-primary" type="submit">Enregistrer la catégorie</button></div></form></div>' +
-      '<div class="c46-card"><h2>Rayons</h2><p>' + state.categories.length + ' catégorie(s) enregistrée(s).</p></div></div>' +
-      '<div class="c46-card c46-table" style="margin-top:14px"><table><thead><tr><th>Catégorie</th><th>Identifiant</th><th>Position</th><th>Actions</th></tr></thead><tbody>' +
-      (rows || '<tr><td colspan="4">Aucune catégorie.</td></tr>') + '</tbody></table></div>';
+    return '<div class="c46-card"><h2>Mes catégories <small>(' + state.categories.length + ')</small></h2><p class="c46-muted">Les rayons de votre boutique, dans l’ordre où vos clients les voient.</p>' +
+      (cartes ? '<div class="c46-catgrid">' + cartes + '</div>' : '<div class="c46-empty">Aucune catégorie pour l’instant.</div>') + '</div>' +
+      '<div class="c46-card"><h2>Nouvelle catégorie</h2><form id="c46-category"><input type="hidden" id="c46-cid" value="">' +
+      '<label for="c46-cname">Nom</label><input id="c46-cname" required maxlength="100" placeholder="ex. Boissons chaudes">' +
+      '<label for="c46-cemoji">Icône</label><input id="c46-cemoji" maxlength="8" placeholder="Touchez une icône ci-dessous">' +
+      '<div class="c46-emojis">' + EMOJIS_CATEGORIES.map(function (e) { return '<button type="button" data-c46-emoji="' + e + '">' + e + '</button>'; }).join("") + '</div>' +
+      '<label for="c46-cposition">Ordre d’affichage</label><input id="c46-cposition" type="number" inputmode="numeric" min="-10000" max="10000" step="1" value="' + (state.categories.length + 1) + '">' +
+      '<div class="c46-actions"><button class="c46-primary" type="submit">Créer la catégorie</button></div></form></div>';
   }
+
   /* V131 : remises appliquées à la commande (parrainage du filleul, avoir du parrain), pour que le commerçant comprenne l'écart avec le sous-total. */
   function remisesDetail46(t) {
     var eur = function (v) { return Number(v).toFixed(2) + " €"; }, h = "";
@@ -1325,6 +1357,20 @@
         h = '<div class="c46-sheet" style="' + style + '"><div class="c46-sheet-h">Comment souhaitez-vous recevoir votre commande ?</div><div class="c46-modes">' +
           modes.map(function (m, i) { var on = valChamp(m[0]); return '<span class="c46-mode' + (on ? "" : " off") + (on && i === 0 ? " sel" : "") + '"><i>' + m[1] + '</i><b>' + m[2] + '</b><small>' + escapeHtml(on ? m[3] : "Non proposé") + '</small></span>'; }).join("") +
           '</div></div><p class="c46-live-legend">Les modes décochés disparaissent pour le client</p>';
+      } else if (k === "produit") {
+        var nomPr = valChamp("c46-pname"), prixPr = euroTxt(valChamp("c46-price")), descPr = valChamp("c46-description");
+        var selC = document.getElementById("c46-category"), catTxt = selC && selC.selectedIndex >= 0 ? selC.options[selC.selectedIndex].text : "";
+        var imgEl = root.querySelector("#c46-product-media-list img");
+        var vars = Array.prototype.map.call(root.querySelectorAll("#c46-options-list .c46-option-row"), function (r) {
+          return { n: r.querySelector(".c46-opt-nom").value.trim(), p: Number(String(r.querySelector(".c46-opt-prix").value).replace(",", ".")) };
+        }).filter(function (v) { return v.n; });
+        var prixMin = vars.length ? Math.min.apply(null, vars.map(function (v) { return Number.isFinite(v.p) ? v.p : Infinity; })) : NaN;
+        h = '<div class="c46-sheet c46-pcard" style="' + style + '"><div class="c46-pcard-img">' + (imgEl ? '<img src="' + escapeHtml(imgEl.getAttribute("src")) + '" alt="">' : '<span>📷</span>') + '</div>' +
+          '<div class="c46-pcard-body"><small>' + escapeHtml(catTxt || "Sans catégorie") + '</small><b>' + vide(nomPr, "Nom du produit") + '</b>' +
+          (descPr ? '<p>' + escapeHtml(descPr.slice(0, 110)) + (descPr.length > 110 ? "…" : "") + '</p>' : '') +
+          (vars.length ? '<div class="c46-sheet-chips">' + vars.slice(0, 5).map(function (v, i) { return '<span' + (i === 0 ? ' class="on"' : '') + '>' + escapeHtml(v.n) + '</span>'; }).join("") + '</div>' : '') +
+          '<div class="c46-pcard-foot"><span class="c46-pcard-prix">' + (Number.isFinite(prixMin) && prixMin !== Infinity ? "dès " + prixMin.toFixed(2).replace(".", ",") + " €" : (prixPr || '<em class="c46-auto">Prix</em>')) + '</span><span class="c46-ph-cta">Ajouter</span></div></div></div>' +
+          '<p class="c46-live-legend">Votre fiche telle que le client la verra</p>';
       } else if (k === "contact") {
         var ICO = { whatsapp: "💬", telegram: "✈️", phone: "📞", mail: "✉️", site: "🌐", instagram: "📸", facebook: "👍", tiktok: "🎵" };
         var remplis = CANAUX_PUBLICS.filter(function (c) { return valChamp("c46-r-c-" + c[0]); });
@@ -1440,6 +1486,15 @@
       if (champ) { champ.value = pick.getAttribute("data-pick"); champ.dispatchEvent(new Event("change", { bubbles: true })); }
       return;
     }
+    var emo = event.target.closest("[data-c46-emoji]");
+    if (emo) { var ce = document.getElementById("c46-cemoji"); if (ce) ce.value = emo.getAttribute("data-c46-emoji"); Array.prototype.forEach.call(emo.parentNode.children, function (b) { b.classList.toggle("on", b === emo); }); return; }
+    var np = event.target.closest("[data-c46=\"new-product\"]");
+    if (np) {
+      if (state.editingProductId) { state.editingProductId = ""; render(); }
+      var fc = document.getElementById("c46-product-card"); if (fc) fc.scrollIntoView({ behavior: "smooth", block: "start" });
+      var nm = document.getElementById("c46-pname"); if (nm) setTimeout(function () { nm.focus(); }, 350);
+      return;
+    }
     var qs = event.target.closest("[data-c46=\"quick-status\"]");
     if (qs) {
       qs.disabled = true;
@@ -1462,6 +1517,7 @@
         var row = optBtn.closest(".c46-option-row");
         if (row) row.remove();
       }
+      majApercusLive();
       return;
     }
     var tab = event.target.closest("[data-tab]");
@@ -1645,8 +1701,8 @@
     if (id && (id === "c46-r-tpl" || id.indexOf("c46-r-d-") === 0)) majApercuStudio();
   }
   root.addEventListener("input", surFormStudio);
-  root.addEventListener("input", function (e) { if (e.target && /^c46-r-/.test(e.target.id || "")) majApercusLive(); });
-  root.addEventListener("change", function (e) { if (e.target && (/^c46-r-/.test(e.target.id || "") || e.target.id === "c46-theme")) majApercusLive(); });
+  root.addEventListener("input", function (e) { var t = e.target; if (t && (/^c46-(r-|pname|price|description)/.test(t.id || "") || (t.classList && (t.classList.contains("c46-opt-nom") || t.classList.contains("c46-opt-prix"))))) majApercusLive(); });
+  root.addEventListener("change", function (e) { if (e.target && (/^c46-r-/.test(e.target.id || "") || e.target.id === "c46-theme" || e.target.id === "c46-category")) majApercusLive(); });
   root.addEventListener("focusin", function (e) { surbrillance(e.target); });
   root.addEventListener("change", function (event) {
     if (event.target && event.target.id === "c46-opt-pick") {
@@ -1685,10 +1741,16 @@
       var files = Array.prototype.slice.call(t.files || []);
       if (!files.length) return;
       if (isProductVideo || isCatalogVideo) files = files.slice(0, 1);
-      var productId = document.getElementById("c46-pid") ? document.getElementById("c46-pid").value.trim() : "";
+      var champPid = document.getElementById("c46-pid"), productId = champPid ? champPid.value.trim() : "";
+      if ((isProductPhoto || isProductVideo) && champPid && !productId) {
+        var nomP = (document.getElementById("c46-pname") || {}).value || "";
+        if (!nomP.trim()) { message("Indiquez d’abord le nom du produit, puis ajoutez les photos.", "error"); t.value = ""; return; }
+        productId = idUnique(nomP.trim(), state.products.map(function (p) { return p.id; }));
+        champPid.value = productId;
+      }
       var scope = (isProductPhoto || isProductVideo) ? "product" : "catalog";
       if ((isProductPhoto || isProductVideo) && (!productId || !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,119}$/.test(productId))) {
-        message("Saisissez d’abord un identifiant produit valide.", "error"); t.value = ""; return;
+        message("Indiquez d’abord le nom du produit, puis ajoutez les photos.", "error"); t.value = ""; return;
       }
       var currentCount = 0;
       if (scope === "product") {
@@ -1774,12 +1836,12 @@
     }
     if (event.target.id === "c46-category") {
       event.preventDefault();
-      var categoryId = document.getElementById("c46-cid").value.trim();
       var categoryName = document.getElementById("c46-cname").value.trim();
+      var categoryId = document.getElementById("c46-cid").value.trim() || idUnique(categoryName, state.categories.map(function (c) { return c.id; }).concat(["divers"]));
       var categoryEmoji = document.getElementById("c46-cemoji").value.trim();
       var categoryPosition = Number(document.getElementById("c46-cposition").value);
       if (!categoryId || !categoryName || !Number.isInteger(categoryPosition)) {
-        message("Identifiant, nom et position entière obligatoires.", "error");
+        message("Indiquez un nom et un ordre d’affichage (nombre entier).", "error");
         return;
       }
       call("categories", "save", { id: categoryId, data: {
@@ -1789,8 +1851,9 @@
     }
     if (event.target.id !== "c46-product") return;
     event.preventDefault();
-    var id = document.getElementById("c46-pid").value.trim();
     var name = document.getElementById("c46-pname").value.trim();
+    var id = document.getElementById("c46-pid").value.trim() || idUnique(name, state.products.map(function (p) { return p.id; }));
+    state.lastRayon = document.getElementById("c46-category").value;
     var price = Number(document.getElementById("c46-price").value);
     var category = document.getElementById("c46-category").value.trim() || "divers";
     var description = document.getElementById("c46-description").value.trim();
@@ -1803,7 +1866,7 @@
       if (description.length > 5000) { message("La description est limitée à 5 000 caractères.", "error"); return; }
     } catch (e) { message(e.message, "error"); return; }
     if (!id || !name || !Number.isFinite(price) || price < 0 || price > 10000000 || Math.round(price * 100) !== price * 100) {
-      message("Identifiant, nom et prix valide (2 décimales maximum) obligatoires.", "error");
+      message("Indiquez le nom et un prix valide (2 décimales maximum).", "error");
       return;
     }
     contenu.description = description;

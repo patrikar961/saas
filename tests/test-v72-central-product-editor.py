@@ -15,7 +15,7 @@ checks = {
     "contenu existant fusionné au lieu d’être écrasé": 'Object.assign({}, existing.contenu)' in ui,
     "API centrale accepte uniquement stock et contenu objets": 'data.stock !== undefined && !isObject(data.stock)' in api and 'data.contenu !== undefined && !isObject(data.contenu)' in api,
     "API impose le tenant résolu côté serveur": 'boutique_id: boutique.id, id: productId' in api,
-    "formulaire rappelle que le checkout reste fermé": 'Les commandes centrales restent fermées' in ui,
+    "plus d'ancienne mention de commandes fermées (elles fonctionnent depuis V118)": 'Les commandes centrales restent fermées' not in ui,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
