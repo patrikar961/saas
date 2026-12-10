@@ -348,6 +348,8 @@
       '.c46-sheet-bar{height:7px;border-radius:9px;background:var(--p-carte2);margin:10px 0 4px;overflow:hidden}.c46-sheet-bar i{display:block;height:100%;border-radius:9px;background:var(--p-accent)}.c46-sheet-note{display:block;color:var(--p-doux);font-size:11px;margin-top:6px}' +
       '.c46-sheet-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.c46-sheet-chips span{padding:5px 10px;border-radius:99px;border:1px solid rgba(127,127,127,.35);font-size:11.5px}.c46-sheet-chips span.on{background:var(--p-accent);color:var(--p-atexte);border-color:transparent}' +
       '.c46-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.c46-mode{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:10px 4px;border-radius:14px;background:var(--p-carte2);border:2px solid transparent}.c46-mode i{font-style:normal;font-size:22px}.c46-mode small{color:var(--p-doux);font-size:10px}.c46-mode.sel{border-color:var(--p-accent)}.c46-mode.off{opacity:.35;filter:grayscale(1)}' +
+      '.c46-contacts{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.c46-contact{display:flex;flex-direction:column;gap:1px;padding:9px 10px;border-radius:12px;background:var(--p-carte2);min-width:0}.c46-contact i{font-style:normal;font-size:18px}.c46-contact small{color:var(--p-doux);font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '.c46-gift{text-align:center;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--p-accent) 25%,var(--p-carte)),var(--p-carte) 70%)}.c46-gift p{margin:6px 0;color:var(--p-texte);font-size:12.5px;line-height:1.45}.c46-gift b{color:var(--p-accent)}.c46-gift-ico{font-size:34px}.c46-gift.off{opacity:.45;filter:grayscale(.8)}' +
       '.c46-phone-short{height:230px}.c46-phone.off{opacity:.45;filter:grayscale(.8)}.c46-ph-dim{position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(0,0,0,.55))}' +
       '.c46-ph-popup{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:14px 12px;border-radius:18px;background:var(--p-carte);box-shadow:0 -6px 24px rgba(0,0,0,.35)}.c46-ph-popup small{color:var(--p-doux);font-size:11px}' +
       '.c46-live-sticky{background:var(--c-carte,#211c18);margin:0 -16px 12px;padding:8px 16px 10px;box-shadow:0 10px 14px -8px rgba(0,0,0,.35)}.c46-live-sticky .c46-phone{max-width:250px}' +
@@ -1094,14 +1096,14 @@
       champ46("c46-r-crypto-adresse", "Adresse crypto de réception", st.crypto_adresse) + champ46("c46-r-crypto-reseau", "Réseau (ex. USDT TRC20)", st.crypto_reseau) +
       champ46("c46-r-iban", "IBAN pour virement", st.iban) + champ46("c46-r-titulaire", "Titulaire du compte", st.titulaire) +
       studio +
-      '<h3>Parrainage</h3><p class="c46-muted">Le filleul (nouveau client) reçoit une remise sur sa première commande ; le gain du parrain est acquis à la livraison et reste visible dans Modules métier › Parrainage. Tout est recalculé côté serveur.</p>' +
+      '<h3>Parrainage</h3><div class="c46-live" data-live="parrainage" aria-label="Aperçu du parrainage"></div><p class="c46-muted">Le filleul (nouveau client) reçoit une remise sur sa première commande ; le gain du parrain est acquis à la livraison et reste visible dans l’onglet « Avis et parrainage ». Les montants sont toujours recalculés automatiquement.</p>' +
       coche("c46-r-p-actif", "Activer le parrainage", pa.actif === true) +
       '<label for="c46-r-p-type">Type de remise</label><select id="c46-r-p-type">' + optionsListe([["pct", "Pourcentage (%)"], ["fixe", "Montant fixe (€)"]], pa.type === "fixe" ? "fixe" : "pct") + '</select>' +
       champ46("c46-r-p-filleul", "Remise du filleul", pa.filleul, "number") + champ46("c46-r-p-parrain", "Gain du parrain", pa.parrain, "number") +
       champ46("c46-r-p-minimum", "Sous-total minimum (€)", pa.minimum, "number") + champ46("c46-r-p-max", "Remise maximale (€, 0 = aucune limite)", pa.max_remise, "number") +
-      '<h3>Canaux proposés au client à la commande</h3><p class="c46-muted">Le client choisit comment être prévenu et recontacté. Cochez ce que vous assurez.</p>' +
+      '<h3>Canaux proposés au client à la commande</h3><div class="c46-live" data-live="canaux" aria-label="Aperçu du choix du client"></div><p class="c46-muted">Le client choisit comment être prévenu et recontacté. Cochez ce que vous assurez.</p>' +
       CANAUX_CLIENT.map(function (c) { return coche("c46-r-cc-" + c[0], c[1], actifs.indexOf(c[0]) !== -1); }).join("") +
-      '<h3>Coordonnées affichées au client</h3><p class="c46-muted">Un champ vide n’est pas affiché.</p>' +
+      '<h3>Coordonnées affichées au client</h3><div class="c46-live" data-live="contact" aria-label="Aperçu de la page Infos"></div><p class="c46-muted">Un champ vide n’est pas affiché.</p>' +
       CANAUX_PUBLICS.map(function (c) { return champ46("c46-r-c-" + c[0], c[1], valeurCanal(st, c[0])); }).join("") +
       '<h3>Fenêtre « Ajouter à l’écran d’accueil »</h3>' + '<div class="c46-live" data-live="accueil" aria-label="Aperçu de la fenêtre"></div>' +
       coche("c46-r-a-actif", "Activer la fenêtre", ac.actif !== false) +
@@ -1285,6 +1287,30 @@
         h = '<div class="c46-sheet" style="' + style + '"><div class="c46-sheet-h">Comment souhaitez-vous recevoir votre commande ?</div><div class="c46-modes">' +
           modes.map(function (m, i) { var on = valChamp(m[0]); return '<span class="c46-mode' + (on ? "" : " off") + (on && i === 0 ? " sel" : "") + '"><i>' + m[1] + '</i><b>' + m[2] + '</b><small>' + escapeHtml(on ? m[3] : "Non proposé") + '</small></span>'; }).join("") +
           '</div></div><p class="c46-live-legend">Les modes décochés disparaissent pour le client</p>';
+      } else if (k === "contact") {
+        var ICO = { whatsapp: "💬", telegram: "✈️", phone: "📞", mail: "✉️", site: "🌐", instagram: "📸", facebook: "👍", tiktok: "🎵" };
+        var remplis = CANAUX_PUBLICS.filter(function (c) { return valChamp("c46-r-c-" + c[0]); });
+        h = '<div class="c46-sheet" style="' + style + '"><div class="c46-sheet-h">Nous contacter</div>' +
+          (remplis.length ? '<div class="c46-contacts">' + remplis.map(function (c) {
+            return '<span class="c46-contact" data-k="c-' + c[0] + '"><i>' + (ICO[c[0]] || "•") + '</i><b>' + escapeHtml(c[1].replace(/ \(.*\)$/, "")) + '</b><small>' + escapeHtml(valChamp("c46-r-c-" + c[0])) + '</small></span>';
+          }).join("") + '</div>' : '<small class="c46-sheet-note">Aucune coordonnée pour l’instant : remplissez un champ ci-dessous, le bouton apparaît ici.</small>') +
+          '</div><p class="c46-live-legend">La page Infos de votre boutique</p>';
+      } else if (k === "canaux") {
+        var choix = CANAUX_CLIENT.filter(function (c) { return valChamp("c46-r-cc-" + c[0]); });
+        var ICO2 = { telegram: "✈️", whatsapp: "💬", sms: "📱", phone: "📞" };
+        h = '<div class="c46-sheet" style="' + style + '"><div class="c46-sheet-h">Comment voulez-vous être prévenu ?</div>' +
+          (choix.length ? '<div class="c46-sheet-chips">' + choix.map(function (c, i) { return '<span' + (i === 0 ? ' class="on"' : '') + '>' + (ICO2[c[0]] || "") + " " + escapeHtml(c[1]) + '</span>'; }).join("") + '</div>'
+            : '<small class="c46-sheet-note">Aucun canal coché : le client ne pourra pas choisir comment être prévenu.</small>') +
+          '</div><p class="c46-live-legend">Le choix proposé au client pendant sa commande</p>';
+      } else if (k === "parrainage") {
+        var on = valChamp("c46-r-p-actif"), fixe = valChamp("c46-r-p-type") === "fixe";
+        var fmt = function (id) { var n = Number(String(valChamp(id)).replace(",", ".")); return Number.isFinite(n) && n > 0 ? (fixe ? n.toFixed(2).replace(".", ",") + " €" : String(n).replace(".", ",") + " %") : ""; };
+        var fil = fmt("c46-r-p-filleul"), par = fmt("c46-r-p-parrain"), min = euroTxt(valChamp("c46-r-p-minimum")), max = euroTxt(valChamp("c46-r-p-max"));
+        h = '<div class="c46-sheet c46-gift' + (on ? "" : " off") + '" style="' + style + '"><div class="c46-gift-ico">🎁</div><div class="c46-sheet-h">Parrainez vos proches</div>' +
+          '<p>Votre filleul reçoit <b>' + (fil || '<em class="c46-auto">sa remise</em>') + '</b> sur sa première commande' + (min && min !== "0,00 €" ? ' (dès ' + min + ' d’achat)' : '') + '.</p>' +
+          '<p>Vous gagnez <b>' + (par || '<em class="c46-auto">votre gain</em>') + '</b> dès que sa commande est livrée' + (max && max !== "0,00 €" ? ' (remise plafonnée à ' + max + ')' : '') + '.</p>' +
+          '<span class="c46-ph-cta">Partager mon code</span></div>' +
+          '<p class="c46-live-legend">' + (on ? "Ce que voit votre client" : "Parrainage désactivé : vos clients ne le verront pas") + '</p>';
       } else if (k === "accueil") {
         var actif = valChamp("c46-r-a-actif");
         h = '<div class="c46-phone c46-phone-short' + (actif ? "" : " off") + '" style="' + style + '"><div class="c46-ph-notch"></div><div class="c46-ph-dim"></div>' +
