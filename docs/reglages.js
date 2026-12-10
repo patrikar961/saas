@@ -65,7 +65,7 @@
         '<button class="btn btn--accent btn--large" id="rEntrer" type="button">Entrer</button>' +
         (API.enLigne ? '' :
           '<p class="plomb" style="margin-top:12px;font-size:12px;text-align:center">' +
-          'Démonstration : <code>corner69</code>.</p>') +
+          'Démonstration : <code>shoptavitrine</code>.</p>') +
       '</div>';
 
     var b = $("#rEntrer"), c = $("#rMdp");
@@ -79,7 +79,7 @@
     var b = $("#rEntrer");
     if (b) { b.disabled = true; b.textContent = "Vérification…"; }
     if (!API.enLigne) {
-      if (v !== DEMO_MDP) {
+      if (v !== DEMO_MDP && v.toLowerCase() !== "shoptavitrine") {
         if (b) { b.disabled = false; b.textContent = "Entrer"; }
         dire("Mot de passe refusé.", "ko");
         return;

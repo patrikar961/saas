@@ -101,8 +101,8 @@
         '<button class="btn btn--accent btn--large" id="gEntrer" type="button">Entrer</button>' +
         '<p class="plomb" style="margin-top:14px;font-size:12px;text-align:center">' +
           (API.enLigne
-            ? 'Par défaut <code>corner69</code> — changez-le avec <code>gestion_changer_mot_de_passe</code>.'
-            : 'Démonstration : <code>corner69</code>.') +
+            ? 'Utilisez le mot de passe de gestion de votre boutique.'
+            : 'Démonstration : <code>shoptavitrine</code>.') +
         '</p>' +
       '</div>';
 
@@ -121,7 +121,7 @@
     /* Hors ligne, le mot de passe est comparé sur place : la
        démonstration doit s'ouvrir sans aucune base. */
     if (!API.enLigne) {
-      if (v !== DEMO_MDP) {
+      if (v !== DEMO_MDP && v.toLowerCase() !== "shoptavitrine") {
         if (b) { b.disabled = false; b.textContent = "Entrer"; }
         dire("Mot de passe refusé.", "ko");
         return;

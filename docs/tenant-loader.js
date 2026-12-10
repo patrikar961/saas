@@ -18,13 +18,13 @@
     !!cfg.centralPublishableKey &&
     !/VOTRE|YOUR_|CHANGE_ME|PLACEHOLDER/i.test(String(cfg.centralPublishableKey));
   var pagePath = location.pathname.toLowerCase();
-  var common = ["catalog.js?v=135", "config.js?v=135", "supabase.js?v=135", "theme.js?v=135",
-    "template-design.js?v=135", "store-config.js?v=135"];
+  var common = ["catalog.js?v=136", "config.js?v=136", "supabase.js?v=136", "theme.js?v=136",
+    "template-design.js?v=136", "store-config.js?v=136"];
   var pages = {
-    "gestion.html": ["gestion.js?v=135", "demo-mode.js?v=135"],
-    "livreur.html": ["nav.js?v=135", "courier-api.js?v=135", "livreur-map.js?v=135", "livreur.js?v=135", "demo-mode.js?v=135"],
-    "reglages.html": ["storefront-templates.js?v=135", "reglages.js?v=135", "demo-mode.js?v=135"],
-    "index.html": ["storefront-templates.js?v=135", "contacts.js?v=135", "paiement.js?v=135", "courier-api.js?v=135", "app.js?v=135", "demo-mode.js?v=135"]
+    "gestion.html": ["gestion.js?v=136", "demo-mode.js?v=136"],
+    "livreur.html": ["nav.js?v=136", "courier-api.js?v=136", "livreur-map.js?v=136", "livreur.js?v=136", "demo-mode.js?v=136"],
+    "reglages.html": ["storefront-templates.js?v=136", "reglages.js?v=136", "demo-mode.js?v=136"],
+    "index.html": ["storefront-templates.js?v=136", "contacts.js?v=136", "paiement.js?v=136", "courier-api.js?v=136", "app.js?v=136", "demo-mode.js?v=136"]
   };
   var page = Object.keys(pages).find(function (name) {
     return pagePath.endsWith("/" + name) || pagePath === name;
@@ -193,7 +193,7 @@
        recalculés côté serveur, commande idempotente, suivi par jeton haché). Le module
        tenant-central-storefront.js remplace Corner69API AVANT app.js. */
     if (page === "index.html") {
-      return charger(common.concat(["tenant-central-storefront.js?v=135"], pages["index.html"]));
+      return charger(common.concat(["tenant-central-storefront.js?v=136"], pages["index.html"]));
     }
 
     /* V113 : les réglages historiques (mot de passe + RPC globales) n'existent pas sur le
@@ -205,7 +205,7 @@
     }
 
     var centralPageScripts = page === "gestion.html"
-      ? ["storefront-templates.js?v=135", "tenant-central-gestion.js?v=135"]
+      ? ["storefront-templates.js?v=136", "tenant-central-gestion.js?v=136"]
       : pages[page];
     return charger(common.concat(centralPageScripts));
   }).catch(function (error) {
