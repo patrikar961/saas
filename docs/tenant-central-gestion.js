@@ -573,6 +573,7 @@
       (d.workflowPosition === "before" ? parcours : "") + grille + (d.workflowPosition === "after" ? parcours : "") + '</div>';
   }
   function collecterStudio(infos) {
+    if (document.getElementById("c46-r-hero-titre")) { infos.hero_titre = txt46("c46-r-hero-titre").slice(0, 60); infos.hero_accent = txt46("c46-r-hero-accent").slice(0, 60); }
     if (!document.getElementById("c46-r-tpl")) return infos;
     var TD = window.Corner69TemplateDesign, tid = txt46("c46-r-tpl");
     infos.template_id = tid;
@@ -598,6 +599,8 @@
       champ46("c46-r-nom", "Nom de la boutique", st.nom) + champ46("c46-r-slogan", "Slogan", st.slogan) +
       champ46("c46-r-baseline", "Ligne d’horaires", st.baseline, "text", "Affichée dans la page Infos de la boutique.") +
       champ46("c46-r-accroche", "Accroche d’accueil", st.accroche) +
+      champ46("c46-r-hero-titre", "Titre de la page d’accueil (1re ligne)", (st.infos || {}).hero_titre, "text", "Vide = texte proposé selon votre activité.") +
+      champ46("c46-r-hero-accent", "Titre de la page d’accueil (2e ligne, en couleur)", (st.infos || {}).hero_accent) +
       '<h3>Livraison</h3>' +
       champ46("c46-r-zone", "Zone desservie", l.zone) + champ46("c46-r-frais", "Frais de livraison (€)", l.frais, "number") +
       champ46("c46-r-seuil", "Livraison offerte dès (€)", l.gratuiteAPartirDe, "number", "0 = pas de franchise.") +
@@ -673,8 +676,6 @@
       boutiqueView() +
       apparenceView() +
       telegramView() +
-      '<label for="c46-settings">Données de réglage (JSON)</label><textarea id="c46-settings" spellcheck="false">' +
-      escapeHtml(JSON.stringify(state.settings || {}, null, 2)) + '</textarea>' +
       '<div class="c46-actions"><button class="c46-primary" data-c46="save-settings">Enregistrer les réglages</button></div></div>';
   }
   /* V122 : notifications Telegram de la boutique, deux modes au choix. */
@@ -923,9 +924,8 @@
       call("orders", "set-status", { id: action.getAttribute("data-id"), data: { statut: select.value } })
         .then(loadAll).catch(function (e) { message(e.message, "error"); });
     } else if (name === "save-settings") {
-      var area = document.getElementById("c46-settings");
       try {
-        var parsed = JSON.parse(area.value);
+        var parsed = JSON.parse(JSON.stringify(state.settings || {}));
         if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Le JSON doit être un objet.");
         var gps = document.getElementById("c46-gps-optin");
         parsed.suivi_gps_client = !!(gps && gps.checked);

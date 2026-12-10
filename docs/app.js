@@ -394,6 +394,14 @@
      et choisit le produit mis en avant.
      ======================================================= */
   function bandeauReglages() {
+    /* V134 : en boutique en ligne, le bandeau vient des médias de catalogue enregistrés par le commerçant
+       (et non d'un réglage local du navigateur, que ses clients ne voient pas). */
+    if (API.central) {
+      var med = (ETAT.reglages && Array.isArray(ETAT.reglages.catalogue_medias)) ? ETAT.reglages.catalogue_medias : [];
+      var imgs = med.filter(function (m) { return m && m.type === "image" && typeof m.url === "string" && m.url; }).map(function (m) { return m.url; });
+      var vid = med.filter(function (m) { return m && m.type === "video" && typeof m.url === "string" && m.url; })[0];
+      return { actif: !!(imgs.length || vid), medias: imgs, video: vid ? vid.url : "" };
+    }
     try { return JSON.parse(localStorage.getItem("corner69.bandeau")) || {}; }
     catch (e) { return {}; }
   }
@@ -409,7 +417,7 @@
     var contenu = (photo ? '<img src="' + esc(photo) + '" alt="' + esc(titre) + '" loading="eager">' : '') +
       '<span class="banniere__voile"></span>' +
       '<span class="banniere__txt">' +
-        '<span class="banniere__titre">SHOPTAVITRINE · À LA UNE</span>' +
+        '<span class="banniere__titre">' + esc(String((ETAT.reglages && ETAT.reglages.nom) || "").toUpperCase()) + (ETAT.reglages && ETAT.reglages.nom ? " · " : "") + 'À LA UNE</span>' +
         '<span class="banniere__nom">' + esc(titre) + '</span>' +
         (b.texte ? '<span class="banniere__accroche">' + esc(b.texte) + '</span>' : '') +
         (p ? '<span class="banniere__prix">' + euros(prixDe(p)) + '</span>' : '') +
@@ -435,7 +443,8 @@
        la présentation choisie par le commerçant doit rester en place. */
     var layoutChoisi = (r.infos && r.infos.catalogue_layout) || (API.central ? null : lire("corner69.catalogue.layout", null));
     if (layoutChoisi) document.documentElement.setAttribute("data-catalog-layout", layoutChoisi);
-    $("#herosTitre").innerHTML = esc(profilSecteur.hero) + '<br><em>' + esc(profilSecteur.accent) + '</em>';
+    var heroT = (r.infos && r.infos.hero_titre) || profilSecteur.hero, heroA = (r.infos && r.infos.hero_accent) || profilSecteur.accent;
+    $("#herosTitre").innerHTML = esc(heroT) + '<br><em>' + esc(heroA) + '</em>';
     $("#herosTexte").textContent = r.accroche || profilSecteur.description || "";
     var oeilHero = document.querySelector(".heros .oeil"); if (oeilHero) oeilHero.textContent = r.slogan || r.nom || profilSecteur.nom || "La boutique";
     /* V114 : « Dès 45 € de panier » était écrit en dur dans index.html, quel que soit le réglage. */
@@ -1976,16 +1985,13 @@
       '<div class="info-bloc"><h3>Horaires</h3><p>' + esc(r.baseline || i.horaires || "—") + '</p>' +
         '<p>' + esc(i.retrait || "") + '</p></div>' +
       '<div class="info-bloc"><h3>Paiement</h3><p>' + esc(i.paiement || "Paiement à la remise.") + '</p></div>' +
-      '<div class="info-bloc"><h3>Retour</h3><p>' + esc(i.retour || "14 jours.") + '</p></div>' +
+      ((i.retour || !API.central) ? '<div class="info-bloc"><h3>Retour</h3><p>' + esc(i.retour || "14 jours.") + '</p></div>' : '') +
       (window.Corner69Contacts && ETAT.reglages && ETAT.reglages.contact
         ? window.Corner69Contacts.rangee(ETAT.reglages.contact)
         : "") +
-      '<div class="info-bloc"><h3>Boutique</h3>' +
-        /* V114 : r.contact est une LISTE de canaux (rendue plus haut) ; la concaténer affichait « [object Object] ». */
-        (typeof r.contact === "string" && r.contact ? '<p>Contact : ' + esc(r.contact) + '</p>' : "") +
-        '<p>Mini app : ' + esc(r.mini_app || "—") + '</p>' +
-        '<p>Boutique : ' + (API.enLigne ? "en ligne ✅" : "démonstration locale") + '</p></div>' +
-      '<button class="btn btn--fantome" type="button" data-fermer-mini-app>Fermer la mini app</button>' +
+      (typeof r.contact === "string" && r.contact ? '<div class="info-bloc"><h3>Boutique</h3><p>Contact : ' + esc(r.contact) + '</p></div>' : '') +
+      /* V134 : « Mini app » et « en ligne ✅ » sont des termes techniques : ils n'ont rien à faire chez un client. */
+      (tg ? '<button class="btn btn--fantome" type="button" data-fermer-mini-app>Fermer la mini app</button>' : '') +
       '<button class="btn btn--fantome" type="button" data-installer>Ajouter à l\'écran d\'accueil</button>';
 
     var f = $("[data-fermer-mini-app]");
@@ -2418,7 +2424,9 @@
       var descriptionMeta = document.querySelector('meta[name="description"]');
       var profilMeta = (r.infos && window.Corner69Theme.secteurs[r.infos.secteur || "cafe"]) || window.Corner69Theme.secteurs.cafe;
       if (descriptionMeta) descriptionMeta.setAttribute("content", (r.nom || "La boutique") + " — " + (profilMeta.description || "Découvrez la sélection de la boutique."));
-      $("#bandeau").innerHTML = '<b>Démo</b><span>' +
+      /* V134 : une vraie boutique n'affiche jamais « Démo » à ses clients. */
+      if (API.central) { $("#bandeau").innerHTML = ""; $("#bandeau").hidden = true; }
+      else $("#bandeau").innerHTML = '<b>Démo</b><span>' +
         (API.enLigne
           ? "Boutique en ligne : les commandes sont transmises à la boutique."
           : "Mode démonstration : tout s'exploite ici, commandes comprises.") +

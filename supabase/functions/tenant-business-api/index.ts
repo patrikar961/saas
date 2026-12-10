@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
     return fail("Origine non autorisée.", 403, origin);
   }
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders(origin), status: origin ? 204 : 200 });
+    return new Response(origin ? null : "ok", { headers: corsHeaders(origin), status: origin ? 204 : 200 });
   }
   if (req.method !== "POST") return fail("Méthode non autorisée.", 405, origin);
 

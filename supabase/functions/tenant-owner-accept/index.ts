@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
   const origin = req.headers.get("Origin");
   if (!allowedOrigin || allowedOrigin === "*") return reply({ error: "Origine frontend non configurée." }, 503, origin);
   if (origin && origin !== allowedOrigin) return reply({ error: "Origine non autorisée." }, 403, origin);
-  if (req.method === "OPTIONS") return new Response("ok", { status: 204, headers: headers(origin) });
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: headers(origin) });
   if (req.method !== "POST") return reply({ error: "Méthode non autorisée." }, 405, origin);
 
   try {

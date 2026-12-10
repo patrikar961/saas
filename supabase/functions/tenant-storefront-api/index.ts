@@ -95,7 +95,9 @@ function publicSettings(d: Record<string, unknown>) {
     livraison: open("livraison", true) && livOk, // pas de frais configurés = pas de livraison proposée
     envoi: open("envoi", false) && livOk,        // V120 : envoi ouvert seulement si demandé ET frais configurés
   };
-  const out: Record<string, unknown> = { livraison: liv, modes: pub, modes_publics: pub };
+  // V134 : le lieu de rendez-vous du meet-up (texte public) était saisi par le commerçant mais jamais transmis au client.
+  const lieu = typeof modes.lieu_meetup === "string" ? modes.lieu_meetup.trim().slice(0, 120) : "";
+  const out: Record<string, unknown> = { livraison: liv, modes: pub, modes_publics: lieu ? { ...pub, lieu_meetup: lieu } : pub };
   // V120 : coordonnées de règlement affichées au client après une commande d'envoi (destinations publiques par nature).
   for (const k of ["crypto_adresse", "crypto_reseau", "iban", "titulaire"]) {
     if (typeof d[k] === "string" && d[k]) out[k] = (d[k] as string).slice(0, 120);
@@ -122,7 +124,7 @@ Deno.serve(async (req) => {
   const origin = req.headers.get("Origin");
   if (!configuredOrigin || configuredOrigin === "*") return fail("Origine frontend non configurée côté serveur.", 503, origin);
   if (origin && origin !== configuredOrigin) return fail("Origine non autorisée.", 403, origin);
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin), status: origin ? 204 : 200 });
+  if (req.method === "OPTIONS") return new Response(origin ? null : "ok", { headers: cors(origin), status: origin ? 204 : 200 });
   if (req.method !== "POST") return fail("Méthode non autorisée.", 405, origin);
   if (pepper.length < 32) return fail("Service boutique non configuré.", 503, origin);
 
