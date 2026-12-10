@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
   const origin = req.headers.get("Origin");
   if (!configuredOrigin || configuredOrigin === "*") return fail("Origine frontend non configurée côté serveur.", 503, origin);
   if (origin && origin !== configuredOrigin) return fail("Origine non autorisée.", 403, origin);
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin), status: origin ? 204 : 200 });
+  if (req.method === "OPTIONS") return new Response(origin ? null : "ok", { headers: cors(origin), status: origin ? 204 : 200 });
   if (req.method !== "POST") return fail("Méthode non autorisée.", 405, origin);
   if (pepper.length < 32) return fail("Service livreur non configuré.", 503, origin);
 
