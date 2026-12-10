@@ -1,5 +1,5 @@
 /* =========================================================
-   CORNER69 — MINI APP
+   SHOPTAVITRINE — MINI APP
    Une seule page, cinq vues : Boutique, Panier, Suivi, Avis,
    Infos. Le même code tourne dans deux contextes :
      - Telegram (window.Telegram.WebApp présent) : on récupère
@@ -409,7 +409,7 @@
     var contenu = (photo ? '<img src="' + esc(photo) + '" alt="' + esc(titre) + '" loading="eager">' : '') +
       '<span class="banniere__voile"></span>' +
       '<span class="banniere__txt">' +
-        '<span class="banniere__titre">CORNER69 · À LA UNE</span>' +
+        '<span class="banniere__titre">SHOPTAVITRINE · À LA UNE</span>' +
         '<span class="banniere__nom">' + esc(titre) + '</span>' +
         (b.texte ? '<span class="banniere__accroche">' + esc(b.texte) + '</span>' : '') +
         (p ? '<span class="banniere__prix">' + euros(prixDe(p)) + '</span>' : '') +
@@ -712,7 +712,7 @@
     return "Plus besoin de rouvrir " + l[0] + " ou " + l[1] + " :";
   }
 
-  /* Le nom du commerce vient des Réglages : « CORNER69 » aujourd'hui,
+  /* Le nom du commerce vient des Réglages : « SHOPTAVITRINE » aujourd'hui,
      le nom du prochain client demain. Jamais écrit en dur. */
   function nomBoutique() {
     var r = ETAT.reglages || {};
@@ -960,7 +960,7 @@
       blocMoyens() +
       '<button class="btn btn--accent btn--large" type="button" data-envoyer-commande>Confirmer la commande</button>' +
       '<p class="plomb" style="margin-top:12px;text-align:center;font-size:12px">' +
-        (API.enLigne ? "Commande enregistrée dans Supabase, la boutique est prévenue sur Telegram." : "Mode démo : la commande reste dans ce navigateur.") + '</p>';
+        (API.enLigne ? "Commande enregistrée : la boutique est prévenue tout de suite." : "Mode démo : la commande reste dans ce navigateur.") + '</p>';
   }
 
   /* =======================================================
@@ -1984,7 +1984,7 @@
         /* V114 : r.contact est une LISTE de canaux (rendue plus haut) ; la concaténer affichait « [object Object] ». */
         (typeof r.contact === "string" && r.contact ? '<p>Contact : ' + esc(r.contact) + '</p>' : "") +
         '<p>Mini app : ' + esc(r.mini_app || "—") + '</p>' +
-        '<p>Base de données : ' + (API.enLigne ? "Supabase connectée ✅" : "démo locale (non connectée)") + '</p></div>' +
+        '<p>Boutique : ' + (API.enLigne ? "en ligne ✅" : "démonstration locale") + '</p></div>' +
       '<button class="btn btn--fantome" type="button" data-fermer-mini-app>Fermer la mini app</button>' +
       '<button class="btn btn--fantome" type="button" data-installer>Ajouter à l\'écran d\'accueil</button>';
 
@@ -2412,9 +2412,9 @@
 
     charger().then(function () {
       var r = ETAT.reglages || {};
-      $("#marqueNom").innerHTML = esc(r.nom || "CORNER69").replace(/(\d+)$/, "<b>$1</b>");
+      $("#marqueNom").innerHTML = esc(r.nom || "SHOPTAVITRINE").replace(/(\d+)$/, "<b>$1</b>");
       $("#marqueTag").textContent = r.slogan || "";
-      document.title = (r.nom || "CORNER69") + (r.slogan ? " — " + r.slogan : "");
+      document.title = (r.nom || "SHOPTAVITRINE") + (r.slogan ? " — " + r.slogan : "");
       var descriptionMeta = document.querySelector('meta[name="description"]');
       var profilMeta = (r.infos && window.Corner69Theme.secteurs[r.infos.secteur || "cafe"]) || window.Corner69Theme.secteurs.cafe;
       if (descriptionMeta) descriptionMeta.setAttribute("content", (r.nom || "La boutique") + " — " + (profilMeta.description || "Découvrez la sélection de la boutique."));

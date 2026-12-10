@@ -1,9 +1,9 @@
 /* =========================================================
-   CORNER69 — NAVIGATION DU LIVREUR
+   SHOPTAVITRINE — NAVIGATION DU LIVREUR
    Chaque adresse propose trois applications, avec le bon lien
    pour chacune. Le livreur choisit celle qu'il a sur son
    téléphone : Google Maps ou Waze.
-   Les tournées restent organisées dans Corner69 ; aucun service
+   Les tournées restent organisées dans Shoptavitrine ; aucun service
    tiers n'est supposé installé sur le téléphone.
    ========================================================= */
 (function () {

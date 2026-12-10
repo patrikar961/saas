@@ -1,5 +1,5 @@
 /* =========================================================
-   CORNER69 — CATALOGUE PARTAGÉ
+   SHOPTAVITRINE — CATALOGUE PARTAGÉ
    Source unique de vérité pour : le seed SQL (Supabase),
    la démo locale (index.html sans configuration) et la
    vitrine GitHub Pages.
@@ -170,7 +170,7 @@ var CORNER69_PRODUITS = [
 
 var CORNER69_REGLAGES = {
   id: "boutique",
-  nom: "CORNER69",
+  nom: "SHOPTAVITRINE",
   slogan: "Café de spécialité — Lorient",
   baseline: "Lun–Sam 8h–19h · Dim 9h–13h",
   accroche: "Torréfié le jour même. Commandez la veille, on torréfie pour vous.",

@@ -1,5 +1,5 @@
 /* =========================================================
-   CORNER69 — ESPACE LIVREUR
+   SHOPTAVITRINE — ESPACE LIVREUR
    Ce que voit la personne qui livre : sa tournée du jour, les
    commandes à emporter, les adresses, et un bouton par étape.
 

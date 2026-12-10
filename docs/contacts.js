@@ -1,5 +1,5 @@
 /* =========================================================
-   CORNER69 — CONTACTS ET RÉSEAUX
+   SHOPTAVITRINE — CONTACTS ET RÉSEAUX
    Une seule liste décrit tous les canaux possibles : leur
    libellé, leur type, leur logo, et la forme de lien qu'ils
    acceptent.

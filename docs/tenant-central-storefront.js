@@ -1,5 +1,5 @@
 /* =========================================================
-   CORNER69 V118 — VITRINE CENTRALE
+   SHOPTAVITRINE V118 — VITRINE CENTRALE
    Remplace Corner69API (supabase.js, RPC historiques globales) par un client de
    l'Edge Function tenant-storefront-api, pour une boutique résolue en mode central.
    - Aucun boutique_id, prix, frais ni total n'est envoyé comme valeur de confiance :

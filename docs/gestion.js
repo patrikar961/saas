@@ -1,5 +1,5 @@
 /* =========================================================
-   CORNER69 — GESTION
+   SHOPTAVITRINE — GESTION
    La page de la boutique : commandes, avancement des étapes,
    avis à modérer, chiffres du jour, catalogue.
 
@@ -732,8 +732,7 @@
           '</article>';
         }).join("")
       : '<div class="vide"><p class="vide__ico">💬</p><p>Aucun avis publié.</p>' +
-        '<p style="font-size:12.5px">Les avis arrivent non publiés : validez-les depuis l\'onglet Avis du SQL Editor, ' +
-        'ou publiez-les avec <code>gestion_avis</code>.</p></div>';
+        '<p style="font-size:12.5px">Les avis arrivent non publiés : validez-les depuis l\'onglet Avis de votre gestion.</p></div>';
   }
 
   /* =======================================================
@@ -745,7 +744,7 @@
     var d = ETAT.parrainage;
     if (!d) {
       $("#gCorpsGestion").innerHTML = '<div class="vide"><p class="vide__ico">🎁</p>' +
-        '<p>Le parrainage n\'est pas installé. Vérifiez que <code>schema.sql</code> a bien été exécuté.</p></div>';
+        '<p>Le parrainage n\'est pas disponible pour le moment.</p></div>';
       return;
     }
     var r = d.reglages || {};
@@ -1482,7 +1481,7 @@
         '</div>';
       }).join("") +
       '<p class="plomb" style="margin-top:16px;font-size:12px">' +
-        'Ajouter ou modifier un produit se fait par SQL : voir le README, section « Gérer la boutique ».</p>';
+        'Ajoutez ou modifiez vos produits depuis l\'onglet Produits de votre gestion.</p>';
   }
 
   /* Valider un paiement, en démonstration. */

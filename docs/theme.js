@@ -1,5 +1,5 @@
 /* =========================================================
-   CORNER69 — THÈMES
+   SHOPTAVITRINE — THÈMES
    24 palettes, pensées pour un écran de téléphone : fond très
    sombre, accent saturé, contraste texte/fond élevé.
 

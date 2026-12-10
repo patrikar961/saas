@@ -1,4 +1,4 @@
-/* CORNER69 V29 — persistance isolée des personnalisations visuelles.
+/* SHOPTAVITRINE V29 — persistance isolée des personnalisations visuelles.
    Ce module ne lit et n'écrit que les clés corner69.template.design.v1.*. */
 (function () {
   "use strict";

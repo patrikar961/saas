@@ -1,4 +1,4 @@
-/* CORNER69 — moteur de templates sectoriels
+/* SHOPTAVITRINE — moteur de templates sectoriels
    Les templates ne contiennent aucune donnée produit : ils décrivent
    uniquement l'architecture et la présentation de la boutique. */
 (function () {

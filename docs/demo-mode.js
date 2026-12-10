@@ -1,4 +1,4 @@
-/* CORNER69 — indicateur non intrusif du mode local.
+/* SHOPTAVITRINE — indicateur non intrusif du mode local.
    Il ne modifie aucune donnée et disparaît si la configuration passe en ligne. */
 (function () {
   'use strict';
@@ -27,7 +27,7 @@
     var tenantSlug = window.CORNER69_TENANT && window.CORNER69_TENANT.slug;
     lien.href = 'lancer.html?mode=local&boutique=' + encodeURIComponent(tenantSlug || 'prospect-demo');
     lien.textContent = 'Centre de démo';
-    lien.setAttribute('aria-label', 'Retour au centre de démonstration CORNER69');
+    lien.setAttribute('aria-label', 'Retour au centre de démonstration SHOPTAVITRINE');
 
     bandeau.append(label, lien);
     document.body.insertBefore(bandeau, document.body.firstChild);
