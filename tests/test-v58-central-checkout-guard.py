@@ -7,11 +7,11 @@ api = (ROOT / "supabase/functions/tenant-business-api/index.ts").read_text()
 i = src.index('if (page === "index.html")')
 bloc = src[i:i + 400]
 checks = {
-    "la vitrine centrale charge le module tenant-aware AVANT app.js": 'tenant-central-storefront.js?v=147' in bloc and bloc.index("tenant-central-storefront.js") < src.index("pages[\"index.html\"]", i),
+    "la vitrine centrale charge le module tenant-aware AVANT app.js": 'tenant-central-storefront.js?v=148' in bloc and bloc.index("tenant-central-storefront.js") < src.index("pages[\"index.html\"]", i),
     "l'ancien message de blocage a disparu": "Aucune commande ne peut être enregistrée" not in src,
     "la résolution du tenant précède le chargement de la vitrine": src.index("window.CORNER69_TENANT = data.boutique") < i,
     "le mode local conserve son chemin historique": "charger(common.concat(pages[page]))" in src,
-    "la gestion centrale conserve sa console dédiée": '"tenant-central-gestion.js?v=147"]' in src,
+    "la gestion centrale conserve sa console dédiée": '"tenant-central-gestion.js?v=148"]' in src,
     "l'API centrale propriétaire n'expose pas de création de commande": 'orders: ["list", "set-status", "set-payment", "pcs-codes"]' in api,
     "aucune action create n'est autorisée sur orders": 'orders: ["list", "set-status", "create"]' not in api,
 }
