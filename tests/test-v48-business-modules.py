@@ -16,7 +16,7 @@ checks = {
     "client cannot set tenant/resource columns": 'delete payload.boutique_id' in api and 'delete payload.ressource' in api,
     "record id validated": "validRecordId(recordId)" in api,
     "payload bounded": "jsonBytes(body.data) > 12000" in api,
-    "tenant loader routes to the current central console bundle": '"tenant-central-gestion.js?v=146"' in loader,
+    "tenant loader routes to the current central console bundle": '"tenant-central-gestion.js?v=147"' in loader,
     "console exposes business modules": 'data-tab="business"' in ui and 'function businessView()' in ui,
     "console offers the resources (drivers now have a dedicated V50 tab)": all(f'"{r}"' in ui for r in ("reviews", "referrals")) and 'data-tab="couriers"' in ui,
     "console supports save and delete": 'call("reviews", "save"' in ui and 'call(state.businessResource, "delete"' in ui,

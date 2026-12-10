@@ -326,6 +326,8 @@
       ':root[data-dashboard-layout="business"] .c46-card{border-radius:6px;border-top:3px solid var(--c-accent,#e8a33d)}' +
       '@media(min-width:820px){:root[data-dashboard-layout="business"] .c46{display:grid;grid-template-columns:220px 1fr;column-gap:24px;align-items:start}:root[data-dashboard-layout="business"] .c46-head{grid-column:1 / -1}:root[data-dashboard-layout="business"] .c46-tabs{grid-column:1;grid-row:2 / 6;flex-direction:column;overflow:visible;border:1px solid var(--c-bordure,#443a31);border-radius:6px;margin:0}:root[data-dashboard-layout="business"] .c46-tabs button{text-align:left;padding:14px 16px;border-bottom:1px solid var(--c-bordure,#443a31)}:root[data-dashboard-layout="business"] #c46-message,:root[data-dashboard-layout="business"] #c46-content,:root[data-dashboard-layout="business"] .c46-foot{grid-column:2}}' +
       /* Aperçus à faire défiler (choix de présentation, palette, catalogue). */
+      '.c46-tpl-big{max-width:260px;margin:0 auto}.c46-tpl-big .c46-mock{height:170px}' +
+      '.c46-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch}.c46 .c46-chip{flex:0 0 auto;min-height:36px;padding:6px 12px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap;box-shadow:none}.c46 .c46-chip.on{background:var(--c-accent,#e8a33d);color:var(--c-accent-texte,#1a1206);border-color:transparent}' +
       '.c46-pickrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px;-webkit-overflow-scrolling:touch}' +
       '.c46 .c46-pick{flex:0 0 156px;scroll-snap-align:center;padding:8px;border:2px solid var(--c46-bord,#443a31);border-radius:14px;background:var(--c46-champ,#100e0c);text-align:center;position:relative}.c46 .c46-pick[aria-pressed="true"]{border-color:var(--c-accent,#e8a33d);background:color-mix(in srgb,var(--c-accent,#e8a33d) 12%,var(--c46-champ,#100e0c))}' +
       '.c46-pick[aria-pressed="true"]::after{content:"✓";position:absolute;top:4px;right:8px;color:var(--c-accent,#e8a33d);font-weight:800}.c46-pick b{display:block;font-size:13px;margin-top:6px}.c46-pick small{display:block;font-size:11px;color:var(--c-doux,#b8aea4);line-height:1.3;margin-top:2px}' +
@@ -1002,6 +1004,41 @@
   var STYLES_BOUTON = [["rounded", "Arrondi"], ["pill", "Pilule"], ["square", "Carré"]];
   var COULEURS_STUDIO = [["primary", "Couleur principale"], ["secondary", "Couleur secondaire"], ["accent", "Accent"], ["background", "Fond"], ["text", "Texte"], ["blockBackground", "Fond des blocs"], ["blockBorder", "Bordure des blocs"]];
   var NOMBRES_STUDIO = [["titleSize", "Taille des titres (18–42 px)"], ["bodySize", "Taille du texte (10–18 px)"], ["buttonRadius", "Arrondi des boutons (0–28)"], ["blockSpacing", "Espacement des blocs (8–32)"], ["blockRadius", "Arrondi des blocs (0–24)"], ["blockMargin", "Marge des blocs (0–24)"]];
+  var EMOJI_ARCH = { fashion: "👗", cafe: "☕", florist: "💐", restaurant: "🍽️", artisan: "🧵", service: "💇", grocery: "🧺", tech: "💻", home: "🛋️", sport: "⚽" };
+  function mockModele(t) {
+    var f = t ? t.family : "", e = t ? (EMOJI_ARCH[t.architecture] || "🛍️") : "✨", h;
+    if (!t) h = '<div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:34px">✨</div>' + bloc("70%", "5px", "a", "margin:0 auto");
+    else if (f === "editorial") h = bloc("100%", "44px", "", "background:linear-gradient(135deg,#5b5046,#2a221b)") + '<div class="r">' + bloc("38%", "30px") + '<div class="g" style="display:flex;flex-direction:column;gap:3px">' + bloc("90%", "5px", "a") + bloc("100%", "4px") + bloc("70%", "4px") + '</div></div>';
+    else if (f === "minimal") h = '<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 8px">' + bloc("50%", "5px", "a") + bloc("80%", "3px") + bloc("100%", "1px") + bloc("80%", "3px") + bloc("100%", "1px") + '</div>';
+    else if (f === "immersive") h = '<div style="flex:1;border-radius:6px;background:linear-gradient(170deg,color-mix(in srgb,var(--c-accent,#e8a33d) 70%,#000),#1b1612);display:flex;flex-direction:column;justify-content:flex-end;padding:6px;gap:3px">' + bloc("60%", "6px", "", "background:#fff") + bloc("34%", "10px", "a", "border-radius:6px") + '</div>';
+    else if (f === "masonry") h = '<div class="r" style="align-items:stretch;flex:1"><div class="g" style="display:flex;flex-direction:column;gap:4px">' + bloc("100%", "52px") + bloc("100%", "30px", "a", "opacity:.7") + '</div><div class="g" style="display:flex;flex-direction:column;gap:4px">' + bloc("100%", "28px", "a", "opacity:.5") + bloc("100%", "54px") + '</div></div>';
+    else h = bloc("100%", "54px", "", "background:linear-gradient(135deg,#3a3129,#14100c);border:1px solid var(--c-accent,#e8a33d)") + bloc("40%", "3px", "a", "margin:2px auto") + '<div class="r">' + bloc("48%", "22px") + bloc("48%", "22px") + '</div>';
+    return '<div class="c46-mock" style="position:relative">' + h + '<span style="position:absolute;top:5px;right:6px;font-size:15px">' + e + '</span></div>';
+  }
+  function rangeeModeles(arch, courant) {
+    var TP = window.Corner69Templates;
+    var liste = TP ? TP.list.filter(function (t) { return !t.custom && t.architecture === arch; }) : [];
+    var items = [{ v: "", titre: "Automatique", desc: "Le modèle conseillé pour votre activité", mock: mockModele(null) }].concat(liste.map(function (t) {
+      return { v: t.id, titre: t.familyName || t.name, desc: t.description || "", mock: mockModele(t) };
+    }));
+    return items.map(function (it) {
+      return '<button type="button" class="c46-pick" data-pick="' + escapeHtml(it.v) + '" data-pick-key="template" aria-pressed="' + (it.v === courant ? "true" : "false") + '">' + it.mock +
+        '<b>' + escapeHtml(it.titre) + '</b><small>' + escapeHtml(it.desc) + '</small></button>';
+    }).join("");
+  }
+  function choixModeles(tid, secteur) {
+    var TP = window.Corner69Templates;
+    if (!TP) return "";
+    var actuel = tid && TP.get(tid);
+    var arch = state.tplArch || (actuel && actuel.architecture) || TP.getSector(secteur || tenant.secteur || "");
+    state.tplArch = arch;
+    var chips = Object.keys(TP.architectures).map(function (a) {
+      return '<button type="button" class="c46-chip' + (a === arch ? " on" : "") + '" data-c46-arch="' + a + '">' + (EMOJI_ARCH[a] || "") + " " + escapeHtml(TP.architectures[a].name) + '</button>';
+    }).join("");
+    return '<div class="c46-chips" role="tablist" aria-label="Activité">' + chips + '</div>' +
+      '<div class="c46-pickrow" data-pick-for="template" id="c46-tpl-row">' + rangeeModeles(arch, tid || "") + '</div>' +
+      '<p class="c46-muted">Faites défiler et touchez un modèle. Les pastilles au-dessus montrent les modèles d’autres activités.</p>';
+  }
   function studioView(st) {
     var TD = window.Corner69TemplateDesign, TP = window.Corner69Templates;
     if (!TD) return "";
@@ -1011,7 +1048,7 @@
     var d = TD.normalize(enreg || null);
     return '<h3>Modèle et studio visuel</h3><p class="c46-muted">Choisissez le modèle de votre vitrine, puis personnalisez-le. Sans personnalisation cochée, la vitrine garde la palette et le style du modèle.</p>' +
       '<div id="c46-studio-preview" class="c46-studio-preview" style="margin:10px 0 14px" aria-label="Aperçu de la vitrine" role="img"></div>' +
-      '<label for="c46-r-tpl">Modèle de la vitrine</label><select id="c46-r-tpl"><option value="">Modèle du secteur (par défaut)</option>' + optionsListe(modeles, tid) + '</select>' +
+      '<label>Modèle de la vitrine</label><input type="hidden" id="c46-r-tpl" data-c46-apparence="template" value="' + escapeHtml(tid) + '">' + choixModeles(tid, infos.secteur) +
       '<label class="c46-gps-optin"><input id="c46-r-d-actif" type="checkbox"' + (enreg ? " checked" : "") + '> Personnaliser le design de ce modèle</label>' +
       '<h4>Couleurs</h4>' + COULEURS_STUDIO.map(function (c) { return '<label for="c46-r-d-' + c[0] + '">' + c[1] + '</label><input id="c46-r-d-' + c[0] + '" type="color" value="' + escapeHtml(d[c[0]]) + '">'; }).join("") +
       '<h4>Police et boutons</h4><label for="c46-r-d-font">Police</label><select id="c46-r-d-font">' + optionsListe(POLICES, d.font) + '</select>' +
@@ -1034,7 +1071,8 @@
     var zone = document.getElementById("c46-studio-preview"), TD = window.Corner69TemplateDesign;
     if (!zone || !TD || !document.getElementById("c46-r-d-actif")) return;
     if (!ck46("c46-r-d-actif")) {
-      zone.innerHTML = '<p class="c46-muted" style="margin:0">Aucune personnalisation : la vitrine garde le style du modèle. Cochez « Personnaliser » pour voir l’aperçu.</p>';
+      var TPm = window.Corner69Templates, tm = TPm && txt46("c46-r-tpl") ? TPm.get(txt46("c46-r-tpl")) : null;
+      zone.innerHTML = '<div class="c46-tpl-big">' + mockModele(tm) + '</div><p class="c46-muted" style="margin:6px 0 0;text-align:center"><b>' + escapeHtml(tm ? tm.name : "Modèle automatique") + '</b><br>Aucune personnalisation : la vitrine garde le style du modèle. Cochez « Personnaliser » pour ajuster les couleurs et les tailles.</p>';
       return;
     }
     var d = designDuFormulaire();
@@ -1387,6 +1425,14 @@
     if (d && d.classList && d.classList.contains("c46-acc")) { state.accOpen[d.getAttribute("data-acc")] = d.open; if (d.open) centrerChoix(d); }
   }, true);
   root.addEventListener("click", function (event) {
+    var chipA = event.target.closest("[data-c46-arch]");
+    if (chipA) {
+      state.tplArch = chipA.getAttribute("data-c46-arch");
+      Array.prototype.forEach.call(chipA.parentNode.querySelectorAll("[data-c46-arch]"), function (b) { b.classList.toggle("on", b === chipA); });
+      var rowT = document.getElementById("c46-tpl-row"), champT = document.getElementById("c46-r-tpl");
+      if (rowT) { rowT.innerHTML = rangeeModeles(state.tplArch, champT ? champT.value : ""); rowT.scrollLeft = 0; }
+      return;
+    }
     var pick = event.target.closest(".c46-pick");
     if (pick) {
       var rowP = pick.parentNode, champ = document.querySelector('input[data-c46-apparence="' + pick.getAttribute("data-pick-key") + '"]');
