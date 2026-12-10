@@ -332,6 +332,20 @@
       '.c46 .c46-pick{flex:0 0 156px;scroll-snap-align:center;padding:8px;border:2px solid var(--c46-bord,#443a31);border-radius:14px;background:var(--c46-champ,#100e0c);text-align:center;position:relative}.c46 .c46-pick[aria-pressed="true"]{border-color:var(--c-accent,#e8a33d);background:color-mix(in srgb,var(--c-accent,#e8a33d) 12%,var(--c46-champ,#100e0c))}' +
       '.c46-pick[aria-pressed="true"]::after{content:"✓";position:absolute;top:4px;right:8px;color:var(--c-accent,#e8a33d);font-weight:800}.c46-pick b{display:block;font-size:13px;margin-top:6px}.c46-pick small{display:block;font-size:11px;color:var(--c-doux,#b8aea4);line-height:1.3;margin-top:2px}' +
       '.c46-mock{height:116px;border-radius:9px;background:#1b1612;border:1px solid rgba(127,127,127,.18);padding:6px;display:flex;flex-direction:column;gap:5px;overflow:hidden;text-align:left}.c46-mock i{display:block;border-radius:3px;background:#3a3129}.c46-mock .a{background:var(--c-accent,#e8a33d)}.c46-mock .r{display:flex;gap:4px;align-items:center}.c46-mock .g{flex:1}' +
+      /* V149 : commandes en cartes. */
+      '.c46-count{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:99px;background:rgba(127,127,127,.25);font-size:11px}.c46 .c46-chip.on .c46-count{background:rgba(0,0,0,.18)}' +
+      '.c46-orders{display:flex;flex-direction:column;gap:10px;margin-top:8px}' +
+      '.c46-order{border:1px solid var(--c46-bord,#443a31);border-left:5px solid #8f857a;border-radius:14px;padding:12px 12px 10px;background:var(--c-carte2,#28221d)}.c46-order.open{box-shadow:0 10px 26px rgba(0,0,0,.25)}' +
+      '.c46-otop,.c46-omid{display:flex;justify-content:space-between;align-items:center;gap:10px}.c46-otop small,.c46-omid small{color:var(--c-doux,#b8aea4);display:block;font-size:12px}.c46-omid{margin:6px 0 8px}.c46-omid span{font-weight:600}.c46-oprix{font-size:20px;color:var(--c-accent,#e8a33d)}' +
+      '.c46-oact{display:flex;gap:8px}.c46-oact button{flex:1;min-height:42px}' +
+      '.c46-odetail{margin-top:12px;padding-top:12px;border-top:1px dashed var(--c46-bord2,#665747)}.c46-odetail p{margin:8px 0}' +
+      '.c46-frise{display:flex;list-style:none;padding:0;margin:0 0 12px;counter-reset:e}.c46-frise li{flex:1;text-align:center;position:relative;font-size:10.5px;color:var(--c-doux,#b8aea4)}.c46-frise li i{display:block;width:14px;height:14px;margin:0 auto 4px;border-radius:50%;border:2px solid var(--c46-bord2,#665747);background:var(--c-carte2,#28221d);position:relative;z-index:1}' +
+      '.c46-frise li:not(:first-child)::before{content:"";position:absolute;top:7px;right:50%;width:100%;height:2px;background:var(--c46-bord2,#665747)}.c46-frise li.fait i,.c46-frise li.ici i{background:var(--c-accent,#e8a33d);border-color:var(--c-accent,#e8a33d)}.c46-frise li.fait::before,.c46-frise li.ici::before{background:var(--c-accent,#e8a33d)!important}.c46-frise li.ici{color:var(--c-texte,#fff);font-weight:700}.c46-frise li.ici i{box-shadow:0 0 0 4px color-mix(in srgb,var(--c-accent,#e8a33d) 30%,transparent)}' +
+      '.c46-ocontact{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}.c46-ocontact small{display:block;color:var(--c-doux,#b8aea4)}' +
+      '.c46 a.c46-obtn{flex:0 0 auto;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--c46-bord2,#665747);color:var(--c-texte,#fff);text-decoration:none;font-weight:600;background:var(--c-carte,#211c18)}' +
+      '.c46-onote{padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--c-accent,#e8a33d) 12%,transparent)}' +
+      '.c46-olines{margin:8px 0;border-top:1px solid var(--c46-bord,#443a31)}.c46-oline{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--c46-bord,#443a31)}.c46-oqty{font-weight:800;color:var(--c-accent,#e8a33d);min-width:28px}.c46-oname{flex:1}.c46-oname small{display:block;color:var(--c-doux,#b8aea4)}' +
+      '.c46-ototal{display:flex;justify-content:space-between;font-size:17px}.c46-ototal b{color:var(--c-accent,#e8a33d)}' +
       /* V148 : catalogue en cartes, catégories, envoi de fichiers. */
       '.c46-titre-ligne{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.c46-titre-ligne h2{margin:0}.c46 h2 small{font-size:.6em;color:var(--c-doux,#b8aea4);font-weight:500}' +
       '.c46-prodgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}' +
@@ -814,54 +828,82 @@
     return entete + '<div class="c46-grid">' + tuile(String(c.todo), "À traiter") + tuile(String(c.jour), "Commandes du jour") + tuile(euros(c.ca), "Ventes du jour") + tuile(euros(c.panier), "Panier moyen") + '</div>' +
       '<div class="c46-card" style="margin-top:12px"><h3 style="margin-top:0">À traiter maintenant</h3>' + (todo.length ? todo.slice(0, 6).map(function (o) { return ligneCommande(o, true); }).join("") : vide) + '</div>' + raccourcis();
   }
+  var ICONE_MODE = { livraison: "🛵 Livraison", meetup: "🤝 Retrait", envoi: "📦 Envoi" };
+  var ETAPES = ["en_cours", "confirmee", "preparee", "expediee", "livree"];
+  function frise(o) {
+    if (o.statut === "annulee" || o.statut === "archivee") return '<p class="c46-muted">' + (o.statut === "annulee" ? "❌ Commande annulée." : "🗄️ Commande archivée.") + '</p>';
+    var idx = ETAPES.indexOf(o.statut);
+    return '<ol class="c46-frise">' + ETAPES.map(function (e, i) {
+      return '<li class="' + (i < idx ? "fait" : i === idx ? "ici" : "") + '"><i></i><span>' + escapeHtml(libelleStatut(e)) + '</span></li>';
+    }).join("") + '</ol>';
+  }
   function ordersView() {
-    var rows = state.orders.map(function (o) {
-      return '<tr><td><strong>' + escapeHtml(o.ref) + '</strong><br><small>' + escapeHtml(o.cree_le || "") + '</small></td>' +
-        '<td>' + escapeHtml((o.client && (o.client.nom || o.client.name)) || "Client") + '</td><td>' + escapeHtml(libelleStatut(o.statut)) + paiementBadge(o) + '</td>' +
-        '<td><button data-c46="toggle-order-detail" data-id="' + escapeHtml(o.id) + '">' + (state.selectedOrderId === o.id ? 'Masquer le détail' : 'Voir le détail') + '</button> ' +
-        '<select data-order-status="' + escapeHtml(o.id) + '">' +
-        (function () {
-          var next = {
-            en_cours: ["en_cours", "confirmee", "annulee"],
-            confirmee: ["confirmee", "preparee", "annulee"],
-            preparee: ["preparee", "expediee", "annulee"],
-            expediee: ["expediee", "livree", "annulee"],
-            livree: ["livree", "archivee"],
-            annulee: ["annulee", "archivee"], archivee: ["archivee"]
-          };
-          return (next[o.statut] || [o.statut]).map(function (s) {
-            return '<option value="' + escapeHtml(s) + '"' + (o.statut === s ? " selected" : "") + '>' + escapeHtml(libelleStatut(s)) + '</option>';
-          }).join("");
-        })() + '</select><button data-c46="save-status" data-id="' + escapeHtml(o.id) + '">Enregistrer</button></td></tr>';
+    var f = state.ordersFilter || "todo";
+    var filtres = [["todo", "À traiter", aTraiter], ["ship", "En livraison", function (o) { return o.statut === "expediee"; }],
+      ["done", "Terminées", function (o) { return o.statut === "livree" || o.statut === "archivee"; }], ["cancel", "Annulées", function (o) { return o.statut === "annulee"; }],
+      ["all", "Toutes", function () { return true; }]];
+    var test = (filtres.filter(function (x) { return x[0] === f; })[0] || filtres[0])[2];
+    var liste = state.orders.filter(test);
+    var chips = filtres.map(function (x) {
+      var n = state.orders.filter(x[2]).length;
+      return '<button type="button" class="c46-chip' + (x[0] === f ? " on" : "") + '" data-c46-ofiltre="' + x[0] + '">' + x[1] + ' <span class="c46-count">' + n + '</span></button>';
     }).join("");
-    var selected = state.orders.find(function (o) { return o.id === state.selectedOrderId; });
-    var detail = "";
-    if (selected) {
-      var client = selected.client || {};
-      var lines = Array.isArray(selected.lignes) ? selected.lignes : [];
-      var lineRows = lines.map(function (line) {
-        line = line && typeof line === "object" ? line : {};
-        var qty = Number(line.quantite || line.quantity || line.qte || 1);
-        var price = Number(line.prix || line.price || line.prix_unitaire || 0);
-        return '<tr><td>' + escapeHtml(line.nom || line.name || line.produit || "Article") +
-          (line.variation || line.taille || line.pointure ? '<br><small>' + escapeHtml(line.variation || line.taille || line.pointure) + '</small>' : '') +
-          '</td><td>' + escapeHtml(Number.isFinite(qty) ? qty : 1) + '</td><td>' +
-          escapeHtml(Number.isFinite(price) ? price.toFixed(2) + ' €' : '—') + '</td></tr>';
-      }).join("");
-      var totals = selected.totaux && typeof selected.totaux === "object" ? selected.totaux : {};
-      var total = totals.total !== undefined ? totals.total : (totals.total_ttc !== undefined ? totals.total_ttc : totals.montant);
-      detail = '<section class="c46-card" aria-label="Détail de la commande"><h3>Détail — ' + escapeHtml(selected.ref) + '</h3>' +
-        '<p><strong>Client :</strong> ' + escapeHtml(client.nom || client.name || "Non renseigné") +
-        ' · <strong>Téléphone :</strong> ' + escapeHtml(client.telephone || client.tel || client.phone || "Non renseigné") + '</p>' +
-        '<p><strong>Adresse :</strong> ' + escapeHtml(client.adresse || client.address || "Non renseignée") + '</p>' + paiementDetail(selected) +
-        '<div class="c46-table"><table><thead><tr><th>Article</th><th>Qté</th><th>Prix unitaire</th></tr></thead><tbody>' +
-        (lineRows || '<tr><td colspan="3">Aucun article détaillé dans cette commande.</td></tr>') + '</tbody></table></div>' +
-        remisesDetail46(totals) +
-        '<p><strong>Total enregistré :</strong> ' + escapeHtml(total !== undefined && Number.isFinite(Number(total)) ? Number(total).toFixed(2) + ' €' : 'Non renseigné') + '</p></section>';
-    }
-    return '<div class="c46-card"><h2>Commandes</h2><p class="c46-muted">Les 200 commandes les plus récentes de cette boutique. Ouvrez une commande pour consulter les coordonnées et les articles.</p>' +
-      '<div class="c46-table"><table><thead><tr><th>Référence</th><th>Client</th><th>Statut</th><th>Modifier</th></tr></thead><tbody>' +
-      (rows || '<tr><td colspan="4">Aucune commande.</td></tr>') + '</tbody></table></div></div>' + detail;
+    var cartes = liste.map(function (o) {
+      var client = o.client || {}, ouvert = state.selectedOrderId === o.id;
+      var q = (String(o.ref || "") + " " + nomClient(o) + " " + (client.tel || client.telephone || "")).toLowerCase();
+      var detail = "";
+      if (ouvert) {
+        var selected = o;
+        var lines = Array.isArray(selected.lignes) ? selected.lignes : [];
+        var lineRows = lines.map(function (line) {
+          line = line && typeof line === "object" ? line : {};
+          var qty = Number(line.quantite || line.quantity || line.qte || 1);
+          var price = Number(line.prix || line.price || line.prix_unitaire || 0);
+          return '<div class="c46-oline"><span class="c46-oqty">' + escapeHtml(Number.isFinite(qty) ? qty : 1) + '×</span><span class="c46-oname">' + escapeHtml(line.nom || line.name || line.produit || "Article") +
+            (line.variation || line.taille || line.pointure ? '<small>' + escapeHtml(line.variation || line.taille || line.pointure) + '</small>' : '') +
+            '</span><span>' + escapeHtml(Number.isFinite(price) ? price.toFixed(2).replace(".", ",") + ' €' : '—') + '</span></div>';
+        }).join("");
+        var totals = selected.totaux && typeof selected.totaux === "object" ? selected.totaux : {};
+        var total = totals.total !== undefined ? totals.total : (totals.total_ttc !== undefined ? totals.total_ttc : totals.montant);
+        var tel = client.telephone || client.tel || client.phone || "";
+        var adr = [client.adresse || client.address || "", client.code_postal || "", client.ville || ""].filter(Boolean).join(" ");
+        var next = {
+          en_cours: ["en_cours", "confirmee", "annulee"],
+          confirmee: ["confirmee", "preparee", "annulee"],
+          preparee: ["preparee", "expediee", "annulee"],
+          expediee: ["expediee", "livree", "annulee"],
+          livree: ["livree", "archivee"],
+          annulee: ["annulee", "archivee"], archivee: ["archivee"]
+        };
+        var choix = (next[o.statut] || [o.statut]);
+        detail = '<div class="c46-odetail">' + frise(o) +
+          '<div class="c46-ocontact"><div><b>' + escapeHtml(client.nom || client.name || "Client") + '</b>' +
+          (tel ? '<small>' + escapeHtml(tel) + '</small>' : '<small>Téléphone non renseigné</small>') + '</div>' +
+          (tel ? '<a class="c46-obtn" href="tel:' + escapeHtml(String(tel).replace(/[^+0-9]/g, "")) + '">📞 Appeler</a>' : '') + '</div>' +
+          (adr ? '<div class="c46-ocontact"><div><b>Adresse</b><small>' + escapeHtml(client.adresse || client.address || "") + (client.code_postal || client.ville ? " · " + escapeHtml([client.code_postal, client.ville].filter(Boolean).join(" ")) : "") + '</small></div>' +
+            '<a class="c46-obtn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(adr) + '">🧭 Itinéraire</a></div>' : '<p class="c46-muted">Adresse : non renseignée.</p>') +
+          (client.creneau ? '<p>🕘 <b>Créneau :</b> ' + escapeHtml(client.creneau) + '</p>' : '') +
+          (client.note ? '<p class="c46-onote">📝 ' + escapeHtml(client.note) + '</p>' : '') +
+          '<div class="c46-olines">' + (lineRows || '<p class="c46-muted">Aucun article détaillé dans cette commande.</p>') + '</div>' +
+          remisesDetail46(totals) +
+          '<p class="c46-ototal"><span>Total enregistré</span><b>' + escapeHtml(total !== undefined && Number.isFinite(Number(total)) ? Number(total).toFixed(2).replace(".", ",") + ' €' : 'Non renseigné') + '</b></p>' +
+          paiementDetail(selected) +
+          (choix.length > 1 ? '<details class="c46-acc c46-sub"><summary>Autre étape</summary><div class="c46-acc-body"><div class="c46-inline"><select data-order-status="' + escapeHtml(o.id) + '">' +
+            choix.map(function (st) { return '<option value="' + escapeHtml(st) + '"' + (o.statut === st ? " selected" : "") + '>' + escapeHtml(libelleStatut(st)) + '</option>'; }).join("") +
+            '</select><button data-c46="save-status" data-id="' + escapeHtml(o.id) + '" style="flex:0 0 auto;padding:0 14px">OK</button></div></div></details>' : '') +
+          '</div>';
+      }
+      return '<div class="c46-order' + (ouvert ? " open" : "") + '" data-q="' + escapeHtml(q) + '" style="border-left-color:' + (COULEUR_STATUT[o.statut] || "#8f857a") + '">' +
+        '<div class="c46-otop"><div><b>' + escapeHtml(o.ref) + '</b> <small>' + escapeHtml(heureCourte(o)) + '</small></div>' + pastille(o) + '</div>' +
+        '<div class="c46-omid"><div><span>' + escapeHtml(nomClient(o)) + '</span><small>' + escapeHtml(ICONE_MODE[client.mode] || "") + (client.creneau ? " · " + escapeHtml(client.creneau) : "") + '</small>' + paiementBadge(o) + '</div><b class="c46-oprix">' + euros(totalCommande(o)) + '</b></div>' +
+        '<div class="c46-oact">' + actionRapide(o) + '<button data-c46="toggle-order-detail" data-id="' + escapeHtml(o.id) + '">' + (ouvert ? 'Masquer ▴' : 'Détail ▾') + '</button></div>' +
+        detail + '</div>';
+    }).join("");
+    return '<div class="c46-card"><h2>Commandes</h2>' +
+      '<input id="c46-osearch" type="search" placeholder="🔎 Rechercher : référence, nom, téléphone" value="' + escapeHtml(state.ordersQuery || "") + '">' +
+      '<div class="c46-chips" style="margin-top:10px">' + chips + '</div>' +
+      (cartes ? '<div class="c46-orders">' + cartes + '</div>' : '<div class="c46-empty">' + (f === "todo" ? "Rien à traiter pour le moment. 🎉" : "Aucune commande dans cette liste.") + '</div>') +
+      '<p class="c46-muted" style="margin-top:12px">Les 200 commandes les plus récentes.</p></div>';
   }
   /* V113 : réglages d'apparence structurés (avant : seulement dans le JSON brut,
      et jamais appliqués). Clés stockées à la racine des réglages de la boutique. */
@@ -1412,6 +1454,10 @@
     if (!k) return;
     Array.prototype.forEach.call(root.querySelectorAll('[data-live] [data-k="' + k + '"]'), function (x) { x.classList.add("c46-hl"); });
   }
+  function filtrerCommandes() {
+    var q = String(state.ordersQuery || "").trim().toLowerCase();
+    Array.prototype.forEach.call(root.querySelectorAll(".c46-order"), function (c) { c.style.display = !q || (c.getAttribute("data-q") || "").indexOf(q) >= 0 ? "" : "none"; });
+  }
   function centrerChoix(zone) {
     Array.prototype.forEach.call((zone || document).querySelectorAll(".c46-pickrow"), function (row) {
       var sel = row.querySelector('.c46-pick[aria-pressed="true"]');
@@ -1422,6 +1468,7 @@
     var content = state.tab === "home" ? homeView() : state.tab === "orders" ? ordersView() : state.tab === "settings" ? settingsView() :
       state.tab === "business" ? businessView() : state.tab === "couriers" ? couriersView() : state.tab === "categories" ? categoriesView() : productsView();
     shell(content);
+    filtrerCommandes();
     centrerChoix();
     majApercusLive();
     majApercuStudio();
@@ -1502,6 +1549,8 @@
         .then(loadAll).catch(function (e) { qs.disabled = false; message(e.message, "error"); });
       return;
     }
+    var of = event.target.closest("[data-c46-ofiltre]");
+    if (of) { state.ordersFilter = of.getAttribute("data-c46-ofiltre"); state.selectedOrderId = ""; render(); filtrerCommandes(); return; }
     var hf = event.target.closest("[data-c46=\"home-filter\"]");
     if (hf) { state.homeFilter = hf.getAttribute("data-f"); render(); return; }
     var optBtn = event.target.closest("[data-c46=\"add-option\"],[data-c46=\"remove-option\"]");
@@ -1704,6 +1753,7 @@
   root.addEventListener("input", function (e) { var t = e.target; if (t && (/^c46-(r-|pname|price|description)/.test(t.id || "") || (t.classList && (t.classList.contains("c46-opt-nom") || t.classList.contains("c46-opt-prix"))))) majApercusLive(); });
   root.addEventListener("change", function (e) { if (e.target && (/^c46-r-/.test(e.target.id || "") || e.target.id === "c46-theme" || e.target.id === "c46-category")) majApercusLive(); });
   root.addEventListener("focusin", function (e) { surbrillance(e.target); });
+  root.addEventListener("input", function (e) { if (e.target && e.target.id === "c46-osearch") { state.ordersQuery = e.target.value; filtrerCommandes(); } });
   root.addEventListener("change", function (event) {
     if (event.target && event.target.id === "c46-opt-pick") {
       var val = event.target.value, list = document.getElementById("c46-options-list");

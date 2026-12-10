@@ -25,5 +25,5 @@ ok("parrainage" in sf.split("function publicSettings")[1].split("function stockE
 ok('referrals: ["list"]' in bz and "tenant_business_referrals_v124" in bz, "commerçant : parrainages en lecture seule")
 ok("verify-referral" in ad and "my-referral" in ad and "codeParrain" in ad and "remise_parrainage: Number(tot.remise_parrainage" in ad, "vitrine centrale : vérification, mon code, remise affichée")
 ok("c46-r-p-actif" in ge and "d.parrainage = " in ge, "tableau de bord : réglages parrainage enregistrés")
-ok(len(re.findall(r"v=148", L("docs/index.html"))) >= 1, "cache ?v=148")
+ok(len(re.findall(r"v=149", L("docs/index.html"))) >= 1, "cache ?v=149")
 print("TOTAL", n, "contrôles OK")
