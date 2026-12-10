@@ -1,5 +1,5 @@
 from pathlib import Path
-root=Path(__file__).parent
+root=Path(__file__).resolve().parents[1]
 resolver=(root/'supabase/functions/boutique-resolve/index.ts').read_text()
 loader=(root/'docs/tenant-loader.js').read_text()
 config=(root/'docs/tenant-config.example.js').read_text()

@@ -1,5 +1,5 @@
 from pathlib import Path
-root=Path(__file__).parent
+root=Path(__file__).resolve().parents[1]
 html=(root/'docs/admin.html').read_text()
 js=(root/'docs/admin.js').read_text()
 fn=(root/'supabase/functions/admin-boutiques/index.ts').read_text()

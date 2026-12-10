@@ -1,6 +1,6 @@
 from pathlib import Path
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parents[1]
 migration = (ROOT / "supabase/migrations/20261208_corner69_central_tenants_v36.sql").read_text()
 admin_fn = (ROOT / "supabase/functions/admin-boutiques/index.ts").read_text()
 resolver = (ROOT / "supabase/functions/boutique-resolve/index.ts").read_text()

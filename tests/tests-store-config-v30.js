@@ -1,7 +1,7 @@
 const fs = require("fs");
 const vm = require("vm");
 const path = require("path");
-const root = __dirname;
+const root = require("path").resolve(__dirname, "..");
 const store = new Map([
   ["corner69.reglages.demo", JSON.stringify({theme:"cacao", infos:{secteur:"restaurant", catalogue_layout:"premium", template_id:"demo-template"}})],
   ["corner69.theme", JSON.stringify("nuit-cafe")],

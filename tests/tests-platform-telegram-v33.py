@@ -1,5 +1,5 @@
 from pathlib import Path
-root = Path(__file__).parent
+root = Path(__file__).resolve().parents[1]
 admin = (root / 'supabase/functions/admin-boutiques/index.ts').read_text()
 router = (root / 'supabase/functions/telegram-router/index.ts').read_text()
 resolve = (root / 'supabase/functions/boutique-resolve/index.ts').read_text()

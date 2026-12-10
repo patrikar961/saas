@@ -2,7 +2,7 @@
 "use strict";
 const fs = require("fs");
 const vm = require("vm");
-const source = fs.readFileSync(__dirname + "/docs/template-design.js", "utf8");
+const source = fs.readFileSync(require("path").resolve(__dirname, "../docs/template-design.js"), "utf8");
 const store = new Map();
 const sandbox = {
   window: {},

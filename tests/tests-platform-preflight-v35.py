@@ -1,5 +1,5 @@
 from pathlib import Path
-root=Path(__file__).parent
+root=Path(__file__).resolve().parents[1]
 admin=(root/'supabase/functions/admin-boutiques/index.ts').read_text()
 html=(root/'docs/admin.html').read_text()
 assert 'verify_connection' not in admin

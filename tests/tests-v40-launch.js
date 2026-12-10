@@ -1,8 +1,8 @@
 /* CORNER69 V40 — page launch contract. Run: node tests-v40-launch.js */
 const fs = require("fs");
 const assert = require("assert");
-const html = fs.readFileSync(__dirname + "/docs/lancer.html", "utf8");
-const loader = fs.readFileSync(__dirname + "/docs/tenant-loader.js", "utf8");
+const html = fs.readFileSync(require("path").resolve(__dirname, "../docs/lancer.html"), "utf8");
+const loader = fs.readFileSync(require("path").resolve(__dirname, "../docs/tenant-loader.js"), "utf8");
 assert.ok(html.includes("La boutique clé en main"));
 assert.ok(html.includes("La boutique SaaS"));
 assert.ok(html.includes("Créer ma boutique de démonstration"));

@@ -1,7 +1,8 @@
 """Contrôles statiques de régression CORNER69, sans connexion Supabase."""
 from pathlib import Path
 import re
-ROOT = Path(__file__).parent / 'docs'
+PROJECT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT / 'docs'
 
 # Tous les scripts locaux référencés existent.
 for html in ROOT.rglob('*.html'):
@@ -74,8 +75,8 @@ print("PASS — éditeur de fenêtre : variantes, dimensions, cadre, icône, tex
 
 # Régression V13 : thèmes, rubriques repliables et notifications Telegram commerçant.
 settings = (ROOT / "reglages.js").read_text(encoding="utf-8")
-edge = (Path(__file__).parent / "supabase/functions/notify/index.ts").read_text(encoding="utf-8")
-sql = (Path(__file__).parent / "supabase/schema.sql").read_text(encoding="utf-8")
+edge = (PROJECT / "supabase/functions/notify/index.ts").read_text(encoding="utf-8")
+sql = (PROJECT / "supabase/schema.sql").read_text(encoding="utf-8")
 assert 'rThemeStrip' in settings and 'Corner69Theme.vignette' in settings
 assert 'data-dashboard-layout", choix' in settings
 assert 'r-accordion__body' in settings and 'details.open = true' in settings
@@ -95,7 +96,7 @@ for layout in ('grid', 'editorial', 'elegant', 'visual', 'framed', 'premium', 'd
     assert f'data-catalog-layout="{layout}"' in (ROOT / 'styles.css').read_text(encoding='utf-8'), f'CSS de catalogue absent : {layout}'
 assert 'rCatalogLayouts' in settings and 'r-catalog-preview--' in settings
 assert 'corner69.catalogue.layout' in settings and 'corner69.catalogue.layout' in app
-assert 'catalogue_layout:' in settings and "infos    = coalesce(infos, '{}'::jsonb)   || coalesce(p_infos, '{}'::jsonb)" in (Path(__file__).parent / 'supabase/schema.sql').read_text(encoding='utf-8')
+assert 'catalogue_layout:' in settings and "infos    = coalesce(infos, '{}'::jsonb)   || coalesce(p_infos, '{}'::jsonb)" in (PROJECT / 'supabase/schema.sql').read_text(encoding='utf-8')
 assert 'setAttribute("data-catalog-layout", choixCatalogue)' in settings
 print('PASS — 8 présentations de catalogue, aperçus, sélection immédiate et mémorisation')
 
@@ -118,7 +119,7 @@ print("PASS — envois imbriqués dans Commandes")
 templates = (ROOT / "storefront-templates.js").read_text(encoding="utf-8")
 settings_html = (ROOT / "reglages.html").read_text(encoding="utf-8")
 settings_js = (ROOT / "reglages.js").read_text(encoding="utf-8")
-migration = (Path(__file__).parent / "supabase/migrations/20261207_corner69_verification_foundation.sql").read_text(encoding="utf-8")
+migration = (PROJECT / "supabase/migrations/20261207_corner69_verification_foundation.sql").read_text(encoding="utf-8")
 verification_doc = (ROOT / "VERIFICATION-CLIENT.md").read_text(encoding="utf-8")
 assert 'storefront-templates.js' in (ROOT / 'tenant-loader.js').read_text(encoding='utf-8')
 assert 'rTemplateGrid' in settings_js and 'data-template-preview' in settings_js

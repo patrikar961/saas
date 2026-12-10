@@ -37,7 +37,7 @@ async function run() {
     },
     console
   };
-  vm.runInNewContext(fs.readFileSync(__dirname + "/docs/tenant-loader.js", "utf8"), context);
+  vm.runInNewContext(fs.readFileSync(require("path").resolve(__dirname, "../docs/tenant-loader.js"), "utf8"), context);
   await new Promise(resolve => setImmediate(resolve));
 
   assert.strictEqual(window.CORNER69_TENANT.localDemo, true);
