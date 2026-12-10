@@ -53,7 +53,7 @@
   function rendreConnexion() {
     $("#pileReglages").innerHTML =
       '<div class="g-connexion">' +
-        '<p class="g-logo">CORNER<b>69</b></p>' +
+        '<p class="g-logo">Shop<b>Tavitrine</b></p>' +
         '<h1 class="titre" style="font-size:20px">Réglages de la boutique</h1>' +
         '<p class="plomb">Coordonnées, notifications, livraison et apparence.</p>' +
         (!API.enLigne
@@ -109,7 +109,7 @@
     var enregistre = lire("corner69.reglages.demo", null);
     var base = (window.CORNER69 && window.CORNER69.identite) || {};
     ETAT.r = enregistre || {
-      nom: base.nom || "SHOPTAVITRINE", slogan: base.slogan || "", baseline: base.baseline || "",
+      nom: base.nom || "ShopTavitrine", slogan: base.slogan || "", baseline: base.baseline || "",
       accroche: base.accroche || "", theme: base.theme || "nuit-cafe",
       livraison: base.livraison || {}, infos: base.infos || {},
       contact: [], parrainage: { actif: true, type: "pct", parrain: 10, filleul: 10, minimum: 20, max_remise: 30 }
@@ -135,7 +135,7 @@
   function coque() {
     $("#pileReglages").innerHTML =
       '<div class="g-tete">' +
-        '<div><p class="g-logo">CORNER<b>69</b></p>' +
+        '<div><p class="g-logo">Shop<b>Tavitrine</b></p>' +
         '<span class="g-sous">Réglages</span></div>' +
         '<button class="btn btn--fantome btn--mini" id="rQuitter" type="button">Quitter</button>' +
       '</div>' +
@@ -320,7 +320,7 @@
     $("#gCorpsReglages").innerHTML =
       /* --- Identité ------------------------------------------- */
       '<section class="r-bloc"><h2 class="r-titre">La boutique</h2>' +
-        champ("rNom", "Nom affiché", r.nom, "SHOPTAVITRINE") +
+        champ("rNom", "Nom affiché", r.nom, "ShopTavitrine") +
         champ("rSlogan", "Slogan", r.slogan, "Café de spécialité — Lorient") +
         champ("rBaseline", "Ligne d'horaires", r.baseline, "Lun–Sam 8h–19h") +
         champ("rAccroche", "Accroche d'accueil", r.accroche, "Torréfié le jour même.") +

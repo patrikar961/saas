@@ -170,7 +170,7 @@ var CORNER69_PRODUITS = [
 
 var CORNER69_REGLAGES = {
   id: "boutique",
-  nom: "SHOPTAVITRINE",
+  nom: "ShopTavitrine",
   slogan: "Café de spécialité — Lorient",
   baseline: "Lun–Sam 8h–19h · Dim 9h–13h",
   accroche: "Torréfié le jour même. Commandez la veille, on torréfie pour vous.",

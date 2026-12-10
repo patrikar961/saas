@@ -437,6 +437,7 @@ img{max-width:100%;display:block}
   display:grid;place-items:center;transition:opacity .3s ease;
 }
 .charge-ecran.fini{opacity:0;pointer-events:none}
+.charge-ecran__logo{display:block;width:120px;height:120px;margin:0 auto 16px;border-radius:26px;box-shadow:0 0 44px rgba(255,140,40,.35)}
 .charge-ecran__nom{font-size:21px;font-weight:800;letter-spacing:-.5px}
 .charge-ecran__nom b{color:var(--c-accent)}
 .charge-ecran__barre{width:96px;height:3px;border-radius:9px;background:var(--c-carte2);margin:14px auto 0;overflow:hidden}
