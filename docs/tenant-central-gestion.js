@@ -196,7 +196,7 @@
       });
     });
   }
-  var MODES_ACCES = { code: "Code livreur (historique)", password: "Mot de passe généré", link: "Lien personnel temporaire (usage unique)" };
+  var MODES_ACCES = { code: "Code à chiffres", password: "Mot de passe généré", link: "Lien personnel (usage unique)" };
   function accessLink(secret) {
     var u = new URL("livreur.html", location.href);
     u.search = "?boutique=" + encodeURIComponent(tenant.slug);
@@ -205,55 +205,71 @@
   }
   function couriersView() {
     var rev = state.secretReveal;
-    var reveal = rev ? '<div class="c46-card" style="border-color:#d7a86e;margin-bottom:14px"><h2>Accès de ' + escapeHtml(rev.nom) + '</h2>' +
-      '<p class="c46-muted">Ce secret n’est affiché <b>qu’une seule fois</b> : il n’est pas conservé en clair. Transmettez-le maintenant au livreur.</p>' +
-      (rev.mode === "link"
-        ? '<label>Lien personnel (valable 24 h, utilisable une seule fois)</label><input readonly value="' + escapeHtml(accessLink(rev.secret)) + '" onclick="this.select()">'
-        : '<label>' + (rev.mode === "password" ? "Mot de passe" : "Code") + ' à communiquer</label><input readonly value="' + escapeHtml(rev.secret) + '" onclick="this.select()">') +
-      '<div class="c46-actions"><button data-c46="copy-secret">Copier</button><button data-c46="hide-secret">J’ai noté l’accès</button></div></div>' : "";
-    var rows = state.couriers.map(function (c) {
+    var valeurAcces = rev ? (rev.mode === "link" ? accessLink(rev.secret) : rev.secret) : "";
+    var reveal = rev ? '<div class="c46-card c46-reveal"><div class="c46-reveal-ico">🔑</div><h2>Accès de ' + escapeHtml(rev.nom) + '</h2>' +
+      '<p class="c46-muted">Affiché <b>une seule fois</b> : il n’est pas conservé. Transmettez-le maintenant à votre livreur.</p>' +
+      '<label>' + (rev.mode === "link" ? "Lien personnel (valable 24 h, utilisable une seule fois)" : rev.mode === "password" ? "Mot de passe à communiquer" : "Code à communiquer") + '</label>' +
+      '<input readonly class="c46-secret' + (rev.mode === "link" ? "" : " big") + '" value="' + escapeHtml(valeurAcces) + '" onclick="this.select()">' +
+      '<div class="c46-actions"><button class="c46-primary" data-c46="copy-secret">📋 Copier</button>' +
+      '<a class="c46-obtn" href="sms:?&body=' + encodeURIComponent("Ton accès livreur : " + valeurAcces) + '">💬 Envoyer par SMS</a>' +
+      '<button data-c46="hide-secret">J’ai transmis l’accès</button></div></div>' : "";
+    var cartes = state.couriers.map(function (c) {
       var n = Object.keys(state.tour).filter(function (r) { return state.tour[r].courier_id === c.id; }).length;
-      return '<div class="c46-card" style="margin-bottom:10px"><strong>' + escapeHtml(c.nom) + '</strong> ' + (c.actif ? "" : '<em>(désactivé)</em>') +
-        '<br><small class="c46-muted">' + escapeHtml(MODES_ACCES[c.mode_acces] || c.mode_acces) + ' · ' + n + ' course(s)' +
-        (c.mode_acces === "link" ? (c.lien_utilise_le ? " · lien déjà utilisé" : " · lien en attente") : "") + '</small>' +
-        '<label><input type="checkbox" style="width:auto" data-vis="voir_montants" data-id="' + escapeHtml(c.id) + '"' + (c.voir_montants ? " checked" : "") + '> Le livreur voit les montants</label>' +
-        '<label><input type="checkbox" style="width:auto" data-vis="voir_articles" data-id="' + escapeHtml(c.id) + '"' + (c.voir_articles ? " checked" : "") + '> Le livreur voit les articles</label>' +
-        '<div class="c46-actions">' +
-        '<select data-newmode="' + escapeHtml(c.id) + '" style="width:auto">' + Object.keys(MODES_ACCES).map(function (m) {
+      var cle = "Livreur " + c.id;
+      return '<div class="c46-courier' + (c.actif ? "" : " off") + '"><div class="c46-courier-top"><span class="c46-avatar">' + escapeHtml(String(c.nom || "?").charAt(0).toUpperCase()) + '</span>' +
+        '<div class="c46-courier-nom"><b>' + escapeHtml(c.nom) + '</b><small>' + (c.actif ? "🟢 Actif" : "⚪ Désactivé") + ' · ' + n + ' course' + (n > 1 ? "s" : "") + '</small></div></div>' +
+        '<label class="c46-switch"><input type="checkbox" data-vis="voir_montants" data-id="' + escapeHtml(c.id) + '"' + (c.voir_montants ? " checked" : "") + '><span>Voit les montants</span></label>' +
+        '<label class="c46-switch"><input type="checkbox" data-vis="voir_articles" data-id="' + escapeHtml(c.id) + '"' + (c.voir_articles ? " checked" : "") + '><span>Voit les articles</span></label>' +
+        '<details class="c46-acc c46-sub" data-acc="' + escapeHtml(cle) + '"' + (state.accOpen[cle] ? " open" : "") + '><summary>Accès et options</summary><div class="c46-acc-body">' +
+        '<p class="c46-muted">Accès actuel : ' + escapeHtml(MODES_ACCES[c.mode_acces] || c.mode_acces) + (c.mode_acces === "link" ? (c.lien_utilise_le ? " · lien déjà utilisé" : " · lien en attente") : "") + '</p>' +
+        '<label>Type d’accès</label><select data-newmode="' + escapeHtml(c.id) + '">' + Object.keys(MODES_ACCES).map(function (m) {
           return '<option value="' + m + '"' + (m === c.mode_acces ? " selected" : "") + '>' + escapeHtml(MODES_ACCES[m]) + '</option>'; }).join("") + '</select>' +
-        '<button data-c46="courier-secret" data-id="' + escapeHtml(c.id) + '">Nouvel accès</button>' +
+        '<div class="c46-actions"><button data-c46="courier-secret" data-id="' + escapeHtml(c.id) + '">🔑 Nouvel accès</button>' +
         '<button data-c46="courier-toggle" data-id="' + escapeHtml(c.id) + '" data-active="' + (!c.actif) + '">' + (c.actif ? "Désactiver" : "Réactiver") + '</button>' +
-        '<button data-c46="courier-delete" data-id="' + escapeHtml(c.id) + '">Supprimer</button></div></div>';
+        '<button data-c46="courier-delete" data-id="' + escapeHtml(c.id) + '">🗑️ Supprimer</button></div></div></details></div>';
     }).join("");
-    var ordered = state.tourOrders.slice().sort(function (a, b) {
-      var ta = state.tour[a.ref], tb = state.tour[b.ref];
-      var ca = ta ? ta.courier_id : "~", cb = tb ? tb.courier_id : "~";
-      if (ca !== cb) return ca < cb ? -1 : 1;
-      return (ta ? ta.position : 0) - (tb ? tb.position : 0);
-    });
-    var tourRows = ordered.map(function (o) {
-      var t = state.tour[o.ref] || {};
-      var cl = o.client || {};
-      return '<tr><td><strong>' + escapeHtml(o.ref) + '</strong><br><small>' + escapeHtml(cl.nom || "") + ' · ' + escapeHtml([cl.adresse, cl.ville].filter(Boolean).join(", ")) + '</small></td>' +
-        '<td><select data-assign="' + escapeHtml(o.ref) + '"><option value="">— personne —</option>' +
-        state.couriers.filter(function (c) { return c.actif; }).map(function (c) {
-          return '<option value="' + escapeHtml(c.id) + '"' + (t.courier_id === c.id ? " selected" : "") + '>' + escapeHtml(c.nom) + '</option>'; }).join("") + '</select></td>' +
-        '<td>' + (t.courier_id ? '<button data-c46="tour-up" data-ref="' + escapeHtml(o.ref) + '" aria-label="Monter">↑</button> <button data-c46="tour-down" data-ref="' + escapeHtml(o.ref) + '" aria-label="Descendre">↓</button> ' + (t.position || "") : "") + '</td></tr>';
+    var actifs = state.couriers.filter(function (c) { return c.actif; });
+    function selectAffect(o, t) {
+      return '<select data-assign="' + escapeHtml(o.ref) + '"><option value="">— À affecter —</option>' + actifs.map(function (c) {
+        return '<option value="' + escapeHtml(c.id) + '"' + (t.courier_id === c.id ? " selected" : "") + '>' + escapeHtml(c.nom) + '</option>'; }).join("") + '</select>';
+    }
+    function adresseDe(o) { var cl = o.client || {}; return [cl.adresse, cl.code_postal, cl.ville].filter(Boolean).join(" "); }
+    function arret(o, t, num) {
+      var cl = o.client || {}, adr = adresseDe(o);
+      return '<div class="c46-stop">' + (num ? '<span class="c46-stop-num">' + num + '</span>' : '<span class="c46-stop-num c46-libre">?</span>') +
+        '<div class="c46-stop-body"><b>' + escapeHtml(o.ref) + ' · ' + escapeHtml(cl.nom || "Client") + '</b><small>' + escapeHtml(adr || "Adresse non renseignée") + (cl.creneau ? " · 🕘 " + escapeHtml(cl.creneau) : "") + '</small>' +
+        selectAffect(o, t) + '</div>' +
+        (num ? '<div class="c46-stop-move"><button data-c46="tour-up" data-ref="' + escapeHtml(o.ref) + '" aria-label="Monter">▲</button><button data-c46="tour-down" data-ref="' + escapeHtml(o.ref) + '" aria-label="Descendre">▼</button></div>' : '') + '</div>';
+    }
+    var tournees = actifs.concat(state.couriers.filter(function (c) { return !c.actif; })).map(function (c) {
+      var arrets = state.tourOrders.filter(function (o) { return state.tour[o.ref] && state.tour[o.ref].courier_id === c.id; })
+        .sort(function (x, y) { return (state.tour[x.ref].position || 0) - (state.tour[y.ref].position || 0); });
+      if (!arrets.length) return "";
+      var adrs = arrets.map(adresseDe).filter(Boolean);
+      var maps = adrs.length ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(adrs[adrs.length - 1]) + (adrs.length > 1 ? "&waypoints=" + encodeURIComponent(adrs.slice(0, -1).join("|")) : "") + "&travelmode=driving" : "";
+      return '<div class="c46-tour"><div class="c46-titre-ligne"><h3>🛵 ' + escapeHtml(c.nom) + ' <small>(' + arrets.length + ' arrêt' + (arrets.length > 1 ? "s" : "") + ')</small></h3>' +
+        (maps ? '<a class="c46-obtn" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(maps) + '">🧭 Voir l’itinéraire</a>' : '') + '</div>' +
+        arrets.map(function (o, i) { return arret(o, state.tour[o.ref], i + 1); }).join("") + '</div>';
     }).join("");
-    return reveal + '<div class="c46-grid"><div class="c46-card"><h2>Ajouter un livreur</h2><form id="c46-courier">' +
-      '<label for="c46-lname">Nom</label><input id="c46-lname" required maxlength="80">' +
-      '<label for="c46-lmode">Accès du livreur</label><select id="c46-lmode">' + Object.keys(MODES_ACCES).map(function (m) {
+    var libres = state.tourOrders.filter(function (o) { return !(state.tour[o.ref] && state.tour[o.ref].courier_id); });
+    var aAffecter = libres.length ? '<div class="c46-tour libre"><h3>📍 À affecter <small>(' + libres.length + ')</small></h3>' + libres.map(function (o) { return arret(o, {}, 0); }).join("") + '</div>' : "";
+    var cleForm = "Ajouter un livreur", ouvertForm = state.accOpen[cleForm] !== undefined ? state.accOpen[cleForm] : !state.couriers.length;
+    return reveal +
+      '<div class="c46-card"><div class="c46-titre-ligne"><h2>Tournées</h2></div><p class="c46-muted">Affectez chaque livraison à un livreur, puis réglez l’ordre des arrêts avec ▲ ▼. Le livreur voit cet ordre sur son téléphone.</p>' +
+      ((tournees + aAffecter) || '<div class="c46-empty">Aucune livraison en cours. 🎉</div>') + '</div>' +
+      '<div class="c46-card"><h2>Mes livreurs <small>(' + state.couriers.length + ')</small></h2>' +
+      (cartes ? '<div class="c46-couriers">' + cartes + '</div>' : '<div class="c46-empty">Aucun livreur pour l’instant.</div>') +
+      '<details class="c46-acc" data-acc="' + cleForm + '"' + (ouvertForm ? " open" : "") + '><summary><span>➕</span> Ajouter un livreur</summary><div class="c46-acc-body"><form id="c46-courier">' +
+      '<label for="c46-lname">Nom ou prénom</label><input id="c46-lname" required maxlength="80" placeholder="ex. Karim">' +
+      '<label for="c46-lmode">Comment se connecte-t-il ?</label><select id="c46-lmode">' + Object.keys(MODES_ACCES).map(function (m) {
         return '<option value="' + m + '">' + escapeHtml(MODES_ACCES[m]) + '</option>'; }).join("") + '</select>' +
-      '<label for="c46-lcode">Code (facultatif, 4 à 12 chiffres — sinon généré)</label><input id="c46-lcode" inputmode="numeric" maxlength="12">' +
-      '<label><input type="checkbox" id="c46-lm" style="width:auto"> Peut voir les montants</label>' +
-      '<label><input type="checkbox" id="c46-la" style="width:auto"> Peut voir les articles</label>' +
+      '<label for="c46-lcode">Code choisi (facultatif, 4 à 12 chiffres)</label><input id="c46-lcode" inputmode="numeric" maxlength="12" placeholder="Laissez vide pour un code automatique">' +
+      '<label class="c46-switch"><input type="checkbox" id="c46-lm"><span>Peut voir les montants</span></label>' +
+      '<label class="c46-switch"><input type="checkbox" id="c46-la"><span>Peut voir les articles</span></label>' +
       '<div class="c46-actions"><button class="c46-primary" type="submit">Créer le livreur</button></div></form>' +
-      '<p class="c46-muted">Aucun compte e-mail n’est nécessaire pour un livreur.</p></div>' +
-      '<div class="c46-card"><h2>' + state.couriers.length + ' livreur(s)</h2>' + (rows || '<p class="c46-muted">Aucun livreur.</p>') + '</div></div>' +
-      '<div class="c46-card c46-table" style="margin-top:14px"><h2>Tournées</h2><p class="c46-muted">Affectez chaque livraison, puis ordonnez les arrêts avec ↑ ↓ : l’ordre est enregistré sur le serveur et visible sur tous les appareils.</p>' +
-      '<table><thead><tr><th>Livraison</th><th>Livreur</th><th>Ordre</th></tr></thead><tbody>' +
-      (tourRows || '<tr><td colspan="3">Aucune livraison en cours.</td></tr>') + '</tbody></table></div>';
+      '<p class="c46-muted">Pas besoin d’adresse e-mail : vous lui transmettez simplement son accès.</p></div></details></div>';
   }
+
   /* Renumérote les arrêts d'un livreur (1..n) puis enregistre en une seule requête. */
   function saveTourFor(courierId, orderedRefs) {
     var items = orderedRefs.map(function (ref, i) { return { ref: ref, courier_id: courierId, position: i + 1 }; });
@@ -332,6 +348,18 @@
       '.c46 .c46-pick{flex:0 0 156px;scroll-snap-align:center;padding:8px;border:2px solid var(--c46-bord,#443a31);border-radius:14px;background:var(--c46-champ,#100e0c);text-align:center;position:relative}.c46 .c46-pick[aria-pressed="true"]{border-color:var(--c-accent,#e8a33d);background:color-mix(in srgb,var(--c-accent,#e8a33d) 12%,var(--c46-champ,#100e0c))}' +
       '.c46-pick[aria-pressed="true"]::after{content:"✓";position:absolute;top:4px;right:8px;color:var(--c-accent,#e8a33d);font-weight:800}.c46-pick b{display:block;font-size:13px;margin-top:6px}.c46-pick small{display:block;font-size:11px;color:var(--c-doux,#b8aea4);line-height:1.3;margin-top:2px}' +
       '.c46-mock{height:116px;border-radius:9px;background:#1b1612;border:1px solid rgba(127,127,127,.18);padding:6px;display:flex;flex-direction:column;gap:5px;overflow:hidden;text-align:left}.c46-mock i{display:block;border-radius:3px;background:#3a3129}.c46-mock .a{background:var(--c-accent,#e8a33d)}.c46-mock .r{display:flex;gap:4px;align-items:center}.c46-mock .g{flex:1}' +
+      /* V150 : livreurs et tournées. */
+      '.c46-reveal{text-align:center;border-color:var(--c-accent,#e8a33d);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-accent,#e8a33d) 25%,transparent);margin-bottom:14px}.c46-reveal-ico{font-size:40px}.c46-reveal .c46-actions{justify-content:center}' +
+      '.c46 input.c46-secret{text-align:center;font-family:ui-monospace,monospace}.c46 input.c46-secret.big{font-size:28px;letter-spacing:.2em;font-weight:800;min-height:64px}' +
+      '.c46-couriers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:10px 0}' +
+      '.c46-courier{padding:12px;border:1px solid var(--c46-bord,#443a31);border-radius:16px;background:var(--c-carte2,#28221d)}.c46-courier.off{opacity:.6}.c46-courier-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}' +
+      '.c46-avatar{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:var(--c-accent,#e8a33d);color:var(--c-accent-texte,#1a1206);font-weight:800;font-size:18px}.c46-courier-nom b{display:block}.c46-courier-nom small{color:var(--c-doux,#b8aea4)}' +
+      '.c46 label.c46-switch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;padding:8px 0;color:var(--c-texte,#fff);font-size:14px;cursor:pointer}.c46 label.c46-switch span{order:-1}' +
+      '.c46 .c46-switch input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:0 0 46px;width:46px;height:28px;margin:0;border-radius:99px;background:var(--c46-bord2,#665747);position:relative;cursor:pointer;transition:background .2s}' +
+      '.c46 .c46-switch input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}.c46 .c46-switch input[type=checkbox]:checked{background:var(--c-accent,#e8a33d)}.c46 .c46-switch input[type=checkbox]:checked::before{transform:translateX(18px)}' +
+      '.c46-tour{margin-top:12px;padding:10px 12px;border:1px solid var(--c46-bord,#443a31);border-radius:16px;background:var(--c-carte2,#28221d)}.c46-tour h3{margin:4px 0}.c46-tour.libre{border-style:dashed}' +
+      '.c46-stop{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--c46-bord,#443a31)}.c46-stop-num{flex:0 0 30px;width:30px;height:30px;box-sizing:border-box;align-self:flex-start;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;background:var(--c-accent,#e8a33d);color:var(--c-accent-texte,#1a1206)}.c46-stop-num.c46-libre{background:transparent;border:2px dashed var(--c46-bord2,#665747);color:var(--c-doux,#b8aea4)}' +
+      '.c46-stop-body{flex:1;min-width:0}.c46-stop-body small{display:block;color:var(--c-doux,#b8aea4);margin:2px 0 6px}.c46-stop-body select{min-height:40px;padding:6px 10px}.c46-stop-move{display:flex;flex-direction:column;gap:4px}.c46-stop-move button{min-height:36px;width:40px;padding:0}' +
       /* V149 : commandes en cartes. */
       '.c46-count{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:99px;background:rgba(127,127,127,.25);font-size:11px}.c46 .c46-chip.on .c46-count{background:rgba(0,0,0,.18)}' +
       '.c46-orders{display:flex;flex-direction:column;gap:10px;margin-top:8px}' +
