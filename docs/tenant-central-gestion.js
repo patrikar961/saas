@@ -13,7 +13,9 @@
   var state = {
     token: "",
     user: null,
-    tab: location.hash === "#reglages" ? "settings" : "products",
+    tab: location.hash === "#reglages" ? "settings" : "home",
+    homeFilter: "todo",
+    accOpen: {},
     products: [],
     editingProductId: "",
     pendingProductMedia: {},
@@ -269,6 +271,7 @@
         '<p class="c46-muted">Espace sécurisé · boutique ' + escapeHtml(tenant.slug || "") + '</p></div>' +
         '<button class="c46-button c46-secondary" data-c46="logout">Déconnexion</button></header>' +
         '<nav class="c46-tabs" aria-label="Gestion de la boutique">' +
+          '<button data-tab="home" class="' + (state.tab === "home" ? "active" : "") + '">Tableau de bord</button>' +
           '<button data-tab="products" class="' + (state.tab === "products" ? "active" : "") + '">Catalogue</button>' +
           '<button data-tab="categories" class="' + (state.tab === "categories" ? "active" : "") + '">Catégories</button>' +
           '<button data-tab="orders" class="' + (state.tab === "orders" ? "active" : "") + '">Commandes</button>' +
@@ -300,6 +303,8 @@
       ':root[data-dashboard-layout="minimal"] .c46-card{background:transparent;box-shadow:none;border-radius:8px}:root[data-dashboard-layout="minimal"] .c46 button{background:transparent}:root[data-dashboard-layout="minimal"] .c46 button.active,:root[data-dashboard-layout="minimal"] .c46 .c46-primary{background:var(--c-accent,#d7a86e)}' +
       ':root[data-dashboard-layout="orders"] .c46-tabs button[data-tab="orders"]{border-color:var(--c-accent,#d7a86e);font-weight:700}:root[data-dashboard-layout="orders"] .c46-card{border-left:3px solid var(--c-accent,#d7a86e)}' +
       ':root[data-dashboard-layout="business"] .c46-card{padding:22px;border-radius:18px}:root[data-dashboard-layout="business"] .c46 h2{font-size:22px}' +
+      '.c46-acc{border:1px solid var(--c-bordure,#443a31);border-radius:14px;margin:10px 0;background:rgba(255,255,255,.02)}.c46-acc>summary{cursor:pointer;padding:15px 16px;font-weight:700;font-size:16px;list-style:none;display:flex;gap:10px;align-items:center}.c46-acc>summary::-webkit-details-marker{display:none}.c46-acc>summary::after{content:"▾";margin-left:auto;color:var(--c-accent,#e8a33d);transition:transform .15s}.c46-acc[open]>summary::after{transform:rotate(180deg)}.c46-acc[open]>summary{border-bottom:1px solid var(--c-bordure,#443a31)}.c46-acc-body{padding:4px 16px 16px}' +
+      '.c46-sticky{position:sticky;bottom:0;padding:12px 0;background:linear-gradient(to top,var(--c-fond,#0b0a09) 70%,transparent);z-index:5}' +
       '@media(max-width:600px){.c46{margin:8px;padding:15px}.c46 th,.c46 td{padding:8px 5px;font-size:12px}}' +
       '</style>';
   }
@@ -589,10 +594,117 @@
     }
     return h;
   }
+  /* ---------- Tableau de bord : six présentations réellement différentes ---------- */
+  var LIBELLES_STATUT = { en_cours: "Nouvelle", confirmee: "Confirmée", preparee: "Préparée", expediee: "En livraison", livree: "Livrée", annulee: "Annulée", archivee: "Archivée" };
+  var STATUT_SUIVANT = { en_cours: ["confirmee", "Confirmer"], confirmee: ["preparee", "Marquer préparée"], preparee: ["expediee", "Marquer expédiée"], expediee: ["livree", "Marquer livrée"] };
+  var COULEUR_STATUT = { en_cours: "#e8a33d", confirmee: "#5aa9e6", preparee: "#b58ae6", expediee: "#4cc38a", livree: "#8f857a", annulee: "#e5736a", archivee: "#6f665c" };
+  function libelleStatut(st) { return LIBELLES_STATUT[st] || st; }
+  function euros(n) { n = Number(n); return (Number.isFinite(n) ? n : 0).toFixed(2).replace(".", ",") + " €"; }
+  function totalCommande(o) {
+    var t = o && o.totaux && typeof o.totaux === "object" ? o.totaux : {};
+    var v = t.total !== undefined ? t.total : (t.total_ttc !== undefined ? t.total_ttc : t.montant);
+    return Number.isFinite(Number(v)) ? Number(v) : 0;
+  }
+  function memeJour(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+  function aTraiter(o) { return o.statut === "en_cours" || o.statut === "confirmee" || o.statut === "preparee"; }
+  function nomClient(o) { return (o.client && (o.client.nom || o.client.name)) || "Client"; }
+  function heureCourte(o) {
+    var d = new Date(o.cree_le);
+    if (isNaN(d.getTime())) return "";
+    return memeJour(d, new Date()) ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
+  }
+  function actionRapide(o) {
+    var n = STATUT_SUIVANT[o.statut];
+    return n ? '<button class="c46-primary" data-c46="quick-status" data-id="' + escapeHtml(o.id) + '" data-next="' + n[0] + '">' + n[1] + '</button>' : "";
+  }
+  function pastille(o) {
+    return '<span style="display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;color:#14100c;background:' + (COULEUR_STATUT[o.statut] || "#8f857a") + '">' + escapeHtml(libelleStatut(o.statut)) + '</span>';
+  }
+  function ligneCommande(o, avecAction) {
+    return '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #443a31">' +
+      '<div><strong>' + escapeHtml(o.ref) + '</strong> · ' + escapeHtml(nomClient(o)) + '<br><small>' + escapeHtml(heureCourte(o)) + ' · ' + euros(totalCommande(o)) + '</small></div>' +
+      '<div>' + pastille(o) + (avecAction ? ' ' + actionRapide(o) : '') + '</div></div>';
+  }
+  function chiffresJour() {
+    var now = new Date(), jour = 0, ca = 0, todo = 0, somme = 0, nb = 0;
+    state.orders.forEach(function (o) {
+      if (o.statut === "annulee") return;
+      var d = new Date(o.cree_le);
+      if (!isNaN(d.getTime()) && memeJour(d, now)) { jour += 1; ca += totalCommande(o); }
+      if (aTraiter(o)) todo += 1;
+      somme += totalCommande(o); nb += 1;
+    });
+    return { jour: jour, ca: ca, todo: todo, panier: nb ? somme / nb : 0 };
+  }
+  function tuile(valeur, label, grand) {
+    return '<div class="c46-card" style="text-align:center"><div style="font-size:' + (grand ? 34 : 26) + 'px;font-weight:800;color:var(--c-accent,#e8a33d)">' + valeur + '</div><small>' + escapeHtml(label) + '</small></div>';
+  }
+  function raccourcis() {
+    return '<div class="c46-actions"><button data-tab="products">Mes produits</button><button data-tab="orders">Toutes les commandes</button><button data-tab="settings">Réglages</button></div>';
+  }
+  function homeView() {
+    var dispo = (state.settings && state.settings.dashboard_layout) || "classic";
+    var c = chiffresJour(), todo = state.orders.filter(aTraiter);
+    var vide = '<p class="c46-muted">Aucune commande à traiter pour le moment.</p>';
+    var entete = '<div class="c46-card"><h2>Tableau de bord</h2><p class="c46-muted">' + (todo.length ? todo.length + ' commande' + (todo.length > 1 ? 's' : '') + ' à traiter.' : 'Tout est à jour.') + '</p></div>';
+    if (dispo === "orders") {
+      var cols = [["Nouvelles", ["en_cours"]], ["En préparation", ["confirmee", "preparee"]], ["En livraison", ["expediee"]], ["Livrées", ["livree"]]];
+      return entete + '<div style="display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px">' + cols.map(function (col) {
+        var items = state.orders.filter(function (o) { return col[1].indexOf(o.statut) >= 0; }).slice(0, col[0] === "Livrées" ? 5 : 30);
+        return '<div class="c46-card"><h3 style="margin-top:0">' + col[0] + ' <small>(' + items.length + ')</small></h3>' + (items.length ? items.map(function (o) {
+          return '<div style="padding:8px 0;border-bottom:1px solid #443a31"><strong>' + escapeHtml(o.ref) + '</strong><br><small>' + escapeHtml(nomClient(o)) + ' · ' + euros(totalCommande(o)) + '</small><div style="margin-top:6px">' + actionRapide(o) + '</div></div>';
+        }).join("") : '<p class="c46-muted">Aucune.</p>') + '</div>';
+      }).join("") + '</div>' + raccourcis();
+    }
+    if (dispo === "compact") {
+      var filtres = [["todo", "À traiter"], ["ship", "En livraison"], ["done", "Terminées"], ["all", "Toutes"]];
+      var f = state.homeFilter || "todo";
+      var liste = state.orders.filter(function (o) { return f === "all" || (f === "todo" && aTraiter(o)) || (f === "ship" && o.statut === "expediee") || (f === "done" && (o.statut === "livree" || o.statut === "archivee")); }).slice(0, 40);
+      return entete + '<div class="c46-card"><div class="c46-actions" style="margin:0 0 6px">' + filtres.map(function (x) {
+        return '<button data-c46="home-filter" data-f="' + x[0] + '"' + (x[0] === f ? ' class="c46-primary"' : '') + '>' + x[1] + '</button>';
+      }).join("") + '</div>' + (liste.length ? liste.map(function (o) { return ligneCommande(o, true); }).join("") : '<p class="c46-muted">Aucune commande dans cette liste.</p>') + '</div>' + raccourcis();
+    }
+    if (dispo === "business") {
+      var jours = [], now = new Date(), i, max = 1;
+      for (i = 6; i >= 0; i--) { var d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i); jours.push({ d: d0, v: 0 }); }
+      var produits = Object.create(null);
+      state.orders.forEach(function (o) {
+        if (o.statut === "annulee") return;
+        var d = new Date(o.cree_le);
+        jours.forEach(function (j) { if (!isNaN(d.getTime()) && memeJour(d, j.d)) j.v += totalCommande(o); });
+        (Array.isArray(o.lignes) ? o.lignes : []).forEach(function (l) {
+          l = l && typeof l === "object" ? l : {};
+          var nom = l.nom || l.name || l.produit; if (!nom) return;
+          produits[nom] = (produits[nom] || 0) + (Number(l.quantite || l.quantity || l.qte) || 1);
+        });
+      });
+      jours.forEach(function (j) { if (j.v > max) max = j.v; });
+      var top = Object.keys(produits).sort(function (a, b) { return produits[b] - produits[a]; }).slice(0, 5);
+      return entete + '<div class="c46-grid">' + tuile(euros(c.ca), "Ventes du jour", true) + tuile(String(c.jour), "Commandes du jour", true) + tuile(euros(c.panier), "Panier moyen", true) + '</div>' +
+        '<div class="c46-card" style="margin-top:12px"><h3 style="margin-top:0">Ventes des 7 derniers jours</h3><div style="display:flex;gap:8px;align-items:flex-end;height:130px">' + jours.map(function (j) {
+          return '<div style="flex:1;text-align:center"><div title="' + euros(j.v) + '" style="height:' + Math.max(3, Math.round(j.v / max * 100)) + 'px;background:var(--c-accent,#e8a33d);border-radius:6px 6px 0 0"></div><small>' + j.d.toLocaleDateString("fr-FR", { weekday: "narrow" }) + '</small></div>';
+        }).join("") + '</div></div>' +
+        '<div class="c46-card" style="margin-top:12px"><h3 style="margin-top:0">Produits les plus commandés</h3>' + (top.length ? '<ol>' + top.map(function (n) { return '<li>' + escapeHtml(n) + ' <small>(' + produits[n] + ')</small></li>'; }).join("") + '</ol>' : '<p class="c46-muted">Pas encore de ventes à analyser.</p>') + '</div>' + raccourcis();
+    }
+    if (dispo === "neon") {
+      var recents = state.orders.filter(function (o) { return o.statut !== "archivee"; }).slice(0, 12);
+      return entete + '<div class="c46-grid">' + (recents.length ? recents.map(function (o) {
+        return '<div class="c46-card" style="border-top:4px solid ' + (COULEUR_STATUT[o.statut] || "#8f857a") + '"><div>' + pastille(o) + '</div><div style="font-size:24px;font-weight:800;margin:8px 0">' + euros(totalCommande(o)) + '</div>' +
+          '<strong>' + escapeHtml(nomClient(o)) + '</strong><br><small>' + escapeHtml(o.ref) + ' · ' + escapeHtml(heureCourte(o)) + '</small><div class="c46-actions">' + actionRapide(o) + '</div></div>';
+      }).join("") : '<div class="c46-empty">Aucune commande pour le moment.</div>') + '</div>' + raccourcis();
+    }
+    if (dispo === "minimal") {
+      return '<div class="c46-card" style="text-align:center"><div style="font-size:56px;font-weight:800;color:var(--c-accent,#e8a33d)">' + todo.length + '</div><div>commande' + (todo.length > 1 ? 's' : '') + ' à traiter</div></div>' +
+        '<div class="c46-card" style="margin-top:12px">' + (todo.length ? todo.map(function (o) { return ligneCommande(o, true); }).join("") : '<p class="c46-muted">Rien à faire pour le moment. 🎉</p>') + '</div>';
+    }
+    /* classic : vue d'ensemble */
+    return entete + '<div class="c46-grid">' + tuile(String(c.todo), "À traiter") + tuile(String(c.jour), "Commandes du jour") + tuile(euros(c.ca), "Ventes du jour") + tuile(euros(c.panier), "Panier moyen") + '</div>' +
+      '<div class="c46-card" style="margin-top:12px"><h3 style="margin-top:0">À traiter maintenant</h3>' + (todo.length ? todo.slice(0, 6).map(function (o) { return ligneCommande(o, true); }).join("") : vide) + '</div>' + raccourcis();
+  }
   function ordersView() {
     var rows = state.orders.map(function (o) {
       return '<tr><td><strong>' + escapeHtml(o.ref) + '</strong><br><small>' + escapeHtml(o.cree_le || "") + '</small></td>' +
-        '<td>' + escapeHtml((o.client && (o.client.nom || o.client.name)) || "Client") + '</td><td>' + escapeHtml(o.statut) + paiementBadge(o) + '</td>' +
+        '<td>' + escapeHtml((o.client && (o.client.nom || o.client.name)) || "Client") + '</td><td>' + escapeHtml(libelleStatut(o.statut)) + paiementBadge(o) + '</td>' +
         '<td><button data-c46="toggle-order-detail" data-id="' + escapeHtml(o.id) + '">' + (state.selectedOrderId === o.id ? 'Masquer le détail' : 'Voir le détail') + '</button> ' +
         '<select data-order-status="' + escapeHtml(o.id) + '">' +
         (function () {
@@ -605,7 +717,7 @@
             annulee: ["annulee", "archivee"], archivee: ["archivee"]
           };
           return (next[o.statut] || [o.statut]).map(function (s) {
-            return '<option value="' + escapeHtml(s) + '"' + (o.statut === s ? " selected" : "") + '>' + escapeHtml(s) + '</option>';
+            return '<option value="' + escapeHtml(s) + '"' + (o.statut === s ? " selected" : "") + '>' + escapeHtml(libelleStatut(s)) + '</option>';
           }).join("");
         })() + '</select><button data-c46="save-status" data-id="' + escapeHtml(o.id) + '">Enregistrer</button></td></tr>';
     }).join("");
@@ -640,7 +752,7 @@
   }
   /* V113 : réglages d'apparence structurés (avant : seulement dans le JSON brut,
      et jamais appliqués). Clés stockées à la racine des réglages de la boutique. */
-  var DISPOSITIONS = [["classic", "Classique premium"], ["neon", "Néon premium"], ["compact", "Compact"], ["minimal", "Minimaliste"], ["orders", "Commandes prioritaires"], ["business", "Business"]];
+  var DISPOSITIONS = [["classic", "Vue d’ensemble : chiffres du jour et commandes à traiter"], ["orders", "Colonnes par étape : nouvelles, en préparation, en livraison"], ["compact", "Liste rapide : filtres et lignes serrées"], ["business", "Chiffres clés : ventes sur 7 jours et produits stars"], ["neon", "Cartes visuelles : une grande carte par commande"], ["minimal", "Épuré : seulement ce qu’il reste à traiter"]];
   var CATALOGUES = [["grid", "Grille"], ["editorial", "Éditorial"], ["elegant", "Élégant"], ["visual", "Visuel"], ["framed", "Encadré"], ["premium", "Premium"], ["dynamic", "Dynamique"], ["signature", "Signature"]];
   function optionsListe(liste, courant) {
     return liste.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === courant ? " selected" : "") + ">" + escapeHtml(o[1]) + "</option>"; }).join("");
@@ -650,7 +762,7 @@
     var palettes = T ? T.ordre.map(function (k) { return [k, (T.palettes[k] && T.palettes[k].nom) || k]; }) : [];
     return '<h3>Apparence</h3><p class="c46-muted">S’applique immédiatement à cet écran ; la palette et le catalogue sont mémorisés pour la boutique.</p>' +
       '<label for="c46-theme">Palette de la boutique</label><select id="c46-theme" data-c46-apparence="theme">' + optionsListe(palettes, st.theme || "nuit-cafe") + "</select>" +
-      '<label for="c46-dash">Présentation du tableau de bord</label><select id="c46-dash" data-c46-apparence="dashboard_layout">' + optionsListe(DISPOSITIONS, st.dashboard_layout || "classic") + "</select>" +
+      '<label for="c46-dash">Présentation de l’accueil du tableau de bord</label><select id="c46-dash" data-c46-apparence="dashboard_layout">' + optionsListe(DISPOSITIONS, st.dashboard_layout || "classic") + "</select>" +
       '<label for="c46-cat">Présentation du catalogue</label><select id="c46-cat" data-c46-apparence="catalogue_layout">' + optionsListe(CATALOGUES, st.catalogue_layout || "grid") + "</select>";
   }
   /* Applique les réglages d'apparence sans toucher aux données. Valeurs inconnues ignorées. */
@@ -839,14 +951,27 @@
     if (JSON.stringify(d).length > LIMITE_REGLAGES) return "Les réglages dépassent la taille autorisée : retirez des médias de catalogue ou raccourcissez les textes.";
     return "";
   }
+  var ICONES_RUBRIQUES = { "Suivi GPS": "📍", "Identité": "🏷️", "Livraison": "🚚", "Modes de service": "🤝", "Règlement": "💳", "Parrainage": "🎁", "Canaux": "💬", "Coordonnées": "📞", "Fenêtre": "📲", "Apparence": "🎨", "Modèle": "🖌️", "Notifications": "🔔", "Variantes": "🧩" };
+  /* Découpe le contenu à chaque titre <h3> et range chaque rubrique dans un bloc repliable. */
+  function accordeon(html) {
+    var morceaux = html.split("<h3>").slice(1);
+    return morceaux.map(function (m, i) {
+      var fin = m.indexOf("</h3>");
+      var titre = m.slice(0, fin), corps = m.slice(fin + 5);
+      var cle = titre.replace(/<[^>]*>/g, "").trim();
+      var icone = "•";
+      Object.keys(ICONES_RUBRIQUES).forEach(function (k) { if (cle.indexOf(k) === 0) icone = ICONES_RUBRIQUES[k]; });
+      var ouvert = state.accOpen[cle] !== undefined ? state.accOpen[cle] : i === 0;
+      return '<details class="c46-acc" data-acc="' + escapeHtml(cle) + '"' + (ouvert ? " open" : "") + '><summary><span>' + icone + '</span> ' + titre + '</summary><div class="c46-acc-body">' + corps + '</div></details>';
+    }).join("");
+  }
   function settingsView() {
-    return '<div class="c46-card"><h2>Réglages de la boutique</h2><p class="c46-muted">Ces réglages sont propres à cette boutique.</p>' +
+    var gps = '<h3>Suivi GPS du livreur</h3>' +
       '<label class="c46-gps-optin"><input id="c46-gps-optin" type="checkbox"' + (state.settings && state.settings.suivi_gps_client === true ? ' checked' : '') + '> Autoriser le suivi GPS du livreur pour mes clients</label>' +
-      '<p class="c46-muted">Désactivé par défaut. Quand cette option est coupée, la position du livreur n’est pas accessible au client. Le livreur doit aussi accepter le partage depuis son téléphone.</p>' +
-      boutiqueView() +
-      apparenceView() +
-      telegramView() +
-      '<div class="c46-actions"><button class="c46-primary" data-c46="save-settings">Enregistrer les réglages</button></div></div>';
+      '<p class="c46-muted">Désactivé par défaut. Quand cette option est coupée, la position du livreur n’est pas accessible au client. Le livreur doit aussi accepter le partage depuis son téléphone.</p>';
+    return '<div class="c46-card"><h2>Réglages de la boutique</h2><p class="c46-muted">Touchez une rubrique pour la déplier. Vos modifications sont prises en compte quand vous touchez « Enregistrer les réglages » en bas de page.</p>' +
+      accordeon(boutiqueView() + gps + apparenceView() + telegramView()) +
+      '<div class="c46-actions c46-sticky"><button class="c46-primary" data-c46="save-settings">Enregistrer les réglages</button></div></div>';
   }
   /* V122 : notifications Telegram de la boutique, deux modes au choix. */
   function telegramView() {
@@ -858,11 +983,13 @@
     var h = '<h3>Notifications Telegram</h3><p class="c46-muted">Recevez chaque nouvelle commande et chaque paiement déclaré. Vos clients qui choisissent Telegram sont prévenus à chaque étape.</p>' +
       '<label for="c46-tg-mode">Mode</label><select id="c46-tg-mode">' + optionsListe(opts, t.mode) + '</select>' +
       champ46("c46-tg-chat", "Identifiant de votre chat Telegram", t.chat_id, "text", "Un nombre (négatif pour un groupe). Avec le bot de la plateforme, il se remplit tout seul grâce au code ci-dessous.");
+    h += '<div class="c46-actions" style="margin-top:0"><a class="c46-button" href="https://t.me/userinfobot" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;border:1px solid #665747;border-radius:10px;padding:10px 14px;background:#28221d;color:#fff">🔎 Trouver mon identifiant</a></div>' +
+      '<p class="c46-muted">Un bouton ouvre Telegram : touchez « Démarrer », le robot vous répond avec votre identifiant (un nombre). Copiez-le dans le champ ci-dessus.</p>';
     h += '<label for="c46-tg-token">Token de votre bot (mode « propre bot »)</label><input id="c46-tg-token" type="password" autocomplete="off" placeholder="' +
       (t.token_enregistre ? 'Enregistré ✓ — laissez vide pour le conserver' : '123456789:AA…') + '">' +
       '<p class="c46-muted">Le token est chiffré côté serveur et n’est jamais ré-affiché.</p>';
     if (t.partage_disponible) {
-      h += '<p><strong>Bot de la plateforme :</strong> générez un code, puis envoyez-le au bot' + (t.partage_bot ? ' @' + escapeHtml(t.partage_bot) : '') + ' sous la forme <code>/start VOTRE_CODE</code>.</p>' +
+      h += '<p><strong>Bot de la plateforme :</strong> générez un code, puis envoyez-le au bot' + (t.partage_bot ? ' <a href="https://t.me/' + encodeURIComponent(t.partage_bot) + '" target="_blank" rel="noopener noreferrer" style="color:var(--c-accent,#e8a33d)">@' + escapeHtml(t.partage_bot) + '</a>' : '') + ' sous la forme <code>/start VOTRE_CODE</code>.</p>' +
         (state.tgCode ? '<p>Votre code (valable ' + escapeHtml(state.tgCode.valable_minutes) + ' min) : <code>' + escapeHtml(state.tgCode.code) + '</code></p>' : '') +
         '<div class="c46-actions"><button data-c46="tg-link">Générer un code de liaison</button></div>';
     }
@@ -904,7 +1031,7 @@
       (rows || '<tr><td colspan="4">' + (avis ? "Aucun avis pour le moment." : "Aucune donnée de parrainage pour le moment.") + '</td></tr>') + '</tbody></table></div>';
   }
   function render() {
-    var content = state.tab === "orders" ? ordersView() : state.tab === "settings" ? settingsView() :
+    var content = state.tab === "home" ? homeView() : state.tab === "orders" ? ordersView() : state.tab === "settings" ? settingsView() :
       state.tab === "business" ? businessView() : state.tab === "couriers" ? couriersView() : state.tab === "categories" ? categoriesView() : productsView();
     shell(content);
     majApercuStudio();
@@ -937,6 +1064,7 @@
   function refreshCurrent() {
     if (state.tab === "products") return call("products", "list").then(function (r) { state.products = r.items || []; });
     if (state.tab === "categories") return call("categories", "list").then(function (r) { state.categories = r.items || []; });
+    if (state.tab === "home") return Promise.all([call("orders", "list"), call("settings", "get")]).then(function (r) { state.orders = r[0].items || []; state.settings = (r[1].settings && r[1].settings.donnees) || {}; appliquerApparence(state.settings); });
     if (state.tab === "orders") return call("orders", "list").then(function (r) { state.orders = r.items || []; });
     if (state.tab === "couriers") return loadCouriers();
     if (state.tab === "business") return call(state.businessResource, "list").then(function (r) { state.businessItems = r.items || []; });
@@ -948,7 +1076,20 @@
     return;
   }
 
+  root.addEventListener("toggle", function (event) {
+    var d = event.target;
+    if (d && d.classList && d.classList.contains("c46-acc")) state.accOpen[d.getAttribute("data-acc")] = d.open;
+  }, true);
   root.addEventListener("click", function (event) {
+    var qs = event.target.closest("[data-c46=\"quick-status\"]");
+    if (qs) {
+      qs.disabled = true;
+      call("orders", "set-status", { id: qs.getAttribute("data-id"), data: { statut: qs.getAttribute("data-next") } })
+        .then(loadAll).catch(function (e) { qs.disabled = false; message(e.message, "error"); });
+      return;
+    }
+    var hf = event.target.closest("[data-c46=\"home-filter\"]");
+    if (hf) { state.homeFilter = hf.getAttribute("data-f"); render(); return; }
     var optBtn = event.target.closest("[data-c46=\"add-option\"],[data-c46=\"remove-option\"]");
     if (optBtn) {
       if (optBtn.getAttribute("data-c46") === "add-option") {
