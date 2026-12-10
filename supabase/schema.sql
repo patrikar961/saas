@@ -223,6 +223,11 @@ create table if not exists public.livreurs (
   cree_le     timestamptz not null default now()
 );
 
+-- V50 : confidentialité décidée par le commerçant, appliquée par la fonction
+-- livreur_tournee (les champs interdits ne quittent jamais la base).
+alter table public.livreurs add column if not exists voir_montants boolean not null default false;
+alter table public.livreurs add column if not exists voir_articles boolean not null default false;
+
 -- Affectation persistante : la tournée n'est jamais déduite d'un
 -- code local au navigateur. Les champs sont compatibles avec une
 -- migration progressive des installations V7 existantes.
@@ -1571,9 +1576,20 @@ begin
   if not found then
     return jsonb_build_object('ok', false, 'erreur', 'Code livreur refusé.');
   end if;
-  select coalesce(jsonb_agg(x order by x.cree_le asc), '[]'::jsonb) into lignes from (
-    select ref, etape, statut, client_nom, client_tel, contact_canal, contact_valeur,
-           adresse, code_postal, ville, creneau, note, total, articles, cree_le
+  -- Liste blanche : jamais de paiement, de code PCS ni de champ non prévu.
+  -- Montants et articles ne sont inclus que si le commerçant l'a autorisé.
+  select coalesce(jsonb_agg(x.ligne order by x.tournee_position asc, x.cree_le asc), '[]'::jsonb) into lignes from (
+    select tournee_position, cree_le,
+           jsonb_build_object(
+             'ref', ref, 'etape', etape, 'statut', statut, 'client_nom', client_nom,
+             'client_tel', client_tel, 'contact_canal', contact_canal, 'contact_valeur', contact_valeur,
+             'adresse', adresse, 'code_postal', code_postal, 'ville', ville,
+             'creneau', creneau, 'note', note, 'cree_le', cree_le,
+             'tournee_position', tournee_position)
+           || case when l.voir_montants then jsonb_build_object('total', total)
+                   else jsonb_build_object('montant_masque', true) end
+           || case when l.voir_articles then jsonb_build_object('articles', articles)
+                   else jsonb_build_object('articles_masques', true) end as ligne
       from public.commandes
      where supprime_le is null
        and mode = 'livraison'
