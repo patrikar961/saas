@@ -13,13 +13,16 @@
   var state = {
     token: "",
     user: null,
-    tab: "products",
+    tab: location.hash === "#reglages" ? "settings" : "products",
     products: [],
     editingProductId: "",
     pendingProductMedia: {},
     categories: [],
     orders: [],
     selectedOrderId: "",
+    pcsCodes: {},
+    telegram: undefined,
+    tgCode: null,
     settings: {},
     businessResource: "payments",
     couriers: [],
@@ -246,17 +249,23 @@
   }
   function styleTag() {
     return '<style>' +
-      '.c46{max-width:1120px;margin:20px auto;padding:22px;color:#f5f2ee;background:#171411;border:1px solid #3b332c;border-radius:20px;font:inherit}' +
+      '.c46{max-width:1120px;margin:20px auto;padding:22px;color:var(--c-texte,#f5f2ee);background:var(--c-fond,#171411);border:1px solid var(--c-bordure,#3b332c);border-radius:20px;font:inherit}' +
       '.c46-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.c46 h1{margin:4px 0;font-size:clamp(25px,4vw,36px)}' +
-      '.c46-kicker{font-size:11px;letter-spacing:.14em;color:#d7a86e;font-weight:800}.c46-muted,.c46-foot{color:#b8aea4;font-size:13px}' +
+      '.c46-kicker{font-size:11px;letter-spacing:.14em;color:var(--c-accent,#d7a86e);font-weight:800}.c46-muted,.c46-foot{color:var(--c-doux,#b8aea4);font-size:13px}' +
       '.c46-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 12px}.c46 button{cursor:pointer;border:1px solid #665747;border-radius:10px;padding:10px 14px;background:#28221d;color:#fff;font:inherit}' +
-      '.c46 button.active,.c46 .c46-primary{background:#d7a86e;color:#21170f;border-color:#d7a86e;font-weight:700}.c46-secondary{background:transparent}' +
+      '.c46 button.active,.c46 .c46-primary{background:var(--c-accent,#d7a86e);color:var(--c-accent-texte,#21170f);border-color:var(--c-accent,#d7a86e);font-weight:700}.c46-secondary{background:transparent}' +
       '.c46-message{min-height:22px;color:#e8c28f}.c46-message[data-type="error"]{color:#ff9b91}.c46-message[data-type="success"]{color:#9fe0ad}' +
-      '.c46-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.c46-card{background:#211c18;border:1px solid #443a31;border-radius:14px;padding:16px}' +
+      '.c46-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.c46-card{background:var(--c-carte,#211c18);border:1px solid var(--c-bordure,#443a31);border-radius:14px;padding:16px}' +
       '.c46 label{display:block;font-size:13px;color:#d4c9bd;margin:10px 0 5px}.c46 input,.c46 textarea,.c46 select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #65584b;border-radius:9px;background:#100e0c;color:#fff;font:inherit}' +
       '.c46 textarea{min-height:180px;font-family:ui-monospace,monospace;font-size:12px}.c46 form{max-width:560px}.c46 table{width:100%;border-collapse:collapse;font-size:14px}.c46 th,.c46 td{text-align:left;padding:10px 8px;border-bottom:1px solid #443a31;vertical-align:top}.c46 .c46-table{overflow:auto}' +
       '.c46 .c46-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.c46 .c46-empty{padding:24px;text-align:center;color:#b8aea4;background:#211c18;border-radius:12px}' +
       '.c46 .c46-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:12px 0}.c46 .c46-media-item{min-width:0;border:1px solid #55483c;border-radius:10px;padding:8px;background:#171411}.c46 .c46-media-item img,.c46 .c46-media-item video{display:block;width:100%;height:110px;object-fit:contain;background:#090807;border-radius:6px}.c46 .c46-media-item small{display:block;overflow-wrap:anywhere;margin:6px 0}.c46 .c46-media-item button{padding:6px 9px;font-size:12px}' +
+      /* V113 : dispositions du tableau de bord (réglage dashboard_layout). */
+      ':root[data-dashboard-layout="neon"] .c46-card{border-radius:20px;box-shadow:0 10px 28px rgba(0,0,0,.25);border-color:color-mix(in srgb,var(--c-accent,#d7a86e) 42%,transparent)}' +
+      ':root[data-dashboard-layout="compact"] .c46{padding:12px;margin:10px auto}:root[data-dashboard-layout="compact"] .c46-card{padding:10px;border-radius:10px}:root[data-dashboard-layout="compact"] .c46 th,:root[data-dashboard-layout="compact"] .c46 td{padding:5px 6px;font-size:12px}:root[data-dashboard-layout="compact"] .c46 button{padding:6px 10px}' +
+      ':root[data-dashboard-layout="minimal"] .c46-card{background:transparent;box-shadow:none;border-radius:8px}:root[data-dashboard-layout="minimal"] .c46 button{background:transparent}:root[data-dashboard-layout="minimal"] .c46 button.active,:root[data-dashboard-layout="minimal"] .c46 .c46-primary{background:var(--c-accent,#d7a86e)}' +
+      ':root[data-dashboard-layout="orders"] .c46-tabs button[data-tab="orders"]{border-color:var(--c-accent,#d7a86e);font-weight:700}:root[data-dashboard-layout="orders"] .c46-card{border-left:3px solid var(--c-accent,#d7a86e)}' +
+      ':root[data-dashboard-layout="business"] .c46-card{padding:22px;border-radius:18px}:root[data-dashboard-layout="business"] .c46 h2{font-size:22px}' +
       '@media(max-width:600px){.c46{margin:8px;padding:15px}.c46 th,.c46 td{padding:8px 5px;font-size:12px}}' +
       '</style>';
   }
@@ -379,10 +388,43 @@
       '<div class="c46-card c46-table" style="margin-top:14px"><table><thead><tr><th>Catégorie</th><th>Identifiant</th><th>Position</th><th>Actions</th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="4">Aucune catégorie.</td></tr>') + '</tbody></table></div>';
   }
+  /* V131 : remises appliquées à la commande (parrainage du filleul, avoir du parrain), pour que le commerçant comprenne l'écart avec le sous-total. */
+  function remisesDetail46(t) {
+    var eur = function (v) { return Number(v).toFixed(2) + " €"; }, h = "";
+    if (Number(t.remise_parrainage) > 0) h += '<p><strong>Remise parrainage :</strong> −' + escapeHtml(eur(t.remise_parrainage)) + (t.code_parrain ? ' (code ' + escapeHtml(t.code_parrain) + ')' : '') + '</p>';
+    if (Number(t.remise_avoir) > 0) h += '<p><strong>Avoir parrainage utilisé :</strong> −' + escapeHtml(eur(t.remise_avoir)) + '</p>';
+    return h;
+  }
+  /* V120 : paiement des commandes d'envoi (déclaratif). Les autres modes se règlent en espèces à la remise. */
+  var MOYENS_ENVOI = { crypto: "Crypto", pcs: "Coupon PCS", virement: "Virement" };
+  var ETATS_PAIEMENT = { attendu: "paiement attendu", declare: "paiement déclaré, à vérifier", recu: "paiement reçu" };
+  function paiementBadge(o) {
+    var c = o.client || {};
+    if (c.mode !== "envoi") return "";
+    return '<br><small>' + escapeHtml(MOYENS_ENVOI[c.paiement] || c.paiement || "") + " · " + escapeHtml(ETATS_PAIEMENT[c.paye_etat || "attendu"] || "") + '</small>';
+  }
+  function paiementDetail(o) {
+    var c = o.client || {};
+    if (c.mode !== "envoi") return '<p><strong>Paiement :</strong> espèces à la remise.</p>';
+    var etat = c.paye_etat || "attendu", h = '<p><strong>Paiement :</strong> ' + escapeHtml(MOYENS_ENVOI[c.paiement] || c.paiement || "") + " — " + escapeHtml(ETATS_PAIEMENT[etat] || etat) + '</p>';
+    if (c.hash_crypto) h += '<p><strong>Hash de transaction :</strong> <code>' + escapeHtml(c.hash_crypto) + '</code></p>';
+    if (c.ref_virement) h += '<p><strong>Référence du virement :</strong> <code>' + escapeHtml(c.ref_virement) + '</code></p>';
+    if (c.codes_pcs_declares) {
+      h += state.pcsCodes[o.id] !== undefined
+        ? '<p><strong>Codes PCS :</strong></p><pre class="c46-muted">' + escapeHtml(state.pcsCodes[o.id]) + '</pre><button data-c46="hide-pcs" data-id="' + escapeHtml(o.id) + '">Masquer les codes</button>'
+        : '<p class="c46-muted">Coupon PCS déclaré. Les codes valent de l’argent : ils ne s’affichent que sur demande.</p><button data-c46="show-pcs" data-id="' + escapeHtml(o.id) + '">Afficher les codes</button>';
+    }
+    if (o.statut !== "annulee" && o.statut !== "archivee") {
+      h += etat === "recu"
+        ? (o.statut === "expediee" || o.statut === "livree" ? '' : ' <button data-c46="set-payment" data-recu="0" data-id="' + escapeHtml(o.id) + '">Annuler la confirmation</button>')
+        : '<p class="c46-muted">Le colis ne peut pas être expédié avant la confirmation de réception des fonds.</p><button data-c46="set-payment" data-recu="1" data-id="' + escapeHtml(o.id) + '">Confirmer la réception du paiement</button>';
+    }
+    return h;
+  }
   function ordersView() {
     var rows = state.orders.map(function (o) {
       return '<tr><td><strong>' + escapeHtml(o.ref) + '</strong><br><small>' + escapeHtml(o.cree_le || "") + '</small></td>' +
-        '<td>' + escapeHtml((o.client && (o.client.nom || o.client.name)) || "Client") + '</td><td>' + escapeHtml(o.statut) + '</td>' +
+        '<td>' + escapeHtml((o.client && (o.client.nom || o.client.name)) || "Client") + '</td><td>' + escapeHtml(o.statut) + paiementBadge(o) + '</td>' +
         '<td><button data-c46="toggle-order-detail" data-id="' + escapeHtml(o.id) + '">' + (state.selectedOrderId === o.id ? 'Masquer le détail' : 'Voir le détail') + '</button> ' +
         '<select data-order-status="' + escapeHtml(o.id) + '">' +
         (function () {
@@ -418,39 +460,260 @@
       detail = '<section class="c46-card" aria-label="Détail de la commande"><h3>Détail — ' + escapeHtml(selected.ref) + '</h3>' +
         '<p><strong>Client :</strong> ' + escapeHtml(client.nom || client.name || "Non renseigné") +
         ' · <strong>Téléphone :</strong> ' + escapeHtml(client.telephone || client.tel || client.phone || "Non renseigné") + '</p>' +
-        '<p><strong>Adresse :</strong> ' + escapeHtml(client.adresse || client.address || "Non renseignée") + '</p>' +
+        '<p><strong>Adresse :</strong> ' + escapeHtml(client.adresse || client.address || "Non renseignée") + '</p>' + paiementDetail(selected) +
         '<div class="c46-table"><table><thead><tr><th>Article</th><th>Qté</th><th>Prix unitaire</th></tr></thead><tbody>' +
         (lineRows || '<tr><td colspan="3">Aucun article détaillé dans cette commande.</td></tr>') + '</tbody></table></div>' +
+        remisesDetail46(totals) +
         '<p><strong>Total enregistré :</strong> ' + escapeHtml(total !== undefined && Number.isFinite(Number(total)) ? Number(total).toFixed(2) + ' €' : 'Non renseigné') + '</p></section>';
     }
     return '<div class="c46-card"><h2>Commandes</h2><p class="c46-muted">Les 200 commandes les plus récentes de cette boutique. Ouvrez une commande pour consulter les coordonnées et les articles.</p>' +
       '<div class="c46-table"><table><thead><tr><th>Référence</th><th>Client</th><th>Statut</th><th>Modifier</th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="4">Aucune commande.</td></tr>') + '</tbody></table></div></div>' + detail;
   }
+  /* V113 : réglages d'apparence structurés (avant : seulement dans le JSON brut,
+     et jamais appliqués). Clés stockées à la racine des réglages de la boutique. */
+  var DISPOSITIONS = [["classic", "Classique premium"], ["neon", "Néon premium"], ["compact", "Compact"], ["minimal", "Minimaliste"], ["orders", "Commandes prioritaires"], ["business", "Business"]];
+  var CATALOGUES = [["grid", "Grille"], ["editorial", "Éditorial"], ["elegant", "Élégant"], ["visual", "Visuel"], ["framed", "Encadré"], ["premium", "Premium"], ["dynamic", "Dynamique"], ["signature", "Signature"]];
+  function optionsListe(liste, courant) {
+    return liste.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === courant ? " selected" : "") + ">" + escapeHtml(o[1]) + "</option>"; }).join("");
+  }
+  function apparenceView() {
+    var T = window.Corner69Theme, st = state.settings || {};
+    var palettes = T ? T.ordre.map(function (k) { return [k, (T.palettes[k] && T.palettes[k].nom) || k]; }) : [];
+    return '<h3>Apparence</h3><p class="c46-muted">S’applique immédiatement à cet écran ; la palette et le catalogue sont mémorisés pour la boutique.</p>' +
+      '<label for="c46-theme">Palette de la boutique</label><select id="c46-theme" data-c46-apparence="theme">' + optionsListe(palettes, st.theme || "nuit-cafe") + "</select>" +
+      '<label for="c46-dash">Présentation du tableau de bord</label><select id="c46-dash" data-c46-apparence="dashboard_layout">' + optionsListe(DISPOSITIONS, st.dashboard_layout || "classic") + "</select>" +
+      '<label for="c46-cat">Présentation du catalogue</label><select id="c46-cat" data-c46-apparence="catalogue_layout">' + optionsListe(CATALOGUES, st.catalogue_layout || "grid") + "</select>";
+  }
+  /* Applique les réglages d'apparence sans toucher aux données. Valeurs inconnues ignorées. */
+  function appliquerApparence(st) {
+    st = st || {};
+    var T = window.Corner69Theme, R = document.documentElement;
+    if (T && st.theme && T.palettes[st.theme]) T.appliquer(st.theme);
+    var dispo = DISPOSITIONS.some(function (o) { return o[0] === st.dashboard_layout; }) ? st.dashboard_layout : "classic";
+    R.setAttribute("data-dashboard-layout", dispo);
+    if (CATALOGUES.some(function (o) { return o[0] === st.catalogue_layout; })) R.setAttribute("data-catalog-layout", st.catalogue_layout);
+  }
+  /* =======================================================
+     V116 — RÉGLAGES DE LA BOUTIQUE EN MODE CENTRAL
+     Mêmes clés que la page Réglages historique (nom, livraison, modes, contact, accueil,
+     infos.canaux_client) pour que la vitrine les lise telle quelle à son ouverture.
+     ======================================================= */
+  var CANAUX_PUBLICS = [
+    ["whatsapp", "WhatsApp", "notif", "33612345678"], ["telegram", "Telegram (pseudo)", "vitrine", "@maboutique"],
+    ["phone", "Téléphone", "vitrine", "+33 6 12 34 56 78"], ["mail", "E-mail", "notif", "boutique@exemple.fr"],
+    ["site", "Site web", "vitrine", "https://maboutique.fr"], ["instagram", "Instagram", "vitrine", "@maboutique"],
+    ["facebook", "Facebook", "vitrine", "maboutique"], ["tiktok", "TikTok", "vitrine", "@maboutique"]
+  ];
+  var CANAUX_CLIENT = [["telegram", "Telegram"], ["whatsapp", "WhatsApp"], ["sms", "SMS"], ["phone", "Appel téléphonique"]];
+  var LIMITE_REGLAGES = 11500; /* le serveur refuse au-delà de 12000 octets */
+  function valeurCanal(st, cle) {
+    var l = Array.isArray(st.contact) ? st.contact : [];
+    for (var i = 0; i < l.length; i++) if (l[i] && l[i].cle === cle) return l[i].valeur || "";
+    return "";
+  }
+  function champ46(id, label, valeur, type, aide) {
+    return '<label for="' + id + '">' + escapeHtml(label) + '</label><input id="' + id + '" type="' + (type === "number" ? "text" : (type || "text")) + '"' + (type === "number" ? ' inputmode="decimal"' : "") + ' value="' + escapeHtml(valeur == null ? "" : valeur) + '">' +
+      (aide ? '<p class="c46-muted">' + escapeHtml(aide) + '</p>' : "");
+  }
+  /* V127 : studio de modèles du tableau de bord central. Le modèle et son design sont enregistrés
+     dans infos.template_id / infos.template_designs, que la vitrine centrale lit déjà. */
+  var POLICES = [["system", "Système"], ["serif", "Serif"], ["sans", "Sans-serif"], ["mono", "Mono"]];
+  var STYLES_BOUTON = [["rounded", "Arrondi"], ["pill", "Pilule"], ["square", "Carré"]];
+  var COULEURS_STUDIO = [["primary", "Couleur principale"], ["secondary", "Couleur secondaire"], ["accent", "Accent"], ["background", "Fond"], ["text", "Texte"], ["blockBackground", "Fond des blocs"], ["blockBorder", "Bordure des blocs"]];
+  var NOMBRES_STUDIO = [["titleSize", "Taille des titres (18–42 px)"], ["bodySize", "Taille du texte (10–18 px)"], ["buttonRadius", "Arrondi des boutons (0–28)"], ["blockSpacing", "Espacement des blocs (8–32)"], ["blockRadius", "Arrondi des blocs (0–24)"], ["blockMargin", "Marge des blocs (0–24)"]];
+  function studioView(st) {
+    var TD = window.Corner69TemplateDesign, TP = window.Corner69Templates;
+    if (!TD) return "";
+    var infos = st.infos || {}, tid = infos.template_id || "";
+    var modeles = TP ? TP.list.filter(function (t) { return !t.custom; }).map(function (t) { return [t.id, t.name]; }) : [];
+    var enreg = infos.template_designs && tid && infos.template_designs[tid];
+    var d = TD.normalize(enreg || null);
+    return '<h3>Modèle et studio visuel</h3><p class="c46-muted">Choisissez le modèle de votre vitrine, puis personnalisez-le. Sans personnalisation cochée, la vitrine garde la palette et le style du modèle.</p>' +
+      '<div id="c46-studio-preview" class="c46-studio-preview" style="margin:10px 0 14px" aria-label="Aperçu de la vitrine" role="img"></div>' +
+      '<label for="c46-r-tpl">Modèle de la vitrine</label><select id="c46-r-tpl"><option value="">Modèle du secteur (par défaut)</option>' + optionsListe(modeles, tid) + '</select>' +
+      '<label class="c46-gps-optin"><input id="c46-r-d-actif" type="checkbox"' + (enreg ? " checked" : "") + '> Personnaliser le design de ce modèle</label>' +
+      COULEURS_STUDIO.map(function (c) { return '<label for="c46-r-d-' + c[0] + '">' + c[1] + '</label><input id="c46-r-d-' + c[0] + '" type="color" value="' + escapeHtml(d[c[0]]) + '">'; }).join("") +
+      '<label for="c46-r-d-font">Police</label><select id="c46-r-d-font">' + optionsListe(POLICES, d.font) + '</select>' +
+      '<label for="c46-r-d-buttonStyle">Style des boutons</label><select id="c46-r-d-buttonStyle">' + optionsListe(STYLES_BOUTON, d.buttonStyle) + '</select>' +
+      NOMBRES_STUDIO.map(function (c) { return champ46("c46-r-d-" + c[0], c[1], d[c[0]], "number"); }).join("") +
+      '<label for="c46-r-d-productColumns">Colonnes de produits</label><select id="c46-r-d-productColumns">' + optionsListe([["2", "2 colonnes"], ["3", "3 colonnes"]], String(d.productColumns)) + '</select>' +
+      '<label class="c46-gps-optin"><input id="c46-r-d-showWorkflow" type="checkbox"' + (d.showWorkflow ? " checked" : "") + '> Afficher le parcours de commande</label>' +
+      '<label for="c46-r-d-workflowPosition">Position du parcours</label><select id="c46-r-d-workflowPosition">' + optionsListe([["before", "Avant le catalogue"], ["after", "Après le catalogue"]], d.workflowPosition) + '</select>';
+  }
+  /* Aperçu en direct : maquette de vitrine dessinée avec les valeurs du formulaire (rien n'est enregistré). */
+  function designDuFormulaire() {
+    var TD = window.Corner69TemplateDesign, v = {};
+    COULEURS_STUDIO.forEach(function (c) { v[c[0]] = txt46("c46-r-d-" + c[0]); });
+    NOMBRES_STUDIO.forEach(function (c) { v[c[0]] = parseFloat(String(txt46("c46-r-d-" + c[0])).replace(",", ".")); });
+    v.font = txt46("c46-r-d-font"); v.buttonStyle = txt46("c46-r-d-buttonStyle"); v.productColumns = txt46("c46-r-d-productColumns");
+    v.showWorkflow = ck46("c46-r-d-showWorkflow"); v.workflowPosition = txt46("c46-r-d-workflowPosition");
+    return TD.normalize(v);
+  }
+  function majApercuStudio() {
+    var zone = document.getElementById("c46-studio-preview"), TD = window.Corner69TemplateDesign;
+    if (!zone || !TD || !document.getElementById("c46-r-d-actif")) return;
+    if (!ck46("c46-r-d-actif")) {
+      zone.innerHTML = '<p class="c46-muted" style="margin:0">Aucune personnalisation : la vitrine garde le style du modèle. Cochez « Personnaliser » pour voir l’aperçu.</p>';
+      return;
+    }
+    var d = designDuFormulaire();
+    var polices = { system: "system-ui, -apple-system, sans-serif", serif: "Georgia, 'Times New Roman', serif", sans: "Arial, Helvetica, sans-serif", mono: "'Courier New', monospace" };
+    var rb = d.buttonStyle === "pill" ? 999 : d.buttonStyle === "square" ? 0 : d.buttonRadius;
+    var carte = function (nom, prix) {
+      return '<div style="background:' + d.blockBackground + ';border:1px solid ' + d.blockBorder + ';border-radius:' + d.blockRadius + 'px;padding:10px;color:' + d.text + '">' +
+        '<div style="height:44px;border-radius:' + Math.max(0, d.blockRadius - 4) + 'px;background:' + d.secondary + ';opacity:.25;margin-bottom:8px"></div>' +
+        '<div style="font-size:' + d.bodySize + 'px;font-weight:600">' + nom + '</div><div style="font-size:' + d.bodySize + 'px;color:' + d.secondary + ';margin-bottom:8px">' + prix + '</div>' +
+        '<span style="display:inline-block;background:' + d.accent + ';color:#fff;border-radius:' + rb + 'px;padding:5px 12px;font-size:' + d.bodySize + 'px">Ajouter</span></div>';
+    };
+    var parcours = d.showWorkflow ? '<div style="display:flex;gap:6px;font-size:' + d.bodySize + 'px;color:' + d.secondary + ';margin:' + d.blockSpacing + 'px 0">① Choisir → ② Commander → ③ Suivre</div>' : "";
+    var grille = '<div style="display:grid;grid-template-columns:repeat(' + d.productColumns + ',1fr);gap:' + d.blockSpacing + 'px">' + carte("Produit A", "12,00 €") + carte("Produit B", "8,50 €") + (d.productColumns === "3" ? carte("Produit C", "15,00 €") : "") + '</div>';
+    zone.innerHTML = '<div style="background:' + d.background + ';color:' + d.text + ';font-family:' + (polices[d.font] || polices.system) + ';padding:' + (12 + d.blockMargin) + 'px;border-radius:12px;border:1px solid ' + d.blockBorder + '">' +
+      '<div style="font-size:' + d.titleSize + 'px;font-weight:700;color:' + d.primary + ';line-height:1.15;margin-bottom:6px">Ma boutique</div>' +
+      (d.workflowPosition === "before" ? parcours : "") + grille + (d.workflowPosition === "after" ? parcours : "") + '</div>';
+  }
+  function collecterStudio(infos) {
+    if (!document.getElementById("c46-r-tpl")) return infos;
+    var TD = window.Corner69TemplateDesign, tid = txt46("c46-r-tpl");
+    infos.template_id = tid;
+    var designs = Object.assign({}, infos.template_designs || {});
+    if (tid && TD && ck46("c46-r-d-actif")) {
+      var v = {};
+      COULEURS_STUDIO.forEach(function (c) { v[c[0]] = txt46("c46-r-d-" + c[0]); });
+      NOMBRES_STUDIO.forEach(function (c) { v[c[0]] = parseFloat(String(txt46("c46-r-d-" + c[0])).replace(",", ".")); });
+      v.font = txt46("c46-r-d-font"); v.buttonStyle = txt46("c46-r-d-buttonStyle"); v.productColumns = txt46("c46-r-d-productColumns");
+      v.showWorkflow = ck46("c46-r-d-showWorkflow"); v.workflowPosition = txt46("c46-r-d-workflowPosition");
+      designs[tid] = TD.normalize(v);
+    } else if (tid) { delete designs[tid]; }
+    infos.template_designs = designs;
+    return infos;
+  }
+  function boutiqueView() {
+    var st = state.settings || {}, l = st.livraison || {}, m = st.modes || { meetup: true, livraison: true, envoi: false, lieu_meetup: "" };
+    var ac = st.accueil || {}, infos = st.infos || {}, pa = st.parrainage || {};
+    var studio = studioView(st);
+    var actifs = Array.isArray(infos.canaux_client) ? infos.canaux_client : CANAUX_CLIENT.map(function (c) { return c[0]; });
+    function coche(id, texte, on) { return '<label class="c46-gps-optin"><input id="' + id + '" type="checkbox"' + (on ? " checked" : "") + '> ' + escapeHtml(texte) + '</label>'; }
+    return '<h3>Identité</h3>' +
+      champ46("c46-r-nom", "Nom de la boutique", st.nom) + champ46("c46-r-slogan", "Slogan", st.slogan) +
+      champ46("c46-r-baseline", "Ligne d’horaires", st.baseline, "text", "Affichée dans la page Infos de la boutique.") +
+      champ46("c46-r-accroche", "Accroche d’accueil", st.accroche) +
+      '<h3>Livraison</h3>' +
+      champ46("c46-r-zone", "Zone desservie", l.zone) + champ46("c46-r-frais", "Frais de livraison (€)", l.frais, "number") +
+      champ46("c46-r-seuil", "Livraison offerte dès (€)", l.gratuiteAPartirDe, "number", "0 = pas de franchise.") +
+      champ46("c46-r-minimum", "Minimum de commande (€)", l.minimum, "number") +
+      champ46("c46-r-creneaux", "Créneaux (séparés par des virgules)", (l.creneaux || []).join(", ")) +
+      '<h3>Modes de service</h3>' +
+      coche("c46-r-m-meetup", "Retrait / meet-up", m.meetup) + coche("c46-r-m-livraison", "Livraison à domicile", m.livraison) + coche("c46-r-m-envoi", "Envoi de colis", m.envoi) +
+      champ46("c46-r-lieu", "Lieu de rendez-vous (meet-up)", m.lieu_meetup) +
+      '<h3>Règlement des envois de colis</h3><p class="c46-muted">Affiché au client après sa commande d’envoi (crypto, virement). Un champ vide n’est pas affiché : le client est alors invité à vous contacter.</p>' +
+      champ46("c46-r-crypto-adresse", "Adresse crypto de réception", st.crypto_adresse) + champ46("c46-r-crypto-reseau", "Réseau (ex. USDT TRC20)", st.crypto_reseau) +
+      champ46("c46-r-iban", "IBAN pour virement", st.iban) + champ46("c46-r-titulaire", "Titulaire du compte", st.titulaire) +
+      studio +
+      '<h3>Parrainage</h3><p class="c46-muted">Le filleul (nouveau client) reçoit une remise sur sa première commande ; le gain du parrain est acquis à la livraison et reste visible dans Modules métier › Parrainage. Tout est recalculé côté serveur.</p>' +
+      coche("c46-r-p-actif", "Activer le parrainage", pa.actif === true) +
+      '<label for="c46-r-p-type">Type de remise</label><select id="c46-r-p-type">' + optionsListe([["pct", "Pourcentage (%)"], ["fixe", "Montant fixe (€)"]], pa.type === "fixe" ? "fixe" : "pct") + '</select>' +
+      champ46("c46-r-p-filleul", "Remise du filleul", pa.filleul, "number") + champ46("c46-r-p-parrain", "Gain du parrain", pa.parrain, "number") +
+      champ46("c46-r-p-minimum", "Sous-total minimum (€)", pa.minimum, "number") + champ46("c46-r-p-max", "Remise maximale (€, 0 = aucune limite)", pa.max_remise, "number") +
+      '<h3>Canaux proposés au client à la commande</h3><p class="c46-muted">Le client choisit comment être prévenu et recontacté. Cochez ce que vous assurez.</p>' +
+      CANAUX_CLIENT.map(function (c) { return coche("c46-r-cc-" + c[0], c[1], actifs.indexOf(c[0]) !== -1); }).join("") +
+      '<h3>Coordonnées affichées au client</h3><p class="c46-muted">Un champ vide n’est pas affiché.</p>' +
+      CANAUX_PUBLICS.map(function (c) { return champ46("c46-r-c-" + c[0], c[1], valeurCanal(st, c[0])); }).join("") +
+      '<h3>Fenêtre « Ajouter à l’écran d’accueil »</h3>' +
+      coche("c46-r-a-actif", "Activer la fenêtre", ac.actif !== false) +
+      champ46("c46-r-a-titre", "Titre", ac.titre) + champ46("c46-r-a-commentaire", "Commentaire", ac.commentaire) + champ46("c46-r-a-bouton", "Bouton", ac.bouton) +
+      '<label for="c46-r-a-freq">Fréquence d’apparition</label><select id="c46-r-a-freq">' +
+        optionsListe([["once", "Une seule fois"], ["session", "Une fois par session"], ["day", "Une fois par jour"], ["always", "À chaque visite"]], ac.frequence || "once") + '</select>';
+  }
+  function num46(id) { var v = parseFloat(String((document.getElementById(id) || {}).value || "").replace(",", ".")); return isFinite(v) && v >= 0 ? v : 0; }
+  function txt46(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
+  function ck46(id) { var e = document.getElementById(id); return !!(e && e.checked); }
+  /* Écrit les champs du formulaire dans « donnees » ; renvoie un message d'erreur ou "". */
+  function collecterBoutique(d) {
+    if (!document.getElementById("c46-r-nom")) return "";
+    d.nom = txt46("c46-r-nom"); d.slogan = txt46("c46-r-slogan"); d.baseline = txt46("c46-r-baseline"); d.accroche = txt46("c46-r-accroche");
+    d.livraison = Object.assign({}, d.livraison || {}, {
+      zone: txt46("c46-r-zone"), frais: num46("c46-r-frais"), gratuiteAPartirDe: num46("c46-r-seuil"), minimum: num46("c46-r-minimum"),
+      creneaux: txt46("c46-r-creneaux").split(",").map(function (x) { return x.trim(); }).filter(Boolean)
+    });
+    var modes = { meetup: ck46("c46-r-m-meetup"), livraison: ck46("c46-r-m-livraison"), envoi: ck46("c46-r-m-envoi"), lieu_meetup: txt46("c46-r-lieu") };
+    if (!modes.meetup && !modes.livraison && !modes.envoi) return "Laissez au moins un mode de service ouvert.";
+    d.modes = modes;
+    d.crypto_adresse = txt46("c46-r-crypto-adresse").slice(0, 120); d.crypto_reseau = txt46("c46-r-crypto-reseau").slice(0, 60);
+    d.iban = txt46("c46-r-iban").replace(/\s+/g, " ").slice(0, 60); d.titulaire = txt46("c46-r-titulaire").slice(0, 80);
+    var ptype = txt46("c46-r-p-type") === "fixe" ? "fixe" : "pct", pfil = num46("c46-r-p-filleul"), ppar = num46("c46-r-p-parrain");
+    if (ptype === "pct" && (pfil > 100 || ppar > 100)) return "Un pourcentage de parrainage ne peut pas dépasser 100.";
+    d.parrainage = { actif: ck46("c46-r-p-actif"), type: ptype, filleul: pfil, parrain: ppar, minimum: num46("c46-r-p-minimum"), max_remise: num46("c46-r-p-max") };
+    d.infos = collecterStudio(Object.assign({}, d.infos || {}, { canaux_client: CANAUX_CLIENT.filter(function (c) { return ck46("c46-r-cc-" + c[0]); }).map(function (c) { return c[0]; }) }));
+    var tel = function (v) { return String(v).replace(/[^\d]/g, ""); };
+    d.contact = CANAUX_PUBLICS.map(function (c) {
+      var v = txt46("c46-r-c-" + c[0]);
+      if (c[0] === "whatsapp") v = tel(v);
+      else if (c[0] === "phone") v = v.replace(/[^\d+ ]/g, "").trim();
+      else if (c[0] === "telegram") v = v.replace(/^https?:\/\/(www\.)?t\.me\//i, "").replace(/^@/, "").replace(/\/+$/, "");
+      return { cle: c[0], nom: c[1].replace(/ \(.*\)/, ""), famille: c[2], valeur: v, actif: v.length > 0, type: c[0] };
+    }).filter(function (c) { return c.valeur; });
+    var url = d.contact.filter(function (c) { return c.cle === "site"; })[0];
+    if (url && !/^https?:\/\//i.test(url.valeur)) return "Le site web doit commencer par http:// ou https://.";
+    var mail = d.contact.filter(function (c) { return c.cle === "mail"; })[0];
+    if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.valeur)) return "L’adresse e-mail n’est pas valide.";
+    var wa = d.contact.filter(function (c) { return c.cle === "whatsapp"; })[0];
+    if (wa && (wa.valeur.length < 8 || wa.valeur.length > 15)) return "Le numéro WhatsApp doit comporter 8 à 15 chiffres (indicatif compris).";
+    d.accueil = Object.assign({}, d.accueil || {}, {
+      actif: ck46("c46-r-a-actif"), titre: txt46("c46-r-a-titre"), commentaire: txt46("c46-r-a-commentaire"), bouton: txt46("c46-r-a-bouton"),
+      frequence: txt46("c46-r-a-freq") || "once"
+    });
+    if (JSON.stringify(d).length > LIMITE_REGLAGES) return "Les réglages dépassent la taille autorisée : retirez des médias de catalogue ou raccourcissez les textes.";
+    return "";
+  }
   function settingsView() {
     return '<div class="c46-card"><h2>Réglages de la boutique</h2><p class="c46-muted">Ces réglages sont propres à cette boutique.</p>' +
       '<label class="c46-gps-optin"><input id="c46-gps-optin" type="checkbox"' + (state.settings && state.settings.suivi_gps_client === true ? ' checked' : '') + '> Autoriser le suivi GPS du livreur pour mes clients</label>' +
       '<p class="c46-muted">Désactivé par défaut. Quand cette option est coupée, la position du livreur n’est pas accessible au client. Le livreur doit aussi accepter le partage depuis son téléphone.</p>' +
+      boutiqueView() +
+      apparenceView() +
+      telegramView() +
       '<label for="c46-settings">Données de réglage (JSON)</label><textarea id="c46-settings" spellcheck="false">' +
       escapeHtml(JSON.stringify(state.settings || {}, null, 2)) + '</textarea>' +
       '<div class="c46-actions"><button class="c46-primary" data-c46="save-settings">Enregistrer les réglages</button></div></div>';
+  }
+  /* V122 : notifications Telegram de la boutique, deux modes au choix. */
+  function telegramView() {
+    var t = state.telegram;
+    if (t === undefined || t === null) return '<h3>Notifications Telegram</h3><p class="c46-muted">Chargement…</p>';
+    if (t === false) return '<h3>Notifications Telegram</h3><p class="c46-muted">Indisponible pour le moment.</p>';
+    var opts = [["off", "Désactivées"], ["own", "Mon propre bot (je crée mon bot avec @BotFather)"]];
+    if (t.partage_disponible) opts.push(["shared", "Bot de la plateforme (aucun bot à créer)"]);
+    var h = '<h3>Notifications Telegram</h3><p class="c46-muted">Recevez chaque nouvelle commande et chaque paiement déclaré. Vos clients qui choisissent Telegram sont prévenus à chaque étape.</p>' +
+      '<label for="c46-tg-mode">Mode</label><select id="c46-tg-mode">' + optionsListe(opts, t.mode) + '</select>' +
+      champ46("c46-tg-chat", "Identifiant de votre chat Telegram", t.chat_id, "text", "Un nombre (négatif pour un groupe). Avec le bot de la plateforme, il se remplit tout seul grâce au code ci-dessous.");
+    h += '<label for="c46-tg-token">Token de votre bot (mode « propre bot »)</label><input id="c46-tg-token" type="password" autocomplete="off" placeholder="' +
+      (t.token_enregistre ? 'Enregistré ✓ — laissez vide pour le conserver' : '123456789:AA…') + '">' +
+      '<p class="c46-muted">Le token est chiffré côté serveur et n’est jamais ré-affiché.</p>';
+    if (t.partage_disponible) {
+      h += '<p><strong>Bot de la plateforme :</strong> générez un code, puis envoyez-le au bot' + (t.partage_bot ? ' @' + escapeHtml(t.partage_bot) : '') + ' sous la forme <code>/start VOTRE_CODE</code>.</p>' +
+        (state.tgCode ? '<p>Votre code (valable ' + escapeHtml(state.tgCode.valable_minutes) + ' min) : <code>' + escapeHtml(state.tgCode.code) + '</code></p>' : '') +
+        '<div class="c46-actions"><button data-c46="tg-link">Générer un code de liaison</button></div>';
+    }
+    return h + '<div class="c46-actions"><button class="c46-primary" data-c46="tg-save">Enregistrer les notifications</button> <button data-c46="tg-test">Envoyer un message de test</button></div>';
   }
   function businessView() {
     var resources = ["payments", "reviews", "referrals", "notifications"];
     var labels = { payments: "Paiements", reviews: "Avis", referrals: "Parrainage", notifications: "Notifications" };
     var rows = state.businessItems.map(function (item) {
       return '<tr><td><strong>' + escapeHtml(item.id) + '</strong></td><td><code>' +
-        escapeHtml(JSON.stringify(item.donnees || {})) + '</code></td><td><button data-c46="delete-business" data-id="' +
-        escapeHtml(item.id) + '">Supprimer</button></td></tr>';
+        escapeHtml(JSON.stringify(item.donnees || {})) + '</code></td><td>' + (state.businessResource === "referrals" ? "" : '<button data-c46="delete-business" data-id="' +
+        escapeHtml(item.id) + '">Supprimer</button>') + (state.businessResource === "reviews"
+          ? ' <button data-c46="toggle-review" data-id="' + escapeHtml(item.id) + '">' + ((item.donnees || {}).statut === "publie" ? "Masquer" : "Publier") + '</button>' : '') + '</td></tr>';
     }).join("");
     return '<div class="c46-card"><h2>Modules métier — ' + labels[state.businessResource] + '</h2>' +
-      '<p class="c46-muted">Stockage central cloisonné par boutique. Les workflows spécifiques restent soumis à leur recette métier.</p>' +
+      '<p class="c46-muted">Stockage central cloisonné par boutique. Avis : un avis client arrive « en_attente » ; le bouton Publier le rend visible sur la boutique. Parrainage : lecture seule, alimenté par les commandes.</p>' +
       '<div class="c46-actions">' + resources.map(function (r) {
         return '<button data-business-resource="' + r + '"' + (r === state.businessResource ? ' class="c46-primary"' : '') + '>' + labels[r] + '</button>';
       }).join("") + '</div>' +
-      '<form id="c46-business-record"><label for="c46-business-json">Nouvel enregistrement (objet JSON avec un champ id obligatoire)</label>' +
+      (state.businessResource === "referrals" ? '' : '<form id="c46-business-record"><label for="c46-business-json">Nouvel enregistrement (objet JSON avec un champ id obligatoire)</label>' +
       '<textarea id="c46-business-json" spellcheck="false">{"id":"exemple-001"}</textarea>' +
-      '<div class="c46-actions"><button class="c46-primary" type="submit">Enregistrer</button></div></form></div>' +
+      '<div class="c46-actions"><button class="c46-primary" type="submit">Enregistrer</button></div></form>') + '</div>' +
       '<div class="c46-card c46-table" style="margin-top:14px"><table><thead><tr><th>Identifiant</th><th>Données</th><th>Action</th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="3">Aucun enregistrement pour cette boutique.</td></tr>') + '</tbody></table></div>';
   }
@@ -458,6 +721,7 @@
     var content = state.tab === "orders" ? ordersView() : state.tab === "settings" ? settingsView() :
       state.tab === "business" ? businessView() : state.tab === "couriers" ? couriersView() : state.tab === "categories" ? categoriesView() : productsView();
     shell(content);
+    majApercuStudio();
   }
   function loadAll() {
     shell('<div class="c46-empty">Chargement des données de la boutique…</div>');
@@ -466,12 +730,16 @@
       call("products", "list"),
       call("categories", "list"),
       call("orders", "list"),
-      call("settings", "get")
+      call("settings", "get"),
+      /* Chargé AVANT le premier affichage : aucun re-rendu tardif ne vient effacer une saisie. */
+      call("telegram", "get").then(function (r) { return r.telegram; }).catch(function () { return false; })
     ]).then(function (results) {
+      state.telegram = results[4];
       state.products = results[0].items || [];
       state.categories = results[1].items || [];
       state.orders = results[2].items || [];
       state.settings = (results[3].settings && results[3].settings.donnees) || {};
+      appliquerApparence(state.settings);
       render();
       message("Données chargées depuis le moteur central.", "success");
     }).catch(function (error) {
@@ -486,7 +754,7 @@
     if (state.tab === "orders") return call("orders", "list").then(function (r) { state.orders = r.items || []; });
     if (state.tab === "couriers") return loadCouriers();
     if (state.tab === "business") return call(state.businessResource, "list").then(function (r) { state.businessItems = r.items || []; });
-    return call("settings", "get").then(function (r) { state.settings = r.settings.donnees || {}; });
+    return call("settings", "get").then(function (r) { state.settings = r.settings.donnees || {}; appliquerApparence(state.settings); });
   }
 
   if (!root || !tenant || !tenant.slug || !cfg.centralUrl || !cfg.centralPublishableKey) {
@@ -516,6 +784,35 @@
       var selectedId = action.getAttribute("data-id");
       state.selectedOrderId = state.selectedOrderId === selectedId ? "" : selectedId;
       render();
+      return;
+    }
+    if (name === "tg-save") {
+      var data = { mode: txt46("c46-tg-mode") || (document.getElementById("c46-tg-mode") || {}).value, chat_id: txt46("c46-tg-chat") };
+      var tk = txt46("c46-tg-token"); if (tk) data.bot_token = tk;
+      call("telegram", "save", { data: data }).then(function (r) { state.telegram = r.telegram; render(); message("Notifications enregistrées.", "success"); })
+        .catch(function (e) { message(e.message, "error"); });
+      return;
+    }
+    if (name === "tg-link") {
+      call("telegram", "link-code").then(function (r) { state.tgCode = r; render(); }).catch(function (e) { message(e.message, "error"); });
+      return;
+    }
+    if (name === "tg-test") {
+      call("telegram", "test").then(function () { message("Message de test envoyé.", "success"); }).catch(function (e) { message(e.message, "error"); });
+      return;
+    }
+    if (name === "show-pcs") {
+      var pid = action.getAttribute("data-id");
+      call("orders", "pcs-codes", { id: pid }).then(function (r) { state.pcsCodes[pid] = String(r.codes || ""); render(); })
+        .catch(function (e) { message(e.message, "error"); });
+      return;
+    }
+    if (name === "hide-pcs") { delete state.pcsCodes[action.getAttribute("data-id")]; render(); return; }
+    if (name === "set-payment") {
+      var recu = action.getAttribute("data-recu") === "1";
+      if (recu && !window.confirm("Confirmer que les fonds de cette commande ont bien été reçus ? Le colis pourra ensuite être expédié.")) return;
+      call("orders", "set-payment", { id: action.getAttribute("data-id"), data: { recu: recu } })
+        .then(loadAll).catch(function (e) { message(e.message, "error"); });
       return;
     }
     if (name === "hide-secret") { state.secretReveal = null; render(); return; }
@@ -584,6 +881,15 @@
         .catch(function (e) { message(e.message, "error"); });
       return;
     }
+    if (name === "toggle-review") {
+      var rid = action.getAttribute("data-id");
+      var rev = state.businessItems.find(function (x) { return x.id === rid; });
+      if (!rev) return;
+      var dn = Object.assign({}, rev.donnees || {}); dn.statut = dn.statut === "publie" ? "en_attente" : "publie";
+      call("reviews", "save", { id: rid, data: dn }).then(function () { return refreshCurrent(); }).then(render)
+        .catch(function (e) { message(e.message, "error"); });
+      return;
+    }
     if (name === "delete-business") {
       if (!window.confirm("Supprimer cet enregistrement de cette boutique ?")) return;
       call(state.businessResource, "delete", { id: action.getAttribute("data-id") })
@@ -623,13 +929,33 @@
         if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Le JSON doit être un objet.");
         var gps = document.getElementById("c46-gps-optin");
         parsed.suivi_gps_client = !!(gps && gps.checked);
+        ["theme", "dashboard_layout", "catalogue_layout"].forEach(function (cle) {
+          var sel = document.querySelector('[data-c46-apparence="' + cle + '"]');
+          if (sel && sel.value) parsed[cle] = sel.value;
+        });
+        var erreurBoutique = collecterBoutique(parsed);
+        if (erreurBoutique) { message(erreurBoutique, "error"); return; }
         call("settings", "save", { data: parsed }).then(loadAll).catch(function (e) { message(e.message, "error"); });
       } catch (e) { message("JSON invalide : " + e.message, "error"); }
     }
   });
 
+  function surFormStudio(event) {
+    var id = event.target && event.target.id;
+    if (id && (id === "c46-r-tpl" || id.indexOf("c46-r-d-") === 0)) majApercuStudio();
+  }
+  root.addEventListener("input", surFormStudio);
   root.addEventListener("change", function (event) {
+    surFormStudio(event);
     var t = event.target;
+    if (t && t.getAttribute && t.getAttribute("data-c46-apparence")) {
+      var apercu = Object.assign({}, state.settings || {});
+      ["theme", "dashboard_layout", "catalogue_layout"].forEach(function (cle) {
+        var sel = document.querySelector('[data-c46-apparence="' + cle + '"]'); if (sel && sel.value) apercu[cle] = sel.value;
+      });
+      appliquerApparence(apercu);
+      return;
+    }
     var isProductPhoto = t.id === "c46-product-media";
     var isProductVideo = t.id === "c46-product-video";
     var isCatalogPhoto = t.id === "c46-catalog-media";

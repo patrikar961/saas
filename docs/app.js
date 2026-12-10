@@ -157,16 +157,19 @@
     var perso = null;
     try { perso = JSON.parse(localStorage.getItem("corner69.produits.perso")); } catch (e) {}
     var source = (perso && perso.length) ? perso : (window.CORNER69_PRODUITS || []);
+    /* V118 — boutique centrale : le catalogue et les réglages viennent uniquement du
+       serveur de cette boutique. Jamais de produit, d'identité ni de réglage de démo. */
+    if (API.central) { perso = null; source = []; }
     var depart = source.map(normaliser);
     ETAT.produits = depart;
-    ETAT.reglages = CFG.identite || window.CORNER69_REGLAGES || null;
+    ETAT.reglages = API.central ? {} : (CFG.identite || window.CORNER69_REGLAGES || null);
 
     /* Les réglages enregistrés depuis la page Réglages vivent dans le
        navigateur. Sans cette relecture, la boutique ignorait le
        parrainage, les canaux de contact, les modes de service et le
        wallet crypto : d'où un bloc parrainage masqué et aucun envoi. */
     try {
-      var reg = JSON.parse(localStorage.getItem("corner69.reglages.demo"));
+      var reg = API.central ? null : JSON.parse(localStorage.getItem("corner69.reglages.demo"));
       if (reg) {
         ETAT.reglages = Object.assign({}, ETAT.reglages || {}, reg);
         if (reg.modes) { ETAT.reglages.modes = reg.modes; ETAT.reglages.modes_publics = reg.modes; }
@@ -179,9 +182,9 @@
     document.documentElement.setAttribute("data-sector", secteurBoutique);
     var templateInitial = ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.template_id;
     if (window.Corner69Templates) window.Corner69Templates.apply(secteurBoutique, templateInitial);
-    var th = lire("corner69.theme", null) || (ETAT.reglages && ETAT.reglages.theme) || ((window.Corner69Theme && window.Corner69Theme.secteurs[secteurBoutique]) || {}).palette;
+    var th = (API.central ? null : lire("corner69.theme", null)) || (ETAT.reglages && ETAT.reglages.theme) || ((window.Corner69Theme && window.Corner69Theme.secteurs[secteurBoutique]) || {}).palette;
     if (th && window.Corner69Theme) window.Corner69Theme.appliquer(th);
-    var layoutCatalogue = lire("corner69.catalogue.layout", (ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.catalogue_layout) || ((window.Corner69Theme && window.Corner69Theme.secteurs[secteurBoutique]) || {}).layout || "grid");
+    var layoutCatalogue = (API.central ? (ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.catalogue_layout) || null : null) || lire("corner69.catalogue.layout", (ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.catalogue_layout) || ((window.Corner69Theme && window.Corner69Theme.secteurs[secteurBoutique]) || {}).layout || "grid");
     document.documentElement.setAttribute("data-catalog-layout", layoutCatalogue);
     if (window.Corner69StoreConfig) window.Corner69StoreConfig.apply(ETAT.reglages || {});
     ETAT.panier = lire(CLE.panier, []) || [];
@@ -189,7 +192,7 @@
     ETAT.profil = lire(CLE.profil, { nom: "", telephone: "", adresse: "", codePostal: "", ville: "" }) || {};
 
     if (!API.enLigne) {
-      ETAT.avis = lire("corner69.avis.demo", []).concatAvis() || [];
+      ETAT.avis = lire("corner69.avis.demo", []) || [];
       return Promise.resolve();
     }
     return Promise.all([
@@ -197,7 +200,8 @@
       API.reglages().catch(function () { return null; }),
       API.avis().catch(function () { return null; })
     ]).then(function (r) {
-      if (r[0] && r[0].length) ETAT.produits = r[0].map(normaliser);
+      /* Central : un catalogue vide est une réponse valide, pas un échec à masquer par la démo. */
+      if (r[0] && (r[0].length || API.central)) ETAT.produits = r[0].map(normaliser);
       if (r[1]) ETAT.reglages = Object.assign({}, ETAT.reglages, r[1]);
       if (r[2]) ETAT.avis = r[2];
       if (r[1] && r[1].infos) {
@@ -219,13 +223,17 @@
           try { localStorage.setItem("corner69.template.design.v1." + id, JSON.stringify(designsDistant[id])); } catch (e) {}
         });
       }
+      /* V120 : en central le serveur fait foi. Un design supprimé par le commerçant ne doit pas
+         survivre dans le cache du visiteur. */
+      if (API.central) {
+        var tid = r[1] && r[1].infos && r[1].infos.template_id;
+        if (tid && !(designsDistant && designsDistant[tid])) { try { localStorage.removeItem("corner69.template.design.v1." + tid); } catch (e) {} }
+      }
       if (window.Corner69StoreConfig) window.Corner69StoreConfig.apply(ETAT.reglages || {});
     }).catch(function () {});
   }
 
-  /* petit utilitaire : Array.prototype.concatAvis n'existe pas,
-     on évite une faute de frappe silencieuse. */
-  Array.prototype.concatAvis = function () { return this; };
+
 
   /* =======================================================
      PRIX ET FRAIS
@@ -300,7 +308,7 @@
   }
   function frais(sous) {
     var l = livraison();
-    return sous >= l.seuil ? 0 : l.frais;
+    return (l.seuil > 0 && sous >= l.seuil) ? 0 : l.frais;
   }
 
   /* =======================================================
@@ -362,14 +370,15 @@
     var prix = '<span class="prix">' + euros(prixDe(p)) + '</span>';
     var note = p.note ? '<span class="note"><i>★</i> ' + String(p.note).replace(".", ",") + '</span>' : "";
     var format = p.options[0] ? p.options[0].nom : (p.format || "");
-    var plus = '<span class="mini-plus" data-ajout="' + esc(p.id) + '" role="button" aria-label="Ajouter">+</span>';
+    /* Un produit épuisé n'a pas de bouton « + » : il ne ferait rien, en silence. */
+    var plus = rupture ? '' : '<span class="mini-plus" data-ajout="' + esc(p.id) + '" role="button" aria-label="Ajouter">+</span>';
     var common = '<span class="carte__media">' + visuel + etat + '</span>';
     var body = '<span class="carte__corps"><span class="carte__rayon">' + esc(cat.nom) + '</span><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(format) + '</span><span class="carte__bas"><span>' + prix + note + '</span>' + plus + '</span></span>';
     var inner;
     if (arch === "menu" || arch === "grocery") {
-      inner = '<span class="carte__media">' + visuel + '</span><span class="carte__corps"><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(p.description || format || cat.nom) + '</span><span class="carte__bas"><span>' + prix + note + '</span>' + plus + '</span></span>';
+      inner = '<span class="carte__media">' + visuel + etat + '</span><span class="carte__corps"><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(p.description || format || cat.nom) + '</span><span class="carte__bas"><span>' + prix + note + '</span>' + plus + '</span></span>';
     } else if (arch === "service") {
-      inner = '<span class="carte__service-icone">' + (p.medias && p.medias[0] ? visuel : esc(p.emoji || "✦")) + '</span><span class="carte__corps"><span class="carte__rayon">' + esc(cat.nom) + '</span><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(p.description || format || "Prestation sur réservation") + '</span><span class="carte__bas"><span>' + prix + '</span>' + plus + '</span></span>';
+      inner = '<span class="carte__service-icone">' + (p.medias && p.medias[0] ? visuel : esc(p.emoji || "✦")) + '</span><span class="carte__corps">' + etat + '<span class="carte__rayon">' + esc(cat.nom) + '</span><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(p.description || format || "Prestation sur réservation") + '</span><span class="carte__bas"><span>' + prix + '</span>' + plus + '</span></span>';
     } else if (arch === "floral" || arch === "home" || arch === "artisan") {
       inner = common + '<span class="carte__corps"><span class="carte__rayon">' + esc(cat.nom) + '</span><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(p.description || format || "Sélection de la boutique") + '</span><span class="carte__bas"><span>' + prix + note + '</span>' + plus + '</span></span>';
     } else {
@@ -422,9 +431,33 @@
     var profilSecteur = (window.Corner69Theme && window.Corner69Theme.secteurs[secteurId]) || { hero:"Découvrez", accent:"notre sélection", description:"Une sélection choisie avec soin." };
     var templateId = r.infos && r.infos.template_id;
     if (window.Corner69Templates) window.Corner69Templates.apply(secteurId, templateId);
+    /* V120 : Templates.apply remet la présentation du secteur quand aucun modèle n'est choisi ;
+       la présentation choisie par le commerçant doit rester en place. */
+    var layoutChoisi = (r.infos && r.infos.catalogue_layout) || (API.central ? null : lire("corner69.catalogue.layout", null));
+    if (layoutChoisi) document.documentElement.setAttribute("data-catalog-layout", layoutChoisi);
     $("#herosTitre").innerHTML = esc(profilSecteur.hero) + '<br><em>' + esc(profilSecteur.accent) + '</em>';
     $("#herosTexte").textContent = r.accroche || profilSecteur.description || "";
     var oeilHero = document.querySelector(".heros .oeil"); if (oeilHero) oeilHero.textContent = r.slogan || r.nom || profilSecteur.nom || "La boutique";
+    /* V114 : « Dès 45 € de panier » était écrit en dur dans index.html, quel que soit le réglage. */
+    var preuveFrais = document.querySelector(".heros .preuves li:nth-child(3)");
+    if (preuveFrais) {
+      var seuilHero = livraison().seuil, bHero = preuveFrais.querySelector("b"), sHero = preuveFrais.querySelector("span");
+      if (bHero && sHero && isFinite(seuilHero)) {
+        /* 0 = pas de franchise : les frais s'appliquent à toute commande. */
+        bHero.textContent = seuilHero > 0 ? "0 €" : euros(livraison().frais);
+        sHero.textContent = seuilHero > 0 ? "Dès " + String(Math.round(seuilHero * 100) / 100).replace(".", ",") + " € de panier" : "Frais de livraison";
+      }
+    }
+    /* V115 : « 48 h Expédition » et « 5 étapes » étaient figés, même sans envoi de colis. */
+    var mo = modesOuverts && modesOuverts();
+    var p1 = document.querySelector(".heros .preuves li:nth-child(1)"), p2 = document.querySelector(".heros .preuves li:nth-child(2)");
+    if (p1 && mo && p1.querySelector("b") && p1.querySelector("span")) {
+      var libre = function (k) { return mo.indexOf ? mo.indexOf(k) !== -1 : !!mo[k]; };
+      var t1 = libre("envoi") ? ["48 h", "Expédition"] : libre("livraison") ? ["Local", "Livraison à domicile"] : ["Sur place", "Retrait en main propre"];
+      p1.querySelector("b").textContent = t1[0]; p1.querySelector("span").textContent = t1[1];
+    }
+    if (preuveFrais && mo) preuveFrais.hidden = !(mo.indexOf ? mo.indexOf("livraison") !== -1 || mo.indexOf("envoi") !== -1 : true);
+    if (p2 && p2.querySelector("b")) p2.querySelector("b").textContent = ((r.etapes && r.etapes.length) || 5) + " étapes";
     $("#herosNote").textContent = (r.livraison && r.livraison.zone) ? ("Livraison : " + r.livraison.zone) : "";
     $("#compteProduits").textContent = l.length + (l.length > 1 ? " références" : " référence");
     $("#banniere") && ($("#banniere").innerHTML = blocBandeauBoutique());
@@ -555,9 +588,11 @@
     host.innerHTML =
       (manque > 0
         ? '<div class="bandeau bandeau--accent">Encore ' + euros(manque) + " pour atteindre le minimum de commande (" + euros(l.minimum) + ").</div>"
-        : (sous >= l.seuil
-          ? '<div class="bandeau bandeau--ok">Livraison offerte 🎉</div>'
-          : '<div class="bandeau">Plus que ' + euros(l.seuil - sous) + " pour la livraison offerte.</div>")) +
+        : (l.seuil <= 0
+          ? ""
+          : (sous >= l.seuil
+            ? '<div class="bandeau bandeau--ok">Livraison offerte 🎉</div>'
+            : '<div class="bandeau">Plus que ' + euros(l.seuil - sous) + " pour la livraison offerte.</div>"))) +
       ETAT.panier.map(function (x, i) {
         var p = articleDe(x.id);
         if (!p) return "";
@@ -627,7 +662,7 @@
 
   function accueilReglages() {
     var r = (ETAT.reglages && ETAT.reglages.accueil) || null;
-    if (!r) {
+    if (!r && !API.central) {
       try {
         var reg = JSON.parse(localStorage.getItem("corner69.reglages.demo")) || {};
         r = reg.accueil || null;
@@ -700,7 +735,7 @@
 
     var delai = Math.max(0, Math.min(30, Number(a.delai === undefined ? 3 : a.delai) || 0)) * 1000;
     window.setTimeout(function () {
-      if (lire(CLE_ACCUEIL_VU, false) || document.getElementById("accueilInvite")) return;
+      if ((frequence === "once" && lire(CLE_ACCUEIL_VU, false)) || document.getElementById("accueilInvite")) return;
       var z = document.createElement("div");
       z.className = "accueil-invite";
       z.id = "accueilInvite";
@@ -794,7 +829,7 @@
 
   /* Le message qui part au commerçant, à la confirmation. */
   function notifierCommerçant(c, resume) {
-    var canaux = canauxContact();
+    var canaux = canauxVendeur();
     if (!canaux.length) return;
 
     /* En ligne : la fonction notify fait le travail, côté serveur. */
@@ -970,14 +1005,23 @@
      ======================================================= */
   var LIBELLE_CANAL = { whatsapp: "WhatsApp", phone: "Appel téléphonique", telegram: "Telegram", sms: "SMS" };
   var ICONE_CANAL = { whatsapp: "💬", phone: "📞", telegram: "✈️", sms: "✉️" };
-  /* Un canal n'est proposé que s'il est allumé ET renseigné par le commerçant. */
-  function canauxContact() {
+  /* Canaux du COMMERÇANT : allumés ET renseignés (notification, bouton WhatsApp vendeur). */
+  function canauxVendeur() {
     var liste = (ETAT.reglages && ETAT.reglages.contact) || [];
     if (!Array.isArray(liste)) return [];
     var ordre = ["whatsapp", "phone", "telegram", "sms"];
     return liste.filter(function (c) {
       return c && c.actif && String(c.valeur || "").trim() && ordre.indexOf(c.cle) !== -1;
     }).sort(function (a, b) { return ordre.indexOf(a.cle) - ordre.indexOf(b.cle); });
+  }
+  /* V115 : le client choisit son canal indépendamment des coordonnées PERSONNELLES du commerçant
+     (qui ne servent qu'à l'afficher dans Infos). Le commerçant règle les canaux proposés dans
+     Réglages → infos.canaux_client ; absent = les quatre. */
+  function canauxContact() {
+    var infos = (ETAT.reglages && ETAT.reglages.infos) || {};
+    var voulus = Array.isArray(infos.canaux_client) ? infos.canaux_client : ["whatsapp", "phone", "telegram", "sms"];
+    var ordre = ["whatsapp", "phone", "telegram", "sms"];
+    return ordre.filter(function (k) { return voulus.indexOf(k) !== -1; }).map(function (k) { return { cle: k, actif: true }; });
   }
 
   /* Le client choisit comment être joint, et DONNE sa coordonnée.
@@ -989,7 +1033,7 @@
     if (!dispo.length) {
       return '<div class="choix" style="margin-bottom:16px" id="blocContact">' +
         '<span class="etiquette">Choisissez votre canal de communication pour le suivi de commande</span>' +
-        '<p class="r-aide">Aucun canal de communication client n’est actuellement configuré par la boutique.</p>' +
+        '<p class="r-aide">Cette boutique n’a activé aucun canal de suivi : suivez votre commande depuis l’onglet Suivi.</p>' +
       '</div>';
     }
     var choisi = ETAT.contactClient || (ETAT.profil && ETAT.profil.contact) || "";
@@ -1053,6 +1097,7 @@
     }
     if (c.creneau) L.push("Créneau : " + c.creneau);
     if (c.remise_parrainage) L.push("Remise parrainage : −" + euros(c.remise_parrainage));
+    if (c.remise_avoir) L.push("Avoir parrainage : −" + euros(c.remise_avoir));
     if (c.mode !== "meetup") L.push("Frais : " + (c.frais ? euros(c.frais) : "offerts"));
     L.push("Total : " + euros(c.total));
     L.push("Paiement : " + (m ? m.label : (c.paiement || "à convenir")));
@@ -1065,7 +1110,7 @@
   /* Bouton visible, jamais automatique. Il n'apparaît que si le
      commerçant a réellement configuré un numéro WhatsApp. */
   function blocWhatsAppVendeur(c) {
-    var wa = canauxContact().filter(function (x) { return x.cle === "whatsapp"; })[0];
+    var wa = canauxVendeur().filter(function (x) { return x.cle === "whatsapp"; })[0];
     if (!wa) return "";
     return '<div class="bandeau" style="margin-top:12px"><b>Prévenir le vendeur sur WhatsApp</b><br>' +
       'Votre commande est déjà enregistrée. Ce bouton ouvre WhatsApp avec un message prêt : ' +
@@ -1077,7 +1122,7 @@
   /* Ouvre la discussion WhatsApp, message pré-rempli. C'est le
      client qui l'envoie : la règle de Meta est respectée. */
   function ouvrirWhatsApp(c, texte) {
-    var canal = canauxContact().filter(function (x) { return x.cle === "whatsapp"; })[0];
+    var canal = canauxVendeur().filter(function (x) { return x.cle === "whatsapp"; })[0];
     if (!canal) return;
     var num = String(canal.valeur).replace(/\D/g, "");
     var t = encodeURIComponent(texte || ("Bonjour, je viens de commander " + c.ref + " sur la boutique."));
@@ -1198,7 +1243,7 @@
       '<p class="fiche__prix" style="margin:8px 0 4px">' + euros(c.total) + '</p>' +
       '<span class="suivi-tete__ref">Commande ' + esc(c.ref) + '</span>' +
       '<span class="etat-paie etat-paie--' + esc(P ? P.etats[etat].classe : "att") + '">' +
-        esc(P ? P.etats[etat].label : "") + '</span>' +
+        esc(P ? P.libelleEtat(c) : "") + '</span>' +
     '</div>';
 
     var corps = "";
@@ -1394,7 +1439,7 @@
       var p = articleDe(x.id);
       var o = optionDe(p, x.option);
       return {
-        id: x.id, nom: p.nom, option: o ? o.nom : "",
+        id: x.id, nom: p.nom, option: o ? o.nom : "", option_id: o ? o.id : "",
         prix: o ? o.prix : prixDe(p), qte: x.qte
       };
     });
@@ -1436,11 +1481,14 @@
         jeton: r.suivi_jeton || r.jeton || "",
         etape: Number(r.etape || 0),
         cree_le: r.cree_le || new Date().toISOString(),
-        total: corps.total,
+        /* Le total qui fait foi est celui recalculé par le serveur (prix, frais, stock). */
+        remise_avoir: Number(r.remise_avoir) || 0,
+        total: isFinite(Number(r.total)) && r.total !== null && r.total !== undefined && r.total !== "" ? Number(r.total) : corps.total,
         mode: corps.mode,
         adresse: corps.adresse,
         code_postal: corps.codePostal, ville: corps.ville,
-        creneau: corps.creneau, frais: corps.frais,
+        creneau: corps.creneau,
+        frais: isFinite(Number(r.frais)) && r.frais !== null && r.frais !== undefined && r.frais !== "" ? Number(r.frais) : corps.frais,
         client_nom: corps.nom, client_tel: corps.telephone,
         paiement: corps.paiement, paye_etat: "attendu",
         contact_canal: corps.contact, contact_valeur: corps.contactValeur,
@@ -1510,6 +1558,7 @@
   function finir(c) {
     ETAT.mesRefs = [c.ref].concat(ETAT.mesRefs.filter(function (r) { return r !== c.ref; })).slice(0, 20);
     ecrire(CLE.mesRefs, ETAT.mesRefs);
+    ETAT.monCode = null; /* V124 : le code personnel se crée à la première commande */
     ETAT.panier = [];
     enregistrerPanier();
     ETAT.suivi = c;
@@ -1577,7 +1626,7 @@
     return defaut.map(function (base, i) {
       var e = source[i] || {};
       var r = Object.assign({}, base || {}, e);
-      if (i === 0) { r.label = "Commande reçue"; r.texte = "Nous avons bien reçu votre commande. Le paiement est en attente de vérification ou de règlement."; }
+      if (i === 0) { r.label = "Commande reçue"; r.texte = "Nous avons bien reçu votre commande."; }
       if (i === 1) { r.label = "Commande en préparation"; r.texte = "Votre commande est validée par la boutique et en cours de préparation."; }
       return r;
     });
@@ -1588,11 +1637,41 @@
     return Array.isArray(toutes[ref]) ? toutes[ref] : [];
   }
 
+  /* V126 : retrouver une commande passée depuis un autre appareil (référence + téléphone de la commande). */
+  function formRetrouver() {
+    if (!API.central) return "";
+    return '<form class="info-bloc" id="formRetrouver" style="margin-top:14px"><h3>Retrouver une commande</h3>' +
+      '<p class="form__aide">Commande passée depuis un autre appareil ? Saisissez sa référence et le téléphone utilisé : vous verrez son avancement (lecture seule).</p>' +
+      '<label class="etiquette" for="rtRef">Référence</label><input class="champ" id="rtRef" autocomplete="off" style="text-transform:uppercase">' +
+      '<label class="etiquette" for="rtTel">Téléphone de la commande</label><input class="champ" id="rtTel" type="tel" autocomplete="tel">' +
+      '<p class="form__aide" id="rtMsg" role="status"></p>' +
+      '<button class="btn btn--accent" type="submit">Retrouver</button></form>';
+  }
+  function brancherRetrouver() {
+    var f = $("#formRetrouver");
+    if (!f) return;
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var ref = $("#rtRef").value.trim().toUpperCase(), tel = $("#rtTel").value.trim(), msg = $("#rtMsg");
+      if (!ref || tel.replace(/\D/g, "").length < 9) { msg.textContent = "Indiquez la référence et le téléphone de la commande."; return; }
+      msg.textContent = "Recherche…";
+      API.suivre(ref, tel).then(function (r) {
+        if (!r || r.ok !== true) { msg.textContent = "Commande introuvable ou téléphone différent de celui de la commande."; return; }
+        ETAT.profil = ETAT.profil || {};
+        if (!ETAT.profil.telephone) { ETAT.profil.telephone = tel; ecrire(CLE.profil, ETAT.profil); }
+        ETAT.mesRefs = [ref].concat(ETAT.mesRefs.filter(function (x) { return x !== ref; })).slice(0, 20);
+        ecrire(CLE.mesRefs, ETAT.mesRefs);
+        rendreSuivi();
+      }).catch(function (e) { msg.textContent = (e && e.statut === 429 && e.message) ? e.message : "Recherche impossible pour l'instant. Réessayez."; });
+    });
+  }
+
   function rendreSuivi() {
     var host = $("#suiviContenu");
     if (!ETAT.mesRefs.length) {
       host.innerHTML = '<div class="vide"><p class="vide__ico">🧾</p><p>Aucune commande pour l\'instant.</p></div>' +
-        '<button class="btn btn--accent btn--large" type="button" data-aller="boutique">Commander</button>';
+        '<button class="btn btn--accent btn--large" type="button" data-aller="boutique">Commander</button>' + formRetrouver();
+      brancherRetrouver();
       return;
     }
     host.innerHTML = '<div class="squelette" style="height:110px"></div>';
@@ -1605,7 +1684,8 @@
             ? 'Pour protéger vos informations, renseignez le numéro de téléphone utilisé lors de la commande dans votre compte, puis revenez au suivi.'
             : 'Commande introuvable ou coordonnées non reconnues. Vérifiez le numéro de téléphone utilisé lors de la commande.') +
           '</div>' +
-          '<button class="btn btn--fantome" type="button" data-oublier-ref>Oublier cette référence</button>';
+          '<button class="btn btn--fantome" type="button" data-oublier-ref>Oublier cette référence</button>' + formRetrouver();
+        brancherRetrouver();
         var b = $("[data-oublier-ref]");
         if (b) b.addEventListener("click", function () {
           ETAT.mesRefs = ETAT.mesRefs.filter(function (r) { return r !== ref; });
@@ -1620,10 +1700,17 @@
         et[2] = Object.assign({}, et[2], { label: "Colis prêt à expédier", texte: "Votre colis est préparé et attend son expédition." });
         et[3] = Object.assign({}, et[3], { label: "Colis expédié", texte: "Votre colis a été remis au transporteur." });
       }
+      /* V115 : en retrait / meet-up il n'y a pas de livreur « en route » : les étapes le disent. */
+      if (c.mode === "meetup") {
+        et[2] = Object.assign({}, et[2], { label: "Prête pour le retrait", texte: "Votre commande est prête. La boutique vous communique le point de rendez-vous." });
+        et[3] = Object.assign({}, et[3], { label: "Rendez-vous en cours", texte: "La boutique vous attend au point de rendez-vous convenu." });
+        et[4] = Object.assign({}, et[4], { label: "Remise effectuée", texte: "Commande remise en main propre. Merci et à bientôt !" });
+      }
       var i = Math.max(0, Math.min(et.length - 1, Number(c.etape || 0)));
       var paiement = window.Corner69Paiement;
+      if (paiement && paiement.texteReception) et[0] = Object.assign({}, et[0], { texte: paiement.texteReception(c) });
       var etatPaiement = paiement ? paiement.etatDe(c) : "attendu";
-      var libellePaiement = paiement && paiement.etats[etatPaiement] ? paiement.etats[etatPaiement].label : "Paiement en attente";
+      var libellePaiement = paiement && paiement.etats[etatPaiement] ? paiement.libelleEtat(c) : "Paiement en attente";
       var classePaiement = paiement && paiement.etats[etatPaiement] ? paiement.etats[etatPaiement].classe : "att";
       host.innerHTML =
         '<div class="suivi-tete">' +
@@ -1646,7 +1733,7 @@
           (c.articles || []).map(function (a) {
             return '<p>' + a.qte + ' × ' + esc(a.nom) + (a.option ? " (" + esc(a.option) + ")" : "") + ' — ' + euros(a.prix * a.qte) + '</p>';
           }).join("") +
-          '<p style="margin-top:8px">Adresse : ' + esc(c.adresse) + '</p></div>' +
+          '<p style="margin-top:8px">' + (c.mode === "meetup" ? "Remise : retrait en main propre" : "Adresse : " + esc(c.adresse)) + '</p></div>' +
         (API.enLigne && c.ref && c.jeton && window.Corner69CourierAPI && window.Corner69CourierAPI.central
           ? '<section class="info-bloc" id="positionLivreurClient" style="margin-top:12px"><h3>Position du livreur</h3><p>Vérification de la disponibilité du suivi…</p><button class="btn btn--fantome" type="button" data-actualiser-position>Actualiser la position</button></section>'
           : '') +
@@ -1803,7 +1890,8 @@
     }
     var contact = ETAT.profil && ETAT.profil.telephone
       ? ETAT.profil.telephone : "";
-    if (!contact) return Promise.resolve(null);
+    /* Central : l'accès se prouve par le jeton de suivi gardé sur cet appareil, pas par le téléphone. */
+    if (!contact && !API.central) return Promise.resolve(null);
     return API.suivre(ref, contact).then(function (r) {
       if (!r || r.ok !== true) return null;
       return r;
@@ -1815,6 +1903,15 @@
      ======================================================= */
   function rendreAvis() {
     var l = ETAT.avis || [];
+    /* Central : seuls les avis publiés par le commerçant s'affichent ; le formulaire est réservé aux commandes livrées. */
+    if (API.central) {
+      var formC = $("#avisTexte") && $("#avisTexte").closest(".info-bloc");
+      if (formC && !formC.querySelector(".avis-note-central")) {
+        var note = document.createElement("p"); note.className = "form__aide avis-note-central";
+        note.textContent = "Réservé aux clients dont la commande a été livrée. Votre avis est publié après relecture.";
+        formC.insertBefore(note, formC.firstChild);
+      }
+    }
     $("#avisListe").innerHTML = l.length
       ? l.map(function (a) {
         var n = Number(a.note) || 0;
@@ -1870,13 +1967,13 @@
     var l = r.livraison || {};
     $("#infosContenu").innerHTML =
       '<h1 class="titre">Infos pratiques</h1>' +
-      '<p class="plomb">' + esc(r.slogan || "") + " · " + esc(r.baseline || "") + '</p>' +
+      '<p class="plomb">' + esc([r.slogan, r.baseline].filter(Boolean).join(" · ")) + '</p>' +
       '<div class="info-bloc"><h3>Livraison</h3>' +
         '<p>Zone : ' + esc(l.zone || "—") + '</p>' +
         '<p>Frais : ' + euros(l.frais) + ' · offerts dès ' + euros(l.gratuiteAPartirDe) + '</p>' +
         '<p>Minimum de commande : ' + euros(l.minimum) + '</p>' +
         '<p>Créneaux : ' + esc((l.creneaux || []).join(" · ")) + '</p></div>' +
-      '<div class="info-bloc"><h3>Horaires</h3><p>' + esc(i.horaires || "—") + '</p>' +
+      '<div class="info-bloc"><h3>Horaires</h3><p>' + esc(r.baseline || i.horaires || "—") + '</p>' +
         '<p>' + esc(i.retrait || "") + '</p></div>' +
       '<div class="info-bloc"><h3>Paiement</h3><p>' + esc(i.paiement || "Paiement à la remise.") + '</p></div>' +
       '<div class="info-bloc"><h3>Retour</h3><p>' + esc(i.retour || "14 jours.") + '</p></div>' +
@@ -1884,7 +1981,8 @@
         ? window.Corner69Contacts.rangee(ETAT.reglages.contact)
         : "") +
       '<div class="info-bloc"><h3>Boutique</h3>' +
-        '<p>Contact : ' + esc(r.contact || "—") + '</p>' +
+        /* V114 : r.contact est une LISTE de canaux (rendue plus haut) ; la concaténer affichait « [object Object] ». */
+        (typeof r.contact === "string" && r.contact ? '<p>Contact : ' + esc(r.contact) + '</p>' : "") +
         '<p>Mini app : ' + esc(r.mini_app || "—") + '</p>' +
         '<p>Base de données : ' + (API.enLigne ? "Supabase connectée ✅" : "démo locale (non connectée)") + '</p></div>' +
       '<button class="btn btn--fantome" type="button" data-fermer-mini-app>Fermer la mini app</button>' +
@@ -1944,7 +2042,10 @@
       '<p class="code-parrain__aide">Partagez-le : votre filleul gagne une remise sur sa première ' +
         'commande, et vous aussi. ' + (Number(ETAT.monCode.filleuls) > 0
           ? 'Filleuls parrainés : ' + ETAT.monCode.filleuls + '.'
-          : 'Vous n\'avez encore parrainé personne.') + '</p>';
+          : 'Vous n\'avez encore parrainé personne.') + '</p>' +
+      (Number(ETAT.monCode.avoir) > 0
+        ? '<p class="code-parrain__aide"><b>Avoir disponible : ' + euros(ETAT.monCode.avoir) +
+          '</b> — déduit automatiquement de votre prochaine commande.</p>' : '');
   }
 
   /* Un code parrainage, fabriqué sur place quand il n'y a pas de
@@ -2227,7 +2328,7 @@
         ecrire(CLE.mesRefs, ETAT.mesRefs);
         aller("suivi"); return;
       }
-      var th = t.closest("[data-theme]");
+      var th = t.closest("[data-theme]:not(html)");
       if (th) {
         var nom = th.getAttribute("data-theme");
         window.Corner69Theme.appliquer(nom);
@@ -2303,6 +2404,11 @@
     brancher();
     var route = (window.location.hash || "").replace(/^#\/?/, "");
     if (route && VUES.indexOf(route) !== -1) ETAT.vue = route;
+    /* V114 : un lien interne (#infos, #suivi…) ouvert dans la page déjà chargée était ignoré. */
+    window.addEventListener("hashchange", function () {
+      var r2 = (window.location.hash || "").replace(/^#\/?/, "");
+      if (r2 && VUES.indexOf(r2) !== -1 && r2 !== ETAT.vue) aller(r2);
+    });
 
     charger().then(function () {
       var r = ETAT.reglages || {};

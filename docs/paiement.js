@@ -121,6 +121,23 @@
     return c.paye_etat || "attendu";
   }
 
+  /* V115 : le libellé dépend du moyen. En espèces on ne « attend » aucun paiement : on règle à la remise. */
+  function libelleEtat(c) {
+    var e = etatDe(c);
+    if (c && c.paiement === "especes") return e === "recu" ? "Payé en espèces" : "À régler en espèces à la remise";
+    return ETATS[e].label;
+  }
+  /* Texte de la première étape du suivi, cohérent avec le moyen de paiement choisi. */
+  function texteReception(c) {
+    var base = "Nous avons bien reçu votre commande. ";
+    var p = c && c.paiement;
+    if (p === "especes") return base + "Vous réglerez en espèces à la remise : rien à faire de votre côté pour l’instant.";
+    var e = etatDe(c);
+    if (e === "recu") return base + "Votre paiement est confirmé.";
+    if (e === "declare") return base + "Votre paiement est déclaré : la boutique le vérifie avant d’expédier.";
+    return base + "Réglez puis déclarez votre paiement : la boutique prépare l’envoi dès sa confirmation.";
+  }
+
   function enAttente(c) {
     if (!c) return false;
     if (c.mode !== "envoi") return false;
@@ -238,7 +255,7 @@
     });
     l.push("");
     l.push("💶 Total : " + euros(c.total) + " (port " + (c.frais ? euros(c.frais) : "offert") + ")");
-    l.push("💳 " + (m ? m.label : c.paiement) + " · " + ETATS[etatDe(c)].label);
+    l.push("💳 " + (m ? m.label : c.paiement) + " · " + libelleEtat(c));
     if (c.ref_virement) l.push("🔖 Référence virement : " + c.ref_virement);
     if (c.hash_crypto) l.push("₿ Transaction : " + c.hash_crypto);
     /* Les codes PCS valent de l'argent : ils ne sont jamais copiés dans un
@@ -269,6 +286,8 @@
     moyenDe: moyenDe,
     pourMode: pourMode,
     etatDe: etatDe,
+    libelleEtat: libelleEtat,
+    texteReception: texteReception,
     enAttente: enAttente,
     validerDeclaration: validerDeclaration,
     resume: resume,

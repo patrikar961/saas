@@ -172,7 +172,7 @@ var CORNER69_REGLAGES = {
   id: "boutique",
   nom: "CORNER69",
   slogan: "Café de spécialité — Lorient",
-  baseline: "Livraison 22 / 29 / 56 · Expédition 48 h",
+  baseline: "Lun–Sam 8h–19h · Dim 9h–13h",
   accroche: "Torréfié le jour même. Commandez la veille, on torréfie pour vous.",
   theme: "nuit-cafe",
   mini_app: "Corner69_bot/app",

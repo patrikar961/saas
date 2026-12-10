@@ -17,7 +17,9 @@
 
   var racine = "" + (String(URL_BASE).replace(/\/+$/, ""));
   var cle = "" + CLE_PUBLIQUE;
-  var C = CORNER69.db;
+  /* V113 : C doit être CORNER69 (le code lit C.db.rpc et C.db.tables). Avec CORNER69.db,
+     tout appel en ligne levait « Cannot read properties of undefined (reading 'rpc') ». */
+  var C = CORNER69;
   var DEBUT_ESSAI = 30000;
 
   function vif(v) { return v !== null && v !== undefined && String(v).length > 0; }

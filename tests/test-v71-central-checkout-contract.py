@@ -5,7 +5,7 @@ api = (ROOT / 'supabase/functions/tenant-business-api/index.ts').read_text()
 schema = (ROOT / 'supabase/migrations/20261208_corner69_v42_tenant_business_core.sql').read_text()
 contract = (ROOT / 'docs/CONTRAT-CHECKOUT-CENTRAL-V71.md').read_text()
 checks = {
-    'le storefront central reste fermé tant que le checkout tenant-aware manque': 'if (page === "index.html")' in loader and 'Aucune commande ne peut être enregistrée' in loader,
+    'le storefront central n\u2019est ouvert que par le module tenant-aware (V118)': 'tenant-central-storefront.js?v=131' in loader and 'Aucune commande ne peut être enregistrée' not in loader,
     'le mode local historique reste disponible': 'charger(common.concat(pages[page]))' in loader,
     'aucune action orders.create n’est exposée': 'orders: ["list", "set-status", "create"]' not in api,
     'les commandes ne sont accessibles qu’après authentification utilisateur': 'db.auth.getUser(token)' in api,
@@ -15,7 +15,7 @@ checks = {
     'le contrat exige prix serveur et stock atomique': 'Prix autoritatif' in contract and 'Stock atomique' in contract,
     'le contrat interdit de faire confiance au boutique_id client': 'boutique_id` n\'est jamais accepté depuis le navigateur' in contract,
     'le contrat impose idempotence': 'Idempotence' in contract,
-    'les préconditions inconnues sont explicitement bloquantes': 'Préconditions encore non établies' in contract,
+    'les préconditions sont traitées explicitement (V118)': 'Préconditions (traitées en V118' in contract,
 }
 for label, ok in checks.items():
     print(('PASS' if ok else 'FAIL') + ' — ' + label)
