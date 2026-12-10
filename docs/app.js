@@ -435,7 +435,8 @@
        la présentation choisie par le commerçant doit rester en place. */
     var layoutChoisi = (r.infos && r.infos.catalogue_layout) || (API.central ? null : lire("corner69.catalogue.layout", null));
     if (layoutChoisi) document.documentElement.setAttribute("data-catalog-layout", layoutChoisi);
-    $("#herosTitre").innerHTML = esc(profilSecteur.hero) + '<br><em>' + esc(profilSecteur.accent) + '</em>';
+    var heroT = (r.infos && r.infos.hero_titre) || profilSecteur.hero, heroA = (r.infos && r.infos.hero_accent) || profilSecteur.accent;
+    $("#herosTitre").innerHTML = esc(heroT) + '<br><em>' + esc(heroA) + '</em>';
     $("#herosTexte").textContent = r.accroche || profilSecteur.description || "";
     var oeilHero = document.querySelector(".heros .oeil"); if (oeilHero) oeilHero.textContent = r.slogan || r.nom || profilSecteur.nom || "La boutique";
     /* V114 : « Dès 45 € de panier » était écrit en dur dans index.html, quel que soit le réglage. */

@@ -181,7 +181,7 @@ for page_name in ("index.html", "gestion.html", "livreur.html", "reglages.html")
     page = (ROOT / page_name).read_text(encoding="utf-8")
     assert 'tenant-loader.js' in page, f"bootstrap absent : {page_name}"
 assert "aucun serveur connecté" in demo_js
-assert "demo-mode.js?v=133" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8")
+assert "demo-mode.js?v=134" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8")
 assert "window.CORNER69_EN_LIGNE === true" in demo_js
 assert "lancer.html" in demo_js and "aria-label" in demo_js
 assert ".c69-demo-bar" in demo_css and "safe-area-inset-left" in demo_css
@@ -266,7 +266,7 @@ assert "function rollbackSelection(currentId)" in engine_v27
 assert "HISTORY_LIMIT = 20" in engine_v27
 assert "rTemplateRollback" in settings_v27 and "revenirTemplatePrecedent" in settings_v27
 assert "recordSelection(ancienTemplateId, t.id)" in settings_v27
-assert "storefront-templates.js?v=133" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "reglages.js?v=133" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "gestion.css?v=38" in settings_html_v27
+assert "storefront-templates.js?v=134" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "reglages.js?v=134" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "gestion.css?v=38" in settings_html_v27
 assert (Path(__file__).parent / "tests-templates-v27.js").exists()
 print("PASS — V27 : historique local borné, retour arrière contrôlé et cache navigateur renouvelé")
 
@@ -297,7 +297,7 @@ assert "Corner69TemplateDesign.save" in settings_v29 and "Corner69TemplateDesign
 assert "data-template-device" in settings_v29 and "rTemplateDesignSave" in settings_v29
 assert "Appliquer « " in settings_v29 and "seront conservés" in settings_v29
 assert "data-corner69-design" in settings_css_v29 and "data-show-workflow" in settings_css_v29
-assert "template-design.js?v=133" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "reglages.js?v=133" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "gestion.css?v=38" in settings_html_v29
+assert "template-design.js?v=134" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "reglages.js?v=134" in (ROOT / "tenant-loader.js").read_text(encoding="utf-8") and "gestion.css?v=38" in settings_html_v29
 assert (Path(__file__).parent / "tests-template-design-v29.js").exists()
 print("PASS — V29 : studio visuel, couleurs, typographies, boutons et blocs")
 print("PASS — V29 : aperçu ordinateur, tablette et mobile")
