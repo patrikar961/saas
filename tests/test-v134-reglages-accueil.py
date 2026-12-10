@@ -18,4 +18,10 @@ check('html:not([data-corner69-mode="local"]) .charge-ecran__logo' in css, "logo
 for f in ["tenant-storefront-api","tenant-courier-api","tenant-business-api","tenant-media-api","tenant-owner-accept"]:
     t = (R/f"supabase/functions/{f}/index.ts").read_text(encoding="utf-8")
     check(not re.search(r'new Response\("ok",\s*\{[^}]*204', t), f + " : pas de corps avec le statut 204")
+check("API.central" in a and "catalogue_medias" in a, "le bandeau central vient des médias du catalogue de la boutique")
+check("SHOPTAVITRINE · À LA UNE" not in a, "plus de marque plateforme dans le bandeau d'une boutique")
+check("'<p>Mini app : '" not in a and "'<p>Boutique : ' + (API.enLigne" not in a, "plus de vocabulaire technique dans la page Infos")
+check("if (API.central) { $(\"#bandeau\").innerHTML = \"\"" in a, "pas de bandeau Démo sur une vraie boutique")
+e = (R/"supabase/functions/tenant-storefront-api/index.ts").read_text(encoding="utf-8")
+check("lieu_meetup" in e and "modes_publics: lieu" in e, "le lieu de rendez-vous est transmis au client")
 print("TOTAL", ok, "contrôles OK")
