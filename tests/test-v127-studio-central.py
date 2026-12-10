@@ -12,6 +12,6 @@ ok("infos.template_id = tid" in g and "infos.template_designs = designs" in g, "
 ok("TD.normalize(v)" in g, "design normalisé avec les bornes du module de design")
 ok("delete designs[tid]" in g, "décocher la personnalisation supprime le design")
 ok("!t.custom" in g, "seuls les modèles intégrés sont proposés (les modèles locaux n'existent pas côté serveur)")
-ok('"storefront-templates.js?v=138", "tenant-central-gestion.js?v=138"' in ld, "le chargeur fournit la liste des modèles à la gestion centrale")
+ok('"storefront-templates.js?v=139", "tenant-central-gestion.js?v=139"' in ld, "le chargeur fournit la liste des modèles à la gestion centrale")
 ok(L("docs/app.js").count("template_designs") >= 1 and "infos.template_id" in L("docs/store-config.js"), "la vitrine lit déjà ces clés (aucun changement serveur nécessaire)")
 print("TOTAL", n, "contrôles OK")

@@ -308,14 +308,13 @@
       '<section class="c46 c46-login">' +
         '<p class="c46-kicker">SHOPTAVITRINE · ESPACE COMMERÇANT</p>' +
         '<h1>Connexion à votre boutique</h1>' +
-        '<p class="c46-muted">Connectez-vous avec le compte propriétaire qui a été associé à cette boutique.</p>' +
+        '<p class="c46-muted">Connectez-vous avec l’e-mail qui a été associé à cette boutique.</p>' +
         (errorText ? '<p class="c46-message" data-type="error">' + escapeHtml(errorText) + '</p>' : '') +
         (okText ? '<p class="c46-message" data-type="success">' + escapeHtml(okText) + '</p>' : '') +
         '<form id="c46-login"><label for="c46-email">Adresse e-mail</label><input id="c46-email" type="email" autocomplete="username" required>' +
         '<label for="c46-password">Mot de passe</label><input id="c46-password" type="password" autocomplete="current-password" required>' +
         '<div class="c46-actions"><button class="c46-primary" type="submit">Se connecter</button></div>' +
         '<p class="c46-foot"><a href="#" id="c46-forgot" style="color:var(--c-accent,#d7a86e)">Mot de passe oublié ?</a></p></form>' +
-        '<p class="c46-foot">L’accès est contrôlé côté serveur. Un compte sans appartenance propriétaire active ne peut pas gérer cette boutique.</p>' +
       '</section>' + styleTag();
     document.getElementById("c46-forgot").addEventListener("click", function (event) {
       event.preventDefault();
