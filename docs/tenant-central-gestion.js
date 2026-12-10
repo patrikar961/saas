@@ -330,6 +330,28 @@
       '.c46 .c46-pick{flex:0 0 156px;scroll-snap-align:center;padding:8px;border:2px solid var(--c46-bord,#443a31);border-radius:14px;background:var(--c46-champ,#100e0c);text-align:center;position:relative}.c46 .c46-pick[aria-pressed="true"]{border-color:var(--c-accent,#e8a33d);background:color-mix(in srgb,var(--c-accent,#e8a33d) 12%,var(--c46-champ,#100e0c))}' +
       '.c46-pick[aria-pressed="true"]::after{content:"✓";position:absolute;top:4px;right:8px;color:var(--c-accent,#e8a33d);font-weight:800}.c46-pick b{display:block;font-size:13px;margin-top:6px}.c46-pick small{display:block;font-size:11px;color:var(--c-doux,#b8aea4);line-height:1.3;margin-top:2px}' +
       '.c46-mock{height:116px;border-radius:9px;background:#1b1612;border:1px solid rgba(127,127,127,.18);padding:6px;display:flex;flex-direction:column;gap:5px;overflow:hidden;text-align:left}.c46-mock i{display:block;border-radius:3px;background:#3a3129}.c46-mock .a{background:var(--c-accent,#e8a33d)}.c46-mock .r{display:flex;gap:4px;align-items:center}.c46-mock .g{flex:1}' +
+      /* V145 : aperçus en direct (téléphone, panier, modes, fenêtre). */
+      '.c46-live{margin:8px 0 14px}.c46-live-sticky{position:sticky;top:6px;z-index:6}.c46-live-legend{margin:6px 0 0;text-align:center;font-size:11.5px;color:var(--c-doux,#b8aea4)}' +
+      '.c46-phone{position:relative;max-width:300px;margin:0 auto;border-radius:30px;padding:12px 12px 10px;background:var(--p-fond);color:var(--p-texte);border:6px solid #0a0a0a;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 18px 40px rgba(0,0,0,.45);overflow:hidden;font-size:12px}' +
+      '.c46-ph-notch{width:80px;height:16px;border-radius:0 0 12px 12px;background:#0a0a0a;margin:-12px auto 8px}' +
+      '.c46-ph-top{display:flex;align-items:center;gap:8px;padding:4px 2px 8px;border-bottom:1px solid rgba(127,127,127,.18)}.c46-ph-top b{display:block;font-size:13px}.c46-ph-top small{display:block;color:var(--p-doux);font-size:10.5px}' +
+      '.c46-ph-logo,.c46-ph-app{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background:var(--p-accent);color:var(--p-atexte);font-weight:800}' +
+      '.c46-ph-hero{padding:12px 4px 6px;background:radial-gradient(120% 80% at 100% 0%,color-mix(in srgb,var(--p-accent) 22%,transparent),transparent 60%)}' +
+      '.c46-ph-t1{font-size:19px;font-weight:800;line-height:1.1}.c46-ph-t2{font-size:19px;font-weight:800;line-height:1.15;color:var(--p-accent)}.c46-ph-hero p{margin:7px 0 9px;color:var(--p-doux);font-size:11px;line-height:1.4}' +
+      '.c46-ph-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.c46-ph-pill{background:var(--p-carte);border:1px solid rgba(127,127,127,.2);border-radius:10px;padding:6px 4px;text-align:center}.c46-ph-pill b{display:block;font-size:12px;color:var(--p-accent)}.c46-ph-pill small{display:block;font-size:9px;color:var(--p-doux);line-height:1.2}' +
+      '.c46-ph-cta{display:inline-block;margin-top:9px;padding:7px 14px;border-radius:99px;background:var(--p-accent);color:var(--p-atexte);font-weight:700;font-size:11px}' +
+      '.c46-ph-foot{margin-top:8px;padding-top:7px;border-top:1px solid rgba(127,127,127,.18);color:var(--p-doux);font-size:10.5px}' +
+      '.c46-auto{opacity:.5;font-style:italic;font-weight:400}' +
+      '.c46-hl{outline:2px solid var(--p-accent,#e8a33d);outline-offset:3px;border-radius:6px;animation:c46pulse 1.4s ease-in-out infinite}@keyframes c46pulse{50%{outline-color:transparent}}' +
+      '.c46-sheet{max-width:340px;margin:0 auto;border-radius:20px;padding:14px;background:var(--p-carte);color:var(--p-texte);border:1px solid rgba(127,127,127,.22);box-shadow:0 14px 34px rgba(0,0,0,.3);font-size:13px}' +
+      '.c46-sheet-h{font-weight:800;margin-bottom:8px}.c46-sheet-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed rgba(127,127,127,.25)}.c46-sheet-row span{color:var(--p-doux)}' +
+      '.c46-sheet-bar{height:7px;border-radius:9px;background:var(--p-carte2);margin:10px 0 4px;overflow:hidden}.c46-sheet-bar i{display:block;height:100%;border-radius:9px;background:var(--p-accent)}.c46-sheet-note{display:block;color:var(--p-doux);font-size:11px;margin-top:6px}' +
+      '.c46-sheet-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.c46-sheet-chips span{padding:5px 10px;border-radius:99px;border:1px solid rgba(127,127,127,.35);font-size:11.5px}.c46-sheet-chips span.on{background:var(--p-accent);color:var(--p-atexte);border-color:transparent}' +
+      '.c46-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.c46-mode{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:10px 4px;border-radius:14px;background:var(--p-carte2);border:2px solid transparent}.c46-mode i{font-style:normal;font-size:22px}.c46-mode small{color:var(--p-doux);font-size:10px}.c46-mode.sel{border-color:var(--p-accent)}.c46-mode.off{opacity:.35;filter:grayscale(1)}' +
+      '.c46-phone-short{height:230px}.c46-phone.off{opacity:.45;filter:grayscale(.8)}.c46-ph-dim{position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(0,0,0,.55))}' +
+      '.c46-ph-popup{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:14px 12px;border-radius:18px;background:var(--p-carte);box-shadow:0 -6px 24px rgba(0,0,0,.35)}.c46-ph-popup small{color:var(--p-doux);font-size:11px}' +
+      '.c46-live-sticky{background:var(--c-carte,#211c18);margin:0 -16px 12px;padding:8px 16px 10px;box-shadow:0 10px 14px -8px rgba(0,0,0,.35)}.c46-live-sticky .c46-phone{max-width:250px}' +
+      '@media(max-width:600px){.c46-live-sticky .c46-phone{max-width:230px;font-size:11px;padding:10px 10px 8px}.c46-live-sticky .c46-ph-t1,.c46-live-sticky .c46-ph-t2{font-size:16px}}' +
       /* V144 : quatre styles supplémentaires. */
       ':root[data-dashboard-layout="glass"] .c46{background:linear-gradient(160deg,color-mix(in srgb,var(--c-accent,#e8a33d) 22%,var(--c-fond,#111)),var(--c-fond,#111) 45%,color-mix(in srgb,var(--c-accent,#e8a33d) 12%,var(--c-fond,#111)));border-radius:30px;border-color:rgba(255,255,255,.14)}' +
       ':root[data-dashboard-layout="glass"] .c46-card,:root[data-dashboard-layout="glass"] .c46-acc{background:color-mix(in srgb,var(--c-carte,#222) 55%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.16);border-radius:24px;box-shadow:0 10px 32px rgba(0,0,0,.2)}' +
@@ -919,6 +941,11 @@
   function appliquerCouleursTdb(cle) {
     var R = document.documentElement.style, p = COULEURS_TDB[cle];
     var clair = !!(p && p.clair);
+    if (!p || !p.fond) {
+      var T = window.Corner69Theme, th = T && T.palettes && T.palettes[(state.settings || {}).theme || "nuit-cafe"];
+      var m = th && /^#([0-9a-f]{6})$/i.exec(th.fond || "");
+      if (m) { var n = parseInt(m[1], 16); clair = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 150; }
+    }
     if (p && p.fond) {
       R.setProperty("--c-fond", p.fond); R.setProperty("--c-carte", p.carte); R.setProperty("--c-carte2", p.carte2);
       R.setProperty("--c-texte", p.texte); R.setProperty("--c-doux", p.doux); R.setProperty("--c-accent", p.accent);
@@ -1046,7 +1073,7 @@
     var studio = studioView(st);
     var actifs = Array.isArray(infos.canaux_client) ? infos.canaux_client : CANAUX_CLIENT.map(function (c) { return c[0]; });
     function coche(id, texte, on) { return '<label class="c46-gps-optin"><input id="' + id + '" type="checkbox"' + (on ? " checked" : "") + '> ' + escapeHtml(texte) + '</label>'; }
-    return '<h3>Identité</h3>' +
+    return '<h3>Identité</h3>' + '<div class="c46-live c46-live-sticky" data-live="identite" aria-label="Aperçu en direct de votre page d’accueil"></div>' +
       champ46("c46-r-nom", "Nom de la boutique", st.nom) + champ46("c46-r-slogan", "Slogan", st.slogan) +
       champ46("c46-r-baseline", "Ligne d’horaires", st.baseline, "text", "Affichée dans la page Infos de la boutique.") +
       '<h4>Textes de la page d’accueil</h4>' +
@@ -1055,12 +1082,12 @@
       champ46("c46-r-hero-accent", "Titre de la page d’accueil (2e ligne, en couleur)", (st.infos || {}).hero_accent) +
       '<h4>Pastilles de la page d’accueil</h4><p class="c46-muted">Trois petites cartes sous le titre. Laissez vide pour un texte automatique selon vos modes de service.</p>' +
       [0, 1, 2].map(function (k) { var pa = ((st.infos || {}).pastilles || [])[k] || {}; return champ46("c46-r-pa" + k + "-b", "Pastille " + (k + 1) + " : valeur (ex. 24 h)", pa.b) + champ46("c46-r-pa" + k + "-s", "Pastille " + (k + 1) + " : texte (ex. Livraison rapide)", pa.s); }).join("") +
-      '<h3>Livraison</h3>' +
+      '<h3>Livraison</h3>' + '<div class="c46-live" data-live="livraison" aria-label="Aperçu du panier client"></div>' +
       champ46("c46-r-zone", "Zone desservie", l.zone) + champ46("c46-r-frais", "Frais de livraison (€)", l.frais, "number") +
       champ46("c46-r-seuil", "Livraison offerte dès (€)", l.gratuiteAPartirDe, "number", "0 = pas de franchise.") +
       champ46("c46-r-minimum", "Minimum de commande (€)", l.minimum, "number") +
       champ46("c46-r-creneaux", "Créneaux (séparés par des virgules)", (l.creneaux || []).join(", ")) +
-      '<h3>Modes de service</h3>' +
+      '<h3>Modes de service</h3>' + '<div class="c46-live" data-live="modes" aria-label="Aperçu du choix proposé au client"></div>' +
       coche("c46-r-m-meetup", "Retrait / meet-up", m.meetup) + coche("c46-r-m-livraison", "Livraison à domicile", m.livraison) + coche("c46-r-m-envoi", "Envoi de colis", m.envoi) +
       champ46("c46-r-lieu", "Lieu de rendez-vous (meet-up)", m.lieu_meetup) +
       '<h3>Règlement des envois de colis</h3><p class="c46-muted">Affiché au client après sa commande d’envoi (crypto, virement). Un champ vide n’est pas affiché : le client est alors invité à vous contacter.</p>' +
@@ -1076,7 +1103,7 @@
       CANAUX_CLIENT.map(function (c) { return coche("c46-r-cc-" + c[0], c[1], actifs.indexOf(c[0]) !== -1); }).join("") +
       '<h3>Coordonnées affichées au client</h3><p class="c46-muted">Un champ vide n’est pas affiché.</p>' +
       CANAUX_PUBLICS.map(function (c) { return champ46("c46-r-c-" + c[0], c[1], valeurCanal(st, c[0])); }).join("") +
-      '<h3>Fenêtre « Ajouter à l’écran d’accueil »</h3>' +
+      '<h3>Fenêtre « Ajouter à l’écran d’accueil »</h3>' + '<div class="c46-live" data-live="accueil" aria-label="Aperçu de la fenêtre"></div>' +
       coche("c46-r-a-actif", "Activer la fenêtre", ac.actif !== false) +
       champ46("c46-r-a-titre", "Titre", ac.titre) + champ46("c46-r-a-commentaire", "Commentaire", ac.commentaire) + champ46("c46-r-a-bouton", "Bouton", ac.bouton) +
       '<label for="c46-r-a-freq">Fréquence d’apparition</label><select id="c46-r-a-freq">' +
@@ -1208,6 +1235,73 @@
       '<div class="c46-card c46-table" style="margin-top:14px"><table><thead><tr>' + entete + '</tr></thead><tbody>' +
       (rows || '<tr><td colspan="4">' + (avis ? "Aucun avis pour le moment." : "Aucune donnée de parrainage pour le moment.") + '</td></tr>') + '</tbody></table></div>';
   }
+  /* ---------- Aperçus en direct : le commerçant voit sa boutique pendant qu'il écrit ---------- */
+  var CHAMP_VERS_APERCU = { "c46-r-nom": "nom", "c46-r-slogan": "slogan", "c46-r-baseline": "baseline", "c46-r-accroche": "accroche",
+    "c46-r-hero-titre": "t1", "c46-r-hero-accent": "t2", "c46-r-pa0-b": "pa0", "c46-r-pa0-s": "pa0", "c46-r-pa1-b": "pa1", "c46-r-pa1-s": "pa1", "c46-r-pa2-b": "pa2", "c46-r-pa2-s": "pa2" };
+  function valChamp(id) { var e = document.getElementById(id); return e ? (e.type === "checkbox" ? e.checked : String(e.value || "").trim()) : ""; }
+  function paletteVitrine() {
+    var T = window.Corner69Theme, st = state.settings || {}, champ = document.getElementById("c46-theme");
+    var cle = (champ && champ.value) || st.theme || "nuit-cafe";
+    return (T && T.palettes && (T.palettes[cle] || T.palettes["nuit-cafe"])) || { fond: "#0b0908", carte: "#171310", carte2: "#201a15", texte: "#fdf8f3", doux: "#b6a898", accent: "#e8a33d", aTexte: "#1a1206" };
+  }
+  function varsPalette(p) {
+    return "--p-fond:" + p.fond + ";--p-carte:" + p.carte + ";--p-carte2:" + (p.carte2 || p.carte) + ";--p-texte:" + p.texte + ";--p-doux:" + p.doux + ";--p-accent:" + p.accent + ";--p-atexte:" + (p.aTexte || "#111");
+  }
+  function vide(v, defaut) { return v ? escapeHtml(v) : '<em class="c46-auto">' + escapeHtml(defaut) + '</em>'; }
+  function euroTxt(v) { var n = Number(String(v || "").replace(",", ".")); return Number.isFinite(n) && String(v).trim() !== "" ? n.toFixed(2).replace(".", ",") + " €" : ""; }
+  function majApercusLive() {
+    var zones = root.querySelectorAll("[data-live]");
+    if (!zones.length) return;
+    var st = state.settings || {}, T = window.Corner69Theme, p = paletteVitrine(), style = varsPalette(p);
+    var sect = T && T.secteurs ? T.secteurs[(st.infos || {}).secteur || tenant.secteur || ""] : null;
+    Array.prototype.forEach.call(zones, function (z) {
+      var k = z.getAttribute("data-live"), h = "";
+      if (k === "identite") {
+        var pills = [0, 1, 2].map(function (i) {
+          var b = valChamp("c46-r-pa" + i + "-b"), t = valChamp("c46-r-pa" + i + "-s");
+          return '<span class="c46-ph-pill" data-k="pa' + i + '"><b>' + vide(b, "auto") + '</b><small>' + vide(t, "Automatique") + '</small></span>';
+        }).join("");
+        h = '<div class="c46-phone" style="' + style + '"><div class="c46-ph-notch"></div>' +
+          '<div class="c46-ph-top"><span class="c46-ph-logo">' + escapeHtml((valChamp("c46-r-nom") || tenant.nom || "B").charAt(0).toUpperCase()) + '</span><div><b data-k="nom">' + vide(valChamp("c46-r-nom"), tenant.nom || "Nom de la boutique") + '</b><small data-k="slogan">' + vide(valChamp("c46-r-slogan"), "Votre slogan") + '</small></div></div>' +
+          '<div class="c46-ph-hero"><div class="c46-ph-t1" data-k="t1">' + vide(valChamp("c46-r-hero-titre"), (sect && sect.hero) || "Votre titre") + '</div>' +
+          '<div class="c46-ph-t2" data-k="t2">' + vide(valChamp("c46-r-hero-accent"), (sect && sect.accent) || "en couleur") + '</div>' +
+          '<p data-k="accroche">' + vide(valChamp("c46-r-accroche"), "Votre accroche d’accueil apparaît ici.") + '</p>' +
+          '<div class="c46-ph-pills">' + pills + '</div><span class="c46-ph-cta">Voir le catalogue</span></div>' +
+          '<div class="c46-ph-foot" data-k="baseline">🕘 ' + vide(valChamp("c46-r-baseline"), "Vos horaires") + '</div></div>' +
+          '<p class="c46-live-legend">Aperçu en direct · touchez un champ pour voir où il s’affiche</p>';
+      } else if (k === "livraison") {
+        var frais = euroTxt(valChamp("c46-r-frais")), seuil = euroTxt(valChamp("c46-r-seuil")), mini = euroTxt(valChamp("c46-r-minimum"));
+        var creneaux = valChamp("c46-r-creneaux").split(",").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6);
+        var nSeuil = Number(String(valChamp("c46-r-seuil")).replace(",", ".")) || 0;
+        h = '<div class="c46-sheet" style="' + style + '"><div class="c46-sheet-h">🛒 Votre panier</div>' +
+          '<div class="c46-sheet-row"><span>Zone</span><b>' + vide(valChamp("c46-r-zone"), "Non précisée") + '</b></div>' +
+          '<div class="c46-sheet-row"><span>Livraison</span><b>' + (frais ? (frais === "0,00 €" ? "Offerte" : frais) : '<em class="c46-auto">à définir</em>') + '</b></div>' +
+          (nSeuil > 0 ? '<div class="c46-sheet-bar"><i style="width:62%"></i></div><small class="c46-sheet-note">Plus que quelques euros pour la livraison offerte (dès ' + seuil + ')</small>' : '') +
+          (mini && mini !== "0,00 €" ? '<div class="c46-sheet-row"><span>Minimum de commande</span><b>' + mini + '</b></div>' : '') +
+          (creneaux.length ? '<div class="c46-sheet-chips">' + creneaux.map(function (c, i) { return '<span' + (i === 0 ? ' class="on"' : '') + '>' + escapeHtml(c) + '</span>'; }).join("") + '</div>' : '<small class="c46-sheet-note">Ajoutez des créneaux : le client en choisira un.</small>') +
+          '</div><p class="c46-live-legend">Ce que voit votre client dans son panier</p>';
+      } else if (k === "modes") {
+        var modes = [["c46-r-m-meetup", "🤝", "Retrait", valChamp("c46-r-lieu") || "Lieu à préciser"], ["c46-r-m-livraison", "🛵", "Livraison", "À domicile"], ["c46-r-m-envoi", "📦", "Envoi", "Colis"]];
+        h = '<div class="c46-sheet" style="' + style + '"><div class="c46-sheet-h">Comment souhaitez-vous recevoir votre commande ?</div><div class="c46-modes">' +
+          modes.map(function (m, i) { var on = valChamp(m[0]); return '<span class="c46-mode' + (on ? "" : " off") + (on && i === 0 ? " sel" : "") + '"><i>' + m[1] + '</i><b>' + m[2] + '</b><small>' + escapeHtml(on ? m[3] : "Non proposé") + '</small></span>'; }).join("") +
+          '</div></div><p class="c46-live-legend">Les modes décochés disparaissent pour le client</p>';
+      } else if (k === "accueil") {
+        var actif = valChamp("c46-r-a-actif");
+        h = '<div class="c46-phone c46-phone-short' + (actif ? "" : " off") + '" style="' + style + '"><div class="c46-ph-notch"></div><div class="c46-ph-dim"></div>' +
+          '<div class="c46-ph-popup"><div class="c46-ph-app">' + escapeHtml((valChamp("c46-r-nom") || tenant.nom || "B").charAt(0).toUpperCase()) + '</div><b>' + vide(valChamp("c46-r-a-titre"), "Installez notre boutique") + '</b>' +
+          '<small>' + vide(valChamp("c46-r-a-commentaire"), "Un raccourci sur votre écran d’accueil, en un geste.") + '</small><span class="c46-ph-cta">' + vide(valChamp("c46-r-a-bouton"), "Ajouter") + '</span></div></div>' +
+          '<p class="c46-live-legend">' + (actif ? "La fenêtre telle que vos clients la verront" : "Fenêtre désactivée : vos clients ne la verront pas") + '</p>';
+      }
+      z.innerHTML = h;
+    });
+    surbrillance(document.activeElement);
+  }
+  function surbrillance(el) {
+    Array.prototype.forEach.call(root.querySelectorAll(".c46-hl"), function (x) { x.classList.remove("c46-hl"); });
+    var k = el && el.id && CHAMP_VERS_APERCU[el.id];
+    if (!k) return;
+    Array.prototype.forEach.call(root.querySelectorAll('[data-live] [data-k="' + k + '"]'), function (x) { x.classList.add("c46-hl"); });
+  }
   function centrerChoix(zone) {
     Array.prototype.forEach.call((zone || document).querySelectorAll(".c46-pickrow"), function (row) {
       var sel = row.querySelector('.c46-pick[aria-pressed="true"]');
@@ -1219,6 +1313,7 @@
       state.tab === "business" ? businessView() : state.tab === "couriers" ? couriersView() : state.tab === "categories" ? categoriesView() : productsView();
     shell(content);
     centrerChoix();
+    majApercusLive();
     majApercuStudio();
   }
   function loadAll() {
@@ -1478,6 +1573,9 @@
     if (id && (id === "c46-r-tpl" || id.indexOf("c46-r-d-") === 0)) majApercuStudio();
   }
   root.addEventListener("input", surFormStudio);
+  root.addEventListener("input", function (e) { if (e.target && /^c46-r-/.test(e.target.id || "")) majApercusLive(); });
+  root.addEventListener("change", function (e) { if (e.target && (/^c46-r-/.test(e.target.id || "") || e.target.id === "c46-theme")) majApercusLive(); });
+  root.addEventListener("focusin", function (e) { surbrillance(e.target); });
   root.addEventListener("change", function (event) {
     if (event.target && event.target.id === "c46-opt-pick") {
       var val = event.target.value, list = document.getElementById("c46-options-list");
