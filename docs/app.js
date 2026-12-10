@@ -1831,7 +1831,7 @@
             }
           }
           if (cartePositionClient) { try { cartePositionClient.remove(); } catch (e) {} cartePositionClient = null; marqueurPositionClient = null; }
-          zonePosition.innerHTML = '<h3>Position du livreur</h3><p>Le suivi n’est pas actif pour le moment ou aucune position récente n’est disponible.</p><button class="btn btn--fantome" type="button" data-actualiser-position>Actualiser la position</button>';
+          zonePosition.innerHTML = '<h3>Position du livreur</h3><p>' + (r && r.reason === 'not_shipped' ? 'La position du livreur sera visible dès que votre commande sera en route.' : r && r.reason === 'order_closed' ? 'Cette commande est terminée : le suivi n’est plus disponible.' : 'Le livreur n’a pas encore partagé sa position. Elle apparaîtra ici dès qu’il sera en route et actif sur son téléphone.') + '</p><button class="btn btn--fantome" type="button" data-actualiser-position>Actualiser la position</button>';
         }).catch(function () {
           if (cartePositionClient) { try { cartePositionClient.remove(); } catch (e) {} cartePositionClient = null; marqueurPositionClient = null; }
           if (zonePosition && zonePosition.isConnected) zonePosition.innerHTML = '<h3>Position du livreur</h3><p>Le suivi GPS n’est pas disponible pour cette commande. Vérifiez votre connexion et réessayez.</p><button class="btn btn--fantome" type="button" data-actualiser-position>Réessayer</button>';

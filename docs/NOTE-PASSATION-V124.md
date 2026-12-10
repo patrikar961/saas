@@ -1,0 +1,2 @@
+# NOTE DE PASSATION V124
+Production : V124 appliquée ; storefront v7, business v20. À faire par le commerçant : activer le parrainage dans Réglages › Parrainage (inactif par défaut). Le gain du parrain est enregistré (acquis à la livraison) mais pas encore converti automatiquement en avoir : il se lit dans Modules métier › Parrainage. Restent : livreur central, studio de modèles central, suivi multi-appareils, interrupteur telegram_shared_allowed dans la console admin, WhatsApp Cloud API (préparé, inactif).
