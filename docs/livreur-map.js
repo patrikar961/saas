@@ -1,0 +1,418 @@
+/* =========================================================
+   CORNER69 V75 — CARTE INTERACTIVE ET INFORMATION GPS LIVREUR
+   Fournisseurs réels, aucune image statique :
+   - Fond de carte : OpenStreetMap (tuiles) affiché avec Leaflet 1.9.4.
+   - Adresse -> coordonnées : Nominatim (OpenStreetMap), 1 requête/s,
+     résultat mis en cache (navigateur) pour ne pas recontacter le service.
+   - Itinéraire routier : OSRM (serveur public de démonstration).
+   Honnêteté : l'itinéraire est CALCULÉ à l'ouverture et à chaque
+   actualisation (toutes les 30 s environ si la page est visible). Ce n'est
+   ni un guidage ni un suivi en direct du trafic. La position reste locale
+   par défaut. Elle n'est transmise aux clients que si le commerçant a activé
+   l'option pour sa boutique ET si le livreur lance volontairement le partage
+   et autorise la géolocalisation. Le partage s'arrête lorsque la page passe
+   en arrière-plan ou que le livreur l'arrête.
+   Repli : si Leaflet, les tuiles, le géocodage ou l'itinéraire sont
+   indisponibles, la liste, les adresses et les liens Google Maps / Waze
+   restent utilisables et un message le dit clairement.
+   Pour la production à fort trafic, remplacer ces services publics par
+   un fournisseur sous contrat (voir docs/INSTALLATION-LIVREUR-V50.md).
+   ========================================================= */
+(function () {
+  "use strict";
+
+  var LEAFLET_JS = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+  var LEAFLET_CSS = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
+  var TUILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+  var NOMINATIM = "https://nominatim.openstreetmap.org/search";
+  var OSRM = "https://router.project-osrm.org/route/v1/driving/";
+  var CLE_CACHE = "corner69.geocache.v1";
+  var MAX_CACHE = 300;
+
+  var etat = {
+    L: null, carte: null, racine: null, marqueurs: {}, ligne: null, moi: null, precision: null,
+    watch: null, generationGps: 0, commandes: [], coords: {}, onSelect: null, selection: "", statut: null,
+    file: Promise.resolve(), jeton: 0, enregistrerGeo: null, transmettrePosition: null,
+    suiviGpsAutorise: false, dernierEnvoiGps: 0, arreterPartage: null, ordreSig: ""
+  };
+
+  function esc(v) {
+    return String(v === null || v === undefined ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function adresseDe(c) {
+    return [c.adresse, c.code_postal, c.ville].filter(function (x) { return x && String(x).trim(); }).join(", ");
+  }
+  function hash(s) {
+    var h = 5381; s = String(s).toLowerCase().trim();
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return String(h >>> 0);
+  }
+  function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function lireCache() { try { return JSON.parse(localStorage.getItem(CLE_CACHE)) || {}; } catch (e) { return {}; } }
+  function ecrireCache(c) {
+    try {
+      var cles = Object.keys(c);
+      if (cles.length > MAX_CACHE) cles.slice(0, cles.length - MAX_CACHE).forEach(function (k) { delete c[k]; });
+      localStorage.setItem(CLE_CACHE, JSON.stringify(c));
+    } catch (e) {}
+  }
+
+  /* ---------- Chargement de Leaflet (une seule fois) ---------- */
+  var promesseLeaflet = null;
+  function chargerLeaflet() {
+    if (window.L && window.L.map) return Promise.resolve(window.L);
+    if (promesseLeaflet) return promesseLeaflet;
+    promesseLeaflet = new Promise(function (ok, ko) {
+      var css = document.createElement("link");
+      css.rel = "stylesheet"; css.href = LEAFLET_CSS; css.crossOrigin = "";
+      document.head.appendChild(css);
+      var s = document.createElement("script");
+      s.src = LEAFLET_JS; s.crossOrigin = "";
+      s.onload = function () { window.L && window.L.map ? ok(window.L) : ko(new Error("Leaflet indisponible")); };
+      s.onerror = function () { promesseLeaflet = null; ko(new Error("Le service cartographique n'a pas pu être chargé.")); };
+      document.head.appendChild(s);
+    });
+    return promesseLeaflet;
+  }
+
+  /* ---------- Géocodage (file d'attente : 1 requête / seconde) ---------- */
+  function geocoder(adresse) {
+    var h = hash(adresse);
+    var cache = lireCache();
+    if (cache[h] && isFinite(cache[h].lat)) return Promise.resolve({ lat: cache[h].lat, lng: cache[h].lng, hash: h });
+    var tache = etat.file.then(function () {
+      var stop = window.AbortController ? new AbortController() : null;
+      var t = stop ? setTimeout(function () { stop.abort(); }, 12000) : null;
+      return fetch(NOMINATIM + "?format=jsonv2&limit=1&countrycodes=fr&accept-language=fr&q=" + encodeURIComponent(adresse),
+        { headers: { Accept: "application/json" }, signal: stop ? stop.signal : undefined })
+        .then(function (r) { if (t) clearTimeout(t); if (!r.ok) throw new Error("geo " + r.status); return r.json(); })
+        .then(function (rows) {
+          var p = rows && rows[0];
+          if (!p) return null;
+          var lat = parseFloat(p.lat), lng = parseFloat(p.lon);
+          if (!isFinite(lat) || !isFinite(lng)) return null;
+          var c = lireCache(); c[h] = { lat: lat, lng: lng }; ecrireCache(c);
+          return { lat: lat, lng: lng, hash: h };
+        })
+        .then(function (v) { return pause(1100).then(function () { return v; }); },
+          function (e) { if (t) clearTimeout(t); return pause(1100).then(function () { throw e; }); });
+    });
+    etat.file = tache.catch(function () {});
+    return tache;
+  }
+
+  /* ---------- Interface ---------- */
+  function creerRacine() {
+    var r = document.createElement("section");
+    r.className = "lv-carte";
+    r.setAttribute("aria-label", "Carte de la tournée");
+    r.innerHTML =
+      '<div class="lv-carte__barre">' +
+        '<b>Carte de la tournée</b>' +
+        '<span class="lv-carte__actions">' +
+          '<button class="btn btn--fantome btn--mini" type="button" data-carte-moi>📍 ' + (etat.suiviGpsAutorise ? 'Partager ma position avec les clients' : 'Ma position (locale)') + '</button>' +
+        '</span>' +
+      '</div>' +
+      '<p class="lv-carte__gps-info" data-gps-info role="note" aria-live="polite"></p>' +
+      '<div class="lv-carte__statut" role="status" aria-live="polite"></div>' +
+      '<div class="lv-carte__zone" id="lvCarteZone" tabindex="-1"></div>' +
+      '<p class="lv-carte__credit">Fond de carte © contributeurs OpenStreetMap · adresses : Nominatim · itinéraire : OSRM (estimation, hors trafic).</p>';
+    r.addEventListener("click", function (e) {
+      if (e.target.closest("[data-carte-moi]")) { basculerPosition(); }
+    });
+    return r;
+  }
+  function dire(txt, genre) {
+    if (!etat.racine) return;
+    var z = etat.racine.querySelector(".lv-carte__statut");
+    z.textContent = txt || "";
+    z.className = "lv-carte__statut" + (genre ? " lv-carte__statut--" + genre : "");
+  }
+
+  function actualiserInfoGps() {
+    if (!etat.racine) return;
+    var info = etat.racine.querySelector("[data-gps-info]");
+    if (!info) return;
+    info.textContent = etat.suiviGpsAutorise
+      ? "Le commerçant a activé le suivi GPS pour les clients. Votre position ne sera partagée que si vous appuyez sur « Partager ma position avec les clients » et autorisez la localisation. Seules les livraisons en cours qui vous sont affectées sont concernées. Le partage s’arrête si vous l’arrêtez ou si cette page passe en arrière-plan."
+      : "Le partage GPS client n’est pas activé pour cette boutique. Votre position reste locale sur ce téléphone et n’est pas transmise aux clients.";
+  }
+
+  function icone(rang, choisi) {
+    return etat.L.divIcon({
+      className: "lv-pin" + (choisi ? " lv-pin--actif" : ""),
+      html: "<span>" + esc(rang) + "</span>", iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28]
+    });
+  }
+
+  function lienPopup(c) {
+    var a = adresseDe(c);
+    var N = window.Corner69Nav;
+    var liens = N ? '<a target="_blank" rel="noopener" href="' + esc(N.googleUn(a)) + '">Google Maps</a> · ' +
+      '<a target="_blank" rel="noopener" href="' + esc(N.wazeUn(a)) + '">Waze</a>' : "";
+    return "<b>" + esc(c.ref) + "</b><br>" + esc(c.client_nom || "") + "<br>" + esc(a) + (liens ? "<br>" + liens : "");
+  }
+
+  function dessiner() {
+    if (!etat.carte) return;
+    var L = etat.L, bornes = [], rang = 0;
+    Object.keys(etat.marqueurs).forEach(function (k) { etat.carte.removeLayer(etat.marqueurs[k]); });
+    etat.marqueurs = {};
+    etat.commandes.forEach(function (c, i) {
+      var p = etat.coords[c.ref];
+      if (!p) return;
+      var m = L.marker([p.lat, p.lng], { icon: icone(i + 1, c.ref === etat.selection), title: c.ref + " — arrêt " + (i + 1) })
+        .addTo(etat.carte).bindPopup(lienPopup(c));
+      m.on("click", function () { choisir(c.ref, true); });
+      etat.marqueurs[c.ref] = m;
+      bornes.push([p.lat, p.lng]);
+      rang++;
+    });
+    if (etat.moi) bornes.push(etat.moi.getLatLng());
+    if (bornes.length && !etat.cadre) { etat.carte.fitBounds(bornes, { padding: [30, 30], maxZoom: 15 }); etat.cadre = true; }
+  }
+
+  function demanderSegment(points) {
+    var chemin = points.map(function (p) { return p.lng.toFixed(6) + "," + p.lat.toFixed(6); }).join(";");
+    var stop = window.AbortController ? new AbortController() : null;
+    var t = stop ? setTimeout(function () { stop.abort(); }, 12000) : null;
+    return fetch(OSRM + chemin + "?overview=full&geometries=geojson", { signal: stop ? stop.signal : undefined })
+      .then(function (r) {
+        if (t) clearTimeout(t);
+        if (!r.ok) throw new Error("osrm " + r.status);
+        return r.json();
+      }).then(function (d) {
+        var route = d && d.routes && d.routes[0];
+        if (!route || !route.geometry || !Array.isArray(route.geometry.coordinates)) throw new Error("pas d'itinéraire");
+        return route;
+      }, function (e) { if (t) clearTimeout(t); throw e; });
+  }
+
+  function calculerItineraireComplet(pts, jeton) {
+    /* OSRM public limite le nombre de coordonnées par requête. Les segments
+       se chevauchent sur leur dernier/premier point : aucun arrêt n'est perdu. */
+    var taille = 25, index = 0, coords = [], distance = 0, duree = 0;
+    function suivant() {
+      if (jeton !== etat.jeton) return Promise.reject(new Error("itinéraire remplacé"));
+      var debut = index === 0 ? 0 : index - 1;
+      var segment = pts.slice(debut, Math.min(debut + taille, pts.length));
+      if (segment.length < 2) return Promise.resolve({ geometry: { coordinates: coords }, distance: distance, duration: duree });
+      return demanderSegment(segment).then(function (route) {
+        if (jeton !== etat.jeton) throw new Error("itinéraire remplacé");
+        var morceaux = route.geometry.coordinates || [];
+        if (coords.length && morceaux.length) morceaux = morceaux.slice(1);
+        coords = coords.concat(morceaux);
+        distance += Number(route.distance) || 0;
+        duree += Number(route.duration) || 0;
+        index = debut + segment.length;
+        if (index < pts.length) return suivant();
+        return { geometry: { coordinates: coords }, distance: distance, duration: duree };
+      });
+    }
+    return suivant();
+  }
+
+  function tracer() {
+    var L = etat.L, jeton = ++etat.jeton;
+    if (etat.ligne) { etat.carte.removeLayer(etat.ligne); etat.ligne = null; }
+    var pts = [];
+    if (etat.moi) pts.push(etat.moi.getLatLng());
+    etat.commandes.forEach(function (c) { var p = etat.coords[c.ref]; if (p) pts.push({ lat: p.lat, lng: p.lng }); });
+    if (pts.length < 2) { return; }
+    dire("Calcul de l’itinéraire…", "");
+    calculerItineraireComplet(pts, jeton).then(function (route) {
+      if (jeton !== etat.jeton) return;
+      var ligne = route.geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
+      etat.ligne = L.polyline(ligne, { color: "#e8a24b", weight: 5, opacity: 0.85 }).addTo(etat.carte);
+      var km = (route.distance / 1000).toFixed(1).replace(".", ","), min = Math.round(route.duration / 60);
+      dire("Itinéraire calculé dans l'ordre des arrêts : " + km + " km, environ " + min + " min (estimation hors trafic)." +
+        (pts.length > 25 ? " Tracé assemblé en plusieurs segments pour couvrir tous les arrêts." : ""), "ok");
+    }).catch(function () {
+      if (jeton !== etat.jeton) return;
+      etat.ligne = L.polyline(pts.map(function (p) { return [p.lat, p.lng]; }),
+        { color: "#e8a24b", weight: 3, opacity: 0.8, dashArray: "6 8" }).addTo(etat.carte);
+      dire("Calcul d'itinéraire indisponible : le tracé relie seulement les arrêts dans l'ordre (à vol d'oiseau). Utilisez Google Maps ou Waze pour la route.", "ko");
+    });
+  }
+
+  function choisir(ref, depuisCarte) {
+    etat.selection = ref;
+    Object.keys(etat.marqueurs).forEach(function (k) {
+      var i = etat.commandes.map(function (c) { return c.ref; }).indexOf(k);
+      etat.marqueurs[k].setIcon(icone(i + 1, k === ref));
+    });
+    var m = etat.marqueurs[ref];
+    if (m && etat.carte) { etat.carte.setView(m.getLatLng(), Math.max(etat.carte.getZoom(), 15)); m.openPopup(); }
+    if (etat.onSelect) etat.onSelect(ref, !!depuisCarte);
+  }
+
+  /* ---------- Position du livreur (avec son accord) ---------- */
+  function basculerPosition() {
+    if (!navigator.geolocation) { dire("La géolocalisation n'est pas disponible sur cet appareil. La carte reste utilisable sans votre position.", "ko"); return; }
+    if (etat.watch !== null) {
+      /* Invalide aussi un callback watchPosition déjà placé dans la file navigateur. */
+      etat.generationGps++;
+      navigator.geolocation.clearWatch(etat.watch); etat.watch = null;
+      if (etat.suiviGpsAutorise && etat.arreterPartage) { try { etat.arreterPartage(); } catch (e) {} }
+      if (etat.moi && etat.carte) { etat.carte.removeLayer(etat.moi); etat.moi = null; }
+      if (etat.precision && etat.carte) { etat.carte.removeLayer(etat.precision); etat.precision = null; }
+      etat.dernierEnvoiGps = 0;
+      dire("Position masquée.", ""); tracer(); return;
+    }
+    dire("Autorisez la localisation dans votre navigateur…", "");
+    var generation = ++etat.generationGps;
+    etat.watch = navigator.geolocation.watchPosition(function (pos) {
+      /* clearWatch ne garantit pas l'annulation d'un callback déjà déclenché. */
+      if (generation !== etat.generationGps || etat.watch === null) return;
+      var ll = [pos.coords.latitude, pos.coords.longitude], premiere = !etat.moi;
+      if (!etat.moi) {
+        etat.moi = etat.L.circleMarker(ll, { radius: 8, color: "#fff", weight: 3, fillColor: "#2f7df6", fillOpacity: 1 }).addTo(etat.carte);
+        etat.precision = etat.L.circle(ll, { radius: Math.min(pos.coords.accuracy || 30, 500), color: "#2f7df6", weight: 1, fillOpacity: 0.08 }).addTo(etat.carte);
+      } else { etat.moi.setLatLng(ll); etat.precision.setLatLng(ll).setRadius(Math.min(pos.coords.accuracy || 30, 500)); }
+      if (etat.suiviGpsAutorise && etat.transmettrePosition && Date.now() - etat.dernierEnvoiGps >= 15000) {
+        etat.dernierEnvoiGps = Date.now();
+        etat.transmettrePosition(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy || null);
+      }
+      if (premiere) {
+        dire(etat.suiviGpsAutorise
+          ? "Partage GPS activé : votre position est transmise aux clients concernés pendant les livraisons en cours."
+          : "Votre position est affichée uniquement sur ce téléphone ; elle n'est pas transmise.", "ok");
+        tracer();
+      }
+    }, function (err) {
+      if (generation !== etat.generationGps) return;
+      /* Une erreur de géolocalisation met fin au watch : purge aussi le
+         partage serveur, sinon une ancienne position reste visible jusqu'à
+         son expiration même si le téléphone ne peut plus fournir de GPS. */
+      etat.generationGps++;
+      if (etat.watch !== null && navigator.geolocation) navigator.geolocation.clearWatch(etat.watch);
+      etat.watch = null;
+      etat.dernierEnvoiGps = 0;
+      if (etat.suiviGpsAutorise && etat.arreterPartage) {
+        try { etat.arreterPartage(); } catch (e) {}
+      }
+      dire(err && err.code === 1
+        ? "Localisation refusée : la carte et la tournée fonctionnent sans votre position. Le partage GPS a été arrêté. Vous pouvez l'autoriser dans les réglages du navigateur."
+        : "Position indisponible pour le moment. Le partage GPS a été arrêté ; la tournée reste utilisable.", "ko");
+    }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
+  }
+
+  /* ---------- Résolution des coordonnées ---------- */
+  function resoudre() {
+    var aFaire = etat.commandes.filter(function (c) { return !etat.coords[c.ref] && adresseDe(c); });
+    /* Un cache serveur n’est valable que pour l’adresse exacte qui a été géocodée.
+       Si le client modifie son adresse, on ignore l’ancien point et on géocode à nouveau. */
+    var depuisServeur = etat.commandes.filter(function (c) {
+      return !etat.coords[c.ref] && c.lat !== null && c.lng !== null &&
+        isFinite(Number(c.lat)) && isFinite(Number(c.lng)) &&
+        String(c.adresse_hash || "") === hash(adresseDe(c));
+    });
+    depuisServeur.forEach(function (c) { etat.coords[c.ref] = { lat: Number(c.lat), lng: Number(c.lng), adr: hash(adresseDe(c)) }; });
+    aFaire = aFaire.filter(function (c) { return !etat.coords[c.ref]; });
+    if (depuisServeur.length) { dessiner(); }
+    if (!aFaire.length) { tracer(); return Promise.resolve(); }
+    dire("Localisation des adresses… (" + aFaire.length + ")", "");
+    var echecs = 0;
+    return aFaire.reduce(function (p, c) {
+      return p.then(function () {
+        return geocoder(adresseDe(c)).then(function (g) {
+          if (!g) { echecs++; return; }
+          etat.coords[c.ref] = { lat: g.lat, lng: g.lng, adr: g.hash };
+          if (etat.enregistrerGeo) { try { etat.enregistrerGeo(c.ref, g.lat, g.lng, g.hash); } catch (e) {} }
+          dessiner();
+        }, function () { echecs++; });
+      });
+    }, Promise.resolve()).then(function () {
+      dessiner(); tracer();
+      if (echecs) dire(echecs + " adresse(s) introuvable(s) ou service d'adresses indisponible : ces arrêts restent dans la liste, sans repère sur la carte.", "ko");
+    });
+  }
+
+  /* ---------- API publique ---------- */
+  var API = {
+    /* Insère la carte dans « conteneur » (la carte survit aux rafraîchissements de la liste). */
+    monter: function (conteneur, commandes, options) {
+      options = options || {};
+      etat.onSelect = options.onSelect || null;
+      etat.enregistrerGeo = options.enregistrerGeo || null;
+      etat.transmettrePosition = options.transmettrePosition || null;
+      var partageEtaitAutorise = etat.suiviGpsAutorise;
+      etat.arreterPartage = options.arreterPartage || null;
+      etat.suiviGpsAutorise = options.suiviGpsAutorise === true;
+      if (!etat.suiviGpsAutorise) {
+        if (etat.watch !== null && navigator.geolocation) { etat.generationGps++; navigator.geolocation.clearWatch(etat.watch); etat.watch = null; }
+        if (partageEtaitAutorise && etat.arreterPartage) {
+          try { etat.arreterPartage(); } catch (e) {}
+        }
+        if (etat.moi && etat.carte) etat.carte.removeLayer(etat.moi);
+        if (etat.precision && etat.carte) etat.carte.removeLayer(etat.precision);
+        etat.moi = null; etat.precision = null;
+      }
+      if (!etat.racine) etat.racine = creerRacine();
+      var boutonPosition = etat.racine.querySelector("[data-carte-moi]");
+      if (boutonPosition) boutonPosition.textContent = etat.suiviGpsAutorise ? "📍 Partager ma position avec les clients" : "📍 Ma position (locale)";
+      actualiserInfoGps();
+      conteneur.appendChild(etat.racine);
+      API.mettreAJour(commandes);
+      if (etat.carte) { setTimeout(function () { etat.carte.invalidateSize(); }, 50); return Promise.resolve(); }
+      dire("Chargement de la carte…", "");
+      return chargerLeaflet().then(function (L) {
+        etat.L = L;
+        var zone = etat.racine.querySelector("#lvCarteZone");
+        etat.carte = L.map(zone, { zoomControl: true, attributionControl: true, tap: true }).setView([47.75, -3.37], 11);
+        L.tileLayer(TUILES, { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(etat.carte)
+          .on("tileerror", function () {
+            if (!etat.erreurTuiles) { etat.erreurTuiles = true; dire("Certaines tuiles de la carte n'ont pas pu être chargées (réseau ou service indisponible).", "ko"); }
+          });
+        dire("", "");
+        return resoudre();
+      }).catch(function (e) {
+        dire((e && e.message ? e.message : "Carte indisponible") + " Les adresses et les liens Google Maps / Waze restent disponibles ci-dessous.", "ko");
+        var z = etat.racine.querySelector("#lvCarteZone"); if (z) z.hidden = true;
+      });
+    },
+    /* Nouvelles données : ne recalcule que ce qui change (adresses ou ordre). */
+    mettreAJour: function (commandes) {
+      etat.commandes = (commandes || []).filter(function (c) { return adresseDe(c); });
+      var sig = etat.commandes.map(function (c) { return c.ref + "|" + hash(adresseDe(c)); }).join(";");
+      Object.keys(etat.coords).forEach(function (ref) {
+        var c = etat.commandes.filter(function (x) { return x.ref === ref; })[0];
+        if (!c || etat.coords[ref].adr !== hash(adresseDe(c))) delete etat.coords[ref];
+      });
+      if (!etat.carte) return;
+      if (sig === etat.ordreSig) { dessiner(); return; }
+      etat.ordreSig = sig;
+      /* Une tournée modifiée doit recadrer la carte sur ses nouveaux arrêts. */
+      etat.cadre = false;
+      resoudre();
+    },
+    choisir: function (ref) { if (etat.carte) choisir(ref, false); },
+    desactiverSuiviGps: function () {
+      var partageActif = etat.watch !== null || etat.suiviGpsAutorise;
+      etat.suiviGpsAutorise = false;
+      if (etat.watch !== null && navigator.geolocation) { etat.generationGps++; navigator.geolocation.clearWatch(etat.watch); etat.watch = null; }
+      /* Ne sollicite le serveur que si un partage ou un watch était réellement actif. */
+      if (partageActif && etat.arreterPartage) { try { etat.arreterPartage(); } catch (e) {} }
+      if (etat.moi && etat.carte) { etat.carte.removeLayer(etat.moi); etat.moi = null; }
+      if (etat.precision && etat.carte) { etat.carte.removeLayer(etat.precision); etat.precision = null; }
+      var bouton = etat.racine && etat.racine.querySelector("[data-carte-moi]");
+      if (bouton) bouton.textContent = "📍 Ma position (locale)";
+      actualiserInfoGps();
+      /* V112 : message seulement si un partage ou un watch était réellement actif. */
+      if (partageActif) dire("Le partage GPS est arrêté. Votre position n'est plus partagée avec les clients.", "");
+    },
+    /* V112 : permet à la liste d'afficher un arrêt GPS même quand la carte est hors DOM. */
+    suiviActif: function () { return etat.watch !== null; },
+    detruire: function () {
+      if (etat.watch !== null && navigator.geolocation) { etat.generationGps++; navigator.geolocation.clearWatch(etat.watch); etat.watch = null; }
+      if (etat.suiviGpsAutorise && etat.arreterPartage) { try { etat.arreterPartage(); } catch (e) {} }
+      etat.dernierEnvoiGps = 0;
+    },
+    _etat: etat
+  };
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && etat.watch !== null) basculerPosition();
+  });
+  window.Corner69LivreurMap = API;
+})();

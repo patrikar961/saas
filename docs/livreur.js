@@ -1,0 +1,742 @@
+/* =========================================================
+   CORNER69 — ESPACE LIVREUR
+   Ce que voit la personne qui livre : sa tournée du jour, les
+   commandes à emporter, les adresses, et un bouton par étape.
+
+   Différence avec la gestion : le livreur n'a PAS le mot de
+   passe de la boutique. Il a le sien, et il ne peut faire
+   qu'une chose : marquer les commandes « en route » ou
+   « livrée ». Il ne voit ni les chiffres, ni les clients des
+   autres jours, ni les prix d'achat.
+
+   Deux modes :
+   - en ligne  : les commandes arrivent de Supabase, et chaque
+     étape part en base (le client est prévenu sur Telegram).
+   - démo      : les commandes passées dans ce navigateur
+     apparaissent, l'avancement reste local.
+   ========================================================= */
+(function () {
+  "use strict";
+
+  var CJ = window.Corner69CourierAPI;
+  var CENTRAL = !!(CJ && CJ.central);
+  /* Mode central : API livreur dédiée (jeton de session serveur, aucun compte
+     Supabase). Sinon : API historique (RPC) ou démonstration locale. */
+  var API = CENTRAL ? {
+    enLigne: true, central: true,
+    livreurVerifier: function (v) { return CJ.login(v).then(function () { return { ok: true }; }); },
+    livreurTournee: function () {
+      return CJ.tournee().then(function (r) { return { ok: true, livreur: r.livreur, commandes: r.commandes, suivi_gps_client: r.suivi_gps_client === true }; });
+    },
+    livreurMarquer: function (_m, ref, etape) {
+      return CJ.marquer(ref, etape).then(function (r) { return { ok: true, etape: r.etape, statut: r.statut }; });
+    },
+    livreurNote: function (ref, texte) { return CJ.note(ref, texte); },
+    livreurGeo: function (ref, lat, lng, h) { return CJ.geo(ref, lat, lng, h); },
+    livreurGeoLive: function (ref, lat, lng, precision) { return CJ.geoLive(ref, lat, lng, precision); },
+    livreurStopGeo: function () { return CJ.stopGeo(); }
+  } : (window.Corner69API || { enLigne: false });
+  var CLE_MDP = "corner69.livreur.mdp";
+  var CLE_DEMO = "corner69.commandes.demo";
+  var DEMO_CODE = "1234";
+  var ETAT = { commandes: [], onglet: "tournee", finies: 0, serveur: false, livreur: "", brouillons: {}, maj: "", hors: false, sig: "", suiviGpsClient: false };
+  /* Sérialise les envois GPS et place la purge après le dernier envoi engagé.
+     Cela évite qu'une requête geo-live lente recrée une position après l'arrêt manuel. */
+  var fileEnvoisGps = Promise.resolve();
+  function transmettreGpsPourCommandes(lat, lng, precision) {
+    var refs = ETAT.commandes.filter(function (c) { return Number(c.etape) === 3 || c.statut === "expediee"; })
+      .map(function (c) { return c.ref; });
+    refs.forEach(function (ref) {
+      fileEnvoisGps = fileEnvoisGps.catch(function () {}).then(function () {
+        if (!ETAT.suiviGpsClient || !API.livreurGeoLive) return;
+        return API.livreurGeoLive(ref, lat, lng, precision).then(function (resultat) {
+          if (resultat && resultat.active === false) {
+            ETAT.suiviGpsClient = false;
+            if (window.Corner69LivreurMap && window.Corner69LivreurMap.desactiverSuiviGps) {
+              window.Corner69LivreurMap.desactiverSuiviGps();
+            }
+          }
+        });
+      });
+    });
+    return fileEnvoisGps;
+  }
+  function arreterGpsApresEnvois() {
+    return fileEnvoisGps.catch(function () {}).then(function () {
+      return API.livreurStopGeo ? API.livreurStopGeo() : null;
+    }).catch(function () {});
+  }
+
+  function $(s, c) { return (c || document).querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
+  function euros(n) {
+    var v = Number(n);
+    if (!isFinite(v)) v = 0;
+    return v.toFixed(2).replace(".", ",") + " €";
+  }
+  function esc(v) {
+    return String(v === null || v === undefined ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function heure(iso) {
+    if (!iso) return "";
+    try { return new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return ""; }
+  }
+  function chiffres(s) { return String(s || "").replace(/\D/g, ""); }
+  function mdp() {
+    if (CENTRAL) return CJ.session() ? "session" : "";
+    try { return sessionStorage.getItem(CLE_MDP) || ""; } catch (e) { return ""; }
+  }
+  function garderMdp(v) {
+    if (CENTRAL) { if (!v) CJ.quitter(); return; } /* la session est gérée par courier-api.js */
+    try { v ? sessionStorage.setItem(CLE_MDP, v) : sessionStorage.removeItem(CLE_MDP); } catch (e) {}
+  }
+  function lire(cle, defaut) {
+    try {
+      var v = localStorage.getItem(cle);
+      return v === null ? defaut : JSON.parse(v);
+    } catch (e) { return defaut; }
+  }
+
+  function dire(txt, genre) {
+    var zone = $("#messagesLivreur");
+    var m = document.createElement("div");
+    m.className = "msg" + (genre ? " msg--" + genre : "");
+    m.textContent = txt;
+    zone.appendChild(m);
+    setTimeout(function () {
+      m.style.transition = "opacity .25s ease";
+      m.style.opacity = "0";
+      setTimeout(function () { m.remove(); }, 2800);
+    }, 2600);
+  }
+
+  /* =======================================================
+     DONNÉES
+     ======================================================= */
+
+  /* --- Mode démo : les commandes de ce navigateur ---------- */
+  /* Isolation stricte : aucune commande n'est visible tant
+     qu'elle n'a pas été explicitement affectée à ce code livreur. */
+  function mesCommandes(liste, monCode) {
+    var a = {};
+    try { a = JSON.parse(localStorage.getItem("corner69.assignations")) || {}; } catch (e) {}
+    return liste.filter(function (c) { return !!a[c.ref] && a[c.ref] === monCode; });
+  }
+
+  /* Démonstration : même contrat que le serveur — un champ interdit n'est pas
+     seulement caché, il est retiré de l'objet avant tout affichage. */
+  function appliquerVisibiliteDemo(liste, code) {
+    var roster = lire("corner69.livreurs.perso", null) || [];
+    var l = roster.filter(function (x) { return x && String(x.code) === String(code); })[0] || {};
+    return liste.map(function (c) {
+      var o = {}; Object.keys(c).forEach(function (k) { o[k] = c[k]; });
+      if (l.voir_montants !== true) {
+        delete o.total; delete o.sous_total; delete o.remise_parrainage; delete o.paiement; o.montant_masque = true;
+      }
+      if (l.voir_articles !== true) { delete o.articles; o.articles_masques = true; }
+      return o;
+    });
+  }
+
+  function commandesDemo() {
+    var loc = lire(CLE_DEMO, {}) || {};
+    return Object.keys(loc).map(function (ref) {
+      var e = loc[ref] || {};
+      /* La tournée ne concerne que les livraisons : un retrait
+         (meet-up) ou un envoi de colis ne se livre pas. */
+      if (e.mode && e.mode !== "livraison") return null;
+      /* Une commande de démonstration est écrite en entier par la
+         boutique : le livreur y retrouve le client, l'adresse et
+         les articles, exactement comme en base. */
+      return {
+        ref: ref,
+        client_nom: e.client_nom || "",
+        client_tel: e.client_tel || "",
+        contact_canal: e.contact_canal || e.contact || "",
+        contact_valeur: e.contact_valeur || "",
+        code_postal: e.code_postal || "",
+        ville: e.ville || "",
+        creneau: e.creneau || "",
+        note: e.note || "",
+        sous_total: e.sous_total,
+        remise_parrainage: e.remise_parrainage,
+        articles: e.articles || [],
+        paiement: e.paiement || "especes",
+        maj_le: e.maj_le || e.cree_le,
+        etape: Number(e.etape || 0),
+        statut: Number(e.etape || 0) >= 4 ? "livree" : "en_cours",
+        adresse: e.adresse || "",
+        total: Number(e.total || 0),
+        cree_le: e.cree_le,
+        demo: true
+      };
+    }).filter(function (x) { return x !== null; })
+      .sort(function (a, b) { return String(b.cree_le).localeCompare(String(a.cree_le)); });
+  }
+
+  /* L'ordre de la tournée est celui du commerçant, pas celui des
+     dates : il range ses courses comme il veut. */
+  function ordonner(liste) {
+    /* Connecté : l'ordre vient du serveur (tournee_position), pas du navigateur. */
+    if (ETAT.serveur) {
+      return liste.slice().sort(function (a, b) {
+        var pa = Number(a.tournee_position) || 0, pb = Number(b.tournee_position) || 0;
+        if (pa && pb) return pa - pb;
+        if (pa) return -1;
+        if (pb) return 1;
+        return String(a.cree_le).localeCompare(String(b.cree_le));
+      });
+    }
+    var ordre = {};
+    try { ordre = JSON.parse(localStorage.getItem("corner69.ordre.tournee")) || {}; } catch (e) {}
+    return liste.slice().sort(function (a, b) {
+      var ia = ordre[a.ref];
+      var ib = ordre[b.ref];
+      if (ia === undefined && ib === undefined) return 0;
+      if (ia === undefined) return 1;
+      if (ib === undefined) return -1;
+      return ia - ib;
+    });
+  }
+
+  function commandesEnLigne() {
+    return API.livreurTournee(mdp()).then(function (r) {
+      if (!r || !r.ok) throw new Error((r && r.erreur) || "Accès refusé.");
+      return { livreur: r.livreur || "", commandes: r.commandes || [] };
+    });
+  }
+
+  /* =======================================================
+     CONNEXION
+     ======================================================= */
+  function rendreConnexion() {
+    if (window.Corner69LivreurMap && window.Corner69LivreurMap.detruire) window.Corner69LivreurMap.detruire();
+    $("#pileLivreur").innerHTML =
+      '<div class="g-connexion">' +
+        '<p class="g-logo">CORNER<b>69</b></p>' +
+        '<h1 class="titre" style="font-size:20px">Espace livreur</h1>' +
+        '<p class="plomb">Votre tournée du jour, les adresses et les étapes à valider.</p>' +
+        (API.enLigne ? '' :
+          '<div class="bandeau bandeau--accent"><b>Mode démonstration.</b> Votre tournée affiche ' +
+          'les commandes passées dans ce navigateur. Marquez-les « parti » puis « livrée » : ' +
+          'le client le verra dans son suivi.</div>') +
+        '<div class="bloc-champ"><label class="etiquette" for="lMdp">' + (CENTRAL ? 'Code ou mot de passe livreur' : 'Code livreur') + '</label>' +
+          '<input class="champ" id="lMdp" type="password" ' + (CENTRAL ? 'autocapitalize="off" ' : 'inputmode="numeric" ') +
+            'autocomplete="off" placeholder="••••"></div>' +
+        '<button class="btn btn--accent btn--large" id="lEntrer" type="button">Entrer</button>' +
+        (API.enLigne ? '' :
+          '<p class="plomb" style="margin-top:12px;font-size:12px;text-align:center">' +
+          'Démonstration : <code>1234</code>.</p>') +
+      '</div>';
+
+    var b = $("#lEntrer");
+    var c = $("#lMdp");
+    if (c) c.addEventListener("keydown", function (e) { if (e.key === "Enter") entrer(); });
+    if (b) b.addEventListener("click", entrer);
+  }
+
+  function entrer() {
+    var v = ($("#lMdp") && $("#lMdp").value) || "";
+    if (!API.enLigne) {
+      var code = String(v).trim();
+      var roster = lire("corner69.livreurs.perso", null) || [
+        { code: DEMO_CODE, nom: "Livreur", actif: true }
+      ];
+      var livreur = roster.filter(function (x) { return x && String(x.code) === code && x.actif !== false; })[0];
+      if (!livreur) { dire("Code livreur refusé ou désactivé.", "ko"); return; }
+      garderMdp(code);
+      charger(true);
+      return;
+    }
+    if (!v) { dire("Entrez votre code.", "ko"); return; }
+    var b = $("#lEntrer");
+    if (b) { b.disabled = true; b.textContent = "Vérification…"; }
+    API.livreurVerifier(v).then(function (r) {
+      if (!r || !r.ok) throw new Error((r && r.erreur) || "Code refusé.");
+      garderMdp(CENTRAL ? "session" : v);
+      charger(false);
+    }).catch(function (e) {
+      if (b) { b.disabled = false; b.textContent = "Entrer"; }
+      dire(e.message, "ko");
+    });
+  }
+
+  /* =======================================================
+     ÉCRAN
+     ======================================================= */
+  function charger(demoForce) {
+    $("#pileLivreur").innerHTML =
+      '<div class="g-tete">' +
+        '<div><p class="g-logo">CORNER<b>69</b></p>' +
+        '<span class="g-sous">Tournée</span></div>' +
+        '<button class="btn btn--fantome btn--mini" id="lQuitter" type="button">Quitter</button>' +
+      '</div>' +
+      '<div class="g-onglets">' +
+        '<button class="g-onglet actif" data-onglet="tournee" type="button">À livrer</button>' +
+        '<button class="g-onglet" data-onglet="finies" type="button">Livrées</button>' +
+      '</div>' +
+      '<div id="gCorpsLivreur"><div class="squelette" style="height:140px"></div></div>';
+
+    $("#lQuitter").addEventListener("click", function () {
+      /* V111 : la purge GPS passe après les envois déjà engagés et AVANT la
+         fermeture de session. Sans cela, un geo-live en vol pouvait recréer
+         une position après le geo-stop immédiat de CJ.quitter(). Plafond de
+         3 s : un réseau lent ne doit jamais empêcher de quitter. */
+      var fini = false;
+      function sortir() { if (fini) return; fini = true; garderMdp(""); rendreConnexion(); }
+      ETAT.suiviGpsClient = false; /* annule les envois encore en file */
+      if (window.Corner69LivreurMap && window.Corner69LivreurMap.desactiverSuiviGps) {
+        window.Corner69LivreurMap.desactiverSuiviGps();
+      }
+      Promise.race([
+        arreterGpsApresEnvois(),
+        new Promise(function (ok) { setTimeout(ok, 3000); })
+      ]).then(sortir, sortir);
+    });
+
+    if (!API.enLigne || demoForce) {
+      /* Démonstration uniquement : filtrage local par affectation. */
+      ETAT.serveur = false;
+      ETAT.commandes = appliquerVisibiliteDemo(mesCommandes(commandesDemo(), mdp()), mdp());
+      rendre();
+      return;
+    }
+    /* Mode connecté : le serveur authentifie le livreur, filtre ses
+       commandes, applique l'ordre de tournée et retire les champs
+       interdits. Aucun second filtre local : il ferait disparaître
+       des commandes correctement affectées. */
+    ETAT.serveur = true;
+    commandesEnLigne().then(function (r) {
+      ETAT.livreur = r.livreur || "";
+      ETAT.suiviGpsClient = r.suivi_gps_client === true;
+      ETAT.commandes = r.commandes;
+      ETAT.sig = JSON.stringify(r.commandes);
+      ETAT.maj = new Date().toISOString(); ETAT.hors = false;
+      rendre();
+    }).catch(function (e) {
+      if (/mot de passe|code/i.test(e.message)) { garderMdp(""); rendreConnexion(); }
+      dire(e.message, "ko");
+      ETAT.commandes = [];
+      rendre();
+    });
+  }
+
+  function rendre() {
+    var enCours = ordonner(ETAT.commandes.filter(function (c) { return Number(c.etape) < 4; }));
+    var finies = ETAT.commandes.filter(function (c) { return Number(c.etape) >= 4; });
+    ETAT.finies = finies.length;
+
+    $$(".g-onglet").forEach(function (b) {
+      b.classList.toggle("actif", b.getAttribute("data-onglet") === ETAT.onglet);
+      if (b.getAttribute("data-onglet") === "tournee") b.textContent = "À livrer (" + enCours.length + ")";
+      if (b.getAttribute("data-onglet") === "finies") b.textContent = "Livrées (" + finies.length + ")";
+    });
+
+    var liste = ETAT.onglet === "tournee" ? enCours : finies;
+    ETAT.visibles = enCours;
+
+    $("#gCorpsLivreur").innerHTML =
+      /* Le livreur voit d'abord sa consigne du jour : vehicule et
+         nombre d'arrets, comme le commercant les a ranges. */
+      (API.enLigne ? '<div class="lv-maj-ligne"><span id="lvStatutMaj" class="lv-maj" role="status"></span>' +
+        '<button class="btn btn--fantome btn--mini" type="button" data-rafraichir>↻ Actualiser</button></div>' : "") +
+      bandeauTournee(enCours) +
+      bandeauGpsHorsCarte(enCours) +
+      (ETAT.onglet === "tournee" && enCours.length ? '<div id="lvCarteSlot"></div>' : "") +
+      (ETAT.onglet === "tournee" && enCours.length && window.Corner69Nav
+        ? window.Corner69Nav.tournee(enCours.map(function (c) {
+            return [c.adresse, c.code_postal, c.ville].filter(Boolean).join(" ");
+          }))
+        : "") +
+      (liste.length
+        ? liste.map(function (c, i) { return carte(c, ETAT.onglet === "tournee" ? i : undefined); }).join("")
+        : '<div class="vide"><p class="vide__ico">' + (ETAT.onglet === "tournee" ? "🛵" : "✅") + '</p>' +
+          '<p>' + (ETAT.onglet === "tournee" ? "Rien à livrer pour l'instant." : "Aucune livraison terminée.") + '</p></div>');
+    majStatut();
+    monterCarte(enCours);
+  }
+
+  /* V112 : sur l'onglet « Livrées » la carte n'est pas montée, mais le partage GPS peut
+     continuer. Le livreur doit toujours pouvoir l'arrêter depuis cet onglet. */
+  function bandeauGpsHorsCarte(enCours) {
+    var M = window.Corner69LivreurMap;
+    if (ETAT.onglet === "tournee" || !enCours.length || !M || !M.suiviActif || !M.suiviActif()) return "";
+    return '<div class="lv-maj-ligne" role="status"><span class="lv-maj">📍 Partage GPS actif pendant votre tournée.</span>' +
+      '<button class="btn btn--fantome btn--mini" type="button" data-arreter-gps>Arrêter le partage</button></div>';
+  }
+
+  /* La carte est un module à part : s'il manque ou échoue, la liste, les
+     adresses et les liens Google Maps / Waze continuent de fonctionner. */
+  function monterCarte(enCours) {
+    var slot = $("#lvCarteSlot");
+    if (!window.Corner69LivreurMap) return;
+    /* Quand la tournée active devient vide (dernière livraison terminée,
+       commandes réaffectées ou retirées), la carte n'est plus montée dans
+       le DOM. Arrêter aussi le watch local et purger le partage serveur :
+       ne pas laisser le GPS tourner en arrière-plan sans arrêt à livrer. */
+    if (!enCours || !enCours.length) {
+      if (window.Corner69LivreurMap.desactiverSuiviGps) {
+        window.Corner69LivreurMap.desactiverSuiviGps();
+      }
+      return;
+    }
+    if (!slot) return;
+    window.Corner69LivreurMap.monter(slot, enCours, {
+      onSelect: function (ref) {
+        $$(".g-cmd").forEach(function (el) { el.classList.toggle("g-cmd--choisie", el.getAttribute("data-ref") === ref); });
+        var el = document.querySelector('.g-cmd[data-ref="' + (window.CSS && CSS.escape ? CSS.escape(ref) : ref) + '"]');
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      },
+      enregistrerGeo: API.livreurGeo ? function (ref, lat, lng, h) { API.livreurGeo(ref, lat, lng, h).catch(function () {}); } : null,
+      suiviGpsAutorise: ETAT.serveur && ETAT.suiviGpsClient,
+      transmettrePosition: API.livreurGeoLive ? transmettreGpsPourCommandes : null,
+      arreterPartage: API.livreurStopGeo ? arreterGpsApresEnvois : null
+    });
+  }
+
+  /* Le bandeau de tete : vehicule, nombre d'arrets, ordre du jour. */
+  function bandeauTournee(enCours) {
+    if (ETAT.onglet !== "tournee" || !enCours.length) return "";
+    var premier = enCours[0];
+    var veh = "";
+    try {
+      var v = JSON.parse(localStorage.getItem("corner69.vehicule.cmd")) || {};
+      veh = v[premier.ref] || "";
+    } catch (e) {}
+    return '<div class="bandeau bandeau--accent" style="margin-bottom:12px">' +
+      '<b>' + enCours.length + ' adresse' + (enCours.length > 1 ? "s" : "") +
+      ' dans cet ordre</b>' +
+      (veh ? ' · véhicule : ' + esc(veh) : "") +
+      '<br><small>Suivez les numéros : le premier de la liste est votre première course.</small>' +
+    '</div>';
+  }
+
+  /* Canal de contact choisi par le client à la commande.
+     Le livreur ne choisit pas un autre canal à sa place. */
+  function canalContact(c) {
+    return String(c.contact_canal || c.contact || "").toLowerCase();
+  }
+  function valeurContact(c) {
+    return String(c.contact_valeur || (canalContact(c) === "phone" ? c.client_tel : "") || "").trim();
+  }
+  function lienMessage(c, texte) {
+    var canal = canalContact(c), cible = valeurContact(c);
+    var msg = encodeURIComponent(texte);
+    var numero = cible.replace(/[^\d+]/g, "");
+    if (!cible) return "";
+    if (canal === "whatsapp" && numero.replace(/\D/g, "").length >= 8) return "https://wa.me/" + numero.replace(/\D/g, "") + "?text=" + msg;
+    if (canal === "sms" && numero.replace(/\D/g, "").length >= 8) return "sms:" + numero + "?&body=" + msg;
+    if (canal === "phone" && numero.replace(/\D/g, "").length >= 8) return "tel:" + numero;
+    if (canal === "telegram" && /^@?[a-zA-Z0-9_]{5,32}$/.test(cible)) return "https://t.me/" + cible.replace(/^@/, "") + "?text=" + msg;
+    return "";
+  }
+  function nomCanal(c) {
+    return ({ whatsapp: "WhatsApp", sms: "SMS", phone: "Téléphone", telegram: "Telegram" })[canalContact(c)] || "canal choisi";
+  }
+  function actionCanal(c) {
+    return canalContact(c) === "phone" ? "Appeler le client" : "Ouvrir " + nomCanal(c);
+  }
+
+  /* Notes envoyées par le livreur au client — mode démo local.
+     Elles sont partagées entre les pages du même navigateur/origine. */
+  var CLE_NOTES_CLIENT = "corner69.notes.client";
+  function lireNotesClient(ref) {
+    var toutes = lire(CLE_NOTES_CLIENT, {}) || {};
+    return Array.isArray(toutes[ref]) ? toutes[ref] : [];
+  }
+  function notesDe(c) {
+    if (API.enLigne) return Array.isArray(c.notes_livreur) ? c.notes_livreur : [];
+    return lireNotesClient(c.ref).map(function (n) { return { texte: n.texte, date: n.date }; });
+  }
+  function envoyerNoteClient(ref, texte, bouton) {
+    texte = String(texte || "").trim().slice(0, 400);
+    if (!texte) { dire("Écrivez un message avant de l'envoyer.", "ko"); return; }
+    if (API.enLigne) {
+      /* Connecté : la note est écrite dans la base centrale, rattachée à la
+         commande et au livreur de la SESSION (jamais à un identifiant du navigateur). */
+      if (!API.livreurNote) { dire("L'envoi de notes n'est pas disponible sur ce serveur.", "ko"); return; }
+      if (bouton) { bouton.disabled = true; bouton.textContent = "Envoi…"; }
+      API.livreurNote(ref, texte).then(function (r) {
+        var c = ETAT.commandes.filter(function (x) { return x.ref === ref; })[0];
+        if (c) { c.notes_livreur = (c.notes_livreur || []).concat([{ texte: texte, date: (r && r.date) || new Date().toISOString() }]); }
+        ETAT.brouillons[ref] = "";
+        dire("Message ajouté au suivi du client.", "ok");
+        rendre();
+      }).catch(function (e) {
+        if (bouton) { bouton.disabled = false; bouton.textContent = "Envoyer au suivi client"; }
+        dire(e.message + " Votre texte est conservé : réessayez.", "ko");
+      });
+      return;
+    }
+    var toutes = lire(CLE_NOTES_CLIENT, {}) || {};
+    var liste = Array.isArray(toutes[ref]) ? toutes[ref] : [];
+    liste.push({ texte: texte, livreur: "Livreur", date: new Date().toISOString() });
+    toutes[ref] = liste.slice(-30);
+    try {
+      localStorage.setItem(CLE_NOTES_CLIENT, JSON.stringify(toutes));
+      dire("Message ajouté au suivi client.", "ok");
+      rendre();
+    } catch (e) {
+      dire("Impossible d'enregistrer le message sur cet appareil.", "ko");
+    }
+  }
+
+  function carte(c, rang) {
+    var i = Number(c.etape || 0);
+    var adresse = [c.adresse, c.code_postal, c.ville].filter(Boolean).join(", ");
+    return '<article class="g-cmd' + (i >= 4 ? " g-cmd--finie" : "") + '" data-ref="' + esc(c.ref) + '">' +
+      '<div class="g-cmd__tete">' +
+        '<span>' + (typeof rang === "number" ? '<b class="g-rang">' + (rang + 1) + '</b> ' : "") +
+        '<b class="g-cmd__ref">' + esc(c.ref) + '</b>' +
+        '<span class="g-cmd__heure">' + heure(c.cree_le) + '</span></span>' +
+        (c.total !== undefined && c.total !== null && !c.montant_masque
+          ? '<b class="g-cmd__total">' + euros(c.total) + '</b>' : "") +
+      '</div>' +
+      '<div class="g-cmd__etat"><span class="g-cmd__puce">' + esc(pastille(i)) + '</span>' +
+        '<span class="g-cmd__puce">🛵 Livraison</span>' +
+        (c.creneau ? '<span class="g-cmd__heure">' + esc(c.creneau) + '</span>' : "") + '</div>' +
+      '<div class="g-cmd__client">' +
+        '<b>' + esc(c.client_nom) + '</b>' +
+        (chiffres(c.client_tel).length >= 9
+          ? ' · <a href="tel:' + esc(c.client_tel) + '">' + esc(c.client_tel) + '</a>'
+          : "") +
+        '<br>' + esc(adresse) +
+        (c.note ? '<br><i>« ' + esc(c.note) + ' »</i>' : "") +
+      '</div>' +
+      (motDe(c.ref) || vehiculeDe(c.ref)
+        ? '<div class="g-consigne">' +
+            (vehiculeDe(c.ref) ? '<b>🚗 ' + esc(vehiculeDe(c.ref)) + '</b>' : "") +
+            (motDe(c.ref) ? (vehiculeDe(c.ref) ? '<br>' : "") + '📝 ' + esc(motDe(c.ref)) : "") +
+          '</div>'
+        : "") +
+      (!c.articles_masques && (c.articles || []).length
+        ? '<div class="g-cmd__articles">' + c.articles.map(function (a) {
+            return esc(a.qte) + " × " + esc(a.nom);
+          }).join("<br>") + '</div>'
+        : "") +
+      (window.Corner69Nav ? window.Corner69Nav.boutons(c) : "") +
+      '<div class="bloc-champ" style="margin-top:11px">' +
+        '<label class="etiquette" for="noteClient-' + esc(c.ref) + '">Contacter le client · ' + esc(nomCanal(c)) + '</label>' +
+        '<textarea class="champ" id="noteClient-' + esc(c.ref) + '" rows="2" maxlength="400" ' +
+          'placeholder="Bonjour, je suis votre livreur…">' + esc(ETAT.brouillons[c.ref] || "") + '</textarea>' +
+        ((notesDe(c)).length ? '<div class="g-notes">' + notesDe(c).slice(-5).map(function (n) {
+          return '<div class="g-note"><span>' + esc(heure(n.date)) + '</span> ' + esc(n.texte) + '</div>';
+        }).join("") + '</div>' : '') +
+        '<div class="g-cmd__actions">' +
+          '<button class="btn btn--fantome btn--mini" type="button" data-contact-client="' + esc(c.ref) + '">' + esc(actionCanal(c)) + '</button>' +
+          ((!API.enLigne || API.livreurNote) ? '<button class="btn btn--fantome btn--mini" type="button" data-note-client="' + esc(c.ref) + '">' + (API.enLigne ? 'Envoyer au suivi client' : 'Ajouter au suivi démo') + '</button>' : '') +
+          (c.adresse || c.ville ? '<button class="btn btn--fantome btn--mini" type="button" data-carte-ref="' + esc(c.ref) + '">🗺️ Sur la carte</button>' : '') +
+        '</div>' +
+        '<small class="r-aide">Le canal sélectionné par le client est conservé. Le message reste à valider dans l’application de messagerie.</small>' +
+      '</div>' +
+      '<div class="g-cmd__actions">' +
+        (i < 2
+          ? '<span class="g-cmd__heure">En attente de préparation par la boutique</span>'
+          : (i === 2
+            ? '<button class="btn btn--fantome btn--mini" type="button" data-livre="' + esc(c.ref) + '" data-etape="3">Partir</button>'
+            : (i === 3
+              ? '<button class="btn btn--accent btn--mini" type="button" data-livre="' + esc(c.ref) + '" data-etape="4">Livrée ✓</button>'
+              : '<span class="g-cmd__fin">Livrée</span>'))) +
+      '</div>' +
+    '</article>';
+  }
+
+  /* Le mot du commerçant et le véhicule, posés depuis la gestion.
+     Ils restent dans le navigateur en démonstration, et viendront
+     de la base une fois Supabase branché. */
+  function motDe(ref) {
+    try {
+      var m = JSON.parse(localStorage.getItem("corner69.messages.livreur")) || {};
+      return m[ref] || "";
+    } catch (e) { return ""; }
+  }
+  function vehiculeDe(ref) {
+    try {
+      var v = JSON.parse(localStorage.getItem("corner69.vehicule.cmd")) || {};
+      return v[ref] || "";
+    } catch (e) { return ""; }
+  }
+
+  function pastille(i) {
+    var e = ["🧾 Reçue", "📦 Prête", "🛵 En tournée", "🎯 En route", "✅ Livrée"];
+    return e[Math.max(0, Math.min(4, i))];
+  }
+
+  /* =======================================================
+     ACTIONS
+     ======================================================= */
+  function marquer(ref, etape) {
+    var c = null;
+    for (var i = 0; i < ETAT.commandes.length; i++) if (ETAT.commandes[i].ref === ref) c = ETAT.commandes[i];
+    if (!c) return;
+    if (Number(etape) > Number(c.etape || 0) + 1) {
+      dire("Cette étape n'est pas encore disponible.", "ko");
+      return;
+    }
+    if (Number(c.etape || 0) < 2 && Number(etape) === 3) {
+      dire("La boutique doit d'abord préparer la commande.", "ko");
+      return;
+    }
+
+    if (c.demo || !API.enLigne) {
+      var loc = lire(CLE_DEMO, {}) || {};
+      if (loc[ref]) { loc[ref].etape = etape; }
+      else { loc[ref] = { etape: etape, cree_le: c.cree_le }; }
+      try { localStorage.setItem(CLE_DEMO, JSON.stringify(loc)); } catch (e) {}
+      c.etape = etape;
+      if (etape >= 4) ETAT.onglet = "finies";
+      rendre();
+      dire(ref + (etape >= 4 ? " livrée ✓" : " en route"), "ok");
+      return;
+    }
+
+    API.livreurMarquer(mdp(), ref, etape).then(function (r) {
+      if (!r || !r.ok) throw new Error((r && r.erreur) || "Refusé.");
+      c.etape = Number(r.etape);
+      c.statut = r.statut;
+      if (c.etape >= 4) ETAT.onglet = "finies";
+      rendre();
+      dire(ref + (c.etape >= 4 ? " livrée ✓" : " en route"), "ok");
+    }).catch(function (e) { dire(e.message, "ko"); });
+  }
+
+  /* =======================================================
+     ÉVÉNEMENTS + DÉMARRAGE
+     ======================================================= */
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("[data-arreter-gps]")) {
+      if (window.Corner69LivreurMap && window.Corner69LivreurMap.desactiverSuiviGps) window.Corner69LivreurMap.desactiverSuiviGps();
+      rendre(); return;
+    }
+    var ong = e.target.closest("[data-onglet]");
+    if (ong) { ETAT.onglet = ong.getAttribute("data-onglet"); rendre(); return; }
+    var contactBtn = e.target.closest("[data-contact-client]");
+    if (contactBtn) {
+      var refContact = contactBtn.getAttribute("data-contact-client");
+      var commandeContact = ETAT.commandes.filter(function (x) { return x.ref === refContact; })[0];
+      var carteContact = contactBtn.closest(".g-cmd");
+      var champContact = carteContact && carteContact.querySelector("textarea");
+      var texteContact = champContact ? champContact.value.trim() : "";
+      if (!commandeContact) { dire("Commande introuvable.", "ko"); return; }
+      if (!texteContact) texteContact = "Bonjour, je suis votre livreur pour la commande " + refContact + ". Je vous contacte au sujet de votre livraison.";
+      var urlContact = lienMessage(commandeContact, texteContact);
+      if (!urlContact) {
+        dire(canalContact(commandeContact) === "telegram"
+          ? "Le client a choisi Telegram, mais son identifiant ne permet pas d’ouvrir une conversation directe. Un envoi via le bot connecté doit être configuré."
+          : "Aucune coordonnée valide n’est enregistrée pour le canal choisi par le client.", "ko");
+        return;
+      }
+      window.location.href = urlContact;
+      return;
+    }
+    var noteBtn = e.target.closest("[data-note-client]");
+    if (noteBtn) {
+      var refNote = noteBtn.getAttribute("data-note-client");
+      var carteNote = noteBtn.closest(".g-cmd");
+      var champNote = carteNote && carteNote.querySelector("textarea");
+      envoyerNoteClient(refNote, champNote ? champNote.value : "", noteBtn);
+      return;
+    }
+    var carteBtn = e.target.closest("[data-carte-ref]");
+    if (carteBtn) {
+      var refCarte = carteBtn.getAttribute("data-carte-ref");
+      var slot = $("#lvCarteSlot");
+      if (window.Corner69LivreurMap) window.Corner69LivreurMap.choisir(refCarte);
+      if (slot && slot.scrollIntoView) slot.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    var rafr = e.target.closest("[data-rafraichir]");
+    if (rafr) { rafraichir(true); return; }
+    var lv = e.target.closest("[data-livre]");
+    if (lv) { marquer(lv.getAttribute("data-livre"), Number(lv.getAttribute("data-etape"))); return; }
+  });
+
+  document.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t && t.tagName === "TEXTAREA" && /^noteClient-/.test(t.id || "")) ETAT.brouillons[t.id.replace(/^noteClient-/, "")] = t.value;
+  });
+
+  /* =======================================================
+     ACTUALISATION (connecté) — nouvelles données sans rechargement
+     Interroge le serveur toutes les 30 s tant que la page est visible,
+     et au retour sur l'onglet. Ce n'est PAS du push temps réel : la page
+     le dit (« Actualisé à … »). Pas de rafraîchissement pendant la saisie
+     d'un message, pour ne jamais effacer un texte en cours.
+     ======================================================= */
+  var minuteurMaj = null;
+  function enSaisie() {
+    var a = document.activeElement;
+    return !!(a && a.tagName === "TEXTAREA");
+  }
+  function rafraichir(manuel) {
+    if (!API.enLigne || !mdp() || ETAT.enCours) return;
+    if (!manuel && (document.hidden || enSaisie())) return;
+    ETAT.enCours = true;
+    commandesEnLigne().then(function (r) {
+      ETAT.enCours = false;
+      var sig = JSON.stringify(r.commandes);
+      var gpsChanged = ETAT.suiviGpsClient !== (r.suivi_gps_client === true);
+      ETAT.suiviGpsClient = r.suivi_gps_client === true;
+      ETAT.hors = false;
+      ETAT.maj = new Date().toISOString();
+      if (sig !== ETAT.sig || gpsChanged) { ETAT.sig = sig; ETAT.commandes = r.commandes; rendre(); }
+      else majStatut();
+    }).catch(function (e) {
+      ETAT.enCours = false;
+      if (/session|expir|refus|désactiv/i.test(e.message) && e.statut !== undefined && (e.statut === 401 || e.statut === 403)) {
+        ETAT.suiviGpsClient = false; /* V112 : plus aucun envoi en file avec une session morte */
+        garderMdp(""); rendreConnexion(); dire("Session terminée. Reconnectez-vous.", "ko"); return;
+      }
+      ETAT.hors = true; majStatut();
+      if (manuel) dire(e.message, "ko");
+    });
+  }
+  function majStatut() {
+    var z = $("#lvStatutMaj");
+    if (!z) return;
+    z.textContent = ETAT.hors
+      ? "⚠️ Hors connexion — dernière mise à jour à " + (heure(ETAT.maj) || "—") + ". Nouvelle tentative automatique."
+      : "Actualisé à " + (heure(ETAT.maj) || "—");
+    z.className = "lv-maj" + (ETAT.hors ? " lv-maj--ko" : "");
+  }
+  function lancerActualisation() {
+    if (minuteurMaj || !API.enLigne) return;
+    minuteurMaj = setInterval(function () { rafraichir(false); }, 30000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) rafraichir(false); });
+    window.addEventListener("online", function () { rafraichir(false); });
+  }
+
+  /* Lien personnel temporaire : #acces=… (fragment, jamais envoyé dans les journaux
+     du serveur web). Échangé une seule fois, puis retiré de l'adresse. */
+  function accesParLien() {
+    if (!CENTRAL) return false;
+    var m = /(?:^|[#&])acces=([A-Za-z0-9]{20,80})/.exec(location.hash || "");
+    if (!m) return false;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    $("#pileLivreur").innerHTML = '<div class="g-connexion"><p class="g-logo">CORNER<b>69</b></p><p class="plomb">Vérification de votre lien…</p></div>';
+    API.livreurVerifier(m[1]).then(function () { charger(false); }).catch(function (e) {
+      rendreConnexion();
+      dire(/réseau/i.test(e.message) ? e.message : "Ce lien n'est plus valable (déjà utilisé ou expiré). Demandez-en un nouveau à la boutique.", "ko");
+    });
+    return true;
+  }
+
+  function demarrer() {
+    if (window.Corner69StoreConfig) {
+      window.Corner69StoreConfig.apply();
+    } else {
+      var theme = (window.CORNER69 && window.CORNER69.identite && window.CORNER69.identite.theme) || "nuit-cafe";
+      if (window.Corner69Theme) window.Corner69Theme.appliquer(theme);
+    }
+    lancerActualisation();
+    if (accesParLien()) return;
+    if (API.enLigne && mdp()) charger(false);
+    else rendreConnexion();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrer);
+  else demarrer();
+})();

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0908">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CORNER69">
+<meta name="format-detection" content="telephone=no">
+<title>CORNER69 — Café de spécialité</title>
+<meta name="description" content="Mini app Telegram : commandez café et accessoires, suivez votre commande étape par étape.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CORNER69 — Café de spécialité">
+<meta property="og:description" content="Boutique et suivi de commande dans Telegram.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="styles.css?v=30">
+<link rel="stylesheet" href="theme.css?v=30">
+  <link rel="stylesheet" href="demo-mode.css?v=30">
+</head>
+<body>
+<a class="evite" href="#contenu">Aller au contenu</a>
+
+<!-- ===================== BANDEAU MODE ===================== -->
+<div class="demo-bande" id="bandeau" role="note">
+  <b>Démo</b><span>Chargement…</span>
+</div>
+
+<!-- ===================== EN-TÊTE ===================== -->
+<header class="tete">
+  <a class="marque" href="#/" data-aller="boutique">
+    <span class="marque__nom" id="marqueNom">CORNER<b>69</b></span>
+    <span class="marque__tag" id="marqueTag">Café de spécialité</span>
+  </a>
+  <div class="tete__outils">
+    <button class="rond" id="btnRecherche" type="button" aria-label="Rechercher">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+    </button>
+    <button class="rond" id="btnPanier" type="button" aria-label="Panier">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.3 12H6.3z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span class="rond__pastille" id="pastillePanier" hidden>0</span>
+    </button>
+  </div>
+</header>
+
+<!-- ===================== RECHERCHE ===================== -->
+<div class="page" style="padding-top:10px;padding-bottom:0" id="zoneRecherche" hidden>
+  <input class="champ" id="recherche" type="search" placeholder="Chercher un café, un thé, un accessoire…" autocomplete="off">
+</div>
+
+<main class="page" id="contenu">
+
+  <!-- ============ VUE : BOUTIQUE ============ -->
+  <section class="vue actif" data-vue="boutique">
+    <div id="banniere"></div>
+    <div class="heros">
+      <p class="oeil">Torréfié à Lorient</p>
+      <h1 id="herosTitre">Le bon grain,<br><em>torréfié</em> pour vous.</h1>
+      <p id="herosTexte"></p>
+      <ul class="preuves">
+        <li><b>48 h</b><span>Expédition</span></li>
+        <li><b>5 étapes</b><span>Suivi en direct</span></li>
+        <li><b>0 €</b><span>Dès 45 € de panier</span></li>
+      </ul>
+      <p class="plomb" id="herosNote" style="margin:12px 0 0;font-size:12px"></p>
+    </div>
+
+    <section class="sec">
+      <div class="sec__tete">
+        <div>
+          <p class="oeil">Le catalogue</p>
+          <h2 class="titre--sec">Nos produits</h2>
+        </div>
+        <span class="sec__compte" id="compteProduits">0 référence</span>
+      </div>
+      <div class="filtres" id="filtres" role="group" aria-label="Filtrer par rayon"></div>
+      <label class="etiquette" for="tri">Trier</label>
+      <select class="champ" id="tri" style="margin-bottom:12px">
+        <option value="populaire">Notre sélection</option>
+        <option value="prix-asc">Prix croissant</option>
+        <option value="prix-desc">Prix décroissant</option>
+        <option value="note">Les mieux notés</option>
+      </select>
+      <div class="produits" id="grille"></div>
+    </section>
+  </section>
+
+  <!-- ============ VUE : FICHE PRODUIT ============ -->
+  <section class="vue" data-vue="fiche">
+    <div id="fiche"></div>
+  </section>
+
+  <!-- ============ VUE : PANIER ============ -->
+  <section class="vue" data-vue="panier">
+    <h1 class="titre">Votre panier</h1>
+    <div id="panierContenu"></div>
+  </section>
+
+  <!-- ============ VUE : COMMANDER ============ -->
+  <section class="vue" data-vue="commander">
+    <div id="commandeContenu"></div>
+  </section>
+
+  <!-- ============ VUE : PAIEMENT ============ -->
+  <section class="vue" data-vue="paiement">
+    <div id="paiementContenu"></div>
+  </section>
+
+  <!-- ============ VUE : SUIVI ============ -->
+  <section class="vue" data-vue="suivi">
+    <h1 class="titre">Suivi de commande</h1>
+    <p class="plomb">Votre commande avance étape par étape. La boutique met à jour à chaque mouvement.</p>
+    <div id="suiviContenu"></div>
+  </section>
+
+  <!-- ============ VUE : AVIS ============ -->
+  <section class="vue" data-vue="avis">
+    <h1 class="titre">Avis clients</h1>
+    <p class="plomb">Ce que disent les habitués du comptoir.</p>
+
+    <div class="info-bloc">
+      <h3>Laisser un avis</h3>
+      <label class="etiquette" for="avisQui">Signer en tant que</label>
+      <select class="champ" id="avisQui" style="margin-bottom:11px">
+        <option value="anonyme">Anonyme</option>
+      </select>
+      <span class="etiquette">Votre note</span>
+      <div class="etoiles-saisie" id="etoiles" role="group" aria-label="Note">
+        <button class="etoile" type="button" data-note="1" aria-pressed="false">☆</button>
+        <button class="etoile" type="button" data-note="2" aria-pressed="false">☆</button>
+        <button class="etoile" type="button" data-note="3" aria-pressed="false">☆</button>
+        <button class="etoile" type="button" data-note="4" aria-pressed="false">☆</button>
+        <button class="etoile" type="button" data-note="5" aria-pressed="false">☆</button>
+      </div>
+      <textarea class="champ" id="avisTexte" rows="3" placeholder="Ce que vous avez aimé…"></textarea>
+      <button class="btn btn--accent" style="margin-top:11px" type="button" data-envoyer-avis>Envoyer mon avis</button>
+    </div>
+
+    <h2 class="titre--sec" style="margin:20px 0 10px">Derniers avis</h2>
+    <div id="avisListe"></div>
+  </section>
+
+  <!-- ============ VUE : INFOS ============ -->
+  <section class="vue" data-vue="infos">
+    <div id="infosContenu"></div>
+  </section>
+
+  <!-- ============ VUE : COMPTE ============ -->
+  <section class="vue" data-vue="compte">
+    <div id="compteContenu"></div>
+  </section>
+
+  <p class="liens">
+    <a href="#/infos">Infos</a>
+    <a href="#/avis">Avis</a>
+  </p>
+</main>
+
+<!-- ===================== ONGLETS ===================== -->
+<nav class="onglets" aria-label="Navigation">
+  <a class="onglet actif" href="#/" data-aller="boutique">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+    Boutique
+  </a>
+  <a class="onglet" href="#/panier" data-aller="panier">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.3 12H6.3z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+    Panier
+    <span class="onglet__pastille" id="pastilleOnglet" hidden>0</span>
+  </a>
+  <a class="onglet" href="#/suivi" data-aller="suivi">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7z"/><circle cx="7" cy="17" r="1.6"/><circle cx="17.5" cy="17" r="1.6"/></svg>
+    Suivi
+  </a>
+  <a class="onglet" href="#/avis" data-aller="avis">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.4 5 5.6.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.6-.8z"/></svg>
+    Avis
+  </a>
+  <a class="onglet" href="#/compte" data-aller="compte">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+    Compte
+  </a>
+</nav>
+
+<div class="msg-bas" id="messages" aria-live="polite"></div>
+
+<div class="charge-ecran" id="chargeEcran">
+  <div style="text-align:center">
+    <p class="charge-ecran__nom">CORNER<b>69</b></p>
+    <div class="charge-ecran__barre"><i></i></div>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+  
+<script src="tenant-config.js"></script>
+<script src="tenant-loader.js?v=39"></script>
+</body>
+</html>
