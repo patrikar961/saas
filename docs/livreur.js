@@ -205,7 +205,9 @@
   function commandesEnLigne() {
     return API.livreurTournee(mdp()).then(function (r) {
       if (!r || !r.ok) throw new Error((r && r.erreur) || "Accès refusé.");
-      return { livreur: r.livreur || "", commandes: r.commandes || [] };
+      /* V115 : suivi_gps_client était perdu ici, donc le partage GPS restait « non activé » à la
+         connexion même quand le commerçant l'avait autorisé (il n'apparaissait qu'après un rafraîchissement). */
+      return { livreur: r.livreur || "", commandes: r.commandes || [], suivi_gps_client: r.suivi_gps_client === true };
     });
   }
 
@@ -379,7 +381,8 @@
        ne pas laisser le GPS tourner en arrière-plan sans arrêt à livrer. */
     if (!enCours || !enCours.length) {
       if (window.Corner69LivreurMap.desactiverSuiviGps) {
-        window.Corner69LivreurMap.desactiverSuiviGps();
+        /* V113 : tournée vide = pause ; l'accord du livreur est gardé pour la prochaine tournée. */
+        window.Corner69LivreurMap.desactiverSuiviGps({ garderConsentement: true });
       }
       return;
     }
@@ -497,6 +500,8 @@
       '</div>' +
       '<div class="g-cmd__etat"><span class="g-cmd__puce">' + esc(pastille(i)) + '</span>' +
         '<span class="g-cmd__puce">🛵 Livraison</span>' +
+        /* V115 : en espèces, le livreur doit savoir qu'il encaisse à la remise (montant visible seulement si autorisé). */
+        (c.paiement === "especes" && !c.montant_masque ? '<span class="g-cmd__puce">' + (i >= 4 ? "💶 Encaissé" : "💶 À encaisser à la remise") + '</span>' : "") +
         (c.creneau ? '<span class="g-cmd__heure">' + esc(c.creneau) + '</span>' : "") + '</div>' +
       '<div class="g-cmd__client">' +
         '<b>' + esc(c.client_nom) + '</b>' +
@@ -561,7 +566,7 @@
   }
 
   function pastille(i) {
-    var e = ["🧾 Reçue", "📦 Prête", "🛵 En tournée", "🎯 En route", "✅ Livrée"];
+    var e = ["🧾 Reçue", "📦 En préparation", "🛵 En tournée", "🎯 En route", "✅ Livrée"];
     return e[Math.max(0, Math.min(4, i))];
   }
 

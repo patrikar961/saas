@@ -1,7 +1,7 @@
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 source = (ROOT / 'docs/livreur-map.js').read_text(encoding='utf-8')
-start = source.index('    }, function (err) {', source.index('function basculerPosition'))
+start = source.index('    }, function (err) {', source.index('function demarrerWatch'))
 end = source.index('    }, { enableHighAccuracy:', start)
 handler = source[start:end]
 checks = {

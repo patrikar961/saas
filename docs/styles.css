@@ -869,3 +869,18 @@ body{font-family:var(--c-font-boutique,-apple-system,BlinkMacSystemFont,"Segoe U
 .banniere__galerie img{position:static;flex:0 0 auto;width:min(28vw,150px);height:92px;object-fit:contain;background:var(--c-carte2);border:1px solid var(--c-ligne);border-radius:10px;scroll-snap-align:start}
 .banniere__video{margin:8px 0 16px;max-width:680px}
 .banniere__video video,.banniere__video iframe{display:block;width:100%;max-height:380px;aspect-ratio:16/9;object-fit:contain;background:#080808;border:0;border-radius:12px}
+
+/* V119 — tailles de titres, de texte et marge des blocs du studio, réellement consommées par la boutique. */
+body{font-size:calc(15px * var(--c-texte-echelle,1))}
+.titre{font-size:calc(25px * var(--c-titre-echelle,1))}
+.info-bloc{margin:0 0 calc(11px + var(--c-bloc-marge,0px))}
+/* V119 — le nombre de colonnes du studio l'emportait sur la présentation « grille » (spécificité) : il ne s'appliquait jamais. */
+:root[data-corner69-product-columns][data-catalog-layout="grid"] #grille{grid-template-columns:repeat(var(--c-product-columns,2),minmax(0,1fr))}
+/* V119 — arrondi des blocs et des boutons du studio : prioritaire sur les styles propres aux familles de modèles. */
+:root[data-corner69-template-design] .heros,:root[data-corner69-template-design] .carte,:root[data-corner69-template-design] .carte-produit,
+:root[data-corner69-template-design] .fiche-produit,:root[data-corner69-template-design] .bloc,:root[data-corner69-template-design] .suivi-tete,
+:root[data-corner69-template-design] .info-bloc{border-radius:var(--c-bloc-rayon,var(--r))}
+:root[data-corner69-template-design] .btn--accent,:root[data-corner69-template-design] .btn--primaire{border-radius:var(--c-bouton-rayon,var(--r-sm))}
+/* V119 : le rayon des blocs choisi dans le studio l'emporte sur les rayons des mises en page du catalogue */
+:root[data-corner69-template-design] #grille .carte,:root[data-corner69-template-design] #grille .carte-produit{border-radius:var(--c-bloc-rayon,var(--r))}
+:root[data-corner69-template-design] #grille{gap:var(--c-bloc-espace,11px)}

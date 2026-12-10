@@ -74,7 +74,7 @@
   function etapes() {
     var l = (window.CORNER69 && window.CORNER69.identite && window.CORNER69.identite.etapes) || [];
     var d = [
-      { emoji: "🧾", label: "Commande reçue", texte: "Paiement en attente" },
+      { emoji: "🧾", label: "Commande reçue", texte: "Commande enregistrée" },
       { emoji: "📦", label: "Commande en préparation", texte: "Commande validée" },
       { emoji: "🛵", label: "Prête / en tournée", texte: "Préparation terminée" },
       { emoji: "🎯", label: "En route vers vous", texte: "Colis expédié" },
@@ -356,6 +356,11 @@
               etCommande[2] = Object.assign({}, etCommande[2], { label: "Colis prêt à expédier" });
               etCommande[3] = Object.assign({}, etCommande[3], { label: "Colis expédié" });
             }
+            if (c.mode === "meetup") {
+              etCommande[2] = Object.assign({}, etCommande[2], { label: "Prête pour le retrait" });
+              etCommande[3] = Object.assign({}, etCommande[3], { label: "Rendez-vous en cours" });
+              etCommande[4] = Object.assign({}, etCommande[4], { label: "Remise effectuée" });
+            }
             var articles = (c.articles || []).map(function (a) {
               return a.qte + " × " + esc(a.nom) + (a.option ? ' <span style="color:var(--c-doux)">(' + esc(a.option) + ')</span>' : "");
             }).join("<br>");
@@ -369,7 +374,7 @@
                 '<span class="g-cmd__puce">' + esc(etCommande[i].emoji) + " " + esc(etCommande[i].label) + '</span>' +
                 '<span class="g-cmd__puce">' + esc(libelleMode(c.mode)) + '</span>' +
                 '<span class="g-cmd__puce">' + esc(libellePaie(c)) + '</span>' +
-                (i === 1 ? '<span class="g-cmd__fin">Commande validée</span>' : (c.statut === "livree" ? '<span class="g-cmd__fin">Livrée</span>' : "")) + '</div>' +
+                (i === 1 ? '<span class="g-cmd__fin">Commande validée</span>' : (c.statut === "livree" ? '<span class="g-cmd__fin">' + (c.mode === "meetup" ? "Remise effectuée" : "Livrée") + '</span>' : "")) + '</div>' +
               '<div class="g-cmd__client">' +
                 '<b>' + esc(c.client_nom) + '</b> · <a href="tel:' + esc(c.client_tel) + '">' + esc(c.client_tel) + '</a><br>' +
                 esc(c.adresse) + (c.ville ? ", " + esc(c.code_postal || "") + " " + esc(c.ville) : "") +
@@ -491,6 +496,8 @@
     var l = {
       especes: "💶 Espèces", crypto: "₿ Crypto", pcs: "🎫 PCS", virement: "🏦 Virement"
     };
+    /* V115 : en espèces, rien n'est « en attente » : on encaisse à la remise (étape finale = encaissé). */
+    if (c.paiement === "especes") return l.especes + " · " + ((c.paye_etat === "recu" || Number(c.etape) >= 4) ? "encaissé" : "à encaisser à la remise");
     var etat = c.paye_etat === "recu" ? "reçu" : (c.paye_etat === "declare" ? "à vérifier" : "en attente");
     return (l[c.paiement] || "Paiement") + " · " + etat;
   }

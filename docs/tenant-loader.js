@@ -13,25 +13,18 @@
   var host = String(location.hostname || "").toLowerCase();
   var base = String(cfg.platformBaseDomain || "").toLowerCase();
   var isLocalHost = /^(localhost|127\.0\.0\.1)$/.test(host);
-  /* Accès propriétaire via GitHub Pages : patrikar961.github.io/saas/ est la
-     plateforme principale, jamais un domaine de boutique cliente à résoudre. */
-  var isGitHubPagesPlatform =
-    host === "patrikar961.github.io" &&
-    /^\/saas(?:\/|$)/i.test(String(location.pathname || "/"));
-  var isRootHost =
-    (!!base && (host === base || host === "www." + base)) ||
-    isGitHubPagesPlatform;
+  var isRootHost = !!base && (host === base || host === "www." + base);
   var centralConfigured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cfg.centralUrl || "") &&
     !!cfg.centralPublishableKey &&
     !/VOTRE|YOUR_|CHANGE_ME|PLACEHOLDER/i.test(String(cfg.centralPublishableKey));
   var pagePath = location.pathname.toLowerCase();
-  var common = ["catalog.js", "config.js", "supabase.js", "theme.js",
-    "template-design.js?v=39", "store-config.js?v=39"];
+  var common = ["catalog.js?v=131", "config.js?v=131", "supabase.js?v=131", "theme.js?v=131",
+    "template-design.js?v=131", "store-config.js?v=131"];
   var pages = {
-    "gestion.html": ["gestion.js?v=39", "demo-mode.js?v=39"],
-    "livreur.html": ["nav.js", "courier-api.js?v=63", "livreur-map.js?v=63", "livreur.js?v=63", "demo-mode.js?v=39"],
-    "reglages.html": ["storefront-templates.js?v=210", "reglages.js?v=39", "demo-mode.js?v=39"],
-    "index.html": ["storefront-templates.js?v=39", "contacts.js", "paiement.js", "courier-api.js?v=63", "app.js?v=63", "demo-mode.js?v=39"]
+    "gestion.html": ["gestion.js?v=131", "demo-mode.js?v=131"],
+    "livreur.html": ["nav.js?v=131", "courier-api.js?v=131", "livreur-map.js?v=131", "livreur.js?v=131", "demo-mode.js?v=131"],
+    "reglages.html": ["storefront-templates.js?v=131", "reglages.js?v=131", "demo-mode.js?v=131"],
+    "index.html": ["storefront-templates.js?v=131", "contacts.js?v=131", "paiement.js?v=131", "courier-api.js?v=131", "app.js?v=131", "demo-mode.js?v=131"]
   };
   var page = Object.keys(pages).find(function (name) {
     return pagePath.endsWith("/" + name) || pagePath === name;
@@ -194,22 +187,25 @@
     document.documentElement.setAttribute("data-corner69-store", data.boutique.slug);
     document.title = data.boutique.nom + " — CORNER69";
 
-    /* V58 — garde-fou checkout central.
-       Le storefront historique utilise encore les RPC et tables globales legacy.
-       Tant que le checkout tenant-aware (prix/stock recalculés côté serveur,
-       commande et suivi isolés par boutique) n'est pas disponible, ne jamais
-       charger app.js sur un tenant central : cela pourrait écrire la commande
-       dans le mauvais espace de données. Le mode démo local reste inchangé. */
+    /* V118 — checkout central tenant-aware.
+       Le garde-fou V58 est levé : la vitrine ne parle plus aux RPC/tables historiques
+       mais uniquement à tenant-storefront-api (catalogue, prix, frais et stock relus et
+       recalculés côté serveur, commande idempotente, suivi par jeton haché). Le module
+       tenant-central-storefront.js remplace Corner69API AVANT app.js. */
     if (page === "index.html") {
-      afficherErreur(
-        "La boutique est en cours de raccordement sécurisé. Les commandes en ligne seront ouvertes dès que le catalogue, les stocks, les prix et le suivi seront reliés au moteur central de cette boutique. Aucune commande ne peut être enregistrée pour le moment.",
-        "Ouverture de la boutique en préparation"
-      );
+      return charger(common.concat(["tenant-central-storefront.js?v=131"], pages["index.html"]));
+    }
+
+    /* V113 : les réglages historiques (mot de passe + RPC globales) n'existent pas sur le
+       moteur central. La page Réglages d'une boutique centrale est l'onglet Réglages de la
+       gestion, qui utilise la session propriétaire et enregistre par boutique. */
+    if (page === "reglages.html") {
+      location.replace("gestion.html" + location.search + "#reglages");
       return;
     }
 
     var centralPageScripts = page === "gestion.html"
-      ? ["tenant-central-gestion.js?v=63"]
+      ? ["storefront-templates.js?v=131", "tenant-central-gestion.js?v=131"]
       : pages[page];
     return charger(common.concat(centralPageScripts));
   }).catch(function (error) {

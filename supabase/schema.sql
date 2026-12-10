@@ -1649,7 +1649,7 @@ end $$;
 insert into public.reglages (id, nom, slogan, baseline, accroche, theme, mini_app, contact, zone, livraison, etapes, infos)
 values (
   'boutique', 'CORNER69', 'Café de spécialité — Lorient',
-  'Livraison 22 / 29 / 56 · Expédition 48 h',
+  'Lun–Sam 8h–19h · Dim 9h–13h',
   'Torréfié le jour même. Commandez la veille, on torréfie pour vous.',
   'nuit-cafe', 'Corner69_bot/app', '[]'::jsonb,
   'Lorient, Lanester, Ploemeur, Larmor-Plage',

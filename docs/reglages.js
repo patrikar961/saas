@@ -155,6 +155,29 @@
     }, {});
   }
 
+  /* V115 : canaux que le client peut choisir à la commande (infos.canaux_client).
+     Absent = les quatre, pour qu'une boutique existante propose le choix sans réglage préalable. */
+  var CANAUX_CLIENT = [
+    { cle: "telegram", nom: "Telegram", note: "Message automatique du bot (identifiant numérique du client)." },
+    { cle: "whatsapp", nom: "WhatsApp", note: "Vous écrivez au numéro donné par le client." },
+    { cle: "sms", nom: "SMS", note: "Compte opérateur requis de votre côté." },
+    { cle: "phone", nom: "Appel téléphonique", note: "Vous appelez le numéro donné par le client." }
+  ];
+  function canauxClientActifs(infos) {
+    var l = infos && infos.canaux_client;
+    return Array.isArray(l) ? l : CANAUX_CLIENT.map(function (c) { return c.cle; });
+  }
+  function canauxClientHtml(infos) {
+    var actifs = canauxClientActifs(infos);
+    return CANAUX_CLIENT.map(function (c) {
+      return '<label class="r-toggle-line"><span><b>' + esc(c.nom) + '</b><small>' + esc(c.note) + '</small></span>' +
+        '<input id="rCanalClient_' + c.cle + '" type="checkbox" data-canal-client="' + c.cle + '"' + (actifs.indexOf(c.cle) >= 0 ? " checked" : "") + '></label>';
+    }).join("");
+  }
+  function canauxClientCoches() {
+    return CANAUX_CLIENT.filter(function (c) { var e = $("#rCanalClient_" + c.cle); return e && e.checked; }).map(function (c) { return c.cle; });
+  }
+
   function construireCanaux() {
     function canal(cle, nom, famille, valeur, type) {
       var v = String(valeur || "").trim();
@@ -321,8 +344,8 @@
           '<summary><span><b>Coordonnées et réseaux sociaux</b><small>WhatsApp, Telegram, téléphone, site web, Instagram…</small></span><span class="r-details-chevron" aria-hidden="true">⌄</span></summary>' +
           '<div class="r-contacts-details__contenu">' +
             '<p class="r-aide">Les coordonnées de notification servent à prévenir la boutique. Les coordonnées publiques s\'affichent dans la page Infos. Un champ vide ne sera pas affiché.</p>' +
-            champ("rWhatsApp", "Numéro WhatsApp (notifications)", c.whatsapp, "+33 6 12 34 56 78", "tel", "whatsapp") +
-            champ("rTelegram", "Lien public Telegram (facultatif)", c.telegram, "https://t.me/maboutique", "text", "telegram") +
+            champ("rWhatsApp", "Numéro WhatsApp (notifications)", c.whatsapp, "+33 6 12 34 56 78", "tel") +
+            champ("rTelegram", "Lien public Telegram (facultatif)", c.telegram, "https://t.me/maboutique", "text") +
             champ("rEmail", "E-mail de secours (optionnel)", c.email, "boutique@exemple.fr", "email") +
             champ("rSms", "SMS (compte opérateur requis)", c.sms, "+33 6 12 34 56 78", "tel") +
             champ("rTelephone", "Téléphone public", c.phone, "+33 6 12 34 56 78", "tel") +
@@ -338,6 +361,13 @@
             '<p class="r-aide" id="rTestRes"></p>' +
           '</div>' +
         '</details>' +
+      '</section>' +
+
+      /* --- Canaux proposés au client (V115) ---------------------- */
+      '<section class="r-bloc r-bloc--accent">' +
+        '<h2 class="r-titre">Canaux de suivi proposés au client</h2>' +
+        '<p class="r-aide">À la commande, le client choisit comment être prévenu et recontacté. Cochez ce que vous savez assurer : il n’a pas besoin que vos propres coordonnées soient renseignées.</p>' +
+        canauxClientHtml(i) +
       '</section>' +
 
       /* --- Modes de service ------------------------------------ */
@@ -506,7 +536,7 @@
           '<div class="r-template-admin__actions"><button class="btn btn--primaire" type="button" id="rTemplateAdminSave">Créer le modèle</button><button class="btn btn--fantome" type="button" id="rTemplateAdminCancel" hidden>Annuler la modification</button></div>' +
           '<div id="rTemplateAdminList" class="r-template-admin__list" aria-live="polite"></div>' +
         '</section>' +
-        '<div class="r-template-modal" id="rTemplateModal" hidden aria-hidden="true"><div class="r-template-modal__backdrop" data-template-close></div><section class="r-template-modal__panel" role="dialog" aria-modal="true" aria-labelledby="rTemplatePreviewTitle"><header><div><span class="r-template-kicker">APERÇU DU MODÈLE</span><h3 id="rTemplatePreviewTitle">Votre future boutique</h3></div><button type="button" class="r-template-close" data-template-close aria-label="Fermer">×</button></header><div id="rTemplatePreviewBody"></div><section class="r-template-studio" aria-labelledby="rTemplateStudioTitle"><header><div><span class="r-template-kicker">STUDIO VISUEL · V29</span><h4 id="rTemplateStudioTitle">Personnaliser ce modèle</h4></div><span class="r-template-local-badge">Enregistrement local séparé</span></header><div class="r-template-device-switch" role="group" aria-label="Format de prévisualisation"><button type="button" data-template-device="desktop" aria-pressed="true">Ordinateur</button><button type="button" data-template-device="tablet" aria-pressed="false">Tablette</button><button type="button" data-template-device="mobile" aria-pressed="false">Mobile</button></div><p class="r-aide" id="rTemplateDeviceStatus">Aperçu ordinateur · largeur disponible</p><div class="r-template-studio-grid"><div class="bloc-champ"><label class="etiquette" for="rDesignPrimary">Couleur principale</label><input type="color" id="rDesignPrimary" data-template-design="primary"></div><div class="bloc-champ"><label class="etiquette" for="rDesignSecondary">Couleur secondaire</label><input type="color" id="rDesignSecondary" data-template-design="secondary"></div><div class="bloc-champ"><label class="etiquette" for="rDesignAccent">Couleur d’accentuation</label><input type="color" id="rDesignAccent" data-template-design="accent"></div><div class="bloc-champ"><label class="etiquette" for="rDesignBackground">Fond général</label><input type="color" id="rDesignBackground" data-template-design="background"></div><div class="bloc-champ"><label class="etiquette" for="rDesignText">Couleur des textes</label><input type="color" id="rDesignText" data-template-design="text"></div><div class="bloc-champ"><label class="etiquette" for="rDesignBlock">Fond des blocs</label><input type="color" id="rDesignBlock" data-template-design="blockBackground"></div><div class="bloc-champ"><label class="etiquette" for="rDesignBorder">Bordure des blocs</label><input type="color" id="rDesignBorder" data-template-design="blockBorder"></div><div class="bloc-champ"><label class="etiquette" for="rDesignFont">Typographie</label><select class="champ" id="rDesignFont" data-template-design="font"><option value="system">Système</option><option value="serif">Sérif éditoriale</option><option value="sans">Sans-serif</option><option value="mono">Monospace</option></select></div><div class="bloc-champ"><label class="etiquette" for="rDesignTitle">Taille des titres</label><input class="champ" type="number" min="18" max="42" id="rDesignTitle" data-template-design="titleSize"></div><div class="bloc-champ"><label class="etiquette" for="rDesignBody">Taille des textes</label><input class="champ" type="number" min="10" max="18" id="rDesignBody" data-template-design="bodySize"></div><div class="bloc-champ"><label class="etiquette" for="rDesignButton">Style des boutons</label><select class="champ" id="rDesignButton" data-template-design="buttonStyle"><option value="rounded">Arrondi</option><option value="pill">Pilule</option><option value="square">Carré</option></select></div><div class="bloc-champ"><label class="etiquette" for="rDesignButtonRadius">Arrondi personnalisé</label><input class="champ" type="number" min="0" max="28" id="rDesignButtonRadius" data-template-design="buttonRadius"></div><div class="bloc-champ"><label class="etiquette" for="rDesignSpacing">Espacement des blocs</label><input class="champ" type="number" min="8" max="32" id="rDesignSpacing" data-template-design="blockSpacing"></div><div class="bloc-champ"><label class="etiquette" for="rDesignRadius">Arrondi des blocs</label><input class="champ" type="number" min="0" max="24" id="rDesignRadius" data-template-design="blockRadius"></div><div class="bloc-champ"><label class="etiquette" for="rDesignMargin">Marge des blocs</label><input class="champ" type="number" min="0" max="24" id="rDesignMargin" data-template-design="blockMargin"></div><div class="bloc-champ"><label class="etiquette" for="rDesignColumns">Colonnes du catalogue</label><select class="champ" id="rDesignColumns" data-template-design="productColumns"><option value="2">Deux colonnes</option><option value="3">Trois colonnes</option></select></div><div class="bloc-champ"><label class="etiquette" for="rDesignWorkflowPosition">Position du parcours métier</label><select class="champ" id="rDesignWorkflowPosition" data-template-design="workflowPosition"><option value="before">Avant les produits</option><option value="after">Après les produits</option></select></div><label class="r-toggle-line"><span><b>Afficher le parcours métier</b><small>Masquage visuel uniquement ; le contenu reste conservé.</small></span><input type="checkbox" data-template-design="showWorkflow"></label></div><div class="r-template-studio-actions"><button type="button" class="btn btn--primaire" id="rTemplateDesignSave">Enregistrer les réglages visuels</button><button type="button" class="btn btn--fantome" id="rTemplateDesignReset">Réinitialiser les réglages visuels</button></div><p class="r-aide">Ces réglages sont stockés sur cet appareil, séparément des données commerciales et indépendamment pour chaque template. Aucune synchronisation serveur.</p></section><footer><p>Simulation visuelle : vos vrais produits, médias, prix et options seront conservés.</p><button type="button" class="btn btn--primaire" id="rTemplateApply">Choisir ce modèle</button></footer></section></div>' +
+        '<div class="r-template-modal" id="rTemplateModal" hidden aria-hidden="true"><div class="r-template-modal__backdrop" data-template-close></div><section class="r-template-modal__panel" role="dialog" aria-modal="true" aria-labelledby="rTemplatePreviewTitle"><header><div><span class="r-template-kicker">APERÇU DU MODÈLE</span><h3 id="rTemplatePreviewTitle">Votre future boutique</h3></div><button type="button" class="r-template-close" data-template-close aria-label="Fermer">×</button></header><div id="rTemplatePreviewBody"></div><section class="r-template-studio" aria-labelledby="rTemplateStudioTitle"><header><div><span class="r-template-kicker">STUDIO VISUEL · V29</span><h4 id="rTemplateStudioTitle">Personnaliser ce modèle</h4></div><span class="r-template-local-badge">Enregistrement local séparé</span></header><div class="r-template-device-switch" role="group" aria-label="Format de prévisualisation"><button type="button" data-template-device="desktop" aria-pressed="true">Ordinateur</button><button type="button" data-template-device="tablet" aria-pressed="false">Tablette</button><button type="button" data-template-device="mobile" aria-pressed="false">Mobile</button></div><p class="r-aide" id="rTemplateDeviceStatus">Aperçu ordinateur · largeur disponible</p><div class="r-template-studio-grid"><div class="bloc-champ"><label class="etiquette" for="rDesignPrimary">Couleur principale</label><input type="color" id="rDesignPrimary" data-template-design="primary"></div><div class="bloc-champ"><label class="etiquette" for="rDesignSecondary">Couleur secondaire</label><input type="color" id="rDesignSecondary" data-template-design="secondary"></div><div class="bloc-champ"><label class="etiquette" for="rDesignAccent">Couleur d’accentuation</label><input type="color" id="rDesignAccent" data-template-design="accent"></div><div class="bloc-champ"><label class="etiquette" for="rDesignBackground">Fond général</label><input type="color" id="rDesignBackground" data-template-design="background"></div><div class="bloc-champ"><label class="etiquette" for="rDesignText">Couleur des textes</label><input type="color" id="rDesignText" data-template-design="text"></div><div class="bloc-champ"><label class="etiquette" for="rDesignBlock">Fond des blocs</label><input type="color" id="rDesignBlock" data-template-design="blockBackground"></div><div class="bloc-champ"><label class="etiquette" for="rDesignBorder">Bordure des blocs</label><input type="color" id="rDesignBorder" data-template-design="blockBorder"></div><div class="bloc-champ"><label class="etiquette" for="rDesignFont">Typographie</label><select class="champ" id="rDesignFont" data-template-design="font"><option value="system">Système</option><option value="serif">Sérif éditoriale</option><option value="sans">Sans-serif</option><option value="mono">Monospace</option></select></div><div class="bloc-champ"><label class="etiquette" for="rDesignTitle">Taille des titres</label><input class="champ" type="number" min="18" max="42" id="rDesignTitle" data-template-design="titleSize"></div><div class="bloc-champ"><label class="etiquette" for="rDesignBody">Taille des textes</label><input class="champ" type="number" min="10" max="18" id="rDesignBody" data-template-design="bodySize"></div><div class="bloc-champ"><label class="etiquette" for="rDesignButton">Style des boutons</label><select class="champ" id="rDesignButton" data-template-design="buttonStyle"><option value="rounded">Arrondi</option><option value="pill">Pilule</option><option value="square">Carré</option></select></div><div class="bloc-champ"><label class="etiquette" for="rDesignButtonRadius">Arrondi personnalisé</label><input class="champ" type="number" min="0" max="28" id="rDesignButtonRadius" data-template-design="buttonRadius"></div><div class="bloc-champ"><label class="etiquette" for="rDesignSpacing">Espacement des blocs</label><input class="champ" type="number" min="8" max="32" id="rDesignSpacing" data-template-design="blockSpacing"></div><div class="bloc-champ"><label class="etiquette" for="rDesignRadius">Arrondi des blocs</label><input class="champ" type="number" min="0" max="24" id="rDesignRadius" data-template-design="blockRadius"></div><div class="bloc-champ"><label class="etiquette" for="rDesignMargin">Marge des blocs</label><input class="champ" type="number" min="0" max="24" id="rDesignMargin" data-template-design="blockMargin"></div><div class="bloc-champ"><label class="etiquette" for="rDesignColumns">Colonnes du catalogue</label><select class="champ" id="rDesignColumns" data-template-design="productColumns"><option value="2">Deux colonnes</option><option value="3">Trois colonnes</option></select></div><div class="bloc-champ"><label class="etiquette" for="rDesignWorkflowPosition">Position du parcours métier (aperçu uniquement)</label><select class="champ" id="rDesignWorkflowPosition" data-template-design="workflowPosition"><option value="before">Avant les produits</option><option value="after">Après les produits</option></select></div><label class="r-toggle-line"><span><b>Afficher le parcours métier (aperçu)</b><small>Aperçu uniquement : la boutique réelle n’affiche pas de parcours métier.</small></span><input type="checkbox" data-template-design="showWorkflow"></label></div><div class="r-template-studio-actions"><button type="button" class="btn btn--primaire" id="rTemplateDesignSave">Enregistrer les réglages visuels</button><button type="button" class="btn btn--fantome" id="rTemplateDesignReset">Réinitialiser les réglages visuels</button></div><p class="r-aide">Ces réglages sont stockés sur cet appareil, séparément des données commerciales et indépendamment pour chaque template. Aucune synchronisation serveur.</p></section><footer><p>Simulation visuelle : vos vrais produits, médias, prix et options seront conservés.</p><button type="button" class="btn btn--primaire" id="rTemplateApply">Choisir ce modèle</button></footer></section></div>' +
       '</section>' +
       '<section class="r-bloc r-bloc--accent"><h2 class="r-titre">Suivi GPS du livreur</h2>' +
         '<p class="r-aide">Vous gardez le contrôle : le suivi GPS destiné aux clients est désactivé par défaut. Activez-le uniquement si vous souhaitez que vos clients puissent voir la position du livreur pendant leur livraison.</p>' +
@@ -580,7 +610,9 @@
       var t = String(titre || "").toLowerCase();
       if (t.indexOf("telegram") >= 0 || t.indexOf("recevoir les commandes") >= 0) return "notifications";
       if (t.indexOf("livraison") >= 0) return "livraison";
-      if (t.indexOf("mode de service") >= 0) return "commandes";
+      if (t.indexOf("canaux") >= 0 && t.indexOf("client") >= 0) return "commandes";
+      if (t.indexOf("mode") >= 0 && t.indexOf("service") >= 0) return "commandes"; /* V114 : « Modes de service » (pluriel) */
+      if (t.indexOf("gps") >= 0 || t.indexOf("livreur") >= 0) return "livraison";
       if (t.indexOf("catalogue") >= 0 || t.indexOf("template") >= 0 || t.indexOf("modèles") >= 0) return "catalogue";
       if (t.indexOf("personnalisation") >= 0 || t.indexOf("profil de boutique") >= 0 || t.indexOf("apparence") >= 0) return "apparence";
       if (t.indexOf("vérification") >= 0 || t.indexOf("accès") >= 0) return "securite";
@@ -633,8 +665,17 @@
   /* =======================================================
      ACTIONS
      ======================================================= */
+  /* V114 : un identifiant Telegram invalide était « corrigé » en silence (lettres supprimées),
+     donc enregistré différent de la saisie. On refuse et on explique. */
+  function chatTelegramValide() {
+    var brut = val("#rTelegramChatId");
+    return brut === "" || /^-?\d{5,20}$/.test(brut);
+  }
+  var MSG_CHAT_ID = "Identifiant Telegram invalide : chiffres uniquement, par exemple 123456789 ou -1001234567890.";
+
   function enregistrer() {
     var b = $("#rEnregistrer");
+    if (!chatTelegramValide()) { dire(MSG_CHAT_ID, "ko"); return; }
     if (b) { b.disabled = true; b.textContent = "Enregistrement…"; }
 
     var accueil = {
@@ -672,7 +713,7 @@
         minimum: nombre("#rMinimum"),
         creneaux: val("#rCreneaux").split(",").map(function (x) { return x.trim(); }).filter(Boolean)
       },
-      p_infos: { retrait: val("#rRetrait"), secteur: (ETAT.r.infos && ETAT.r.infos.secteur) || "cafe", catalogue_layout: lire("corner69.catalogue.layout", (ETAT.r.infos && ETAT.r.infos.catalogue_layout) || "grid"), dashboard_layout: lire("corner69.dashboard.layout", (ETAT.r.infos && ETAT.r.infos.dashboard_layout) || "classic"), template_designs: collecterDesignsLocaux(), template_id: (ETAT.r.infos && ETAT.r.infos.template_id) || "", suivi_gps_client: $("#rSuiviGpsClient") ? $("#rSuiviGpsClient").checked : !!(ETAT.r.infos && ETAT.r.infos.suivi_gps_client === true), verification_client: { actif: false, activation_demandee: !!($("#rVerifActif") && $("#rVerifActif").checked), telegram_url: val("#rVerifTelegram"), phrase: val("#rVerifPhrase"), agent_secours: !!($("#rVerifAgent") && $("#rVerifAgent").checked) } },
+      p_infos: { retrait: val("#rRetrait"), secteur: (ETAT.r.infos && ETAT.r.infos.secteur) || "cafe", catalogue_layout: lire("corner69.catalogue.layout", (ETAT.r.infos && ETAT.r.infos.catalogue_layout) || "grid"), dashboard_layout: lire("corner69.dashboard.layout", (ETAT.r.infos && ETAT.r.infos.dashboard_layout) || "classic"), template_designs: collecterDesignsLocaux(), template_id: (ETAT.r.infos && ETAT.r.infos.template_id) || "", canaux_client: canauxClientCoches(), suivi_gps_client: $("#rSuiviGpsClient") ? $("#rSuiviGpsClient").checked : !!(ETAT.r.infos && ETAT.r.infos.suivi_gps_client === true), verification_client: { actif: false, activation_demandee: !!($("#rVerifActif") && $("#rVerifActif").checked), telegram_url: val("#rVerifTelegram"), phrase: val("#rVerifPhrase"), agent_secours: !!($("#rVerifAgent") && $("#rVerifAgent").checked) } },
       p_modes: {
         meetup: $("#mMeetup") ? $("#mMeetup").checked : false,
         livraison: $("#mLivraison") ? $("#mLivraison").checked : false,
@@ -712,6 +753,7 @@
       r0.infos.secteur = (ETAT.r.infos && ETAT.r.infos.secteur) || r0.infos.secteur || "cafe";
       r0.infos.template_id = (ETAT.r.infos && ETAT.r.infos.template_id) || r0.infos.template_id || "";
       r0.infos.suivi_gps_client = charge.p_infos.suivi_gps_client;
+      r0.infos.canaux_client = charge.p_infos.canaux_client;
       r0.infos.verification_client = charge.p_infos.verification_client;
       /* Les canaux se construisent à partir des champs remplis :
          un canal vide et éteint ne doit pas apparaître côté client. */
@@ -741,6 +783,7 @@
       ETAT.r = ETAT.r || {}; ETAT.r.infos = ETAT.r.infos || {};
       ETAT.r.infos.dashboard_layout = charge.p_infos.dashboard_layout;
       ETAT.r.infos.suivi_gps_client = charge.p_infos.suivi_gps_client;
+      ETAT.r.infos.canaux_client = charge.p_infos.canaux_client;
       ETAT.r.infos.template_designs = charge.p_infos.template_designs;
       synchroniserInfosLocales(ETAT.r.infos);
       marquerEnregistre();
@@ -773,6 +816,7 @@
   function tester() {
     var zone = $("#rTestRes");
     var b = $("#rTest");
+    if (!chatTelegramValide()) { if (zone) zone.textContent = MSG_CHAT_ID; return; }
     if (!API.enLigne) {
       if (zone) zone.textContent = "Mode démonstration : les coordonnées sont enregistrées sur cet appareil, mais aucun message Telegram réel ne peut être envoyé avant le branchement Supabase.";
       return;
@@ -1217,12 +1261,12 @@
       marquerModifie();
       return;
     }
-    var catalogue = e.target.closest("[data-catalog-layout]");
+    var catalogue = e.target.closest("[data-catalog-layout]:not(html)");
     if (catalogue) {
       var choixCatalogue = catalogue.getAttribute("data-catalog-layout");
       try { localStorage.setItem("corner69.catalogue.layout", JSON.stringify(choixCatalogue)); } catch (err) {}
       document.documentElement.setAttribute("data-catalog-layout", choixCatalogue);
-      $$("[data-catalog-layout]").forEach(function (b) {
+      $$("[data-catalog-layout]:not(html)").forEach(function (b) {
         var actif = b.getAttribute("data-catalog-layout") === choixCatalogue;
         b.setAttribute("aria-pressed", actif ? "true" : "false");
         var etiquette = b.querySelector(".r-catalog-selected");
@@ -1235,13 +1279,13 @@
       return;
     }
 
-    var disposition = e.target.closest("[data-dashboard-layout]");
+    var disposition = e.target.closest("[data-dashboard-layout]:not(html)");
     if (disposition) {
       var choix = disposition.getAttribute("data-dashboard-layout");
       try { localStorage.setItem("corner69.dashboard.layout", JSON.stringify(choix)); } catch (err) {}
       ETAT.r = ETAT.r || {}; ETAT.r.infos = ETAT.r.infos || {}; ETAT.r.infos.dashboard_layout = choix;
       document.documentElement.setAttribute("data-dashboard-layout", choix);
-      $$("[data-dashboard-layout]").forEach(function (b) {
+      $$("[data-dashboard-layout]:not(html)").forEach(function (b) {
         var actif = b.getAttribute("data-dashboard-layout") === choix;
         b.setAttribute("aria-pressed", actif ? "true" : "false");
         var etiquette = b.querySelector(".r-disposition__choix");

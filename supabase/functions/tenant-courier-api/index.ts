@@ -1,5 +1,4 @@
 // CORNER69 V50 — API livreurs / tournées / notes (central, multi-boutique).
-// ⚠️ PRÉPARÉE, NON DÉPLOYÉE. Dépend de la migration 20261209_corner69_v50_courier_tours.sql.
 // Secrets serveur requis : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_ORIGIN,
 // COURIER_SECRET_PEPPER (≥ 32 caractères aléatoires). Aucun secret côté navigateur.
 //
@@ -9,6 +8,7 @@
 //              vient UNIQUEMENT de la session ; un identifiant fourni par le client est ignoré.
 //  - public  : lecture des notes d'une commande avec le jeton de suivi du client.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { esc, notifyClient, notifyOwner } from "./notify.ts";
 
 const configuredOrigin = (Deno.env.get("ADMIN_ORIGIN") ?? "").trim().replace(/\/$/, "");
 const pepper = Deno.env.get("COURIER_SECRET_PEPPER") ?? "";
@@ -204,6 +204,16 @@ Deno.serve(async (req) => {
         });
         if (error) throw error;
         if (changed !== true) return fail("La commande a changé entre-temps, rechargez.", 409, origin);
+        // V125 : la boutique et le client (s'il a choisi Telegram) sont prévenus. Jamais bloquant.
+        const cl = (found.o.client ?? {}) as Record<string, unknown>;
+        const alertes: Promise<boolean>[] = [
+          notifyOwner(db, bid, `🛵 ${esc(me.nom)} : commande <code>${esc(found.o.ref)}</code> ${etape === 4 ? "livrée ✅" : "partie en livraison 🚚"}.`),
+        ];
+        if (cl.contact_canal === "telegram" && /^[1-9][0-9]{4,19}$/.test(String(cl.contact_valeur ?? ""))) {
+          alertes.push(notifyClient(db, bid, String(cl.contact_valeur),
+            `${etape === 4 ? "🎯 Commande livrée. Merci de votre confiance !" : "🚚 Votre commande est en route"}\nCommande <code>${esc(found.o.ref)}</code>`));
+        }
+        await Promise.race([Promise.allSettled(alertes), new Promise((r) => setTimeout(r, 4500))]);
         return json({ ok: true, ref: found.o.ref, etape, statut }, 200, origin);
       }
 

@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
 
     if (req.method === "GET") {
       const { data: boutiques, error } = await db.from("platform_boutiques").select(
-        "id,slug,nom,secteur,template_id,owner_email,telegram_bot_username,telegram_active,telegram_chat_id,statut,central_runtime_status,notes,cree_le,maj_le"
+        "id,slug,nom,secteur,template_id,owner_email,telegram_bot_username,telegram_active,telegram_mode,telegram_shared_allowed,telegram_chat_id,statut,central_runtime_status,notes,cree_le,maj_le"
       ).order("cree_le", { ascending: false });
       if (error) throw error;
       const ids = (boutiques ?? []).map(b => b.id);
@@ -168,8 +168,10 @@ Deno.serve(async (req) => {
       notes: String(body.notes ?? "").slice(0, 2000), maj_le: new Date().toISOString(),
     };
     if (typeof body.telegram_active === "boolean") row.telegram_active = body.telegram_active;
+    // V129 : autorisation du bot partagé de la plateforme (réservée à l'administrateur, jamais au commerçant).
+    if (typeof body.telegram_shared_allowed === "boolean") row.telegram_shared_allowed = body.telegram_shared_allowed;
     const { data: boutique, error: saveError } = await db.from("platform_boutiques").upsert(row, { onConflict: "slug" })
-      .select("id,slug,nom,secteur,template_id,owner_email,telegram_bot_username,telegram_active,telegram_chat_id,statut,central_runtime_status,notes,cree_le,maj_le").single();
+      .select("id,slug,nom,secteur,template_id,owner_email,telegram_bot_username,telegram_active,telegram_mode,telegram_shared_allowed,telegram_chat_id,statut,central_runtime_status,notes,cree_le,maj_le").single();
     if (saveError) throw saveError;
 
     let ownerInvited = false;

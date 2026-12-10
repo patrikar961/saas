@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { esc, notifyClient, resolveBot, sendTelegram } from "./notify.ts";
 
 const configuredOrigin = (Deno.env.get("ADMIN_ORIGIN") ?? "").trim().replace(/\/$/, "");
 const corsHeaders = (origin: string | null) => ({
@@ -18,6 +19,27 @@ const str = (v: unknown, max = 160) => String(v ?? "").trim().slice(0, max);
 const isObject = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === "object" && !Array.isArray(v);
 const jsonBytes = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).byteLength;
+const hex = (buf: ArrayBuffer) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const sha256hex = async (v: string) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)));
+async function encryptToken(token: string) {
+  const raw = Uint8Array.from(atob(Deno.env.get("PLATFORM_ENCRYPTION_KEY") ?? ""), (c) => c.charCodeAt(0));
+  if (raw.length !== 32) throw new Error("no_key");
+  const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(token)));
+  const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u));
+  return { cipher: b64(cipher), iv: b64(iv) };
+}
+const ETAPES_CLIENT: Record<string, string> = {
+  confirmee: "✅ Commande confirmée", preparee: "📦 Commande en préparation", expediee: "🚚 Commande expédiée / en route",
+  livree: "🎯 Commande livrée. Merci de votre confiance !", annulee: "❌ Commande annulée",
+};
+// deno-lint-ignore no-explicit-any
+async function prevenirClient(db: any, boutiqueId: string, item: any, titre: string) {
+  const cl = item && typeof item.client === "object" && item.client ? item.client : {};
+  if (cl.contact_canal !== "telegram" || !/^[1-9][0-9]{4,19}$/.test(String(cl.contact_valeur ?? ""))) return;
+  await notifyClient(db, boutiqueId, String(cl.contact_valeur), `${titre}\nCommande <code>${esc(item.ref)}</code>`);
+}
 const validRecordId = (v: string) => /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,119}$/.test(v);
 
 Deno.serve(async (req) => {
@@ -73,13 +95,14 @@ Deno.serve(async (req) => {
     const allowedActions: Record<string, string[]> = {
       products: ["list", "save", "delete"],
       categories: ["list", "save", "delete"],
-      orders: ["list", "set-status"],
+      orders: ["list", "set-status", "set-payment", "pcs-codes"],
       settings: ["get", "save"],
       drivers: ["list", "save", "delete"],
       payments: ["list", "save", "delete"],
       reviews: ["list", "save", "delete"],
-      referrals: ["list", "save", "delete"],
+      referrals: ["list"],
       notifications: ["list", "save", "delete"],
+      telegram: ["get", "save", "link-code", "test"],
     };
     if (!allowedActions[resource] || !allowedActions[resource].includes(action)) {
       return fail("Action non autorisée pour cette ressource.", 400, origin);
@@ -102,6 +125,61 @@ Deno.serve(async (req) => {
       return fail("Le runtime central n'a pas encore été validé pour cette boutique.", 409, origin);
     }
 
+    /* ---------- V122 : notifications Telegram de la boutique (propriétaire uniquement) ---------- */
+    if (resource === "telegram") {
+      const sharedAvailable = !!(Deno.env.get("TELEGRAM_SHARED_TOKEN"));
+      const colonnes = "telegram_mode,telegram_active,telegram_chat_id,telegram_bot_username,telegram_token_cipher,telegram_shared_allowed";
+      const { data: b, error: be } = await db.from("platform_boutiques").select(colonnes).eq("id", boutique.id).single();
+      if (be) throw be;
+      const vue = (x: Record<string, unknown>) => ({
+        mode: x.telegram_mode, chat_id: x.telegram_chat_id || "", token_enregistre: !!x.telegram_token_cipher,
+        bot_username: x.telegram_bot_username || "", partage_disponible: sharedAvailable && x.telegram_shared_allowed !== false,
+        partage_bot: Deno.env.get("TELEGRAM_SHARED_BOT_USERNAME") ?? "",
+      });
+      if (action === "get") return json({ telegram: vue(b) }, 200, origin);
+      const d = isObject(body.data) ? body.data : {};
+      if (action === "save") {
+        const mode = str(d.mode, 8);
+        if (!["off", "own", "shared"].includes(mode)) return fail("Mode de notification invalide.", 400, origin);
+        const chat = str(d.chat_id, 20);
+        if (chat && !/^-?[0-9]{5,20}$/.test(chat)) return fail("L'identifiant de chat est un nombre (négatif pour un groupe).", 400, origin);
+        const patch: Record<string, unknown> = { telegram_mode: mode };
+        if (chat || d.chat_id === "") patch.telegram_chat_id = chat;
+        const token = str(d.bot_token, 100);
+        if (token) {
+          if (!/^[0-9]{6,12}:[A-Za-z0-9_-]{30,}$/.test(token)) return fail("Token de bot invalide (format attendu : 123456789:AA...).", 400, origin);
+          const me = await fetch(`https://api.telegram.org/bot${token}/getMe`).then((r) => r.json()).catch(() => null);
+          if (!me || !me.ok) return fail("Telegram refuse ce token : vérifiez-le auprès de @BotFather.", 400, origin);
+          try { const e = await encryptToken(token); patch.telegram_token_cipher = e.cipher; patch.telegram_token_iv = e.iv; }
+          catch { return fail("Le chiffrement des tokens n'est pas configuré sur la plateforme (PLATFORM_ENCRYPTION_KEY).", 503, origin); }
+          patch.telegram_bot_username = str(me.result?.username, 64); patch.telegram_active = true;
+        }
+        if (mode === "own" && !token && !b.telegram_token_cipher) return fail("Le mode « bot propre » demande le token de votre bot.", 400, origin);
+        if (mode === "shared" && !(sharedAvailable && b.telegram_shared_allowed !== false)) return fail("Le bot partagé n'est pas disponible pour cette boutique.", 409, origin);
+        if (mode === "own") patch.telegram_active = true;
+        const { data: nb, error } = await db.from("platform_boutiques").update(patch).eq("id", boutique.id).select(colonnes).single();
+        if (error) throw error;
+        return json({ telegram: vue(nb) }, 200, origin);
+      }
+      if (action === "link-code") {
+        if (!(sharedAvailable && b.telegram_shared_allowed !== false)) return fail("Le bot partagé n'est pas disponible pour cette boutique.", 409, origin);
+        const code = hex(crypto.getRandomValues(new Uint8Array(5))).toUpperCase();
+        await db.from("platform_telegram_links").delete().eq("boutique_id", boutique.id).is("used_at", null);
+        const { error } = await db.from("platform_telegram_links").insert({
+          code_hash: await sha256hex(code), boutique_id: boutique.id, expires_at: new Date(Date.now() + 15 * 60_000).toISOString(),
+        });
+        if (error) throw error;
+        return json({ code, valable_minutes: 15, bot: Deno.env.get("TELEGRAM_SHARED_BOT_USERNAME") ?? "" }, 200, origin);
+      }
+      if (action === "test") {
+        const bot = await resolveBot(db, boutique.id);
+        if (!bot || !bot.chat) return fail("Notifications non configurées : choisissez un mode et renseignez le chat.", 409, origin);
+        const ok = await sendTelegram(bot.token, bot.chat, "✈️ Test CORNER69 : les notifications de votre boutique fonctionnent.");
+        if (!ok) return fail("Telegram n'a pas accepté le message : vérifiez le token et l'identifiant de chat (le bot doit avoir reçu un message de votre part).", 502, origin);
+        return json({ ok: true }, 200, origin);
+      }
+    }
+
     const tables: Record<string, string> = {
       products: "tenant_products",
       categories: "tenant_categories",
@@ -120,6 +198,13 @@ Deno.serve(async (req) => {
     // non encore migrés. Le type de ressource est allowlisté et le tenant
     // provient exclusivement du membership résolu ci-dessus.
     const businessResources = ["drivers", "payments", "reviews", "referrals", "notifications"];
+    if (resource === "referrals") {
+      // V124 : les parrainages sont produits par les commandes (lecture seule pour le commerçant).
+      const { data, error } = await db.rpc("tenant_business_referrals_v124", { p_boutique_id: boutique.id });
+      if (error) throw error;
+      const rows = Array.isArray(data) ? data : [];
+      return json({ items: rows.map((r: Record<string, unknown>) => ({ id: String(r.commande), donnees: r, cree_le: r.date, maj_le: r.date })) }, 200, origin);
+    }
     if (businessResources.includes(resource)) {
       if (action === "list") {
         const { data, error } = await db.from("tenant_business_records")
@@ -208,6 +293,14 @@ Deno.serve(async (req) => {
       else query = query.order(resource === "products" ? "nom" : "position", { ascending: true }).limit(500);
       const { data, error } = await query;
       if (error) throw error;
+      if (resource === "orders") {
+        // V120 : les codes PCS valent de l'argent, ils ne sortent que sur demande (action pcs-codes).
+        for (const row of (data ?? []) as unknown as Array<Record<string, unknown>>) {
+          if (isObject(row.client) && row.client.codes_pcs) {
+            const c = { ...row.client } as Record<string, unknown>; delete c.codes_pcs; c.codes_pcs_declares = true; row.client = c;
+          }
+        }
+      }
       return json({ items: data ?? [] }, 200, origin);
     }
 
@@ -299,6 +392,36 @@ Deno.serve(async (req) => {
       return json({ item: saved }, 200, origin);
     }
 
+    if (resource === "orders" && action === "set-payment") {
+      if (!id) return fail("Commande invalide.", 400, origin);
+      const { data: r, error } = await db.rpc("tenant_business_order_set_payment_v120", {
+        p_boutique_id: boutique.id, p_order_id: id, p_recu: data.recu === true,
+      });
+      if (error) { if (["22023", "22P02"].includes(String(error.code))) return fail("Commande invalide.", 400, origin); throw error; }
+      const res = isObject(r) ? r : {};
+      if (res.ok !== true) {
+        const msg: Record<string, string> = {
+          not_found: "Commande introuvable dans cette boutique.", not_declarative: "Seules les commandes d'envoi se valident ainsi.",
+          order_closed: "Commande clôturée.", already_shipped: "Le colis est déjà expédié : le paiement ne peut plus être annulé.",
+        };
+        return fail(msg[String(res.reason)] ?? "Action refusée.", res.reason === "not_found" ? 404 : 409, origin);
+      }
+      if (res.paye_etat === "recu") {
+        const { data: oc } = await db.from("tenant_orders").select("ref,client").eq("boutique_id", boutique.id).eq("id", id).maybeSingle();
+        if (oc) await prevenirClient(db, boutique.id, oc, "💶 Paiement confirmé : votre colis va être préparé.");
+      }
+      return json({ paye_etat: res.paye_etat }, 200, origin);
+    }
+
+    if (resource === "orders" && action === "pcs-codes") {
+      if (!id) return fail("Commande invalide.", 400, origin);
+      const { data: r, error } = await db.rpc("tenant_business_order_pcs_codes_v120", { p_boutique_id: boutique.id, p_order_id: id });
+      if (error) { if (["22023", "22P02"].includes(String(error.code))) return fail("Commande invalide.", 400, origin); throw error; }
+      const res = isObject(r) ? r : {};
+      if (res.ok !== true) return fail("Aucun coupon PCS pour cette commande.", 404, origin);
+      return json({ codes: str(res.codes, 500) }, 200, origin);
+    }
+
     if (resource === "orders" && action === "set-status") {
       const allowed = ["en_cours", "confirmee", "preparee", "expediee", "livree", "annulee", "archivee"];
       const status = str(data.statut, 24);
@@ -313,6 +436,9 @@ Deno.serve(async (req) => {
         p_new_status: status,
       });
       if (error) {
+        if (String(error.code) === "P0001" && String(error.message).includes("payment_required")) {
+          return fail("Paiement non reçu : validez d'abord la réception des fonds avant d'expédier un envoi.", 409, origin);
+        }
         if (["22023", "P0001"].includes(String(error.code))) {
           return fail("Transition refusée ou commande modifiée. Actualisez la liste avant de réessayer.", 409, origin);
         }
@@ -324,6 +450,7 @@ Deno.serve(async (req) => {
         return fail("Transition refusée : " + str(result.previous, 24) + " → " + status + ". Suivez les étapes de traitement dans l'ordre.", 409, origin);
       }
       if (!isObject(result.item)) throw new Error("Commande non retournée après transition atomique.");
+      if (ETAPES_CLIENT[status]) await prevenirClient(db, boutique.id, result.item, ETAPES_CLIENT[status]);
       return json({ item: result.item }, 200, origin);
     }
 
