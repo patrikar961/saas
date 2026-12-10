@@ -5,7 +5,7 @@ api = (ROOT / 'supabase/functions/tenant-business-api/index.ts').read_text()
 schema = (ROOT / 'supabase/migrations/20261208_corner69_v42_tenant_business_core.sql').read_text()
 contract = (ROOT / 'docs/CONTRAT-CHECKOUT-CENTRAL-V71.md').read_text()
 checks = {
-    'le storefront central n\u2019est ouvert que par le module tenant-aware (V118)': 'tenant-central-storefront.js?v=133' in loader and 'Aucune commande ne peut être enregistrée' not in loader,
+    'le storefront central n\u2019est ouvert que par le module tenant-aware (V118)': 'tenant-central-storefront.js?v=138' in loader and 'Aucune commande ne peut être enregistrée' not in loader,
     'le mode local historique reste disponible': 'charger(common.concat(pages[page]))' in loader,
     'aucune action orders.create n’est exposée': 'orders: ["list", "set-status", "create"]' not in api,
     'les commandes ne sont accessibles qu’après authentification utilisateur': 'db.auth.getUser(token)' in api,
