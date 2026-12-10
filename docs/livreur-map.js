@@ -35,8 +35,23 @@
     file: Promise.resolve(), jeton: 0, enregistrerGeo: null, transmettrePosition: null,
     suiviGpsAutorise: false, dernierEnvoiGps: 0, arreterPartage: null, ordreSig: "",
     /* V113 : accord donné par le livreur pendant cette session (reprise auto sur la livraison suivante). */
-    consentement: false, reprendreAuRetour: false
+    consentement: false, reprendreAuRetour: false,
+    /* V152 : dernière position connue, renvoyée régulièrement même si le livreur ne bouge pas. */
+    dernierePos: null
   };
+  /* V152 : un téléphone immobile ne déclenche plus watchPosition ; sans renvoi, le client
+     perdait la position au bout de 2 minutes. On renvoie la dernière position connue
+     (de moins de 10 minutes) toutes les 15 s tant que le partage est actif et la page visible. */
+  function envoyerDernierePosition(force) {
+    var p = etat.dernierePos;
+    if (!p || etat.watch === null || !etat.suiviGpsAutorise || !etat.transmettrePosition || document.hidden) return false;
+    if (Date.now() - p.t > 600000) return false;
+    if (!force && Date.now() - etat.dernierEnvoiGps < 15000) return false;
+    etat.dernierEnvoiGps = Date.now();
+    try { etat.transmettrePosition(p.lat, p.lng, p.precision); } catch (e) {}
+    return true;
+  }
+  if (typeof setInterval === "function") setInterval(function () { envoyerDernierePosition(false); }, 5000);
 
   function esc(v) {
     return String(v === null || v === undefined ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -257,6 +272,7 @@
       /* clearWatch ne garantit pas l'annulation d'un callback déjà déclenché. */
       if (generation !== etat.generationGps || etat.watch === null) return;
       var ll = [pos.coords.latitude, pos.coords.longitude], premiere = !etat.moi;
+      etat.dernierePos = { lat: pos.coords.latitude, lng: pos.coords.longitude, precision: pos.coords.accuracy || null, t: Date.now() };
       if (etat.carte && etat.L) { /* V113 : la reprise auto peut précéder la création de la carte */
       if (!etat.moi) {
         etat.moi = etat.L.circleMarker(ll, { radius: 8, color: "#fff", weight: 3, fillColor: "#2f7df6", fillOpacity: 1 }).addTo(etat.carte);
@@ -429,6 +445,8 @@
     },
     /* V112 : permet à la liste d'afficher un arrêt GPS même quand la carte est hors DOM. */
     suiviActif: function () { return etat.watch !== null; },
+    /* V152 : envoi immédiat (ex. juste après « Partir »). */
+    envoyerMaintenant: function () { return envoyerDernierePosition(true); },
     /* V113 */
     basculerPosition: basculerPosition,
     reprendreSiConsenti: reprendreSiConsenti,
