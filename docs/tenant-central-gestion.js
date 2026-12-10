@@ -206,13 +206,22 @@
   function couriersView() {
     var rev = state.secretReveal;
     var valeurAcces = rev ? (rev.mode === "link" ? accessLink(rev.secret) : rev.secret) : "";
+    var lienLivreur = rev ? (rev.mode === "link" ? valeurAcces : new URL("livreur.html?boutique=" + encodeURIComponent(tenant.slug), location.href).href) : "";
+    var nomBoutique = tenant.nom || (state.settings && state.settings.nom) || "la boutique";
+    var msgAcces = !rev ? "" : rev.mode === "link"
+      ? "Bonjour " + rev.nom + ", voici ton lien livreur pour " + nomBoutique + " (valable 24 h, une seule fois) : " + valeurAcces
+      : "Bonjour " + rev.nom + ", voici ton accès livreur pour " + nomBoutique + ".\nOuvre : " + lienLivreur + "\n" + (rev.mode === "password" ? "Mot de passe" : "Code") + " : " + valeurAcces;
+    var texteTg = !rev ? "" : rev.mode === "link" ? "Bonjour " + rev.nom + ", voici ton lien livreur pour " + nomBoutique + " (valable 24 h, une seule fois)." : "Bonjour " + rev.nom + ", ton accès livreur pour " + nomBoutique + " — " + (rev.mode === "password" ? "mot de passe" : "code") + " : " + valeurAcces;
     var reveal = rev ? '<div class="c46-card c46-reveal"><div class="c46-reveal-ico">🔑</div><h2>Accès de ' + escapeHtml(rev.nom) + '</h2>' +
       '<p class="c46-muted">Affiché <b>une seule fois</b> : il n’est pas conservé. Transmettez-le maintenant à votre livreur.</p>' +
       '<label>' + (rev.mode === "link" ? "Lien personnel (valable 24 h, utilisable une seule fois)" : rev.mode === "password" ? "Mot de passe à communiquer" : "Code à communiquer") + '</label>' +
       '<input readonly class="c46-secret' + (rev.mode === "link" ? "" : " big") + '" value="' + escapeHtml(valeurAcces) + '" onclick="this.select()">' +
       '<div class="c46-actions"><button class="c46-primary" data-c46="copy-secret">📋 Copier</button>' +
-      '<a class="c46-obtn" href="sms:?&body=' + encodeURIComponent("Ton accès livreur : " + valeurAcces) + '">💬 Envoyer par SMS</a>' +
-      '<button data-c46="hide-secret">J’ai transmis l’accès</button></div></div>' : "";
+      '<button data-c46="hide-secret">J’ai transmis l’accès</button></div>' +
+      '<p class="c46-muted" style="margin-top:14px">Ou envoyez-le directement :</p><div class="c46-share">' +
+      '<a class="c46-share-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' + encodeURIComponent(msgAcces) + '">WhatsApp</a>' +
+      '<a class="c46-share-btn tg" target="_blank" rel="noopener noreferrer" href="https://t.me/share/url?url=' + encodeURIComponent(lienLivreur) + '&text=' + encodeURIComponent(texteTg) + '">Telegram</a>' +
+      '<a class="c46-share-btn sms" href="sms:?&body=' + encodeURIComponent(msgAcces) + '">SMS</a></div></div>' : "";
     var cartes = state.couriers.map(function (c) {
       var n = Object.keys(state.tour).filter(function (r) { return state.tour[r].courier_id === c.id; }).length;
       var cle = "Livreur " + c.id;
@@ -350,6 +359,7 @@
       '.c46-mock{height:116px;border-radius:9px;background:#1b1612;border:1px solid rgba(127,127,127,.18);padding:6px;display:flex;flex-direction:column;gap:5px;overflow:hidden;text-align:left}.c46-mock i{display:block;border-radius:3px;background:#3a3129}.c46-mock .a{background:var(--c-accent,#e8a33d)}.c46-mock .r{display:flex;gap:4px;align-items:center}.c46-mock .g{flex:1}' +
       /* V150 : livreurs et tournées. */
       '.c46-reveal{text-align:center;border-color:var(--c-accent,#e8a33d);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-accent,#e8a33d) 25%,transparent);margin-bottom:14px}.c46-reveal-ico{font-size:40px}.c46-reveal .c46-actions{justify-content:center}' +
+      '.c46-share{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.c46 a.c46-share-btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;color:#fff;font-weight:700;text-decoration:none}.c46 a.c46-share-btn.wa{background:#25d366;color:#06301a}.c46 a.c46-share-btn.tg{background:#229ed9}.c46 a.c46-share-btn.sms{background:var(--c-carte2,#28221d);color:var(--c-texte,#fff);border:1px solid var(--c46-bord2,#665747)}' +
       '.c46 input.c46-secret{text-align:center;font-family:ui-monospace,monospace}.c46 input.c46-secret.big{font-size:28px;letter-spacing:.2em;font-weight:800;min-height:64px}' +
       '.c46-couriers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:10px 0}' +
       '.c46-courier{padding:12px;border:1px solid var(--c46-bord,#443a31);border-radius:16px;background:var(--c-carte2,#28221d)}.c46-courier.off{opacity:.6}.c46-courier-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}' +
