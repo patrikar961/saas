@@ -77,6 +77,40 @@
     if (state.token) h.Authorization = "Bearer " + state.token;
     return h;
   }
+  /* Messages d'authentification toujours affichés en français. */
+  function authMessageFr(data, status) {
+    var code = String((data && (data.error_code || data.code)) || "").toLowerCase();
+    var raw = String((data && (data.msg || data.message || data.error_description)) || "").toLowerCase();
+    if (code === "invalid_credentials" || raw.indexOf("invalid login") >= 0) return "E-mail ou mot de passe incorrect. Si vous n’avez pas encore créé votre mot de passe, utilisez « Mot de passe oublié ».";
+    if (code === "email_not_confirmed" || raw.indexOf("not confirmed") >= 0) return "Votre adresse e-mail n’est pas encore confirmée. Ouvrez le message de confirmation reçu par e-mail.";
+    if (code === "over_email_send_rate_limit" || code === "over_request_rate_limit" || status === 429 || raw.indexOf("rate limit") >= 0 || raw.indexOf("seconds") >= 0) return "Trop de tentatives. Patientez une minute avant de réessayer.";
+    if (code === "weak_password" || raw.indexOf("password should") >= 0) return "Mot de passe trop faible : 8 caractères minimum, avec lettres et chiffres.";
+    if (code === "same_password" || raw.indexOf("different from the old") >= 0) return "Choisissez un mot de passe différent de l’ancien.";
+    if (code === "user_not_found") return "Aucun compte ne correspond à cette adresse.";
+    if (code === "session_expired" || code === "bad_jwt" || raw.indexOf("jwt") >= 0 || raw.indexOf("expired") >= 0) return "Ce lien a expiré. Demandez un nouveau lien depuis « Mot de passe oublié ».";
+    return "Opération refusée. Vérifiez vos informations et réessayez.";
+  }
+  function sendRecovery(email) {
+    var back = location.origin + location.pathname + (tenant && tenant.slug ? "?boutique=" + encodeURIComponent(tenant.slug) : "");
+    return fetch(apiBase() + "/auth/v1/recover?redirect_to=" + encodeURIComponent(back), {
+      method: "POST",
+      headers: headers(),
+      body: JSON.stringify({ email: email })
+    }).then(function (response) {
+      if (response.ok) return true;
+      return response.json().catch(function () { return {}; }).then(function (data) { throw new Error(authMessageFr(data, response.status)); });
+    });
+  }
+  function updatePassword(token, password) {
+    return fetch(apiBase() + "/auth/v1/user", {
+      method: "PUT",
+      headers: { "apikey": cfg.centralPublishableKey || "", "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({ password: password })
+    }).then(function (response) {
+      if (response.ok) return true;
+      return response.json().catch(function () { return {}; }).then(function (data) { throw new Error(authMessageFr(data, response.status)); });
+    });
+  }
   function authRequest(email, password) {
     return fetch(apiBase() + "/auth/v1/token?grant_type=password", {
       method: "POST",
@@ -84,7 +118,7 @@
       body: JSON.stringify({ email: email, password: password })
     }).then(function (response) {
       return response.json().catch(function () { return {}; }).then(function (data) {
-        if (!response.ok) throw new Error(data.msg || data.message || "Connexion refusée. Vérifiez vos identifiants.");
+        if (!response.ok) throw new Error(authMessageFr(data, response.status));
         if (!data.access_token || !data.user) throw new Error("Réponse d'authentification incomplète.");
         saveSession(data);
         return data;
@@ -269,18 +303,24 @@
       '@media(max-width:600px){.c46{margin:8px;padding:15px}.c46 th,.c46 td{padding:8px 5px;font-size:12px}}' +
       '</style>';
   }
-  function renderLogin(errorText) {
+  function renderLogin(errorText, okText) {
     root.innerHTML =
       '<section class="c46 c46-login">' +
         '<p class="c46-kicker">SHOPTAVITRINE · ESPACE COMMERÇANT</p>' +
         '<h1>Connexion à votre boutique</h1>' +
         '<p class="c46-muted">Connectez-vous avec le compte propriétaire qui a été associé à cette boutique.</p>' +
         (errorText ? '<p class="c46-message" data-type="error">' + escapeHtml(errorText) + '</p>' : '') +
+        (okText ? '<p class="c46-message" data-type="success">' + escapeHtml(okText) + '</p>' : '') +
         '<form id="c46-login"><label for="c46-email">Adresse e-mail</label><input id="c46-email" type="email" autocomplete="username" required>' +
         '<label for="c46-password">Mot de passe</label><input id="c46-password" type="password" autocomplete="current-password" required>' +
-        '<div class="c46-actions"><button class="c46-primary" type="submit">Se connecter</button></div></form>' +
+        '<div class="c46-actions"><button class="c46-primary" type="submit">Se connecter</button></div>' +
+        '<p class="c46-foot"><a href="#" id="c46-forgot" style="color:var(--c-accent,#d7a86e)">Mot de passe oublié ?</a></p></form>' +
         '<p class="c46-foot">L’accès est contrôlé côté serveur. Un compte sans appartenance propriétaire active ne peut pas gérer cette boutique.</p>' +
       '</section>' + styleTag();
+    document.getElementById("c46-forgot").addEventListener("click", function (event) {
+      event.preventDefault();
+      renderForgot("", document.getElementById("c46-email").value.trim());
+    });
     document.getElementById("c46-login").addEventListener("submit", function (event) {
       event.preventDefault();
       var email = document.getElementById("c46-email").value.trim();
@@ -296,6 +336,56 @@
           renderLogin(error.message);
         }
       });
+    });
+  }
+  function renderForgot(info, email) {
+    root.innerHTML =
+      '<section class="c46 c46-login">' +
+        '<p class="c46-kicker">SHOPTAVITRINE · ESPACE COMMERÇANT</p>' +
+        '<h1>Mot de passe oublié</h1>' +
+        '<p class="c46-muted">Saisissez l’adresse e-mail de votre compte. Vous recevrez un lien pour choisir un nouveau mot de passe.</p>' +
+        (info ? '<p class="c46-message" data-type="' + escapeHtml(info.type) + '">' + escapeHtml(info.text) + '</p>' : '') +
+        '<form id="c46-forgot-form"><label for="c46-fe">Adresse e-mail</label><input id="c46-fe" type="email" autocomplete="username" required value="' + escapeHtml(email || "") + '">' +
+        '<div class="c46-actions"><button class="c46-primary" type="submit">Envoyer le lien</button>' +
+        '<button type="button" class="c46-secondary" id="c46-back">Retour à la connexion</button></div></form>' +
+      '</section>' + styleTag();
+    document.getElementById("c46-back").addEventListener("click", function () { renderLogin(""); });
+    document.getElementById("c46-forgot-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var value = document.getElementById("c46-fe").value.trim();
+      var button = this.querySelector("button[type=submit]");
+      button.disabled = true;
+      button.textContent = "Envoi…";
+      sendRecovery(value).then(function () {
+        renderForgot({ type: "success", text: "Si un compte existe pour cette adresse, un e-mail vient d’être envoyé. Pensez à vérifier vos courriers indésirables." }, value);
+      }).catch(function (error) {
+        renderForgot({ type: "error", text: error.message }, value);
+      });
+    });
+  }
+  function renderReset(token, errorText) {
+    root.innerHTML =
+      '<section class="c46 c46-login">' +
+        '<p class="c46-kicker">SHOPTAVITRINE · ESPACE COMMERÇANT</p>' +
+        '<h1>Nouveau mot de passe</h1>' +
+        '<p class="c46-muted">Choisissez un mot de passe d’au moins 8 caractères.</p>' +
+        (errorText ? '<p class="c46-message" data-type="error">' + escapeHtml(errorText) + '</p>' : '') +
+        '<form id="c46-reset-form"><label for="c46-np">Nouveau mot de passe</label><input id="c46-np" type="password" autocomplete="new-password" minlength="8" required>' +
+        '<label for="c46-np2">Confirmer le mot de passe</label><input id="c46-np2" type="password" autocomplete="new-password" minlength="8" required>' +
+        '<div class="c46-actions"><button class="c46-primary" type="submit">Enregistrer</button></div></form>' +
+      '</section>' + styleTag();
+    document.getElementById("c46-reset-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var a = document.getElementById("c46-np").value;
+      var b = document.getElementById("c46-np2").value;
+      if (a !== b) { renderReset(token, "Les deux mots de passe ne sont pas identiques."); return; }
+      if (a.length < 8) { renderReset(token, "Le mot de passe doit contenir au moins 8 caractères."); return; }
+      var button = this.querySelector("button[type=submit]");
+      button.disabled = true;
+      button.textContent = "Enregistrement…";
+      updatePassword(token, a).then(function () {
+        renderLogin("", "Mot de passe enregistré. Vous pouvez maintenant vous connecter.");
+      }).catch(function (error) { renderReset(token, error.message); });
     });
   }
   function mediaCall(action, fields, file) {
@@ -1124,7 +1214,15 @@
   });
 
   readSession();
-  if (state.token) acceptPendingInvitations().then(loadAll).catch(function (error) {
+  var recovery = /(?:^|[#&])access_token=([^&]+)/.exec(location.hash || "");
+  var isRecovery = recovery && /(?:^|[#&])type=(recovery|invite)(?:&|$)/.test(location.hash || "");
+  var hashError = /(?:^|[#&])error_code=/.test(location.hash || "");
+  if (isRecovery || hashError) {
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ignore */ }
+  }
+  if (isRecovery) renderReset(decodeURIComponent(recovery[1]), "");
+  else if (hashError) renderForgot({ type: "error", text: "Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau." }, "");
+  else if (state.token) acceptPendingInvitations().then(loadAll).catch(function (error) {
     shell('<div class="c46-empty">Impossible de vérifier l’activation du compte ou de charger les données.</div>');
     message(error.message, "error");
   });
