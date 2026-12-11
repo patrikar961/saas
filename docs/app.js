@@ -160,7 +160,7 @@
        On les lit en priorité, sinon on part du catalogue d'origine. */
     var perso = null;
     try { perso = JSON.parse(localStorage.getItem("corner69.produits.perso")); } catch (e) {}
-    var source = (perso && perso.length) ? perso : (window.CORNER69_PRODUITS || []);
+    var source = Array.isArray(perso) ? perso : (window.CORNER69_PRODUITS || []);
     /* V118 — boutique centrale : le catalogue et les réglages viennent uniquement du
        serveur de cette boutique. Jamais de produit, d'identité ni de réglage de démo. */
     if (API.central) { perso = null; source = []; }

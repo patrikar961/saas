@@ -377,8 +377,14 @@
       '#c46-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:9999;max-width:min(92vw,460px);padding:13px 18px;border-radius:14px;background:#1f1a16;color:#fff;font:600 14px/1.4 -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);transition:opacity .2s,transform .2s;text-align:center}' +
       '#c46-toast.on{opacity:1;transform:translate(-50%,0)}#c46-toast[data-type="error"]{background:#4a1714;border-color:#ff9b91}#c46-toast[data-type="success"]{background:#123321;border-color:#3fb950}' +
       ':root[data-dashboard-layout="orders"] #c46-toast{bottom:84px}' +
-      '#c46-prevenir-flottant{position:fixed;left:10px;right:10px;bottom:84px;z-index:9000;max-width:520px;margin:0 auto;background:var(--c-carte,#1d1915);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5)}#c46-prevenir-flottant .c46-prevenir{margin:0}' +
-      '.c46-prevenir{margin:10px 0;padding:12px;border-radius:14px;border:1px solid #25D366;background:color-mix(in srgb,#25D366 12%,transparent)}.c46 a.c46-prevenir-go{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;background:#25D366;color:#06210f;font-weight:800;font-size:16px;text-decoration:none}.c46 .c46-prevenir-x{min-height:0;padding:4px 10px;font-size:12px;background:none;border:0;text-decoration:underline}' +
+      '#c46-prevenir-flottant{position:fixed;left:12px;right:12px;bottom:84px;z-index:9000;max-width:460px;margin:0 auto;padding:0;border:0;background:none;box-shadow:none}#c46-prevenir-flottant .c46-prevenir{margin:0;box-shadow:0 12px 34px rgba(0,0,0,.45);animation:c46PrevIn .25s ease-out}' +
+      '@keyframes c46PrevIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}' +
+      '.c46-prevenir{--prev:#25D366;position:relative;display:flex;align-items:center;margin:10px 0;border-radius:14px;border:1px solid color-mix(in srgb,var(--prev) 35%,transparent);background:color-mix(in srgb,var(--prev) 8%,var(--c-carte,#1d1915))}.c46-prevenir--sms{--prev:#5aa9ff}' +
+      '.c46 a.c46-prevenir-go{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:10px 6px 10px 12px;color:var(--c-texte,#fff);text-decoration:none;background:none;border:0;min-height:0}' +
+      '.c46-prev-ico{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--prev);color:#fff}.c46-prev-ico svg{width:20px;height:20px}' +
+      '.c46-prev-txt{min-width:0;display:flex;flex-direction:column;gap:2px}.c46-prev-txt b{font-size:14.5px;font-weight:700;line-height:1.25}.c46-prev-txt small{font-size:12.5px;line-height:1.35;opacity:.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+      '.c46-prev-fleche{flex:none;font-size:22px;line-height:1;color:var(--prev);padding:0 2px}' +
+      '.c46 .c46-prevenir-x{flex:none;align-self:stretch;min-height:0;width:40px;padding:0;border:0;border-left:1px solid color-mix(in srgb,var(--prev) 20%,transparent);border-radius:0 14px 14px 0;background:none;color:var(--c-texte,#fff);opacity:.55;font-size:14px}.c46 .c46-prevenir-x:hover{opacity:1}' +
       '.c46-tg-option{margin:12px 0;padding:12px;border:1px solid var(--c46-bord2,#665747);border-radius:14px}.c46-tg-option>b{display:block;margin-bottom:4px}.c46 a.c46-tg-trouver{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;border:1px solid var(--c46-bord2,#665747);color:var(--c-texte,#fff);font-weight:700;text-decoration:none}' +
       '.c46 a.c46-tg-ouvrir{display:flex;align-items:center;justify-content:center;min-height:52px;margin:8px 0;border-radius:14px;background:#229ED9;color:#fff;font-weight:800;font-size:17px;text-decoration:none}.c46-tg-ok{color:#2ecc71;font-weight:700}.c46-tg-attente{display:inline-block;animation:c46-cli 1.2s ease-in-out infinite}@keyframes c46-cli{50%{opacity:.35}}' +
       '.c46-contact{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:150px}.c46-contact select{min-height:40px;font-size:13px;padding:0 8px}.c46 a.c46-contact-go{justify-content:center}' +
@@ -431,6 +437,7 @@
       '.c46-prod-actions{display:flex;gap:5px;padding:8px 8px 10px;margin-top:auto}.c46-prod-actions button{min-height:38px;padding:6px 8px;font-size:13px}.c46-prod-actions .c46-primary{flex:1}' +
       '.c46-inline{display:flex;gap:8px}.c46-inline select{flex:1}.c46-inline button{flex:0 0 46px;padding:0;font-size:20px}' +
       '.c46 textarea.c46-texte{min-height:90px;font-family:inherit;font-size:15px}' +
+      '.c46 .c46-vider{margin-top:18px;border-top:1px solid var(--c46-bord,#3a3129);padding-top:12px}.c46 .c46-vider summary{cursor:pointer;color:#e7867a;font-weight:600;font-size:14px}.c46 .c46-vider .c46-check{display:flex;align-items:center;gap:8px;margin:8px 0;font-weight:500}.c46 .c46-vider .c46-check input{width:auto;margin:0}.c46 button.c46-danger{background:#b3261e;border-color:#b3261e;color:#fff;font-weight:700;width:100%;min-height:46px}' +
       '.c46-upload{display:grid;grid-template-columns:1fr 1fr;gap:8px}.c46 .c46-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}' +
       '.c46 label.c46-upload-btn{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;min-height:56px;border:2px dashed var(--c46-bord2,#665747);border-radius:14px;color:var(--c-texte,#fff);font-weight:600;cursor:pointer;text-align:center}.c46 label.c46-upload-btn:active{transform:scale(.98)}' +
       '.c46-pcard{padding:0;overflow:hidden;max-width:280px}.c46-pcard-img{aspect-ratio:4/3;background:var(--p-carte2);display:flex;align-items:center;justify-content:center;font-size:34px;opacity:.9}.c46-pcard-img img{width:100%;height:100%;object-fit:cover}' +
@@ -632,6 +639,57 @@
       });
     });
   }
+  /* V181 : photos de téléphone réduites dans le navigateur (2000 px, JPEG) avant l'envoi :
+     une photo de 4, 8 ou 12 Mo passe sans que le commerçant ait à la retoucher. */
+  var PHOTO_MAX_OCTETS = 8 * 1024 * 1024, VIDEO_MAX_OCTETS = 50 * 1024 * 1024, PHOTO_COTE_MAX = 2000;
+  var TYPES_PHOTO_DIRECTS = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
+  function preparerPhoto(file) {
+    var type = String(file.type || "").toLowerCase();
+    /* Les GIF animés et les petites photos dans un format accepté partent tels quels. */
+    if (type === "image/gif" || (TYPES_PHOTO_DIRECTS.indexOf(type) >= 0 && file.size <= 1.5 * 1024 * 1024)) return Promise.resolve(file);
+    return new Promise(function (ok, ko) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, PHOTO_COTE_MAX / Math.max(w, h));
+          var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+          var ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob(function (blob) {
+            URL.revokeObjectURL(url);
+            if (!blob) { ko(new Error("Cette photo n’a pas pu être préparée. Essayez une photo JPEG ou PNG.")); return; }
+            if (TYPES_PHOTO_DIRECTS.indexOf(type) >= 0 && blob.size >= file.size) { ok(file); return; }
+            var nom = String(file.name || "photo").replace(/\.[a-z0-9]+$/i, "") + ".jpg";
+            try { ok(new File([blob], nom, { type: "image/jpeg" })); } catch (_) { blob.name = nom; ok(blob); }
+          }, "image/jpeg", 0.85);
+        } catch (e) { URL.revokeObjectURL(url); ko(new Error("Cette photo n’a pas pu être préparée. Essayez une photo JPEG ou PNG.")); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); ko(new Error("Format de photo non lu par ce navigateur. Choisissez une photo JPEG ou PNG.")); };
+      img.src = url;
+    });
+  }
+  /* V181 : la vidéo part directement vers le stockage de la boutique (jusqu'à 50 Mo). */
+  function envoyerVideo(fields, file) {
+    var champs = Object.assign({}, fields, { type: file.type || "", size: String(file.size), name: file.name || "video" });
+    return mediaCall("sign", champs).then(function (r) {
+      if (!r || !r.upload || !r.upload.url || !r.media) throw new Error("Envoi de la vidéo impossible. Réessayez.");
+      var form = new FormData();
+      form.append("cacheControl", "31536000");
+      form.append("", file, file.name || "video");
+      return fetch(r.upload.url, { method: "PUT", headers: { "x-upsert": "false" }, body: form }).then(function (response) {
+        if (response.ok) return r;
+        if (response.status === 413) throw new Error("Vidéo trop lourde : 50 Mo maximum.");
+        throw new Error("Envoi de la vidéo interrompu (" + response.status + "). Vérifiez votre connexion et réessayez.");
+      });
+    });
+  }
+  function envoyerMedia(fields, file) {
+    var estVideo = /^video\//i.test(file.type || "");
+    if (estVideo) return envoyerVideo(fields, file);
+    return preparerPhoto(file).then(function (pret) {
+      if (pret.size > PHOTO_MAX_OCTETS) throw new Error("Photo trop lourde, même après réduction : 8 Mo maximum.");
+      return mediaCall("upload", fields, pret);
+    });
+  }
   function mediaCards(items, scope, productId) {
     return (Array.isArray(items) ? items : []).map(function (m, index) {
       if (!m || !m.url || !m.path) return "";
@@ -737,6 +795,47 @@
     for (var i = 0; i < g.length; i++) if (g[i] && g[i].url && g[i].type !== "video") return g[i].url;
     return "";
   }
+  /* V181 : suppression de tout le catalogue, produit par produit (mêmes contrôles serveur qu'une suppression unique). */
+  function viderCatalogue(bouton) {
+    var produits = state.products.slice(), avecCats = !!(document.getElementById("c46-vider-cats") || {}).checked;
+    var cats = avecCats ? state.categories.slice() : [];
+    if (!produits.length && !cats.length) { message("Le catalogue est déjà vide.", "info"); return; }
+    var mot = window.prompt("Pour confirmer, écrivez VIDER.\n" + produits.length + " produit(s)" + (cats.length ? " et " + cats.length + " catégorie(s)" : "") + " seront supprimés définitivement.");
+    if (mot === null) return;
+    if (String(mot).trim().toUpperCase() !== "VIDER") { message("Rien n’a été supprimé : il fallait écrire VIDER.", "info"); return; }
+    bouton.disabled = true;
+    var chemins = [];
+    produits.forEach(function (p) {
+      var g = p.contenu && Array.isArray(p.contenu.media_gallery) ? p.contenu.media_gallery : [];
+      g.forEach(function (m) { if (m && m.path) chemins.push(m.path); });
+    });
+    var faits = 0, echecs = 0, total = produits.length + cats.length;
+    function file(liste, ressource) {
+      var i = 0;
+      function suivant() {
+        if (i >= liste.length) return Promise.resolve();
+        var item = liste[i++];
+        return call(ressource, "delete", { id: item.id })
+          .then(function () { faits++; }, function () { echecs++; })
+          .then(function () { message("Suppression… " + (faits + echecs) + " / " + total); return suivant(); });
+      }
+      /* Quatre suppressions à la fois : rapide sans surcharger le serveur. */
+      return Promise.all([suivant(), suivant(), suivant(), suivant()]);
+    }
+    file(produits, "products")
+      .then(function () { return file(cats, "categories"); })
+      .then(function () {
+        /* Les photos des produits supprimés sont retirées du stockage, sans bloquer si l'une échoue. */
+        return Promise.all(chemins.map(function (c) { return mediaCall("delete", { path: c }).catch(function () {}); }));
+      })
+      .then(function () { state.editingProductId = ""; return loadAll(); })
+      .then(function () {
+        if (echecs) message(faits + " élément(s) supprimé(s), " + echecs + " non supprimé(s). Réessayez pour terminer.", "error");
+        else message("Catalogue vidé : " + faits + " élément(s) supprimé(s).", "success");
+      })
+      .catch(function (e) { message(e.message, "error"); })
+      .finally(function () { bouton.disabled = false; });
+  }
   function categorieDe(id) { return state.categories.find(function (c) { return c.id === id; }) || null; }
   function productsView() {
     var editing = state.products.find(function (p) { return p.id === state.editingProductId; }) || null;
@@ -759,7 +858,12 @@
     if (!catOptions.some(function (o) { return o[0] === rayon; })) catOptions.push([rayon, rayon]);
     var liste = '<div class="c46-card"><div class="c46-titre-ligne"><h2>Mes produits <small>(' + state.products.length + ')</small></h2>' +
       '<button class="c46-primary" data-c46="new-product">+ Ajouter un produit</button></div>' +
-      (cartes ? '<div class="c46-prodgrid">' + cartes + '</div>' : '<div class="c46-empty">Aucun produit pour l’instant. Touchez « Ajouter un produit » pour créer le premier.</div>') + '</div>';
+      (cartes ? '<div class="c46-prodgrid">' + cartes + '</div>' : '<div class="c46-empty">Aucun produit pour l’instant. Touchez « Ajouter un produit » pour créer le premier.</div>') +
+      /* V181 : repartir de zéro en un geste (catalogue d'essai, changement d'activité…). */
+      ((state.products.length || state.categories.length) ? '<details class="c46-vider"><summary>Vider le catalogue</summary>' +
+        '<p class="c46-muted">Supprime d’un coup vos ' + state.products.length + ' produit' + (state.products.length > 1 ? 's' : '') + ' et leurs photos. Vos commandes, clients et réglages sont conservés. Cette action est définitive.</p>' +
+        '<label class="c46-check"><input type="checkbox" id="c46-vider-cats"> Supprimer aussi les ' + state.categories.length + ' catégorie' + (state.categories.length > 1 ? 's' : '') + '</label>' +
+        '<button type="button" class="c46-danger" data-c46="vider-catalogue">🗑️ Vider tout le catalogue</button></details>' : '') + '</div>';
     var form = '<div class="c46-card" id="c46-product-card"><h2>' + (editing ? 'Modifier « ' + escapeHtml(editing.nom) + ' »' : 'Nouveau produit') + '</h2><form id="c46-product">' +
       '<div class="c46-live" data-live="produit" aria-label="Aperçu de la fiche produit"></div>' +
       '<input type="hidden" id="c46-pid" value="' + escapeHtml(editing ? editing.id : '') + '">' +
@@ -768,8 +872,8 @@
       '<label for="c46-category">Catégorie</label><div class="c46-inline"><select id="c46-category">' + optionsListe(catOptions, rayon) + '</select><button type="button" data-tab="categories" title="Gérer les catégories">＋</button></div>' +
       '<label for="c46-description">Description</label><textarea id="c46-description" class="c46-texte" rows="3" placeholder="Ce qui rend ce produit unique…">' + escapeHtml(content.description || '') + '</textarea>' +
       champRdvProduit(content) +
-      '<h3>Photos et vidéos</h3><p class="c46-muted">La première photo sert de vignette. Photos : 8 Mo maximum, vidéo : 4 Mo maximum.</p>' +
-      '<div class="c46-upload"><label class="c46-upload-btn" for="c46-product-media">📷 Ajouter des photos</label><input id="c46-product-media" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple>' +
+      '<h3>Photos et vidéos</h3><p class="c46-muted">La première photo sert de vignette. Les photos sont réduites automatiquement ; vidéo : 50 Mo maximum.</p>' +
+      '<div class="c46-upload"><label class="c46-upload-btn" for="c46-product-media">📷 Ajouter des photos</label><input id="c46-product-media" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif" multiple>' +
       '<label class="c46-upload-btn" for="c46-product-video">🎬 Ajouter une vidéo</label><input id="c46-product-video" class="c46-file" type="file" accept="video/mp4,video/webm,video/quicktime"></div>' +
       '<div class="c46-media-grid" id="c46-product-media-list">' + mediaCards(currentMedia, "product", editing ? editing.id : "") + '</div>' +
       '<h3>Variantes (facultatif)</h3><p class="c46-muted">Taille, parfum, contenance… Une ligne par choix proposé au client, avec son prix.</p>' +
@@ -780,7 +884,7 @@
       (editing ? ' <button type="button" data-c46="cancel-product-edit">Annuler</button>' : '') + '</div></form></div>';
     var visuels = '<details class="c46-acc" data-acc="Visuels du catalogue"' + (state.accOpen["Visuels du catalogue"] ? " open" : "") + '><summary><span>🖼️</span> Bannières du catalogue</summary><div class="c46-acc-body">' +
       '<p class="c46-muted">Photos ou vidéos affichées en bannière en haut de votre catalogue.</p>' +
-      '<div class="c46-upload"><label class="c46-upload-btn" for="c46-catalog-media">📷 Ajouter des photos</label><input id="c46-catalog-media" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple>' +
+      '<div class="c46-upload"><label class="c46-upload-btn" for="c46-catalog-media">📷 Ajouter des photos</label><input id="c46-catalog-media" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif" multiple>' +
       '<label class="c46-upload-btn" for="c46-catalog-video">🎬 Ajouter une vidéo</label><input id="c46-catalog-video" class="c46-file" type="file" accept="video/mp4,video/webm,video/quicktime"></div>' +
       '<div class="c46-media-grid" id="c46-catalog-media-list">' + mediaCards(state.settings && state.settings.catalogue_medias, "catalog", "") + '</div></div></details>';
     return (editing ? form + liste : liste + form) + visuels;
@@ -1382,7 +1486,7 @@
       cochePl("c46-r-pl-actif", "Activer mon préchargeur", c.actif) +
       '<input type="hidden" id="c46-r-pl-image" value="' + escapeHtml(img ? JSON.stringify(img) : "") + '">' +
       '<div class="c46-upload"><label class="c46-upload-btn" for="c46-pl-file">📷 Déposer mon logo ou ma photo</label>' +
-      '<input id="c46-pl-file" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif">' +
+      '<input id="c46-pl-file" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif">' +
       '<button type="button" class="c46-upload-btn" data-c46="pl-retirer"' + (img ? '' : ' hidden') + '>🗑️ Retirer l’image</button></div>' +
       '<p class="c46-muted">Sans image, l’initiale de votre boutique est affichée. Une image carrée donne le meilleur rendu.</p>' +
       '<h4>Animation</h4><input type="hidden" id="c46-r-pl-style" value="' + escapeHtml(c.style) + '">' +
@@ -2160,9 +2264,8 @@
   root.addEventListener("change", function (e) {
     var t = e.target; if (!t || t.id !== "c46-pl-file") return;
     var f = t.files && t.files[0]; if (!f) return;
-    if (f.size > 4 * 1024 * 1024) { message("L’image est limitée à 4 Mo.", "error"); t.value = ""; return; }
     t.disabled = true; message("Envoi de l’image…");
-    mediaCall("upload", { scope: "catalog" }, f).then(function (r) {
+    envoyerMedia({ scope: "catalog" }, f).then(function (r) {
       var m = r && r.media; if (!m || !m.path) throw new Error("Envoi de l’image impossible.");
       document.getElementById("c46-r-pl-image").value = JSON.stringify({ path: m.path, url: m.url });
       var bt = root.querySelector('[data-c46="pl-retirer"]'); if (bt) bt.hidden = false;
@@ -2407,6 +2510,8 @@
     } else if (name === "cancel-product-edit") {
       state.editingProductId = "";
       render();
+    } else if (name === "vider-catalogue") {
+      viderCatalogue(action);
     } else if (name === "delete-product") {
       if (!window.confirm("Supprimer ce produit de cette boutique ?")) return;
       call("products", "delete", { id: action.getAttribute("data-id") })
@@ -2508,10 +2613,16 @@
     if (!inter || !texte || client.contact_canal === "telegram") return "";
     var sms = client.contact_canal === "sms";
     var lien = sms ? "sms:+" + inter + "?&body=" + encodeURIComponent(texte) : "https://wa.me/" + inter + "?text=" + encodeURIComponent(texte);
-    return '<div class="c46-prevenir"><a class="c46-prevenir-go" href="' + escapeHtml(lien) + '" target="_blank" rel="noopener noreferrer" data-c46="prevenir-ok">' +
-      (sms ? "💬 Prévenir " : "🟢 Prévenir ") + escapeHtml(client.nom || "le client") + (sms ? " par SMS" : " sur WhatsApp") + '</a>' +
-      '<p class="c46-muted">Le message est déjà écrit : « ' + escapeHtml(texte) + ' ». Il ne reste qu’à toucher « Envoyer ».</p>' +
-      '<button type="button" class="c46-prevenir-x" data-c46="prevenir-fermer" aria-label="Ne pas prévenir">Pas besoin</button></div>';
+    /* V181 : proposition plus discrète — une ligne compacte, l'aperçu du message, une croix pour fermer. */
+    var ico = sms
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2z"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.5.2.5.3.1.2.1.7-.2 1.3z"/></svg>';
+    return '<div class="c46-prevenir' + (sms ? ' c46-prevenir--sms' : '') + '">' +
+      '<a class="c46-prevenir-go" href="' + escapeHtml(lien) + '" target="_blank" rel="noopener noreferrer" data-c46="prevenir-ok">' +
+        '<span class="c46-prev-ico">' + ico + '</span>' +
+        '<span class="c46-prev-txt"><b>Prévenir ' + escapeHtml(client.nom || "le client") + (sms ? " par SMS" : " sur WhatsApp") + '</b>' +
+        '<small>« ' + escapeHtml(texte) + ' »</small></span><span class="c46-prev-fleche" aria-hidden="true">›</span></a>' +
+      '<button type="button" class="c46-prevenir-x" data-c46="prevenir-fermer" aria-label="Pas besoin de prévenir" title="Pas besoin">✕</button></div>';
   }
   function prevenirFlottant() {
     var ancien = document.getElementById("c46-prevenir-flottant"); if (ancien) ancien.remove();
@@ -2608,13 +2719,13 @@
       var capacity = (scope === "product" ? 30 : 20) - currentCount;
       if (capacity <= 0) { message(scope === "product" ? "30 médias maximum par fiche produit." : "20 médias maximum pour le catalogue.", "error"); t.value = ""; return; }
       if (files.length > capacity) { files = files.slice(0, capacity); message("Nombre de fichiers limité à la capacité restante.", "info"); }
-      var tooLarge = files.find(function (file) { return file.size > 4 * 1024 * 1024; });
-      if (tooLarge) { message("Chaque fichier est limité à 4 Mo dans cette version.", "error"); t.value = ""; return; }
+      var tooLarge = files.find(function (file) { return /^video\//i.test(file.type || "") && file.size > VIDEO_MAX_OCTETS; });
+      if (tooLarge) { message("La vidéo est limitée à 50 Mo. Raccourcissez-la ou filmez en 1080p.", "error"); t.value = ""; return; }
       t.disabled = true;
-      message("Envoi des médias…");
+      message((isProductVideo || isCatalogVideo) ? "Envoi de la vidéo… gardez la page ouverte." : "Préparation et envoi des photos…");
       var uploadFields = { scope: scope };
       if (scope === "product") uploadFields.product_id = productId;
-      Promise.all(files.map(function (file) { return mediaCall("upload", uploadFields, file).then(function (r) { return r.media; }); }))
+      Promise.all(files.map(function (file) { return envoyerMedia(uploadFields, file).then(function (r) { return r.media; }); }))
         .then(function (uploaded) {
           if (scope === "product") {
             state.pendingProductMedia[productId] = (state.pendingProductMedia[productId] || []).concat(uploaded);
