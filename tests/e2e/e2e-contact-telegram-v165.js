@@ -57,6 +57,13 @@ const cmd = (id, ref, client) => ({ id, ref, statut: "preparee", cree_le: new Da
     sel = await p.evaluate(() => { const s = [...document.querySelectorAll(".c46-contact-sel")].pop(); return { opts: [...s.options].map(o => o.textContent), val: s.value }; });
     assert.match(sel.opts[0], /Telegram · choix du client/); assert.equal(sel.val, "tg://user?id=9042720554"); ok("client Telegram : ouverture directe de sa conversation Telegram");
     assert.ok(await p.evaluate(() => [...document.querySelectorAll("a")].some(a => /Itinéraire/.test(a.textContent)))); ok("livraison : l'itinéraire reste proposé");
+    /* V166 : mots des étapes selon le mode */
+    const lib = await p.evaluate(() => [...document.querySelectorAll('[data-c46="quick-status"]')].map(b => b.dataset.id.slice(0, 4) + ":" + b.textContent));
+    assert.ok(lib.includes("1111:Démarrer le rendez-vous"), lib.join("|")); assert.ok(lib.includes("2222:Marquer en livraison"), lib.join("|"));
+    ok("bouton d'étape adapté : « Démarrer le rendez-vous » (retrait), « Marquer en livraison » (livraison)");
+    await ouvrir("11111111-1111-4111-8111-111111111111");
+    const frises = await p.evaluate(() => document.querySelector(".c46-frise").innerText);
+    assert.match(frises, /Prête à retirer/); assert.match(frises, /Rendez-vous en cours/); assert.match(frises, /Remise au client/); ok("frise du retrait : Prête à retirer → Rendez-vous en cours → Remise au client");
 
     /* ---------- 2) Telegram en un geste ---------- */
     await p.goto(U + "gestion.html?boutique=demo#reglages"); await p.reload(); await p.waitForTimeout(2200);
