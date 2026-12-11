@@ -211,6 +211,12 @@
     u.hash = "acces=" + secret;
     return u.href;
   }
+  /* V154 : deux livreurs du même nom sont distingués (« Leo », « Leo (2) »). */
+  function nomLivreur(c) {
+    var memes = state.couriers.filter(function (x) { return String(x.nom).trim().toLowerCase() === String(c.nom).trim().toLowerCase(); });
+    if (memes.length < 2) return c.nom;
+    return c.nom + " (" + (memes.indexOf(c) + 1) + ")";
+  }
   function couriersView() {
     var rev = state.secretReveal;
     var valeurAcces = rev ? (rev.mode === "link" ? accessLink(rev.secret) : rev.secret) : "";
@@ -236,7 +242,7 @@
       var n = Object.keys(state.tour).filter(function (r) { return state.tour[r].courier_id === c.id; }).length;
       var cle = "Livreur " + c.id;
       return '<div class="c46-courier' + (c.actif ? "" : " off") + '"><div class="c46-courier-top"><span class="c46-avatar">' + escapeHtml(String(c.nom || "?").charAt(0).toUpperCase()) + '</span>' +
-        '<div class="c46-courier-nom"><b>' + escapeHtml(c.nom) + '</b><small>' + (c.actif ? "🟢 Actif" : "⚪ Désactivé") + ' · ' + n + ' course' + (n > 1 ? "s" : "") + '</small></div></div>' +
+        '<div class="c46-courier-nom"><b>' + escapeHtml(nomLivreur(c)) + '</b><small>' + (c.actif ? "🟢 Actif" : "⚪ Désactivé") + ' · ' + n + ' course' + (n > 1 ? "s" : "") + '</small></div></div>' +
         '<label class="c46-switch"><input type="checkbox" data-vis="voir_montants" data-id="' + escapeHtml(c.id) + '"' + (c.voir_montants ? " checked" : "") + '><span>Voit les montants</span></label>' +
         '<label class="c46-switch"><input type="checkbox" data-vis="voir_articles" data-id="' + escapeHtml(c.id) + '"' + (c.voir_articles ? " checked" : "") + '><span>Voit les articles</span></label>' +
         '<details class="c46-acc c46-sub" data-acc="' + escapeHtml(cle) + '"' + (state.accOpen[cle] ? " open" : "") + '><summary>Accès et options</summary><div class="c46-acc-body">' +
@@ -250,7 +256,7 @@
     var actifs = state.couriers.filter(function (c) { return c.actif; });
     function selectAffect(o, t) {
       return '<select data-assign="' + escapeHtml(o.ref) + '"><option value="">— À affecter —</option>' + actifs.map(function (c) {
-        return '<option value="' + escapeHtml(c.id) + '"' + (t.courier_id === c.id ? " selected" : "") + '>' + escapeHtml(c.nom) + '</option>'; }).join("") + '</select>';
+        return '<option value="' + escapeHtml(c.id) + '"' + (t.courier_id === c.id ? " selected" : "") + '>' + escapeHtml(nomLivreur(c)) + '</option>'; }).join("") + '</select>';
     }
     function adresseDe(o) { var cl = o.client || {}; return [cl.adresse, cl.code_postal, cl.ville].filter(Boolean).join(" "); }
     function arret(o, t, num) {
@@ -266,7 +272,7 @@
       if (!arrets.length) return "";
       var adrs = arrets.map(adresseDe).filter(Boolean);
       var maps = adrs.length ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(adrs[adrs.length - 1]) + (adrs.length > 1 ? "&waypoints=" + encodeURIComponent(adrs.slice(0, -1).join("|")) : "") + "&travelmode=driving" : "";
-      return '<div class="c46-tour"><div class="c46-titre-ligne"><h3>🛵 ' + escapeHtml(c.nom) + ' <small>(' + arrets.length + ' arrêt' + (arrets.length > 1 ? "s" : "") + ')</small></h3>' +
+      return '<div class="c46-tour"><div class="c46-titre-ligne"><h3>🛵 ' + escapeHtml(nomLivreur(c)) + ' <small>(' + arrets.length + ' arrêt' + (arrets.length > 1 ? "s" : "") + ')</small></h3>' +
         (maps ? '<a class="c46-obtn" target="_blank" rel="noopener noreferrer" href="' + escapeHtml(maps) + '">🧭 Voir l’itinéraire</a>' : '') + '</div>' +
         arrets.map(function (o, i) { return arret(o, state.tour[o.ref], i + 1); }).join("") + '</div>';
     }).join("");
@@ -1968,6 +1974,8 @@
       var nom = document.getElementById("c46-lname").value.trim();
       var mode = document.getElementById("c46-lmode").value;
       if (!nom) { message("Indiquez un nom.", "error"); return; }
+      if (state.couriers.some(function (x) { return String(x.nom).trim().toLowerCase() === nom.toLowerCase(); }) &&
+          !window.confirm("Un livreur nommé « " + nom + " » existe déjà. Pour éviter de confondre leurs accès, donnez plutôt un nom différent (ex. « " + nom + " B »). Créer quand même ?")) return;
       var btnCreer = event.target.querySelector("button[type=submit]");
       if (btnCreer && btnCreer.disabled) return;
       if (btnCreer) { btnCreer.disabled = true; btnCreer.textContent = "Création…"; }

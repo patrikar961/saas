@@ -218,7 +218,7 @@
     if (window.Corner69LivreurMap && window.Corner69LivreurMap.detruire) window.Corner69LivreurMap.detruire();
     $("#pileLivreur").innerHTML =
       '<div class="g-connexion">' +
-        '<p class="g-logo">Shop<b>Tavitrine</b></p>' +
+        logoHtml() +
         '<h1 class="titre" style="font-size:20px">Espace livreur</h1>' +
         '<p class="plomb">Votre tournée du jour, les adresses et les étapes à valider.</p>' +
         (API.enLigne ? '' :
@@ -272,7 +272,7 @@
   function charger(demoForce) {
     $("#pileLivreur").innerHTML =
       '<div class="g-tete">' +
-        '<div><p class="g-logo">Shop<b>Tavitrine</b></p>' +
+        '<div>' + logoHtml() +
         '<span class="g-sous">Tournée</span></div>' +
         '<button class="btn btn--fantome btn--mini" id="lQuitter" type="button">Quitter</button>' +
       '</div>' +
@@ -660,7 +660,14 @@
       return;
     }
     var rafr = e.target.closest("[data-rafraichir]");
-    if (rafr) { rafraichir(true); return; }
+    if (rafr) {
+      e.preventDefault();
+      rafr.disabled = true; rafr.classList.add("tourne");
+      setTimeout(function () { rafr.disabled = false; rafr.classList.remove("tourne"); }, 8000);
+      ETAT.enCours = false;
+      rafraichir(true);
+      return;
+    }
     var lv = e.target.closest("[data-livre]");
     if (lv) { marquer(lv.getAttribute("data-livre"), Number(lv.getAttribute("data-etape"))); return; }
   });
@@ -693,8 +700,14 @@
       ETAT.suiviGpsClient = r.suivi_gps_client === true;
       ETAT.hors = false;
       ETAT.maj = new Date().toISOString();
-      if (sig !== ETAT.sig || gpsChanged) { ETAT.sig = sig; ETAT.commandes = r.commandes; rendre(); }
+      var nouveau = sig !== ETAT.sig;
+      if (nouveau || gpsChanged) { ETAT.sig = sig; ETAT.commandes = r.commandes; rendre(); }
       else majStatut();
+      if (manuel) {
+        var nb = (r.commandes || []).filter(function (c) { return Number(c.etape) < 4; }).length;
+        dire(nouveau ? "Tournée mise à jour : " + nb + " livraison" + (nb > 1 ? "s" : "") + " à faire." : (nb ? "À jour : " + nb + " livraison" + (nb > 1 ? "s" : "") + " à faire." : "À jour : aucune livraison ne vous est affectée pour l’instant."), "ok");
+      }
+      var bt = document.querySelector("[data-rafraichir]"); if (bt) { bt.disabled = false; bt.classList.remove("tourne"); }
     }).catch(function (e) {
       ETAT.enCours = false;
       if (/session|expir|refus|désactiv/i.test(e.message) && e.statut !== undefined && (e.statut === 401 || e.statut === 403)) {
@@ -702,6 +715,7 @@
         garderMdp(""); rendreConnexion(); dire("Session terminée. Reconnectez-vous.", "ko"); return;
       }
       ETAT.hors = true; majStatut();
+      var bt2 = document.querySelector("[data-rafraichir]"); if (bt2) { bt2.disabled = false; bt2.classList.remove("tourne"); }
       if (manuel) dire(e.message, "ko");
     });
   }
@@ -727,7 +741,7 @@
     var m = /(?:^|[#&])acces=([A-Za-z0-9]{20,80})/.exec(location.hash || "");
     if (!m) return false;
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
-    $("#pileLivreur").innerHTML = '<div class="g-connexion"><p class="g-logo">Shop<b>Tavitrine</b></p><p class="plomb">Vérification de votre lien…</p></div>';
+    $("#pileLivreur").innerHTML = '<div class="g-connexion">' + logoHtml() + '<p class="plomb">Vérification de votre lien…</p></div>';
     API.livreurVerifier(m[1]).then(function () { charger(false); }).catch(function (e) {
       rendreConnexion();
       dire(/réseau/i.test(e.message) ? e.message : "Ce lien n'est plus valable (déjà utilisé ou expiré). Demandez-en un nouveau à la boutique.", "ko");
@@ -735,8 +749,45 @@
     return true;
   }
 
+  /* V154 : la page livreur reprend la palette de la boutique (réglage public de la vitrine).
+     La dernière palette connue est appliquée tout de suite, puis rafraîchie. */
+  function themeBoutique() {
+    var T = window.CORNER69_TENANT, cfg = window.CORNER69_TENANT_CONFIG || {};
+    if (!T || T.localDemo || !T.slug || !window.Corner69Theme || !window.fetch) return false;
+    var cleT = "corner69.livreur.theme." + T.slug;
+    try { var connu = localStorage.getItem(cleT); if (connu) window.Corner69Theme.appliquer(connu); } catch (e) {}
+    var base = String(window.URL_BASE || cfg.centralUrl || "").replace(/\/+$/, ""), cle = String(window.CLE_PUBLIQUE || cfg.centralPublishableKey || "");
+    if (!base || !cle) return false;
+    fetch(base + "/functions/v1/tenant-storefront-api", {
+      method: "POST", headers: { "Content-Type": "application/json", apikey: cle },
+      body: JSON.stringify({ slug: T.slug, action: "catalogue" })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      var th = d && d.reglages && typeof d.reglages.theme === "string" ? d.reglages.theme : "";
+      if (th && window.Corner69Theme.palettes && window.Corner69Theme.palettes[th]) {
+        window.Corner69Theme.appliquer(th);
+        try { localStorage.setItem(cleT, th); } catch (e) {}
+      }
+    }).catch(function () {});
+    return true;
+  }
+  /* V154 : sur une vraie boutique, le livreur voit le nom de la boutique (pas la marque de la plateforme). */
+  function logoHtml() {
+    var T = window.CORNER69_TENANT;
+    if (T && !T.localDemo && T.slug) {
+      var nom = (T.nom || (window.CORNER69 && window.CORNER69.identite && window.CORNER69.identite.nom) || "").trim();
+      if (nom) return '<p class="g-logo">' + esc(nom) + '</p>';
+    }
+    return '<p class="g-logo">Shop<b>Tavitrine</b></p>';
+  }
+  function masquerLiensDemo() {
+    var T = window.CORNER69_TENANT;
+    if (T && !T.localDemo && T.slug) { var l = document.querySelector("p.liens"); if (l) l.style.display = "none"; }
+  }
   function demarrer() {
-    if (window.Corner69StoreConfig) {
+    masquerLiensDemo();
+    if (themeBoutique()) {
+      /* palette appliquée depuis la boutique */
+    } else if (window.Corner69StoreConfig) {
       window.Corner69StoreConfig.apply();
     } else {
       var theme = (window.CORNER69 && window.CORNER69.identite && window.CORNER69.identite.theme) || "nuit-cafe";
