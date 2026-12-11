@@ -1093,6 +1093,51 @@
     remplirMesRdv();
   }
 
+  /* =======================================================
+     V172 — VÉRIFICATION D'IDENTITÉ DES NOUVEAUX CLIENTS
+     Pièce d'identité + selfie vidéo envoyés directement à la boutique (WhatsApp / Telegram) :
+     rien n'est déposé sur la plateforme.
+     ======================================================= */
+  function verifReglage() {
+    var v = ETAT.reglages && ETAT.reglages.verification_clients;
+    return v && v.actif === true ? v : null;
+  }
+  function contactBoutique(cle) {
+    var l = (ETAT.reglages && Array.isArray(ETAT.reglages.contact)) ? ETAT.reglages.contact : [];
+    for (var i = 0; i < l.length; i++) if (l[i] && l[i].cle === cle && l[i].valeur) return String(l[i].valeur);
+    return "";
+  }
+  function noticeVerification() {
+    if (!verifReglage()) return "";
+    return '<div class="bandeau" style="margin-bottom:13px">🪪 <b>Première commande dans cette boutique ?</b> Elle vous demandera une photo de votre pièce d’identité et un court selfie vidéo, ' +
+      'à lui envoyer sur ' + (verifReglage().canaux || ["whatsapp"]).map(function (c) { return c === "telegram" ? "Telegram" : "WhatsApp"; }).join(" ou ") + '. Les clients déjà vérifiés n’ont rien à refaire.</div>';
+  }
+  function blocVerificationClient(c) {
+    if (!c || !c.verification) return "";
+    if (c.verification === "verifiee") return '<p class="plomb">🪪 Identité vérifiée par la boutique ✓</p>';
+    if (c.verification === "refusee") return '<div class="bandeau bandeau--alerte">🪪 La boutique n’a pas pu vérifier votre identité : la commande est annulée. Contactez-la pour en savoir plus.</div>';
+    if (c.verification !== "a_faire") return "";
+    var v = verifReglage() || { texte: "", canaux: ["whatsapp"] }, nomB = (ETAT.reglages && ETAT.reglages.nom) || "la boutique";
+    var texte = String(v.texte || "Je suis {nom}. Je commande chez {boutique}, commande {ref}.")
+      .replace(/\{nom\}/g, c.client_nom || "").replace(/\{ref\}/g, c.ref || "").replace(/\{boutique\}/g, nomB);
+    var msg = "Bonjour, voici ma vérification d’identité pour la commande " + (c.ref || "") + " : une photo de ma pièce d’identité et mon selfie vidéo.";
+    var boutons = (v.canaux || ["whatsapp"]).map(function (canal) {
+      if (canal === "whatsapp") {
+        var num = contactBoutique("whatsapp").replace(/\D/g, "");
+        return num ? '<a class="btn btn--accent" target="_blank" rel="noopener noreferrer" data-verif-canal="whatsapp" href="https://wa.me/' + esc(num) + '?text=' + encodeURIComponent(msg) + '">🟢 Envoyer sur WhatsApp</a>' : "";
+      }
+      var tg = contactBoutique("telegram").replace(/^@/, "");
+      return /^[A-Za-z0-9_]{4,64}$/.test(tg) ? '<a class="btn btn--accent" target="_blank" rel="noopener noreferrer" data-verif-canal="telegram" href="https://t.me/' + esc(tg) + '">✈️ Envoyer sur Telegram</a>' : "";
+    }).filter(Boolean).join(" ");
+    return '<div class="info-bloc" id="blocVerification" style="border:2px solid var(--c-accent);margin-bottom:14px">' +
+      '<h3>🪪 Vérification d’identité demandée</h3>' +
+      '<p class="plomb">C’est votre première commande dans cette boutique. Pour qu’elle soit confirmée, envoyez-lui :</p>' +
+      '<p>1. une photo de votre <b>pièce d’identité</b> (carte d’identité, passeport ou titre de séjour) ;<br>2. un <b>selfie vidéo</b> de quelques secondes où vous dites :</p>' +
+      '<p class="bandeau" style="font-weight:700">« ' + esc(texte) + ' »</p>' +
+      (boutons ? '<div class="btn__groupe" style="flex-wrap:wrap;gap:8px">' + boutons + '</div>' : '<p class="plomb">Contactez la boutique avec les coordonnées de la page Infos.</p>') +
+      '<p class="plomb" style="font-size:12px;margin-top:8px">Ces documents sont envoyés directement à la boutique, ils ne sont pas conservés par ShopTavitrine. Une fois vérifié, vous n’aurez plus à le refaire ici.</p></div>';
+  }
+
   /* Parcours par métier : questions choisies par la boutique (ou celles de son métier par défaut). */
   function questionsMetier() {
     if (!window.STVParcours) return [];
@@ -1195,6 +1240,7 @@
       blocContactClient() +
       blocParrainage() +
       blocMoyens() +
+      noticeVerification() +
       '<button class="btn btn--accent btn--large" type="button" data-envoyer-commande>Confirmer la commande</button>' +
       '<p class="plomb" style="margin-top:12px;text-align:center;font-size:12px">' +
         (API.enLigne ? "Commande enregistrée : la boutique est prévenue tout de suite." : "Mode démo : la commande reste dans ce navigateur.") + '</p>';
@@ -1568,7 +1614,8 @@
         'prendre quelques minutes : le temps que la transaction soit confirmée sur le réseau.</p>';
     }
 
-    host.innerHTML = tete + corps +
+    /* V172 : un nouveau client voit d'abord ce qu'il doit envoyer à la boutique. */
+    host.innerHTML = blocVerificationClient(c) + tete + corps +
       blocWhatsAppVendeur(c) +
       '<button class="btn btn--fantome" style="margin-top:10px" type="button" data-aller="suivi">Voir le suivi de ma commande</button>';
   }
@@ -1736,6 +1783,7 @@
         frais: isFinite(Number(r.frais)) && r.frais !== null && r.frais !== undefined && r.frais !== "" ? Number(r.frais) : corps.frais,
         client_nom: corps.nom, client_tel: corps.telephone,
         paiement: corps.paiement, paye_etat: "attendu",
+        verification: r.verification || undefined,
         contact_canal: corps.contact, contact_valeur: corps.contactValeur,
         articles: articles,
         demo: false
@@ -1769,6 +1817,11 @@
       creneau: corps.creneau,
       note: corps.note,
       metier: corps.metier || null,
+      verification: (function () {
+        if (!verifReglage()) return undefined;
+        var cle = String(corps.telephone || "").replace(/\D/g, "").slice(-9), deja = lire("corner69.clients.verifies", []) || [];
+        return cle.length === 9 && deja.indexOf(cle) !== -1 ? undefined : "a_faire";
+      })(),
       contact_canal: corps.contact || "",
       contact_valeur: corps.contactValeur || "",
       contact: corps.contact || "",
@@ -2005,6 +2058,9 @@
         (c.ref && c.jeton
           ? '<button class="btn btn--fantome" type="button" data-ajouter-panier>Commander à nouveau</button>'
           : "");
+      /* V172 : nouveau client → instructions de vérification d'identité en tête du suivi. */
+      var blocV = blocVerificationClient(c);
+      if (blocV) host.insertAdjacentHTML("afterbegin", blocV);
       /* Connecté : l'historique des notes du livreur vient du serveur central,
          lu avec le jeton de suivi de CETTE commande (aucune lecture locale). */
       var zonePosition = $("#positionLivreurClient");

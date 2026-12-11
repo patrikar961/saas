@@ -1,4 +1,4 @@
-// CORNER69 V118/V120 (+ parcours par métier V169, rendez-vous V171) — API publique de la vitrine centrale (catalogue, commande, suivi).
+// CORNER69 V118/V120 (+ parcours par métier V169, rendez-vous V171, vérification clients V172) — API publique de la vitrine centrale (catalogue, commande, suivi).
 // Secrets : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_ORIGIN, COURIER_SECRET_PEPPER (≥ 32).
 // Aucun boutique_id n'est accepté du navigateur : le slug est résolu côté serveur.
 // Prix, frais, stock et totaux sont recalculés en SQL (tenant_storefront_order_create_v124 → v118).
@@ -123,6 +123,9 @@ function publicSettings(d: Record<string, unknown>) {
   // V171 : rendez-vous — sous-ensemble public (affichage et annulation ; le serveur revérifie tout).
   const rdv = rendezVousPublic(d.rendez_vous);
   if (rdv) out.rendez_vous = rdv;
+  // V172 : vérification d'identité des nouveaux clients (texte à dire, canaux de la boutique).
+  const vc = verificationPublique(d.verification_clients);
+  if (vc) out.verification_clients = vc;
   // V170 : vocabulaire des étapes (valeur fermée).
   if (typeof d.vocabulaire === "string" && ["auto", "standard", "cuisine", "confection"].includes(d.vocabulaire)) out.vocabulaire = d.vocabulaire;
   return out;
@@ -148,6 +151,11 @@ function reponsesMetier(v: unknown): Record<string, unknown> | null | { erreur: 
   const allergies = str(v.allergies, 300); if (allergies) out.allergies = allergies;
   const perso = str(v.perso, 120); if (perso) out.perso = perso;
   return Object.keys(out).length ? out : null;
+}
+function verificationPublique(v: unknown) {
+  if (!isObj(v) || v.actif !== true) return undefined;
+  const canaux = (Array.isArray(v.canaux) ? v.canaux : []).filter((c) => c === "whatsapp" || c === "telegram");
+  return { actif: true, texte: str(v.texte, 200), canaux: canaux.length ? canaux : ["whatsapp"] };
 }
 function rendezVousPublic(v: unknown) {
   if (!isObj(v) || v.actif !== true) return undefined;
@@ -306,6 +314,15 @@ Deno.serve(async (req) => {
         contact_canal: canal, contact_valeur: canalValeur,
       };
       if (metier) client.metier = metier;
+      // V172 : premier achat dans cette boutique → vérification d'identité demandée (si le commerçant l'a activée).
+      const { data: stv } = await db.from("tenant_settings").select("donnees").eq("boutique_id", bid).maybeSingle();
+      const vcl = isObj(stv?.donnees) && isObj((stv!.donnees as Record<string, unknown>).verification_clients)
+        ? (stv!.donnees as Record<string, unknown>).verification_clients as Record<string, unknown> : null;
+      if (vcl && vcl.actif === true) {
+        const { data: dejaVerifie, error: ve } = await db.rpc("tenant_customer_is_verified_v172", { p_boutique_id: bid, p_tel: tel });
+        if (ve) throw ve;
+        if (dejaVerifie !== true) client.verification = "a_faire";
+      }
       // Jeton de suivi dérivé de la clé d'idempotence + secret serveur : un rejeu réseau
       // retrouve le même jeton, sans jamais le stocker en clair.
       const token = await hmac(pepper, "suivi:" + bid + ":" + idem);
@@ -370,6 +387,7 @@ Deno.serve(async (req) => {
           `💳 ${paiement === "especes" ? "Espèces à la remise" : ({ crypto: "Crypto", pcs: "Coupons PCS", virement: "Virement" } as Record<string, string>)[paiement] + " — paiement à déclarer par le client"}`,
           client.note ? `📝 ${esc(client.note)}` : "",
           ...lignesMetier(metier as Record<string, unknown> | null),
+          client.verification === "a_faire" ? "🪪 <b>Nouveau client</b> : vérification d'identité demandée (pièce d'identité + selfie vidéo). Confirmez la commande après vérification." : "",
         ].filter((x, i) => x !== "" || i === 4).join("\n");
         const attente = Promise.allSettled([
           notifyOwner(db, bid, msg),
@@ -378,7 +396,7 @@ Deno.serve(async (req) => {
         await Promise.race([attente, new Promise((r) => setTimeout(r, 4500))]);
       }
       return json({
-        ok: true, ref: result.ref, jeton: token, statut: result.statut, etape: 0,
+        ok: true, ref: result.ref, jeton: token, statut: result.statut, etape: 0, verification: client.verification === "a_faire" ? "a_faire" : undefined,
         total: result.total, frais: result.frais, sous_total: result.sous_total, remise: result.remise ?? 0, remise_avoir: Number(result.remise_avoir) || 0, replayed: result.replayed === true,
       }, 200, origin);
     }
