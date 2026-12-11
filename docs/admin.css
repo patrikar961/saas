@@ -2,3 +2,4 @@
 
 .store-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.store-link{color:#c8f58a;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .checkline{display:flex;align-items:center;gap:10px;font-weight:600}.checkline input{display:inline-block;width:auto;min-width:16px;margin:0;accent-color:var(--accent)}
+.abo-prolonger{display:inline-flex;gap:8px;align-items:center}.abo-prolonger select{width:auto;min-height:38px;padding:6px 10px}

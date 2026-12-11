@@ -52,6 +52,8 @@ const CENTRAL = "https://wsvhjliujvgsarjcnuzt.supabase.co";
     await p.goto(U + "reglages.html?boutique=demo"); await p.waitForTimeout(2200);
     assert.match(p.url(), /gestion\.html\?boutique=demo#reglages$/); ok("central : la page Réglages ouvre la gestion centrale sur l'onglet Réglages");
     s = await snap(p); assert.deepEqual([s.theme, s.dash, s.cat], ["marine", "neon", "editorial"]); ok("central : l'apparence enregistrée est appliquée au chargement");
+    /* Réglages rangés en familles : on ouvre d'abord « Ma boutique », puis la rubrique Apparence. */
+    await p.click('details[data-groupe="boutique"] > summary');
     await p.click('details[data-acc="Apparence"] > summary');
     await p.click('[data-pick-key="dashboard_layout"][data-pick="business"]'); await p.click('[data-pick-key="theme"][data-pick="ivoire"]'); await p.click('[data-pick-key="catalogue_layout"][data-pick="elegant"]');
     s = await snap(p); assert.deepEqual([s.theme, s.dash, s.cat], ["ivoire", "business", "elegant"]); ok("central : aperçu immédiat au choix d'un aperçu");
