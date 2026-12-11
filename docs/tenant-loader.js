@@ -18,14 +18,14 @@
     !!cfg.centralPublishableKey &&
     !/VOTRE|YOUR_|CHANGE_ME|PLACEHOLDER/i.test(String(cfg.centralPublishableKey));
   var pagePath = location.pathname.toLowerCase();
-  var common = ["catalog.js?v=169", "config.js?v=169", "supabase.js?v=169", "theme.js?v=169",
-    "template-design.js?v=169", "store-config.js?v=169", "parcours-metier.js?v=169"];
+  var common = ["catalog.js?v=170", "config.js?v=170", "supabase.js?v=170", "theme.js?v=170",
+    "template-design.js?v=170", "store-config.js?v=170", "parcours-metier.js?v=170"];
   var pages = {
     /* Audit synchro démo : la démo utilise la VRAIE console du produit, branchée sur un serveur simulé local. */
-    "gestion.html": ["storefront-templates.js?v=169", "prechargeur.js?v=169", "demo-serveur.js?v=169", "tenant-central-gestion.js?v=169", "demo-mode.js?v=169"],
-    "livreur.html": ["nav.js?v=169", "courier-api.js?v=169", "livreur-map.js?v=169", "livreur.js?v=169", "demo-mode.js?v=169"],
-    "reglages.html": ["storefront-templates.js?v=169", "reglages.js?v=169", "demo-mode.js?v=169"],
-    "index.html": ["storefront-templates.js?v=169", "contacts.js?v=169", "paiement.js?v=169", "courier-api.js?v=169", "app.js?v=169", "demo-mode.js?v=169"]
+    "gestion.html": ["storefront-templates.js?v=170", "prechargeur.js?v=170", "demo-serveur.js?v=170", "tenant-central-gestion.js?v=170", "demo-mode.js?v=170"],
+    "livreur.html": ["nav.js?v=170", "courier-api.js?v=170", "livreur-map.js?v=170", "livreur.js?v=170", "demo-mode.js?v=170"],
+    "reglages.html": ["storefront-templates.js?v=170", "reglages.js?v=170", "demo-mode.js?v=170"],
+    "index.html": ["storefront-templates.js?v=170", "contacts.js?v=170", "paiement.js?v=170", "courier-api.js?v=170", "app.js?v=170", "demo-mode.js?v=170"]
   };
   var page = Object.keys(pages).find(function (name) {
     return pagePath.endsWith("/" + name) || pagePath === name;
@@ -198,7 +198,7 @@
        recalculés côté serveur, commande idempotente, suivi par jeton haché). Le module
        tenant-central-storefront.js remplace Corner69API AVANT app.js. */
     if (page === "index.html") {
-      return charger(common.concat(["tenant-central-storefront.js?v=169"], pages["index.html"]));
+      return charger(common.concat(["tenant-central-storefront.js?v=170"], pages["index.html"]));
     }
 
     /* V113 : les réglages historiques (mot de passe + RPC globales) n'existent pas sur le
@@ -210,7 +210,7 @@
     }
 
     var centralPageScripts = page === "gestion.html"
-      ? ["storefront-templates.js?v=169", "prechargeur.js?v=169", "tenant-central-gestion.js?v=169"]
+      ? ["storefront-templates.js?v=170", "prechargeur.js?v=170", "tenant-central-gestion.js?v=170"]
       : pages[page];
     return charger(common.concat(centralPageScripts));
   }).catch(function (error) {

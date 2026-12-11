@@ -1,4 +1,4 @@
-/* ShopTavitrine — parcours par métier (étape 1 : questions au client).
+/* ShopTavitrine — parcours par métier (étape 1 : questions au client ; étape 2 : vocabulaire des étapes).
    Module partagé par la vitrine, la gestion et la démo. Chaque métier propose par défaut
    les questions utiles ; le commerçant active ou coupe chacune dans ses réglages
    (réglages.questions_client = { offrir: true, date: false, … }). */
@@ -66,6 +66,48 @@
     if (m.perso) l.push({ cle: "perso", emoji: "✍️", libelle: "Personnalisation", texte: m.perso });
     return l;
   }
+  /* Étape 2 : vocabulaire des étapes selon le métier. Les étapes restent les mêmes côté serveur
+     (en_cours → confirmee → preparee → expediee → livree) ; seuls les mots changent.
+     Réglage « vocabulaire » : "auto" (selon le métier), "standard", "cuisine" ou "confection". */
+  var VOCABULAIRES = {
+    standard: { nom: "Standard", exemple: "Confirmée → Préparée → En livraison" },
+    cuisine: {
+      nom: "Cuisine", exemple: "En préparation → Prête → En livraison",
+      statut: { confirmee: "En préparation" }, statutLivraison: { preparee: "Prête" },
+      suivant: { en_cours: "Accepter la commande" }, suivantLivraison: { confirmee: "Marquer prête" },
+      message: { confirmee: "👨‍🍳 Votre commande {ref} est acceptée, nous la préparons." },
+      suivi: { 1: { label: "En préparation", texte: "La boutique a accepté votre commande et la prépare." } }
+    },
+    confection: {
+      nom: "Confection", exemple: "En confection → Prête → En livraison",
+      statut: { confirmee: "En confection" }, statutLivraison: { preparee: "Prête" },
+      suivant: { en_cours: "Accepter la commande" }, suivantLivraison: { confirmee: "Marquer prête" },
+      message: { confirmee: "✂️ Votre commande {ref} est acceptée, nous la confectionnons." },
+      suivi: { 1: { label: "En confection", texte: "La boutique a accepté votre commande et la confectionne." } }
+    }
+  };
+  var VOCABULAIRE_METIER = { cafe: "cuisine", restaurant: "cuisine", fleuriste: "confection", artisanat: "confection", bijoux: "confection" };
+  function vocabulaireDefaut(secteur) { return VOCABULAIRE_METIER[secteur] || "standard"; }
+  /* Clé du vocabulaire actif : choix du commerçant, sinon celui de son métier. */
+  function vocabulaire(reglages, secteur) {
+    var v = reglages && reglages.vocabulaire;
+    if (v && v !== "auto" && VOCABULAIRES[v]) return v;
+    return vocabulaireDefaut(secteur);
+  }
+  /* Libellé d'une étape (mode = livraison | meetup | envoi). Renvoie "" si le métier ne change rien. */
+  function libelleEtape(cle, statut, mode) {
+    var v = VOCABULAIRES[cle] || {};
+    return (mode === "livraison" && v.statutLivraison && v.statutLivraison[statut]) || (v.statut && v.statut[statut]) || "";
+  }
+  function libelleBouton(cle, statutActuel, mode) {
+    var v = VOCABULAIRES[cle] || {};
+    return (mode === "livraison" && v.suivantLivraison && v.suivantLivraison[statutActuel]) || (v.suivant && v.suivant[statutActuel]) || "";
+  }
+  function messageEtape(cle, statut) { var v = VOCABULAIRES[cle] || {}; return (v.message && v.message[statut]) || ""; }
+  function etapeSuivi(cle, index) { var v = VOCABULAIRES[cle] || {}; return (v.suivi && v.suivi[index]) || null; }
+
   window.STVParcours = { QUESTIONS: QUESTIONS, ORDRE: ORDRE, PAR_METIER: PAR_METIER, parDefaut: parDefaut, actives: actives,
-    nettoyer: nettoyer, lignes: lignes, dateLisible: dateLisible, aujourdhui: aujourdhui };
+    nettoyer: nettoyer, lignes: lignes, dateLisible: dateLisible, aujourdhui: aujourdhui,
+    VOCABULAIRES: VOCABULAIRES, VOCABULAIRE_METIER: VOCABULAIRE_METIER, vocabulaireDefaut: vocabulaireDefaut, vocabulaire: vocabulaire,
+    libelleEtape: libelleEtape, libelleBouton: libelleBouton, messageEtape: messageEtape, etapeSuivi: etapeSuivi };
 })();

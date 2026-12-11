@@ -41,6 +41,19 @@ const ETAPES_MODE: Record<string, Record<string, string>> = {
   envoi: { preparee: "📦 Votre colis est prêt, il part bientôt.", expediee: "📦 Votre colis a été expédié.", livree: "🎯 Colis livré. Merci de votre confiance !" },
 };
 const messageEtape = (status: string, mode: unknown) => (ETAPES_MODE[String(mode)] ?? {})[status] ?? ETAPES_CLIENT[status];
+// V170 : parcours par métier — même table que docs/parcours-metier.js (vocabulaire « cuisine » / « confection »).
+const VOCABULAIRE_METIER: Record<string, string> = { cafe: "cuisine", restaurant: "cuisine", fleuriste: "confection", artisanat: "confection", bijoux: "confection" };
+const ETAPES_VOCABULAIRE: Record<string, Record<string, string>> = {
+  cuisine: { confirmee: "👨‍🍳 Commande acceptée : nous la préparons." },
+  confection: { confirmee: "✂️ Commande acceptée : nous la confectionnons." },
+};
+function vocabulaireBoutique(donnees: unknown): string {
+  const d = isObject(donnees) ? donnees : {};
+  const v = typeof d.vocabulaire === "string" ? d.vocabulaire : "auto";
+  if (v === "standard" || ETAPES_VOCABULAIRE[v]) return v;
+  const secteur = isObject(d.infos) && typeof d.infos.secteur === "string" ? d.infos.secteur : "";
+  return VOCABULAIRE_METIER[secteur] ?? "standard";
+}
 // deno-lint-ignore no-explicit-any
 async function prevenirClient(db: any, boutiqueId: string, item: any, titre: string) {
   const cl = item && typeof item.client === "object" && item.client ? item.client : {};
@@ -461,7 +474,12 @@ Deno.serve(async (req) => {
       // V166 : la transition ne renvoie pas le client ; on l'a relu juste avant pour pouvoir le prévenir
       // (avant : jamais prévenu), et seulement si l'étape change vraiment.
       if (ETAPES_CLIENT[status] && avant && avant.statut !== status) {
-        await prevenirClient(db, boutique.id, avant, messageEtape(status, isObject(avant.client) ? avant.client.mode : ""));
+        let titre = messageEtape(status, isObject(avant.client) ? avant.client.mode : "");
+        if (ETAPES_VOCABULAIRE.cuisine[status] || ETAPES_VOCABULAIRE.confection[status]) {
+          const { data: reg } = await db.from("tenant_settings").select("donnees").eq("boutique_id", boutique.id).maybeSingle();
+          titre = (ETAPES_VOCABULAIRE[vocabulaireBoutique(reg?.donnees)] ?? {})[status] ?? titre;
+        }
+        await prevenirClient(db, boutique.id, avant, titre);
       }
       return json({ item: result.item }, 200, origin);
     }

@@ -1805,6 +1805,12 @@
         et[3] = Object.assign({}, et[3], { label: "Rendez-vous en cours", texte: "La boutique vous attend au point de rendez-vous convenu." });
         et[4] = Object.assign({}, et[4], { label: "Remise effectuée", texte: "Commande remise en main propre. Merci et à bientôt !" });
       }
+      /* Parcours par métier (étape 2) : « En préparation » (cuisine) ou « En confection » selon le métier. */
+      if (window.STVParcours) {
+        var rM = ETAT.reglages || {}, vM = window.STVParcours.vocabulaire(rM, (rM.infos && rM.infos.secteur) || document.documentElement.getAttribute("data-sector") || "");
+        var e1 = window.STVParcours.etapeSuivi(vM, 1);
+        if (e1) et[1] = Object.assign({}, et[1], e1);
+      }
       var i = Math.max(0, Math.min(et.length - 1, Number(c.etape || 0)));
       var paiement = window.Corner69Paiement;
       if (paiement && paiement.texteReception) et[0] = Object.assign({}, et[0], { texte: paiement.texteReception(c) });

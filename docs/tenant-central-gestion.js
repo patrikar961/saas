@@ -810,7 +810,16 @@
     livraison: { expediee: "En livraison", livree: "Livrée", suivant: { preparee: "Marquer en livraison", expediee: "Marquer livrée" } }
   };
   function modeCommande(o) { var m = o && o.client && o.client.mode; return LIBELLES_MODE[m] ? m : "livraison"; }
-  function libelleStatut(st, o) { var lm = LIBELLES_MODE[modeCommande(o)]; return (lm && lm[st]) || LIBELLES_STATUT[st] || st; }
+  /* Parcours par métier (étape 2) : vocabulaire des étapes selon le métier ou le choix du commerçant. */
+  function vocab46() {
+    var P = window.STVParcours, st = state.settings || {};
+    return P ? P.vocabulaire(st, (st.infos && st.infos.secteur) || tenant.secteur || "") : "standard";
+  }
+  function libelleStatut(st, o) {
+    var P = window.STVParcours, mode = modeCommande(o), metier = P ? P.libelleEtape(vocab46(), st, mode) : "";
+    var lm = LIBELLES_MODE[mode];
+    return metier || (lm && lm[st]) || LIBELLES_STATUT[st] || st;
+  }
   function euros(n) { n = Number(n); return (Number.isFinite(n) ? n : 0).toFixed(2).replace(".", ",") + " €"; }
   function totalCommande(o) {
     var t = o && o.totaux && typeof o.totaux === "object" ? o.totaux : {};
@@ -827,7 +836,8 @@
   }
   function actionRapide(o) {
     var n = STATUT_SUIVANT[o.statut], lm = LIBELLES_MODE[modeCommande(o)];
-    var lib = n && ((lm.suivant && lm.suivant[o.statut]) || n[1]);
+    var P = window.STVParcours, metier = n && P ? P.libelleBouton(vocab46(), o.statut, modeCommande(o)) : "";
+    var lib = n && (metier || (lm.suivant && lm.suivant[o.statut]) || n[1]);
     return n ? '<button class="c46-primary" data-c46="quick-status" data-id="' + escapeHtml(o.id) + '" data-next="' + n[0] + '">' + lib + '</button>' : "";
   }
   function pastille(o) {
@@ -1353,7 +1363,7 @@
       '<p class="c46-muted">Le gain du parrain devient un avoir déduit de sa prochaine commande. Au-delà de cette durée, l’avoir non utilisé est perdu. Un changement ne s’applique qu’aux nouveaux gains.</p>' +
       '<h3>Canaux proposés au client à la commande</h3><div class="c46-live" data-live="canaux" aria-label="Aperçu du choix du client"></div><p class="c46-muted">Le client choisit comment être prévenu et recontacté. Cochez ce que vous assurez.</p>' +
       CANAUX_CLIENT.map(function (c) { return coche("c46-r-cc-" + c[0], c[1], actifs.indexOf(c[0]) !== -1); }).join("") +
-      questionsView(st) +
+      questionsView(st) + vocabulaireView(st) +
       '<h3>Coordonnées affichées au client</h3><div class="c46-live" data-live="contact" aria-label="Aperçu de la page Infos"></div><p class="c46-muted">Un champ vide n’est pas affiché.</p>' +
       CANAUX_PUBLICS.map(function (c) { return champ46("c46-r-c-" + c[0], c[1], valeurCanal(st, c[0])); }).join("") +
       prechargeurView(st) +
@@ -1380,6 +1390,16 @@
     if (m.allergies) r += " · ⚠️";
     if (m.perso) r += " · ✍️";
     return escapeHtml(r);
+  }
+  /* Parcours par métier (étape 2) : choix du vocabulaire des étapes. */
+  function vocabulaireView(st) {
+    var P = window.STVParcours;
+    if (!P) return "";
+    var secteur = (st.infos && st.infos.secteur) || tenant.secteur || "", conseil = P.vocabulaireDefaut(secteur);
+    var opts = [["auto", "Selon mon métier (" + P.VOCABULAIRES[conseil].nom.toLowerCase() + " : " + P.VOCABULAIRES[conseil].exemple + ")"]].concat(
+      ["standard", "cuisine", "confection"].map(function (k) { return [k, P.VOCABULAIRES[k].nom + " : " + P.VOCABULAIRES[k].exemple]; }));
+    return '<h3>Noms des étapes</h3><p class="c46-muted">Les mots affichés dans vos commandes, le suivi du client et les messages « Prévenir ». Les étapes restent les mêmes.</p>' +
+      '<label for="c46-r-vocab">Vocabulaire</label><select id="c46-r-vocab">' + optionsListe(opts, st.vocabulaire && P.VOCABULAIRES[st.vocabulaire] ? st.vocabulaire : "auto") + '</select>';
   }
   /* Parcours par métier : questions posées au client à la commande (proposées selon le métier, modifiables). */
   function questionsView(st) {
@@ -1425,6 +1445,7 @@
     if (ptype === "pct" && (pfil > 100 || ppar > 100)) return "Un pourcentage de parrainage ne peut pas dépasser 100.";
     d.parrainage = { actif: ck46("c46-r-p-actif"), type: ptype, filleul: pfil, parrain: ppar, minimum: num46("c46-r-p-minimum"), max_remise: num46("c46-r-p-max"), avoir_jours: Math.min(3650, Math.trunc(num46("c46-r-p-jours"))) };
     d.infos = collecterStudio(Object.assign({}, d.infos || {}, { canaux_client: CANAUX_CLIENT.filter(function (c) { return ck46("c46-r-cc-" + c[0]); }).map(function (c) { return c[0]; }) }));
+    if (document.getElementById("c46-r-vocab")) d.vocabulaire = txt46("c46-r-vocab") || "auto";
     if (window.STVParcours && document.getElementById("c46-r-q-offrir")) {
       d.questions_client = {};
       window.STVParcours.ORDRE.forEach(function (k) { d.questions_client[k] = ck46("c46-r-q-" + k); });
@@ -1451,7 +1472,7 @@
     if (JSON.stringify(d).length > LIMITE_REGLAGES) return "Les réglages dépassent la taille autorisée : retirez des médias de catalogue ou raccourcissez les textes.";
     return "";
   }
-  var ICONES_RUBRIQUES = { "Préchargeur": "⏳", "Suivi GPS": "📍", "Identité": "🏷️", "Livraison": "🚚", "Modes de service": "🤝", "Règlement": "💳", "Parrainage": "🎁", "Canaux": "💬", "Questions": "📝", "Coordonnées": "📞", "Fenêtre": "📲", "Apparence": "🎨", "Modèle": "🖌️", "Notifications": "🔔", "Variantes": "🧩" };
+  var ICONES_RUBRIQUES = { "Préchargeur": "⏳", "Suivi GPS": "📍", "Identité": "🏷️", "Livraison": "🚚", "Modes de service": "🤝", "Règlement": "💳", "Parrainage": "🎁", "Canaux": "💬", "Questions": "📝", "Noms des étapes": "🏷️", "Coordonnées": "📞", "Fenêtre": "📲", "Apparence": "🎨", "Modèle": "🖌️", "Notifications": "🔔", "Variantes": "🧩" };
   /* Découpe le contenu à chaque titre <h3> et range chaque rubrique dans un bloc repliable. */
   function accordeon(html) {
     var morceaux = html.split("<h3>").slice(1);
@@ -2116,7 +2137,8 @@
   };
   MESSAGES_ETAPE.livraison.annulee = MESSAGES_ETAPE.meetup.annulee = MESSAGES_ETAPE.envoi.annulee = "❌ Votre commande {ref} a été annulée. N’hésitez pas à nous contacter.";
   function messagePrevenir(o) {
-    var modele = (MESSAGES_ETAPE[modeCommande(o)] || {})[o.statut];
+    var P = window.STVParcours;
+    var modele = (P && P.messageEtape(vocab46(), o.statut)) || (MESSAGES_ETAPE[modeCommande(o)] || {})[o.statut];
     if (!modele) return "";
     var nom = (state.settings && state.settings.nom) || tenant.nom || "";
     return (nom ? nom + " — " : "") + modele.replace("{ref}", o.ref || "");

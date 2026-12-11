@@ -113,6 +113,8 @@ function publicSettings(d: Record<string, unknown>) {
   // Parcours par métier : questions posées au client (choix du commerçant, booléens seulement).
   const qc = questionsPubliques(d.questions_client);
   if (qc) out.questions_client = qc;
+  // V170 : vocabulaire des étapes (valeur fermée).
+  if (typeof d.vocabulaire === "string" && ["auto", "standard", "cuisine", "confection"].includes(d.vocabulaire)) out.vocabulaire = d.vocabulaire;
   return out;
 }
 // Parcours par métier : réponses du client aux questions de la boutique. Texte borné, date au format AAAA-MM-JJ
