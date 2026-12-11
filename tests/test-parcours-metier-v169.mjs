@@ -24,7 +24,7 @@ globalThis.__db = {
   from: (t) => t === "platform_boutiques" ? q({ id: "b1", nom: "Fleurs", statut: "active", central_runtime_status: "ready", telegram_mode: "shared", telegram_shared_allowed: true, telegram_chat_id: "12345" })
     : t === "tenant_orders" ? q({ lignes: [{ nom: "Bouquet", option_nom: "", prix: 30, qte: 1 }] })
     : t === "tenant_settings" ? q({ donnees: reglages }) : q(null),
-  rpc: async (_n, a) => { rpcArgs = a; return { data: { ok: true, ref: "REF0000001", statut: "en_cours", total: 34, frais: 4, sous_total: 30, remise: 0, remise_avoir: 0 } }; },
+  rpc: async (_n, a) => { if (_n === "platform_boutique_ouverte_v176") return { data: true }; /* V176 : contrôle d ouverture, pas une commande */ rpcArgs = a; return { data: { ok: true, ref: "REF0000001", statut: "en_cours", total: 34, frais: 4, sous_total: 30, remise: 0, remise_avoir: 0 } }; },
 };
 await import(pathToFileURL(out).href);
 let n = 0; const ok = (t) => { n++; console.log("OK — " + t); };

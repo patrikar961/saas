@@ -1,4 +1,4 @@
-// CORNER69 V118/V120 (+ parcours par métier V169, rendez-vous V171, vérification clients V172) — API publique de la vitrine centrale (catalogue, commande, suivi).
+// CORNER69 V118/V120 (+ parcours par métier V169, rendez-vous V171, vérification clients V172, pages légales V175, abonnements V176) — API publique de la vitrine centrale (catalogue, commande, suivi).
 // Secrets : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_ORIGIN, COURIER_SECRET_PEPPER (≥ 32).
 // Aucun boutique_id n'est accepté du navigateur : le slug est résolu côté serveur.
 // Prix, frais, stock et totaux sont recalculés en SQL (tenant_storefront_order_create_v124 → v118).
@@ -126,6 +126,9 @@ function publicSettings(d: Record<string, unknown>) {
   // V172 : vérification d'identité des nouveaux clients (texte à dire, canaux de la boutique).
   const vc = verificationPublique(d.verification_clients);
   if (vc) out.verification_clients = vc;
+  // V175 : informations légales du vendeur (mentions, CGV, confidentialité) — textes bornés, publics par nature.
+  const ml = mentionsPubliques(d.mentions_legales);
+  if (ml) out.mentions_legales = ml;
   // V170 : vocabulaire des étapes (valeur fermée).
   if (typeof d.vocabulaire === "string" && ["auto", "standard", "cuisine", "confection"].includes(d.vocabulaire)) out.vocabulaire = d.vocabulaire;
   return out;
@@ -151,6 +154,15 @@ function reponsesMetier(v: unknown): Record<string, unknown> | null | { erreur: 
   const allergies = str(v.allergies, 300); if (allergies) out.allergies = allergies;
   const perso = str(v.perso, 120); if (perso) out.perso = perso;
   return Object.keys(out).length ? out : null;
+}
+function mentionsPubliques(v: unknown) {
+  if (!isObj(v)) return undefined;
+  const lim: Record<string, number> = { nom: 120, forme: 60, siret: 20, rcs: 80, capital: 30, adresse: 200, email: 120, telephone: 30,
+    tva: 20, directeur: 120, mediateur_nom: 120, mediateur_site: 200 };
+  const out: Record<string, unknown> = { statut: v.statut === "societe" ? "societe" : "entrepreneur", franchise_tva: v.franchise_tva === true };
+  for (const k of Object.keys(lim)) out[k] = str(v[k], lim[k]);
+  if (out.mediateur_site && !/^https?:\/\//i.test(String(out.mediateur_site))) out.mediateur_site = "";
+  return out;
 }
 function verificationPublique(v: unknown) {
   if (!isObj(v) || v.actif !== true) return undefined;
@@ -222,6 +234,13 @@ Deno.serve(async (req) => {
     if (!boutique || boutique.statut !== "active") return fail("Boutique indisponible.", 404, origin);
     if (boutique.central_runtime_status !== "ready") return fail("La boutique n'est pas encore ouverte.", 409, origin);
     const bid: string = boutique.id;
+    // V176 : essai terminé ou abonnement arrêté → plus de catalogue ni de nouvelle commande ou réservation.
+    // Le suivi, l'annulation d'un rendez-vous, l'avis et la déclaration de paiement des commandes existantes restent possibles.
+    if (["catalogue", "create-order", "booking-slots", "create-booking", "verify-referral"].includes(action)) {
+      const { data: ouverte, error: oe0 } = await db.rpc("platform_boutique_ouverte_v176", { p_boutique_id: bid });
+      if (oe0) throw oe0;
+      if (ouverte === false) return fail("Cette boutique est momentanément fermée.", 403, origin, { reason: "store_closed" });
+    }
     const ipBrute = (req.headers.get("cf-connecting-ip") ?? (req.headers.get("x-forwarded-for") ?? "").split(",")[0] ?? "").trim() || "inconnue";
     const ipCle = (await sha256(ipBrute)).slice(0, 24);
 

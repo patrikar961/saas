@@ -1,0 +1,35 @@
+/* ShopTavitrine V176 — page d'inscription des commerçants */
+:root{color-scheme:dark;--fond:#090b12;--carte:#111522;--ligne:#283044;--texte:#f4f6fb;--doux:#a6afc2;--accent:#b8ff45;--accent-txt:#10150a;--erreur:#ff8a8a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 85% -5%,#1b2a14 0,transparent 55%),var(--fond);color:var(--texte);
+  font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.ins{width:min(520px,100%);margin:0 auto;padding:28px 18px 60px}
+.ins__marque{display:inline-block;font-weight:850;font-size:19px;color:var(--texte);text-decoration:none;margin-bottom:26px}
+.ins__marque b{color:var(--accent)}
+.ins__oeil{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin:0 0 8px}
+h1{font-size:clamp(26px,6vw,34px);letter-spacing:-.03em;line-height:1.15;margin:0 0 12px}
+.ins__plomb{color:var(--doux);margin:0 0 22px}
+.ins__plomb b{color:var(--texte)}
+form{background:var(--carte);border:1px solid var(--ligne);border-radius:20px;padding:20px}
+label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
+input,select{width:100%;padding:13px 14px;border:1px solid #3a455d;border-radius:12px;background:#0c101b;color:var(--texte);font:inherit}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.ins__slug{display:flex;align-items:center;border:1px solid #3a455d;border-radius:12px;background:#0c101b;overflow:hidden}
+.ins__slug input{border:0;border-radius:0;padding-left:4px}
+.ins__prefixe{padding-left:12px;color:var(--doux);font-size:12px;white-space:nowrap;max-width:55%;overflow:hidden;text-overflow:ellipsis}
+.ins__aide{color:var(--doux);font-size:12.5px;margin:6px 0 0}
+.ins__aide[data-etat="ok"]{color:var(--accent)}
+.ins__aide[data-etat="ko"]{color:var(--erreur)}
+.ins__coche{display:flex;gap:9px;align-items:flex-start;font-weight:500;margin-top:18px}
+.ins__coche input{width:auto;margin-top:3px}
+.ins__btn{display:block;width:100%;margin-top:18px;padding:14px;border:0;border-radius:13px;background:var(--accent);color:var(--accent-txt);
+  font:inherit;font-weight:800;text-align:center;text-decoration:none;cursor:pointer}
+.ins__btn[disabled]{opacity:.55;cursor:wait}
+.ins__erreur{color:var(--erreur);font-weight:600;margin:12px 0 0}
+.ins__grand{font-size:46px;margin:10px 0 0}
+.ins__cgu{margin-top:30px;border-top:1px solid var(--ligne);padding-top:16px;color:var(--doux);font-size:13.5px}
+.ins__cgu summary{cursor:pointer;color:var(--texte);font-weight:700}
+.ins__cgu h3{color:var(--texte);font-size:14px;margin:16px 0 4px}
+.ins__cgu p{margin:0 0 8px}
+@media(min-width:1024px){.ins{padding-top:60px}}

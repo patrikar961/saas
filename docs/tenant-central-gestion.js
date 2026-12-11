@@ -870,7 +870,30 @@
   function raccourcis() {
     return '<div class="c46-actions"><button data-tab="products">Mes produits</button><button data-tab="orders">Toutes les commandes</button><button data-tab="settings">Réglages</button></div>';
   }
-  function homeView() {
+  /* V176 : abonnement ShopTavitrine (Stripe). Le serveur retrouve la boutique par le compte connecté. */
+  function billingCall(action, extra) {
+    return fetch(apiBase() + "/functions/v1/platform-billing", { method: "POST", headers: headers(), body: JSON.stringify(Object.assign({ action: action }, extra || {})) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || d.ok === false) throw new Error(d.error || "Service indisponible."); return d; }); });
+  }
+  function dateFr(iso) { var d = new Date(iso); return isNaN(d.getTime()) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); }
+  function prixFr(n) { return (Math.round(Number(n) * 100) / 100).toFixed(2).replace(".", ",").replace(",00", "") + " €"; }
+  function abonnementView() {
+    var b = state.billing; if (!b || !b.abonnement) return "";
+    var a = b.abonnement, p = b.prix || { mensuel: 29.9, annuel: 280 }, txt = "", actions = "";
+    var jours = a.essai_fin ? Math.ceil((new Date(a.essai_fin).getTime() - Date.now()) / 86400000) : 0;
+    var boutonsPayer = b.paiement_disponible
+      ? '<button class="c46-primary" data-c46="abo-payer" data-formule="mensuel">S’abonner — ' + prixFr(p.mensuel) + ' / mois</button>' +
+        '<button data-c46="abo-payer" data-formule="annuel">' + prixFr(p.annuel) + ' / an</button>'
+      : '<p class="c46-muted">Le paiement en ligne ouvre bientôt : votre boutique reste ouverte en attendant.</p>';
+    if (a.statut === "essai" && b.ouverte) { txt = "🎁 Essai gratuit : " + (jours > 1 ? "encore " + jours + " jours" : "dernier jour") + " (jusqu’au " + dateFr(a.essai_fin) + "). Abonnez-vous dès maintenant : le premier paiement n’aura lieu qu’à la fin de l’essai."; actions = boutonsPayer; }
+    else if (a.statut === "essai" || a.statut === "resiliee") { txt = "🔒 Votre vitrine est fermée aux clients" + (a.statut === "essai" ? " : l’essai gratuit est terminé." : " : l’abonnement est arrêté.") + " Vos produits, commandes et réglages sont conservés : abonnez-vous pour la rouvrir tout de suite."; actions = boutonsPayer; }
+    else if (a.statut === "impayee") { txt = "⚠️ Le dernier paiement a échoué. Mettez à jour votre carte pour éviter la fermeture de la vitrine."; actions = '<button class="c46-primary" data-c46="abo-gerer">Mettre à jour mon paiement</button>'; }
+    else { txt = "✅ Abonnement " + (a.formule === "annuel" ? "annuel" : "mensuel") + " actif" + (a.periode_fin ? " — prochaine échéance le " + dateFr(a.periode_fin) : "") + "."; actions = a.client ? '<button data-c46="abo-gerer">Gérer mon abonnement (carte, factures, résiliation)</button>' : ""; }
+    return '<div class="c46-card" id="c46-abonnement" data-statut="' + escapeHtml(a.statut) + '"><h3 style="margin-top:0">Mon abonnement ShopTavitrine</h3><p>' + escapeHtml(txt) + '</p>' +
+      (actions ? '<div class="c46-actions">' + actions + '</div>' : '') + '</div>';
+  }
+  function homeView() { return abonnementView() + homeViewSansAbonnement(); }
+  function homeViewSansAbonnement() {
     var dispo = (state.settings && state.settings.dashboard_layout) || "classic";
     dispo = { glass: "classic", rail: "compact", tiles: "neon", elegant: "business" }[dispo] || dispo;
     var c = chiffresJour(), todo = state.orders.filter(aTraiter);
@@ -1371,6 +1394,7 @@
       questionsView(st) + vocabulaireView(st) + rendezVousView(st) + verificationView(st) +
       '<h3>Coordonnées affichées au client</h3><div class="c46-live" data-live="contact" aria-label="Aperçu de la page Infos"></div><p class="c46-muted">Un champ vide n’est pas affiché.</p>' +
       CANAUX_PUBLICS.map(function (c) { return champ46("c46-r-c-" + c[0], c[1], valeurCanal(st, c[0])); }).join("") +
+      legalView(st) +
       prechargeurView(st) +
       '<h3>Fenêtre « Ajouter à l’écran d’accueil »</h3>' + '<div class="c46-live" data-live="accueil" aria-label="Aperçu de la fenêtre"></div>' +
       coche("c46-r-a-actif", "Activer la fenêtre", ac.actif !== false) +
@@ -1481,6 +1505,41 @@
       cochePl("c46-r-vc-telegram", "Telegram (votre identifiant des coordonnées)", canaux.indexOf("telegram") !== -1) +
       (a("telegram") ? '' : '<p class="c46-muted" style="margin:-4px 0 8px 28px">⚠️ Renseignez votre Telegram dans « Coordonnées affichées au client ».</p>') +
       '<p class="c46-muted">Tant que vous n’avez pas touché « Identité vérifiée » sur la commande, elle ne peut pas être confirmée.</p>';
+  }
+  /* V175 : informations légales du vendeur (mentions légales, CGV et confidentialité de la vitrine). */
+  function legalView(st) {
+    var L = window.STVLegal; if (!L) return "";
+    var m = L.nettoyer(st.mentions_legales), manque = L.manquants(st.mentions_legales);
+    return '<h3>Informations légales</h3><p class="c46-muted">Elles remplissent automatiquement les pages « Mentions légales », « CGV » et « Confidentialité » de votre boutique, obligatoires pour vendre en ligne. ' +
+      'Les textes sont des modèles : faites-les relire par un professionnel du droit.</p>' +
+      (manque.length ? '<p class="c46-muted" data-legal-manque>⚠️ À compléter : ' + escapeHtml(manque.join(", ")) + '.</p>' : '<p class="c46-muted" data-legal-manque>✅ Informations légales complètes.</p>') +
+      '<label for="c46-r-l-statut">Vous vendez en tant que</label><select id="c46-r-l-statut">' +
+        optionsListe([["entrepreneur", "Entrepreneur individuel (dont micro-entreprise)"], ["societe", "Société"]], m.statut) + '</select>' +
+      champ46("c46-r-l-nom", "Nom et prénom, ou dénomination sociale", m.nom) +
+      champ46("c46-r-l-forme", "Forme juridique (ex. EI, SARL, SAS)", m.forme) +
+      champ46("c46-r-l-capital", "Capital social (sociétés)", m.capital) +
+      champ46("c46-r-l-siret", "SIRET", m.siret) +
+      champ46("c46-r-l-rcs", "Immatriculation (ex. RCS Lorient, RNE)", m.rcs) +
+      champ46("c46-r-l-adresse", "Adresse du siège ou de l’établissement", m.adresse) +
+      champ46("c46-r-l-email", "E-mail de contact", m.email, "email") +
+      champ46("c46-r-l-telephone", "Téléphone", m.telephone, "tel") +
+      cochePl("c46-r-l-franchise", "Franchise en base de TVA (TVA non applicable, art. 293 B du CGI)", m.franchise_tva) +
+      champ46("c46-r-l-tva", "N° de TVA intracommunautaire (si vous facturez la TVA)", m.tva) +
+      champ46("c46-r-l-directeur", "Responsable de la publication (vide = vous)", m.directeur) +
+      champ46("c46-r-l-mediateur", "Médiateur de la consommation (nom)", m.mediateur_nom, "text", "Obligatoire pour vendre aux particuliers : vous devez adhérer à un médiateur et indiquer ses coordonnées.") +
+      champ46("c46-r-l-mediateur-site", "Site du médiateur (https://…)", m.mediateur_site);
+  }
+  function collecterLegal(d) {
+    if (!document.getElementById("c46-r-l-nom") || !window.STVLegal) return "";
+    var brut = { statut: txt46("c46-r-l-statut"), nom: txt46("c46-r-l-nom"), forme: txt46("c46-r-l-forme"), capital: txt46("c46-r-l-capital"),
+      siret: txt46("c46-r-l-siret"), rcs: txt46("c46-r-l-rcs"), adresse: txt46("c46-r-l-adresse"), email: txt46("c46-r-l-email"),
+      telephone: txt46("c46-r-l-telephone"), franchise_tva: ck46("c46-r-l-franchise"), tva: txt46("c46-r-l-tva"), directeur: txt46("c46-r-l-directeur"),
+      mediateur_nom: txt46("c46-r-l-mediateur"), mediateur_site: txt46("c46-r-l-mediateur-site") };
+    if (brut.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(brut.email)) return "Informations légales : l’e-mail n’est pas valide.";
+    if (brut.siret && brut.siret.replace(/\s/g, "").length !== 14) return "Informations légales : le SIRET compte 14 chiffres.";
+    if (brut.mediateur_site && !/^https?:\/\//i.test(brut.mediateur_site)) return "Informations légales : le site du médiateur doit commencer par https://.";
+    d.mentions_legales = window.STVLegal.nettoyer(brut);
+    return "";
   }
   function collecterVerification(d) {
     if (!document.getElementById("c46-r-vc-actif")) return "";
@@ -1621,6 +1680,7 @@
     if (document.getElementById("c46-r-vocab")) d.vocabulaire = txt46("c46-r-vocab") || "auto";
     var errRdv = collecterRendezVous(d); if (errRdv) return errRdv;
     var errVc = collecterVerification(d); if (errVc) return errVc;
+    var errLg = collecterLegal(d); if (errLg) return errLg;
     if (window.STVParcours && document.getElementById("c46-r-q-offrir")) {
       d.questions_client = {};
       window.STVParcours.ORDRE.forEach(function (k) { d.questions_client[k] = ck46("c46-r-q-" + k); });
@@ -1922,8 +1982,11 @@
       call("settings", "get"),
       /* Chargé AVANT le premier affichage : aucun re-rendu tardif ne vient effacer une saisie. */
       call("telegram", "get").then(function (r) { return r.telegram; }).catch(function () { return false; }),
-      call("bookings", "list").then(function (r) { return r.items || []; }).catch(function () { return []; })
+      call("bookings", "list").then(function (r) { return r.items || []; }).catch(function () { return []; }),
+      /* V176 : abonnement de la boutique (absent pour les boutiques créées par l'administrateur). */
+      billingCall("etat").catch(function () { return null; })
     ]).then(function (results) {
+      state.billing = results[6] && results[6].ok ? results[6] : null;
       state.bookings = results[5];
       state.telegram = results[4];
       state.products = results[0].items || [];
@@ -1932,7 +1995,10 @@
       state.settings = (results[3].settings && results[3].settings.donnees) || {};
       appliquerApparence(state.settings);
       render();
-      message("Données à jour.", "success");
+      var retourAbo = new URLSearchParams(location.search).get("abonnement");
+      if (retourAbo === "ok") message("Merci ! Votre abonnement est enregistré. Son état se met à jour sous quelques instants.", "success");
+      else if (retourAbo === "annule") message("Paiement annulé : rien n’a été prélevé.", "info");
+      else message("Données à jour.", "success");
     }).catch(function (error) {
       shell('<div class="c46-empty">Impossible de charger vos données pour le moment. Réessayez dans un instant ou reconnectez-vous.</div>');
       message(error.message, "error");
@@ -1959,6 +2025,17 @@
     var d = event.target;
     if (d && d.classList && d.classList.contains("c46-acc")) { state.accOpen[d.getAttribute("data-acc")] = d.open; if (d.open) centrerChoix(d); }
   }, true);
+  /* V176 : boutons de l'abonnement (redirection vers la page de paiement sécurisée Stripe). */
+  root.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("[data-c46='abo-payer'],[data-c46='abo-gerer']") : null;
+    if (!t || !root.contains(t) || t.disabled) return;
+    var retour = location.origin + location.pathname + "?boutique=" + encodeURIComponent(tenant.slug);
+    var action = t.getAttribute("data-c46") === "abo-payer" ? "payer" : "gerer";
+    t.disabled = true; message("Ouverture du paiement sécurisé…");
+    billingCall(action, { formule: t.getAttribute("data-formule") || "", retour: retour })
+      .then(function (d) { if (d.url && /^https:\/\/(checkout|billing)\.stripe\.com\//.test(d.url)) location.href = d.url; else throw new Error("Adresse de paiement inattendue."); })
+      .catch(function (err) { t.disabled = false; message(err.message, "error"); });
+  });
   /* V161 : interactions du préchargeur (styles, pastilles, curseurs +/−, image, plein écran). */
   function majPl() { majApercusLive(); }
   root.addEventListener("click", function (e) {

@@ -373,6 +373,17 @@
     return rep({}, 200);
   }
 
+  /* V176 : abonnement simulé — essai de 14 jours compté depuis la première visite ; aucun paiement possible en démo. */
+  function abonnementDemo(corps) {
+    var debut = lire("corner69.abonnement.demo", null);
+    if (!debut) { debut = maintenant(); ecrire("corner69.abonnement.demo", debut); }
+    if (corps.action === "etat") {
+      var fin = new Date(new Date(debut).getTime() + 14 * 86400000).toISOString();
+      return rep({ ok: true, abonnement: { statut: "essai", formule: "", essai_fin: fin, periode_fin: null, client: false },
+        ouverte: new Date(fin).getTime() > Date.now(), prix: { mensuel: 29.9, annuel: 280 }, paiement_disponible: true });
+    }
+    return refus("Démonstration : aucun paiement n’est encaissé. Sur votre vraie boutique, ce bouton ouvre le paiement sécurisé.", 409);
+  }
   var vraiFetch = window.fetch ? window.fetch.bind(window) : null;
   window.fetch = function (url, opts) {
     var u = String(url && url.url ? url.url : url);
@@ -386,6 +397,7 @@
       if (chemin.indexOf("/functions/v1/tenant-owner-accept") === 0) return rep({ ok: true, accepted: 0 });
       if (chemin.indexOf("/functions/v1/tenant-business-api") === 0) return business(corps);
       if (chemin.indexOf("/functions/v1/tenant-courier-api") === 0) return livreurs(corps);
+      if (chemin.indexOf("/functions/v1/platform-billing") === 0) return abonnementDemo(corps);
     } catch (e) { return refus("Démonstration : " + (e && e.message ? e.message : "erreur"), 500); }
     return refus("Service non disponible dans la démonstration.", 404);
   };

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#090b12">
+<meta name="description" content="Créez votre boutique ShopTavitrine : 14 jours d'essai gratuit, sans carte bancaire.">
+<link rel="icon" type="image/png" sizes="32x32" href="logo/favicon-32.png"><link rel="apple-touch-icon" href="logo/apple-touch-icon.png">
+<title>Créer ma boutique — ShopTavitrine</title>
+<link rel="stylesheet" href="inscription.css?v=176">
+</head>
+<body>
+<main class="ins">
+  <a class="ins__marque" href="lancer.html">Shop<b>Tavitrine</b></a>
+
+  <section id="etapeFormulaire">
+    <p class="ins__oeil">14 jours d'essai gratuit · sans carte bancaire</p>
+    <h1>Créez votre boutique en ligne</h1>
+    <p class="ins__plomb">Votre vitrine, vos commandes et vos livraisons au même endroit. Ensuite <b><span data-prix="mensuel">29,90&nbsp;€</span> par mois</b>
+      ou <b><span data-prix="annuel">280&nbsp;€</span> par an</b>, sans engagement.</p>
+
+    <form id="formInscription" novalidate>
+      <label for="iNom">Nom de la boutique</label>
+      <input id="iNom" autocomplete="organization" maxlength="100" placeholder="Ex. Café du Port" required>
+
+      <label for="iSlug">Adresse de votre boutique</label>
+      <div class="ins__slug"><span class="ins__prefixe">…/index.html?boutique=</span><input id="iSlug" maxlength="49" autocapitalize="off" spellcheck="false" placeholder="cafe-du-port" required></div>
+      <p class="ins__aide" id="slugEtat" aria-live="polite">Lettres minuscules, chiffres et tirets.</p>
+
+      <label for="iSecteur">Votre activité</label>
+      <select id="iSecteur">
+        <option value="cafe">Café, thé et boissons</option>
+        <option value="restaurant">Restaurant et restauration</option>
+        <option value="alimentation">Alimentation et épicerie</option>
+        <option value="fleuriste">Fleuriste et compositions</option>
+        <option value="mode">Mode et accessoires</option>
+        <option value="beaute">Beauté et soins</option>
+        <option value="bijoux">Bijoux et montres</option>
+        <option value="artisanat">Artisanat et créations</option>
+        <option value="maison">Maison et décoration</option>
+        <option value="services">Services et réservations</option>
+        <option value="general" selected>Autre commerce</option>
+      </select>
+
+      <label for="iEmail">Votre e-mail</label>
+      <input id="iEmail" type="email" autocomplete="email" maxlength="254" required>
+      <label for="iMdp">Mot de passe</label>
+      <input id="iMdp" type="password" autocomplete="new-password" minlength="8" required>
+      <p class="ins__aide">8 caractères minimum, avec des lettres et des chiffres.</p>
+
+      <label class="ins__coche"><input id="iCgu" type="checkbox"><span>J'accepte les <a href="#cgu" id="lienCgu">conditions d'utilisation de ShopTavitrine</a>.</span></label>
+      <button class="ins__btn" id="btnCreer" type="submit">Créer ma boutique</button>
+      <p class="ins__erreur" id="erreur" role="alert" hidden></p>
+      <p class="ins__aide">Vous avez déjà un compte ? <a href="gestion.html">Espace commerçant</a></p>
+    </form>
+  </section>
+
+  <section id="etapeEmail" hidden>
+    <p class="ins__grand">📬</p>
+    <h1>Confirmez votre adresse e-mail</h1>
+    <p class="ins__plomb">Nous venons d'envoyer un lien à <b id="emailEnvoye"></b>. Ouvrez-le sur cet appareil : votre boutique sera créée tout de suite.</p>
+    <p class="ins__aide">Rien reçu ? Regardez dans les indésirables, ou attendez une minute avant de réessayer.</p>
+  </section>
+
+  <section id="etapeCreation" hidden>
+    <p class="ins__grand">⏳</p>
+    <h1>Création de votre boutique…</h1>
+  </section>
+
+  <section id="etapeOk" hidden>
+    <p class="ins__grand">🎉</p>
+    <h1>Votre boutique est prête</h1>
+    <p class="ins__plomb">Votre essai gratuit de 14 jours commence. Ajoutez vos produits, vos informations légales et vos coordonnées depuis votre espace commerçant.</p>
+    <a class="ins__btn" id="lienGestion" href="gestion.html">Ouvrir mon espace commerçant</a>
+    <p class="ins__aide">Adresse de votre vitrine : <a id="lienVitrine" href="index.html"></a></p>
+  </section>
+
+  <details class="ins__cgu" id="cgu">
+    <summary>Conditions d'utilisation de ShopTavitrine (commerçants)</summary>
+    <div id="texteCgu"></div>
+  </details>
+</main>
+<script src="tenant-config.js"></script>
+<script src="inscription.js?v=176"></script>
+</body>
+</html>
