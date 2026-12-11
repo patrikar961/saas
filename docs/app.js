@@ -2057,18 +2057,36 @@
   /* =======================================================
      RENDU — INFOS
      ======================================================= */
+  function blocInfosReception(l) {
+    var ouverts = modesOuverts(), h = "";
+    var creneaux = (l.creneaux || []).filter(function (c) { return String(c || "").trim(); });
+    if (ouverts.indexOf("livraison") !== -1 || ouverts.indexOf("envoi") !== -1) {
+      var fr = Number(l.frais) || 0, seuil = Number(l.gratuiteAPartirDe) || 0, mini = Number(l.minimum) || 0;
+      h += '<div class="info-bloc"><h3>' + (ouverts.indexOf("livraison") !== -1 ? "Livraison" : "Envoi") + '</h3>' +
+        (l.zone ? '<p>Zone : ' + esc(l.zone) + '</p>' : '') +
+        '<p>' + (fr > 0 ? 'Frais : ' + euros(fr) + (seuil > 0 ? ' · offerts dès ' + euros(seuil) : '') : 'Frais de livraison offerts') + '</p>' +
+        (mini > 0 ? '<p>Minimum de commande : ' + euros(mini) + '</p>' : '') +
+        (creneaux.length ? '<p>Créneaux : ' + esc(creneaux.join(" · ")) + '</p>' : '') + '</div>';
+    }
+    if (ouverts.indexOf("meetup") !== -1) {
+      var lieu = lieuMeetup();
+      h += '<div class="info-bloc"><h3>Retrait sur place</h3>' +
+        '<p>' + (lieu ? 'Lieu : ' + esc(lieu) : 'Le lieu vous est précisé après votre commande.') + '</p>' +
+        (creneaux.length && ouverts.indexOf("livraison") === -1 ? '<p>Créneaux : ' + esc(creneaux.join(" · ")) + '</p>' : '') + '</div>';
+    }
+    return h;
+  }
+
   function rendreInfos() {
     var r = ETAT.reglages || {};
     var i = r.infos || {};
     var l = r.livraison || {};
     $("#infosContenu").innerHTML =
       '<h1 class="titre">Infos pratiques</h1>' +
-      '<p class="plomb">' + esc([r.slogan, r.baseline].filter(Boolean).join(" · ")) + '</p>' +
-      '<div class="info-bloc"><h3>Livraison</h3>' +
-        '<p>Zone : ' + esc(l.zone || "—") + '</p>' +
-        '<p>Frais : ' + euros(l.frais) + ' · offerts dès ' + euros(l.gratuiteAPartirDe) + '</p>' +
-        '<p>Minimum de commande : ' + euros(l.minimum) + '</p>' +
-        '<p>Créneaux : ' + esc((l.creneaux || []).join(" · ")) + '</p></div>' +
+      /* Audit des réglages : le slogan seul (les horaires ont leur bloc), et la livraison
+         n'est décrite que si le commerçant la propose ; le lieu du retrait est enfin affiché. */
+      (r.slogan ? '<p class="plomb">' + esc(r.slogan) + '</p>' : '') +
+      blocInfosReception(l) +
       '<div class="info-bloc"><h3>Horaires</h3><p>' + esc(r.baseline || i.horaires || "—") + '</p>' +
         '<p>' + esc(i.retrait || "") + '</p></div>' +
       '<div class="info-bloc"><h3>Paiement</h3><p>' + esc(i.paiement || (API.central && modesOuverts().length === 1 && modesOuverts()[0] === "envoi" ? "Le règlement vous est indiqué après votre commande." : "Paiement en espèces à la remise.")) + '</p></div>' +
