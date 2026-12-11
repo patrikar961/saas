@@ -1544,8 +1544,7 @@
   function legalView(st) {
     var L = window.STVLegal; if (!L) return "";
     var m = L.nettoyer(st.mentions_legales), manque = L.manquants(st.mentions_legales);
-    return '<h3>Informations légales</h3><p class="c46-muted">Elles remplissent automatiquement les pages « Mentions légales », « CGV » et « Confidentialité » de votre boutique, obligatoires pour vendre en ligne. ' +
-      'Les textes sont des modèles : faites-les relire par un professionnel du droit.</p>' +
+    return '<h3>Informations légales</h3><p class="c46-muted">Elles remplissent automatiquement les pages « Mentions légales », « CGV » et « Confidentialité » de votre boutique, obligatoires pour vendre en ligne.</p>' +
       (manque.length ? '<p class="c46-muted" data-legal-manque>⚠️ À compléter : ' + escapeHtml(manque.join(", ")) + '.</p>' : '<p class="c46-muted" data-legal-manque>✅ Informations légales complètes.</p>') +
       '<label for="c46-r-l-statut">Vous vendez en tant que</label><select id="c46-r-l-statut">' +
         optionsListe([["entrepreneur", "Entrepreneur individuel (dont micro-entreprise)"], ["societe", "Société"]], m.statut) + '</select>' +
