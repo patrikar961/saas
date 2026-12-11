@@ -52,6 +52,30 @@
     return true;
   }
   if (typeof setInterval === "function") setInterval(function () { envoyerDernierePosition(false); }, 5000);
+  /* V155 : le bouton devient « Masquer ma position » quand le partage est actif. */
+  function majBouton() {
+    if (!etat.racine) return;
+    var b = etat.racine.querySelector("[data-carte-moi]");
+    if (!b) return;
+    var actif = etat.watch !== null;
+    var txt = actif ? "🙈 Masquer ma position" : (etat.suiviGpsAutorise ? "📍 Partager ma position avec les clients" : "📍 Ma position (locale)");
+    if (b.textContent !== txt) b.textContent = txt;
+    b.classList.toggle("lv-actif", actif);
+    b.setAttribute("aria-pressed", actif ? "true" : "false");
+    var e = etat.racine.querySelector("[data-gps-envoi]");
+    if (e && !actif) { e.hidden = true; }
+  }
+  if (typeof setInterval === "function") setInterval(majBouton, 1000);
+  /* V155 : témoin d'envoi visible par le livreur (envoyée / refusée / en attente). */
+  function etatEnvoi(ok, texte) {
+    if (!etat.racine) return;
+    var e = etat.racine.querySelector("[data-gps-envoi]");
+    if (!e) return;
+    if (etat.watch === null) { e.hidden = true; return; }
+    e.hidden = false;
+    e.textContent = texte;
+    e.setAttribute("data-etat", ok === true ? "ok" : ok === false ? "ko" : "attente");
+  }
 
   function esc(v) {
     return String(v === null || v === undefined ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;")
@@ -131,6 +155,7 @@
           '<button class="btn btn--fantome btn--mini" type="button" data-carte-moi>📍 ' + (etat.suiviGpsAutorise ? 'Partager ma position avec les clients' : 'Ma position (locale)') + '</button>' +
         '</span>' +
       '</div>' +
+      '<p class="lv-carte__envoi" data-gps-envoi role="status" aria-live="polite" hidden></p>' +
       '<p class="lv-carte__gps-info" data-gps-info role="note" aria-live="polite"></p>' +
       '<div class="lv-carte__statut" role="status" aria-live="polite"></div>' +
       '<div class="lv-carte__zone" id="lvCarteZone" tabindex="-1"></div>' +
@@ -273,6 +298,7 @@
       if (generation !== etat.generationGps || etat.watch === null) return;
       var ll = [pos.coords.latitude, pos.coords.longitude], premiere = !etat.moi;
       etat.dernierePos = { lat: pos.coords.latitude, lng: pos.coords.longitude, precision: pos.coords.accuracy || null, t: Date.now() };
+      if (premiere) majBouton();
       if (etat.carte && etat.L) { /* V113 : la reprise auto peut précéder la création de la carte */
       if (!etat.moi) {
         etat.moi = etat.L.circleMarker(ll, { radius: 8, color: "#fff", weight: 3, fillColor: "#2f7df6", fillOpacity: 1 }).addTo(etat.carte);
@@ -329,10 +355,12 @@
       if (etat.precision && etat.carte) { etat.carte.removeLayer(etat.precision); etat.precision = null; }
       etat.dernierEnvoiGps = 0;
       etat.consentement = false; /* arrêt volontaire : plus de reprise automatique */
-      dire("Position masquée.", ""); tracer(); return;
+      majBouton();
+      dire("Position masquée : elle n'est plus partagée.", ""); tracer(); return;
     }
     etat.consentement = true; /* accord explicite : le partage reprendra tout seul sur la livraison suivante */
     demarrerWatch(false);
+    majBouton();
   }
 
   /* ---------- Résolution des coordonnées ---------- */
@@ -388,8 +416,7 @@
         etat.moi = null; etat.precision = null;
       }
       if (!etat.racine) etat.racine = creerRacine();
-      var boutonPosition = etat.racine.querySelector("[data-carte-moi]");
-      if (boutonPosition) boutonPosition.textContent = etat.suiviGpsAutorise ? "📍 Partager ma position avec les clients" : "📍 Ma position (locale)";
+      majBouton();
       actualiserInfoGps();
       conteneur.appendChild(etat.racine);
       API.mettreAJour(commandes);
@@ -437,8 +464,7 @@
       if (partageActif && etat.arreterPartage) { try { etat.arreterPartage(); } catch (e) {} }
       if (etat.moi && etat.carte) { etat.carte.removeLayer(etat.moi); etat.moi = null; }
       if (etat.precision && etat.carte) { etat.carte.removeLayer(etat.precision); etat.precision = null; }
-      var bouton = etat.racine && etat.racine.querySelector("[data-carte-moi]");
-      if (bouton) bouton.textContent = "📍 Ma position (locale)";
+      majBouton();
       actualiserInfoGps();
       /* V112 : message seulement si un partage ou un watch était réellement actif. */
       if (partageActif) dire("Le partage GPS est arrêté. Votre position n'est plus partagée avec les clients.", "");
@@ -447,6 +473,7 @@
     suiviActif: function () { return etat.watch !== null; },
     /* V152 : envoi immédiat (ex. juste après « Partir »). */
     envoyerMaintenant: function () { return envoyerDernierePosition(true); },
+    etatEnvoi: etatEnvoi,
     /* V113 */
     basculerPosition: basculerPosition,
     reprendreSiConsenti: reprendreSiConsenti,

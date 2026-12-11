@@ -44,23 +44,37 @@
      Cela évite qu'une requête geo-live lente recrée une position après l'arrêt manuel. */
   var fileEnvoisGps = Promise.resolve();
   function transmettreGpsPourCommandes(lat, lng, precision) {
+    var carteL = window.Corner69LivreurMap;
+    var temoin = function (ok, t) { if (carteL && carteL.etatEnvoi) carteL.etatEnvoi(ok, t); };
     var refs = ETAT.commandes.filter(function (c) { return Number(c.etape) === 3 || c.statut === "expediee"; })
       .map(function (c) { return c.ref; });
+    /* V155 : le livreur voit si sa position part vraiment. */
+    if (!refs.length) {
+      temoin(null, "⏸ Position prête, mais aucune livraison en route : touchez « Partir » sur la commande pour que le client vous voie.");
+      return fileEnvoisGps;
+    }
     refs.forEach(function (ref) {
       fileEnvoisGps = fileEnvoisGps.catch(function () {}).then(function () {
-        if (!ETAT.suiviGpsClient || !API.livreurGeoLive) return;
+        if (!ETAT.suiviGpsClient || !API.livreurGeoLive) { temoin(false, "Le suivi GPS client n’est pas activé par la boutique."); return; }
         return API.livreurGeoLive(ref, lat, lng, precision).then(function (resultat) {
           if (resultat && resultat.active === false) {
+            temoin(false, "⚠️ Position refusée : le suivi client est coupé ou la livraison " + ref + " n’est plus à votre nom.");
             ETAT.suiviGpsClient = false;
             if (window.Corner69LivreurMap && window.Corner69LivreurMap.desactiverSuiviGps) {
               window.Corner69LivreurMap.desactiverSuiviGps();
             }
+            return;
           }
+          var h = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          temoin(true, "🟢 Position partagée avec le client (" + ref + ") · dernier envoi à " + h);
+        }, function (e) {
+          temoin(false, "⚠️ Envoi impossible : " + ((e && e.message) || "réseau indisponible") + ". Nouvel essai dans 15 s.");
         });
       });
     });
     return fileEnvoisGps;
   }
+
   function arreterGpsApresEnvois() {
     return fileEnvoisGps.catch(function () {}).then(function () {
       return API.livreurStopGeo ? API.livreurStopGeo() : null;

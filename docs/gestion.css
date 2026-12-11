@@ -623,3 +623,9 @@ code{
 .btn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .btn.tourne{opacity:.75}
 @keyframes c46tourne{to{transform:rotate(360deg)}}
+/* V155 : bascule du partage GPS + témoin d'envoi. */
+.btn.lv-actif{background:var(--c-accent,#e8a33d);color:var(--c-accent-texte,#111);border-color:transparent}
+.lv-carte__envoi{margin:8px 0 0;padding:9px 12px;border-radius:12px;font-size:13px;font-weight:600;background:rgba(127,127,127,.12)}
+.lv-carte__envoi[data-etat="ok"]{background:rgba(63,185,80,.16);color:#7ee2a8}
+.lv-carte__envoi[data-etat="ko"]{background:rgba(229,115,106,.16);color:#ffb3ab}
+.lv-carte__envoi[data-etat="attente"]{background:rgba(232,163,61,.16)}
