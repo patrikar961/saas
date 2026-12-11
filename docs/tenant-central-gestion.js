@@ -489,6 +489,10 @@
       ':root[data-dashboard-layout="minimal"] .c46-tabs button,:root[data-dashboard-layout="orders"] .c46-tabs button,:root[data-dashboard-layout="rail"] .c46-tabs button,:root[data-dashboard-layout="elegant"] .c46-tabs button,:root[data-dashboard-layout="compact"] .c46-tabs button{box-shadow:none}' +
       ':root[data-c46-clair="1"] .c46 button,:root[data-c46-clair="1"] .c46-card{box-shadow:0 2px 10px rgba(0,0,0,.06)}' +
       '.c46-acc{border:1px solid var(--c-bordure,#443a31);border-radius:14px;margin:10px 0;background:rgba(255,255,255,.02)}.c46-acc>summary{cursor:pointer;padding:15px 16px;font-weight:700;font-size:16px;list-style:none;display:flex;gap:10px;align-items:center}.c46-acc>summary::-webkit-details-marker{display:none}.c46-acc>summary::after{content:"▾";margin-left:auto;color:var(--c-accent,#e8a33d);transition:transform .15s}.c46-acc[open]>summary::after{transform:rotate(180deg)}.c46-acc[open]>summary{border-bottom:1px solid var(--c-bordure,#443a31)}.c46-acc-body{padding:4px 16px 16px}' +
+      /* Réglages regroupés en 4 familles : moins de rubriques à faire défiler. */
+      '.c46-groupe{margin:12px 0;border-width:1.5px}.c46-groupe>summary{padding:18px 16px;font-size:18px}.c46-groupe>summary .c46-gico{font-size:24px}' +
+      '.c46-groupe>summary .c46-gtxt{display:flex;flex-direction:column;gap:3px;min-width:0}.c46-groupe>summary small{font-size:13.5px;font-weight:500;opacity:.72;line-height:1.35}' +
+      '.c46-groupe>.c46-acc-body{padding:0 8px 10px}.c46-groupe .c46-acc:not(.c46-sub){margin:8px 0}' +
       '.c46-sticky{position:sticky;bottom:0;padding:12px 0;background:linear-gradient(to top,var(--c-fond,#0b0a09) 70%,transparent);z-index:5}' +
       '@media(max-width:600px){.c46{margin:8px;padding:15px}.c46 th,.c46 td{padding:8px 5px;font-size:12px}}' +
       '</style>';
@@ -895,7 +899,7 @@
   function homeView() { return abonnementView() + homeViewSansAbonnement(); }
   function homeViewSansAbonnement() {
     var dispo = (state.settings && state.settings.dashboard_layout) || "classic";
-    dispo = { glass: "classic", rail: "compact", tiles: "neon", elegant: "business" }[dispo] || dispo;
+    dispo = { glass: "classic", rail: "compact", tiles: "neon", elegant: "business", pro: "classic" }[dispo] || dispo;
     var c = chiffresJour(), todo = state.orders.filter(aTraiter);
     var vide = '<p class="c46-muted">Aucune commande à traiter pour le moment.</p>';
     var entete = '<div class="c46-card"><h2>Tableau de bord</h2><p class="c46-muted">' + (todo.length ? todo.length + ' commande' + (todo.length > 1 ? 's' : '') + ' à traiter.' : 'Tout est à jour.') + '</p></div>';
@@ -1033,7 +1037,7 @@
   }
   /* V113 : réglages d'apparence structurés (avant : seulement dans le JSON brut,
      et jamais appliqués). Clés stockées à la racine des réglages de la boutique. */
-  var DISPOSITIONS = [["classic", "Vue d’ensemble : chiffres du jour et commandes à traiter"], ["orders", "Colonnes par étape : nouvelles, en préparation, en livraison"], ["compact", "Liste rapide : filtres et lignes serrées"], ["business", "Chiffres clés : ventes sur 7 jours et produits stars"], ["neon", "Cartes visuelles : une grande carte par commande"], ["minimal", "Épuré : seulement ce qu’il reste à traiter"], ["glass", "Verre dépoli"], ["rail", "Rail d’icônes"], ["tiles", "Grandes tuiles"], ["elegant", "Élégant"]];
+  var DISPOSITIONS = [["classic", "Vue d’ensemble : chiffres du jour et commandes à traiter"], ["orders", "Colonnes par étape : nouvelles, en préparation, en livraison"], ["compact", "Liste rapide : filtres et lignes serrées"], ["business", "Chiffres clés : ventes sur 7 jours et produits stars"], ["neon", "Cartes visuelles : une grande carte par commande"], ["minimal", "Épuré : seulement ce qu’il reste à traiter"], ["glass", "Verre dépoli"], ["rail", "Rail d’icônes"], ["tiles", "Grandes tuiles"], ["elegant", "Élégant"], ["pro", "Pro : menu latéral, réglages en pages"]];
   var CATALOGUES = [["grid", "Grille"], ["editorial", "Éditorial"], ["elegant", "Élégant"], ["visual", "Visuel"], ["framed", "Encadré"], ["premium", "Premium"], ["dynamic", "Dynamique"], ["signature", "Signature"]];
   function optionsListe(liste, courant) {
     return liste.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === courant ? " selected" : "") + ">" + escapeHtml(o[1]) + "</option>"; }).join("");
@@ -1050,6 +1054,12 @@
     return '<div class="r">' + h + '</div>';
   }
   function mockDispo(cle) {
+    if (cle === "pro") {
+      var lien = function (a) { return '<i style="display:block;width:100%;height:7px;border-radius:3px;background:' + (a ? "#d9dce1" : "#eceef1") + '"></i>'; };
+      return '<div class="c46-mock" style="flex-direction:row;background:#f1f2f4;gap:6px"><div style="width:30%;display:flex;flex-direction:column;gap:5px;padding-top:4px">' +
+        lien(1) + lien() + lien() + lien() + '</div><div style="flex:1;display:flex;flex-direction:column;gap:5px">' +
+        '<div style="background:#fff;border:1px solid #e3e5e8;border-radius:6px;height:30px"></div><div style="background:#fff;border:1px solid #e3e5e8;border-radius:6px;flex:1"></div></div></div>';
+    }
     var nav = { classic: "pills", neon: "glow", compact: "segment", minimal: "underline", orders: "bottom", business: "band" }[cle] || "pills", body = "", i;
     if (cle === "rail") {
       for (i = 0; i < 5; i++) body += bloc("14px", "14px", i === 0 ? "a" : "", "border-radius:5px");
@@ -1103,7 +1113,8 @@
     compact: ["Liste rapide", "Compact, filtres et lignes serrées"], business: ["Chiffres clés", "Ventes sur 7 jours, menu latéral sur grand écran"],
     neon: ["Cartes visuelles", "Boutons lumineux, grandes cartes"], minimal: ["Épuré", "Texte seul, tout ce qu’il reste à faire"],
     glass: ["Verre dépoli", "Cartes translucides, coins très arrondis"], rail: ["Rail d’icônes", "Menu d’icônes fixé à gauche"],
-    tiles: ["Grandes tuiles", "Menu en tuiles, comme un écran d’appli"], elegant: ["Élégant", "Titres raffinés, lignes fines, centré"]
+    tiles: ["Grandes tuiles", "Menu en tuiles, comme un écran d’appli"], elegant: ["Élégant", "Titres raffinés, lignes fines, centré"],
+    pro: ["Pro", "Menu latéral, cartes nettes, réglages rangés en pages"]
   };
   var INFOS_CATALOGUES = { grid: "Grille", editorial: "Éditorial", elegant: "Élégant", visual: "Visuel", framed: "Encadré", premium: "Premium", dynamic: "Dynamique", signature: "Signature" };
   /* Rangée d'aperçus qui défilent ; le choix est porté par un champ caché (même nom de réglage qu'avant). */
@@ -1140,6 +1151,8 @@
     lin: { nom: "Lin", clair: true, fond: "#f3efe7", carte: "#fbf9f5", carte2: "#e9e2d6", texte: "#2a241c", doux: "#7a6f60", accent: "#8a6a3f", aTexte: "#ffffff" },
     nuage: { nom: "Nuage", clair: true, fond: "#eef1f5", carte: "#ffffff", carte2: "#e3e8ef", texte: "#18202b", doux: "#5f6b7a", accent: "#4a6fa5", aTexte: "#ffffff" },
     sauge: { nom: "Sauge", clair: true, fond: "#eef2ec", carte: "#fbfcfa", carte2: "#dfe7db", texte: "#1d261c", doux: "#64725f", accent: "#5b7f5a", aTexte: "#ffffff" },
+    clair_net: { nom: "Clair net", clair: true, fond: "#f1f2f4", carte: "#ffffff", carte2: "#e9ebee", texte: "#1a1c1e", doux: "#5c6670", accent: "#1a1c1e", aTexte: "#ffffff" },
+    sombre_net: { nom: "Sombre net", fond: "#0f1115", carte: "#171a1f", carte2: "#22262d", texte: "#eceff3", doux: "#9aa3ae", accent: "#f2f4f7", aTexte: "#111317" },
     sable: { nom: "Sable", clair: true, fond: "#f5efe6", carte: "#fffdf9", carte2: "#ebe2d4", texte: "#2b2117", doux: "#7d6f5f", accent: "#a0744a", aTexte: "#ffffff" }
   };
   function appliquerCouleursTdb(cle) {
@@ -1172,6 +1185,8 @@
     if (T && st.theme && T.palettes[st.theme]) T.appliquer(st.theme);
     var dispo = DISPOSITIONS.some(function (o) { return o[0] === st.dashboard_layout; }) ? st.dashboard_layout : "classic";
     R.setAttribute("data-dashboard-layout", dispo);
+    /* V177 : présentation « Pro » (option ajoutée, jamais imposée). */
+    if (dispo === "pro") R.setAttribute("data-console", "pro"); else R.removeAttribute("data-console");
     if (!(st.dashboard_palette && COULEURS_TDB[st.dashboard_palette] && COULEURS_TDB[st.dashboard_palette].fond) && document.body) document.body.style.background = "";
     appliquerCouleursTdb(st.dashboard_palette || "boutique");
     if (CATALOGUES.some(function (o) { return o[0] === st.catalogue_layout; })) R.setAttribute("data-catalog-layout", st.catalogue_layout);
@@ -1707,7 +1722,7 @@
     if (JSON.stringify(d).length > LIMITE_REGLAGES) return "Les réglages dépassent la taille autorisée : retirez des médias de catalogue ou raccourcissez les textes.";
     return "";
   }
-  var ICONES_RUBRIQUES = { "Préchargeur": "⏳", "Suivi GPS": "📍", "Identité": "🏷️", "Livraison": "🚚", "Modes de service": "🤝", "Règlement": "💳", "Parrainage": "🎁", "Canaux": "💬", "Questions": "📝", "Noms des étapes": "🏷️", "Rendez-vous": "📅", "Vérification": "🪪", "Coordonnées": "📞", "Fenêtre": "📲", "Apparence": "🎨", "Modèle": "🖌️", "Notifications": "🔔", "Variantes": "🧩" };
+  var ICONES_RUBRIQUES = { "Préchargeur": "⏳", "Suivi GPS": "📍", "Identité": "🏷️", "Livraison": "🚚", "Modes de service": "🤝", "Règlement": "💳", "Parrainage": "🎁", "Canaux": "💬", "Questions": "📝", "Noms des étapes": "🏷️", "Rendez-vous": "📅", "Vérification": "🪪", "Coordonnées": "📞", "Fenêtre": "📲", "Apparence": "🎨", "Modèle": "🖌️", "Notifications": "🔔", "Variantes": "🧩", "Informations légales": "⚖️" };
   /* Découpe le contenu à chaque titre <h3> et range chaque rubrique dans un bloc repliable. */
   function accordeon(html) {
     var morceaux = html.split("<h3>").slice(1);
@@ -1727,12 +1742,35 @@
       return '<details class="c46-acc" data-acc="' + escapeHtml(cle) + '"' + (ouvert ? " open" : "") + '><summary><span>' + icone + '</span> ' + titre + '</summary><div class="c46-acc-body">' + corps + '</div></details>';
     }).join("");
   }
+  /* Les rubriques des réglages sont rangées en quatre familles repliables (au lieu d'une longue liste).
+     Tout reste dans la page : l'enregistrement lit les champs de toutes les familles, ouvertes ou non. */
+  var GROUPES_REGLAGES = [
+    ["boutique", "🏪", "Ma boutique", "Nom, présentation, couleurs, écran de chargement", ["Identité", "Modèle", "Apparence", "Préchargeur", "Fenêtre"]],
+    ["ventes", "🛒", "Ventes et livraison", "Livraison, retrait, paiements, rendez-vous, parrainage", ["Livraison", "Modes de service", "Règlement", "Rendez-vous", "Parrainage"]],
+    ["clients", "👥", "Clients", "Contact, questions, vérification, informations légales", ["Canaux", "Questions", "Noms des étapes", "Coordonnées", "Vérification", "Informations légales"]],
+    ["alertes", "🔔", "Alertes et suivi", "Notifications Telegram, suivi GPS du livreur", ["Notifications", "Suivi GPS"]]
+  ];
+  function reglagesGroupes(html) {
+    var sections = html.split("<h3>").slice(1).map(function (m) { return "<h3>" + m; });
+    var paquets = {};
+    sections.forEach(function (sec) {
+      var titre = sec.slice(4, sec.indexOf("</h3>")).replace(/<[^>]*>/g, "").trim();
+      var g = GROUPES_REGLAGES.filter(function (x) { return x[4].some(function (p) { return titre.indexOf(p) === 0; }); })[0] || GROUPES_REGLAGES[0];
+      (paquets[g[0]] = paquets[g[0]] || []).push(sec);
+    });
+    return GROUPES_REGLAGES.filter(function (g) { return paquets[g[0]]; }).map(function (g) {
+      var cle = "groupe:" + g[0];
+      return '<details class="c46-acc c46-groupe" data-acc="' + cle + '" data-groupe="' + g[0] + '"' + (state.accOpen[cle] ? " open" : "") + '>' +
+        '<summary><span class="c46-gico">' + g[1] + '</span><span class="c46-gtxt">' + escapeHtml(g[2]) + '<small>' + escapeHtml(g[3]) + '</small></span></summary>' +
+        '<div class="c46-acc-body">' + accordeon(paquets[g[0]].join("")) + '</div></details>';
+    }).join("");
+  }
   function settingsView() {
     var gps = '<h3>Suivi GPS du livreur</h3>' +
       '<label class="c46-gps-optin"><input id="c46-gps-optin" type="checkbox"' + (state.settings && state.settings.suivi_gps_client === true ? ' checked' : '') + '> Autoriser le suivi GPS du livreur pour mes clients</label>' +
       '<p class="c46-muted">Désactivé par défaut. Quand cette option est coupée, la position du livreur n’est pas accessible au client. Le livreur doit aussi accepter le partage depuis son téléphone.</p>';
-    return '<div class="c46-card"><h2>Réglages de la boutique</h2><p class="c46-muted">Touchez une rubrique pour la déplier. Vos modifications sont prises en compte quand vous touchez « Enregistrer les réglages » en bas de page.</p>' +
-      accordeon(boutiqueView() + gps + apparenceView() + telegramView()) +
+    return '<div class="c46-card"><h2>Réglages de la boutique</h2><p class="c46-muted">Choisissez une famille, puis la rubrique à modifier. Touchez « Enregistrer les réglages » pour tout enregistrer.</p>' +
+      reglagesGroupes(boutiqueView() + gps + apparenceView() + telegramView()) +
       '<div class="c46-actions c46-sticky"><button class="c46-primary" data-c46="save-settings">Enregistrer les réglages</button></div></div>';
   }
   /* V122 : notifications Telegram de la boutique, deux modes au choix. */

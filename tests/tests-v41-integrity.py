@@ -56,7 +56,7 @@ for name in PAGES:
 
 launcher = (DOCS / "lancer.html").read_text(encoding="utf-8")
 for required in (
-    "La boutique clé en main", "La boutique SaaS",
+    "La boutique clé en main", "Mon abonnement",
     "Créer ma boutique de démonstration", "mode=local",
     "Aucun paiement réel", "aucune notification externe n\'est envoyée",
 ):

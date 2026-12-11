@@ -4,129 +4,216 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#090b12">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Démonstration locale SHOPTAVITRINE : boutique, gestion, livraison et personnalisation.">
-<link rel="icon" type="image/png" sizes="32x32" href="logo/favicon-32.png"><link rel="apple-touch-icon" href="logo/apple-touch-icon.png"><title>SHOPTAVITRINE — Centre de démonstration</title>
+<meta name="theme-color" content="#090b12">
+<meta name="description" content="ShopTavitrine : votre boutique en ligne avec commandes, livraisons et rendez-vous. 14 jours d'essai gratuit.">
+<link rel="icon" type="image/png" sizes="32x32" href="logo/favicon-32.png"><link rel="apple-touch-icon" href="logo/apple-touch-icon.png">
+<title>ShopTavitrine — Votre boutique en ligne</title>
 <style>
-:root{color-scheme:dark;--bg:#090b12;--panel:#111522;--panel2:#171d2c;--line:#283044;--ink:#f4f6fb;--muted:#a6afc2;--accent:#b8ff45;--accent2:#d5ff91;--blue:#8eb7ff;--radius:22px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(ellipse at 85% -5%,rgba(113,81,255,.2),transparent 38%),radial-gradient(ellipse at 0% 40%,rgba(184,255,69,.08),transparent 36%),var(--bg)}
-a{color:inherit;text-decoration:none}.wrap{width:min(1080px,100%);margin:auto;padding:clamp(22px,5vw,56px) clamp(16px,4vw,36px) calc(36px + env(safe-area-inset-bottom))}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:48px}.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.13em}.mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#111;background:linear-gradient(145deg,var(--accent2),var(--accent));font-weight:950;box-shadow:0 8px 30px #b8ff4530}.mode{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #53633a;border-radius:999px;color:var(--accent2);background:#b8ff450d;font-size:12px;font-weight:750;letter-spacing:.06em}.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
-.hero{max-width:760px;margin-bottom:34px}.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.19em;text-transform:uppercase;margin:0 0 14px}.hero h1{font-size:clamp(38px,7vw,68px);line-height:.98;letter-spacing:-.055em;margin:0 0 18px}.hero h1 span{color:var(--accent)}.lead{max-width:650px;color:var(--muted);font-size:clamp(15px,2vw,18px);line-height:1.65;margin:0}.notice{display:flex;gap:14px;align-items:flex-start;padding:17px 18px;margin:30px 0 36px;background:linear-gradient(110deg,#b8ff4512,#8eb7ff0b);border:1px solid #53633a;border-radius:18px}.notice .ico{font-size:20px}.notice strong{display:block;margin-bottom:4px}.notice p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
-.section-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:0 0 15px}.section-head h2{font-size:19px;margin:0;letter-spacing:-.02em}.section-head p{font-size:12px;color:var(--muted);margin:0}.spaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.space{position:relative;display:flex;flex-direction:column;min-height:188px;padding:22px;background:linear-gradient(145deg,#171d2c,#101522);border:1px solid var(--line);border-radius:var(--radius);transition:transform .18s ease,border-color .18s ease,background .18s ease;overflow:hidden}.space:before{content:"";position:absolute;width:130px;height:130px;right:-55px;top:-60px;border-radius:50%;background:var(--glow,#b8ff45);opacity:.08;filter:blur(2px)}.space:hover,.space:focus-visible{transform:translateY(-3px);border-color:#697a4d;background:linear-gradient(145deg,#1b2334,#111725);outline:none}.space:focus-visible{box-shadow:0 0 0 3px #b8ff4550}.space-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.space-icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:#ffffff0b;font-size:21px}.arrow{color:var(--accent);font-size:20px}.space h3{font-size:19px;margin:18px 0 6px}.space p{color:var(--muted);font-size:13px;line-height:1.5;margin:0;max-width:390px}.space-foot{margin-top:auto;padding-top:17px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--accent2);font-weight:750}.credential{color:var(--muted);font-weight:500}.credential b{color:#e6eaf2;font-weight:700}
-.guide{margin-top:34px;padding:22px;border:1px solid var(--line);border-radius:var(--radius);background:#101522}.guide h2{font-size:18px;margin:0 0 16px}.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.step{display:flex;gap:11px}.num{flex:0 0 27px;height:27px;border-radius:9px;display:grid;place-items:center;background:#b8ff4518;color:var(--accent);font-size:12px;font-weight:850}.step b{display:block;font-size:13px;margin:1px 0 5px}.step p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
-.footer{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:25px;padding-top:18px;border-top:1px solid var(--line);color:#788399;font-size:11px;line-height:1.6}.footer strong{color:#b4bdce}.tag{display:inline-block;padding:3px 7px;border-radius:6px;background:#ffffff0a;color:#c5ccda;font-size:10px;font-weight:700;letter-spacing:.04em}
-@media(max-width:640px){.top{margin-bottom:38px}.spaces{grid-template-columns:1fr}.space{min-height:160px;padding:19px}.steps{grid-template-columns:1fr;gap:13px}.section-head{align-items:start;flex-direction:column}.hero h1{font-size:clamp(39px,12vw,56px)}.notice{margin:25px 0 30px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+:root{color-scheme:dark;--bg:#090b12;--panel:#111522;--panel2:#171d2c;--line:#283044;--ink:#f4f6fb;--muted:#aeb7c9;--accent:#b8ff45;--accent-ink:#10150a;--radius:20px;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--ink);font-size:16px;line-height:1.55;
+  background:radial-gradient(ellipse at 85% -10%,#1d2c12 0,transparent 55%),radial-gradient(ellipse at -10% 40%,#151a33 0,transparent 50%),var(--bg)}
+a{color:inherit}
+.wrap{width:min(1080px,100%);margin:0 auto;padding:20px 20px calc(40px + env(safe-area-inset-bottom))}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.15;margin:0}
+p{margin:0}
 
-.offer-intro{margin:28px 0 34px}.offer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.offer{padding:23px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,#171d2c,#101522);display:flex;flex-direction:column;min-height:260px}
-.offer.featured{border-color:#697a4d;background:linear-gradient(145deg,#1b241b,#111725)}
-.offer-kicker{font-size:10px;font-weight:850;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
-.offer h2{font-size:22px;letter-spacing:-.03em;margin:0 0 9px}.offer p{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 13px}
-.offer ul{padding-left:18px;margin:0 0 18px;color:#dce2ed;font-size:12px;line-height:1.8}
-.offer-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:auto;padding:12px 15px;border-radius:12px;background:var(--accent);color:#10150a;font-size:13px;font-weight:850;border:0;cursor:pointer}
-.offer-action.secondary{background:#ffffff0b;color:var(--ink);border:1px solid #3a455d}
-.offer-note{font-size:11px!important;color:#9da8bb!important;margin-top:10px!important}
-.dialog{width:min(480px,calc(100% - 28px));padding:0;border:1px solid #3b465d;border-radius:22px;background:#111522;color:var(--ink);box-shadow:0 24px 90px #000b}
+/* En-tête */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:44px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:18px;text-decoration:none}
+.brand img{border-radius:10px}
+.brand b{color:var(--accent)}
+.top-link{font-size:15px;font-weight:700;text-decoration:none;padding:10px 14px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+
+/* Boutons : texte lisible, centré, zone tactile confortable */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:14px 20px;border-radius:14px;
+  font:inherit;font-size:17px;font-weight:800;line-height:1.25;text-align:center;text-decoration:none;cursor:pointer;border:1px solid transparent}
+.btn--primary{background:var(--accent);color:var(--accent-ink)}
+.btn--ghost{background:#ffffff0d;color:var(--ink);border-color:#3a455d}
+.btn:focus-visible,.top-link:focus-visible,.space:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* Accroche */
+.hero{max-width:720px;margin-bottom:56px}
+.eyebrow{color:var(--accent);font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px}
+.hero h1{font-size:clamp(34px,8vw,58px);margin-bottom:16px}
+.hero h1 span{color:var(--accent)}
+.lead{color:var(--muted);font-size:18px;margin-bottom:26px}
+.hero-actions{display:grid;gap:12px;max-width:440px}
+.hero-note{color:var(--muted);font-size:15px;margin-top:12px}
+
+/* Sections */
+.section{margin-bottom:56px}
+.section-head{margin-bottom:20px}
+.section-head h2{font-size:clamp(26px,5.5vw,34px);margin-bottom:8px}
+.section-head p{color:var(--muted);font-size:17px}
+
+/* Mon abonnement */
+.offer-intro{margin-bottom:56px}
+.offer-intro .plans{display:grid;gap:14px}
+.plan{position:relative;padding:24px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(150deg,var(--panel2),var(--panel));display:flex;flex-direction:column;gap:14px}
+.plan--star{border-color:#6f8a3b;background:linear-gradient(150deg,#1b2517,#111725)}
+.plan-name{font-size:15px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.plan-price{font-size:42px;font-weight:850;letter-spacing:-.03em;line-height:1}
+.plan-price small{font-size:17px;font-weight:600;color:var(--muted);letter-spacing:0}
+.plan-sub{color:var(--muted);font-size:15px}
+.badge{position:absolute;top:18px;right:18px;background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:850;padding:5px 10px;border-radius:999px}
+.included{margin-top:14px;padding:22px 24px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+.included h3{font-size:19px;margin-bottom:12px}
+.included ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:16px}
+.included li{display:flex;gap:10px;align-items:flex-start}
+.included li::before{content:"✓";color:var(--accent);font-weight:900;flex:none}
+.cle-en-main{margin-top:14px;padding:20px 24px;border:1px dashed #3a455d;border-radius:var(--radius);color:var(--muted);font-size:16px}
+.cle-en-main b{color:var(--ink);display:block;font-size:18px;margin-bottom:4px}
+.cle-en-main a{color:var(--accent);font-weight:700}
+
+/* Démonstration */
+.notice{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;margin-bottom:18px;border:1px solid #34402a;border-radius:var(--radius);background:#12170f;font-size:15px;color:var(--muted)}
+.notice strong{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.notice .ico{font-size:22px;line-height:1}
+.mode{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--accent);margin-bottom:10px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px #b8ff4526}
+.demo-start{display:grid;gap:12px;max-width:420px;margin-bottom:22px}
+.spaces{display:grid;gap:12px;counter-reset:etape}
+.space{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;align-content:center;padding:18px 20px;border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--panel);text-decoration:none;counter-increment:etape}
+.space::before{content:counter(etape);grid-row:1/3;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:850;font-size:17px;background:#ffffff0d;color:var(--glow,var(--accent))}
+.space h3{font-size:18px}
+.space p{grid-column:2;color:var(--muted);font-size:15px}
+.space .arrow{grid-row:1/3;grid-column:3;font-size:22px;color:var(--glow,var(--accent))}
+.credential{grid-column:2;font-size:14px;color:var(--ink)}
+.credential b{color:var(--glow,var(--accent))}
+
+/* Pied de page */
+.footer{display:grid;gap:10px;padding-top:22px;border-top:1px solid var(--line);color:#8f99ad;font-size:14px}
+.footer a{color:var(--accent)}
+
+/* Fenêtre de création de la démo */
+.dialog{width:min(480px,calc(100% - 28px));padding:0;border:1px solid #3b465d;border-radius:22px;background:var(--panel);color:var(--ink);box-shadow:0 24px 90px #000a}
 .dialog::backdrop{background:#03050bd9;backdrop-filter:blur(5px)}
-.dialog-inner{padding:24px}.dialog h2{font-size:24px;letter-spacing:-.04em;margin:0 0 8px}.dialog p{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 18px}
-.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:12px;font-weight:750}.field input,.field select{width:100%;padding:13px 14px;border:1px solid #3a455d;border-radius:11px;background:#0b0f19;color:var(--ink);font:inherit}
-.dialog-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
-.dialog-actions button{padding:12px 15px;border:1px solid #3a455d;border-radius:11px;background:#ffffff0b;color:var(--ink);font-weight:750;cursor:pointer}
-.dialog-actions button.primary{background:var(--accent);border-color:var(--accent);color:#10150a}
-@media(max-width:640px){.offer-grid{grid-template-columns:1fr}.offer{min-height:unset}.offer-action{width:100%}.dialog-inner{padding:20px}}
+.dialog-inner{padding:24px}
+.dialog h2{font-size:24px;margin-bottom:8px}
+.dialog p{font-size:16px;color:var(--muted)}
+.field{display:grid;gap:7px;margin:16px 0}
+.field label{font-size:15px;font-weight:750}
+.field input,.field select{width:100%;padding:14px;border:1px solid #3a455d;border-radius:12px;background:#0c101b;color:var(--ink);font:inherit;font-size:16px}
+.dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
 
+@media(min-width:760px){
+  .wrap{padding-top:30px}
+  .hero-actions{grid-template-columns:1fr 1fr;max-width:620px}
+  .offer-intro .plans{grid-template-columns:1fr 1fr}
+  .spaces{grid-template-columns:1fr 1fr}
+  .included ul{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <header class="top">
-    <div class="brand"><img src="logo/icon-192.png" alt="" width="40" height="40" style="border-radius:10px"><span>SHOPTAVITRINE</span></div>
-    <span class="mode"><span class="dot" aria-hidden="true"></span> DÉMO LOCALE ACTIVE</span>
+    <a class="brand" href="lancer.html"><img src="logo/icon-192.png" alt="" width="40" height="40"><span>Shop<b>Tavitrine</b></span></a>
+    <a class="top-link" href="gestion.html">Espace commerçant</a>
   </header>
+
   <section class="hero" aria-labelledby="hero-title">
-    <p class="eyebrow">Centre de démonstration</p>
-    <h1 id="hero-title">Une boutique.<br><span>Quatre espaces.</span></h1>
-    <p class="lead">Lancez votre commerce avec SHOPTAVITRINE : choisissez une boutique créée pour vous, ou prenez la main et construisez-la vous-même avec notre solution SaaS. Découvrez ensuite les quatre espaces de votre boutique.</p>
+    <p class="eyebrow">Boutique en ligne pour commerçants</p>
+    <h1 id="hero-title">Votre boutique en ligne, <span>prête en quelques minutes.</span></h1>
+    <p class="lead">Catalogue, commandes, livraisons, rendez-vous et suivi client : tout se gère depuis votre téléphone, avec votre propre WhatsApp et votre propre Telegram.</p>
+    <div class="hero-actions">
+      <a class="btn btn--primary" href="inscription.html" id="lien-inscription">Essai gratuit de 14 jours</a>
+      <a class="btn btn--ghost" href="#demo">Voir la démonstration</a>
+    </div>
+    <p class="hero-note">Sans carte bancaire · sans engagement</p>
   </section>
 
-  <section class="offer-intro" aria-labelledby="offers-title">
-    <div class="section-head"><h2 id="offers-title">Deux façons de lancer votre boutique</h2><p>Choisissez l'accompagnement qui vous correspond.</p></div>
-    <div class="offer-grid">
-      <article class="offer">
-        <div class="offer-kicker">Offre accompagnée</div>
-        <h2>La boutique clé en main</h2>
-        <p>Vous nous confiez votre projet : ShopTaVitrine crée et prépare votre boutique selon votre activité et vos besoins. Vous vous concentrez ensuite sur votre commerce.</p>
-        <ul>
-          <li>Création et configuration de la boutique</li>
-          <li>Personnalisation de son identité</li>
-          <li>Préparation des espaces et du catalogue</li>
-        </ul>
-        <a class="offer-action secondary" href="#espaces-demo">Voir un exemple de boutique <span aria-hidden="true">↓</span></a>
-        <p class="offer-note" id="offre-cle-en-main">ShopTaVitrine prépare la boutique selon votre activité et vos besoins.</p>
+  <section class="offer-intro" id="abonnement" aria-labelledby="offers-title">
+    <div class="section-head">
+      <h2 id="offers-title">Mon abonnement</h2>
+      <p>Une seule offre, tout compris. Commencez par 14 jours gratuits, puis choisissez votre formule.</p>
+    </div>
+    <div class="plans">
+      <article class="plan">
+        <p class="plan-name">Mensuel</p>
+        <p class="plan-price">29,90&nbsp;€ <small>/ mois</small></p>
+        <p class="plan-sub">Résiliable à tout moment.</p>
+        <a class="btn btn--ghost" href="inscription.html">Commencer l'essai gratuit</a>
       </article>
-      <article class="offer featured">
-        <div class="offer-kicker">Offre en autonomie</div>
-        <h2>La boutique SaaS</h2>
-        <p>Vous créez votre espace et construisez votre boutique vous-même avec SHOPTAVITRINE. Vous gardez la main sur sa présentation et sa gestion quotidienne.</p>
-        <ul>
-          <li>Création autonome de votre espace</li>
-          <li>Personnalisation de la boutique</li>
-          <li>Gestion des produits et des commandes</li>
-        </ul>
-        <a class="offer-action" href="inscription.html" id="lien-inscription">Créer ma vraie boutique — 14 jours gratuits <span aria-hidden="true">→</span></a>
-        <p class="offer-note">Puis 29,90 € par mois ou 280 € par an, sans engagement.</p>
-        <button class="offer-action secondary" type="button" id="open-create-demo" style="margin-top:10px">Créer ma boutique de démonstration <span aria-hidden="true">↗</span></button>
-        <p class="offer-note">Essayez gratuitement en local, sans inscription et sans serveur.</p>
+      <article class="plan plan--star">
+        <span class="badge">−22 %</span>
+        <p class="plan-name">Annuel</p>
+        <p class="plan-price">280&nbsp;€ <small>/ an</small></p>
+        <p class="plan-sub">Soit 23,33&nbsp;€ par mois, 78,80&nbsp;€ d'économie sur l'année.</p>
+        <a class="btn btn--primary" href="inscription.html">Commencer l'essai gratuit</a>
       </article>
+    </div>
+    <div class="included">
+      <h3>Inclus dans les deux formules</h3>
+      <ul>
+        <li>Votre vitrine sur téléphone et ordinateur</li>
+        <li>Commandes, paiements et suivi client</li>
+        <li>Livraison, retrait et livreurs avec suivi en direct</li>
+        <li>Rendez-vous en ligne pour vos prestations</li>
+        <li>Avis clients et parrainage</li>
+        <li>Pages légales préremplies (CGV, mentions, confidentialité)</li>
+      </ul>
+    </div>
+    <div class="cle-en-main">
+      <b>La boutique clé en main</b>
+      Vous préférez que nous préparions votre boutique pour vous (catalogue, identité, réglages) ? Écrivez-nous à
+      <a href="mailto:contact@shoptavitrine.fr">contact@shoptavitrine.fr</a>.
     </div>
   </section>
 
-  <aside class="notice" role="note">
-    <span class="ico" aria-hidden="true">🛡️</span>
-    <div><strong>Environnement de démonstration sécurisé</strong><p>Les essais sont enregistrés uniquement dans le stockage local de ce navigateur. Aucun paiement réel n'est encaissé, aucune notification externe n'est envoyée et aucun compte serveur n'est créé. N'utilisez pas de vraies données personnelles.</p></div>
-  </aside>
-  <div class="section-head" id="espaces-demo"><h2>Explorer les quatre espaces</h2><p>Parcourez les différents rôles de la boutique de démonstration.</p></div>
-  <nav class="spaces" aria-label="Espaces SHOPTAVITRINE">
-    <a class="space" href="index.html?mode=local&boutique=prospect-demo" style="--glow:#b8ff45">
-      <div class="space-head"><span class="space-icon" aria-hidden="true">🛍️</span><span class="tag">PARCOURS CLIENT</span></div>
-      <h3>Boutique client</h3><p>Découvrir le catalogue, choisir des options, remplir le panier et passer une commande de démonstration.</p>
-      <div class="space-foot"><span>Ouvrir la boutique</span><span class="arrow" aria-hidden="true">↗</span></div>
-    </a>
-    <a class="space" href="gestion.html?mode=local&boutique=prospect-demo" style="--glow:#8eb7ff">
-      <div class="space-head"><span class="space-icon" aria-hidden="true">🧾</span><span class="tag">PILOTAGE</span></div>
-      <h3>Espace commerçant</h3><p>Retrouver les commandes, gérer le catalogue, suivre les paiements simulés et organiser l'activité.</p>
-      <div class="space-foot"><span>Accéder à la gestion</span><span class="credential">Code démo : <b>shoptavitrine</b></span></div>
-    </a>
-    <a class="space" href="livreur.html?mode=local&boutique=prospect-demo" style="--glow:#ffbd70">
-      <div class="space-head"><span class="space-icon" aria-hidden="true">🛵</span><span class="tag">LIVRAISON</span></div>
-      <h3>Espace livreur</h3><p>Consulter les commandes attribuées, faire avancer les étapes et ajouter une note au suivi client.</p>
-      <div class="space-foot"><span>Ouvrir l'espace livreur</span><span class="credential">Code démo : <b>1234</b></span></div>
-    </a>
-    <a class="space" href="reglages.html?mode=local&boutique=prospect-demo" style="--glow:#c59cff">
-      <div class="space-head"><span class="space-icon" aria-hidden="true">⚙️</span><span class="tag">PERSONNALISATION</span></div>
-      <h3>Réglages & studio</h3><p>Modifier l'identité, les couleurs, les présentations du catalogue et gérer les modèles personnalisés.</p>
-      <div class="space-foot"><span>Personnaliser la boutique</span><span class="credential">Code démo : <b>shoptavitrine</b></span></div>
-    </a>
-  </nav>
-  <section class="guide" aria-labelledby="guide-title">
-    <h2 id="guide-title">Le meilleur parcours pour découvrir SHOPTAVITRINE</h2>
-    <div class="steps">
-      <div class="step"><span class="num">01</span><div><b>Créer une commande test</b><p>Ouvrez la boutique, ajoutez un produit au panier et terminez le parcours de commande.</p></div></div>
-      <div class="step"><span class="num">02</span><div><b>La gérer côté commerçant</b><p>Connectez-vous avec le code de démo pour consulter la commande et la faire progresser.</p></div></div>
-      <div class="step"><span class="num">03</span><div><b>Suivre côté livraison</b><p>Attribuez la commande à un livreur, puis ouvrez son espace dans le même navigateur.</p></div></div>
+  <section class="section" id="demo" aria-labelledby="demo-title">
+    <div class="section-head">
+      <span class="mode"><span class="dot" aria-hidden="true"></span> DÉMO LOCALE ACTIVE</span>
+      <h2 id="demo-title">Essayez la démonstration</h2>
+      <p>Créez votre boutique d'essai, ou parcourez directement la boutique d'exemple dans l'ordre : passez une commande, traitez-la, livrez-la.</p>
     </div>
+    <aside class="notice" role="note">
+      <span class="ico" aria-hidden="true">🛡️</span>
+      <div><strong>Tout reste sur cet appareil</strong>Aucun paiement réel n'est encaissé, aucune notification externe n'est envoyée et aucun compte n'est créé. N'utilisez pas de vraies données personnelles.</div>
+    </aside>
+    <div class="demo-start">
+      <button class="btn btn--primary" type="button" id="open-create-demo">Créer ma boutique de démonstration</button>
+    </div>
+    <nav class="spaces" aria-label="Les quatre espaces de la démonstration">
+      <a class="space" href="index.html?mode=local&boutique=prospect-demo" style="--glow:#b8ff45">
+        <h3>Commander comme un client</h3><span class="arrow" aria-hidden="true">→</span>
+        <p>Catalogue, panier, commande et suivi.</p>
+      </a>
+      <a class="space" href="gestion.html?mode=local&boutique=prospect-demo" style="--glow:#8eb7ff">
+        <h3>Traiter la commande</h3><span class="arrow" aria-hidden="true">→</span>
+        <p>Espace commerçant : commandes, catalogue, livreurs.</p>
+        <span class="credential">Code démo : <b>shoptavitrine</b></span>
+      </a>
+      <a class="space" href="livreur.html?mode=local&boutique=prospect-demo" style="--glow:#ffbd70">
+        <h3>Livrer</h3><span class="arrow" aria-hidden="true">→</span>
+        <p>Espace livreur : tournée, étapes et note au client.</p>
+        <span class="credential">Code démo : <b>1234</b></span>
+      </a>
+      <a class="space" href="reglages.html?mode=local&boutique=prospect-demo" style="--glow:#c59cff">
+        <h3>Personnaliser</h3><span class="arrow" aria-hidden="true">→</span>
+        <p>Identité, couleurs, présentation du catalogue.</p>
+        <span class="credential">Code démo : <b>shoptavitrine</b></span>
+      </a>
+    </nav>
   </section>
-  <p style="margin-top:22px;font-size:12px"><a href="admin.html" style="color:#b8ff45">Accès administration plateforme</a> · réservé à l’administrateur autorisé</p>
-  <footer class="footer"><span><strong>SHOPTAVITRINE · V40</strong><br>Mode local-first — aucune configuration serveur requise pour tester.</span><span>Codes affichés ici réservés à la démo.<br><strong>Ne pas utiliser comme identifiants de production.</strong></span></footer>
+
+  <footer class="footer">
+    <span>Codes affichés ici réservés à la démo. <strong>Ne pas utiliser comme identifiants de production.</strong></span>
+    <span>ShopTavitrine · 8 rue Cade, 13014 Marseille · <a href="mailto:contact@shoptavitrine.fr">contact@shoptavitrine.fr</a></span>
+    <span><a href="admin.html">Administration</a> · réservée à l'administrateur</span>
+  </footer>
 </main>
 
 <dialog class="dialog" id="create-demo-dialog" aria-labelledby="create-demo-title">
   <form class="dialog-inner" id="create-demo-form">
-    <h2 id="create-demo-title">Créer votre boutique d'essai</h2>
-    <p>Donnez un nom à votre boutique et choisissez votre activité. Un espace de démonstration isolé sera créé dans ce navigateur.</p>
+    <h2 id="create-demo-title">Votre boutique de démonstration</h2>
+    <p>Donnez-lui un nom et choisissez votre activité : elle est créée sur cet appareil uniquement.</p>
     <div class="field">
       <label for="demo-store-name">Nom de la boutique</label>
       <input id="demo-store-name" name="storeName" maxlength="48" placeholder="Ex. La boutique de Marie" required autocomplete="organization">
@@ -143,8 +230,8 @@ a{color:inherit;text-decoration:none}.wrap{width:min(1080px,100%);margin:auto;pa
       </select>
     </div>
     <div class="dialog-actions">
-      <button type="button" id="cancel-create-demo">Annuler</button>
-      <button class="primary" type="submit">Créer ma démo</button>
+      <button class="btn btn--ghost" type="button" id="cancel-create-demo">Annuler</button>
+      <button class="btn btn--primary" type="submit">Créer</button>
     </div>
   </form>
 </dialog>
@@ -164,7 +251,7 @@ a{color:inherit;text-decoration:none}.wrap{width:min(1080px,100%);margin:auto;pa
     var slug = String(value || "")
       .toLowerCase()
       .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[̀-ͯ]/g, "")
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
       .slice(0, 34);
@@ -225,6 +312,5 @@ a{color:inherit;text-decoration:none}.wrap{width:min(1080px,100%);margin:auto;pa
   updateSpaceLinks(activeSlug);
 }());
 </script>
-
 </body>
 </html>
