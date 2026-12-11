@@ -227,7 +227,7 @@ Deno.serve(async (req) => {
         } else canalValeur = tel;
       }
       const codeParrain = str(body.codeParrain, 12).toUpperCase();
-      if (codeParrain && !/^C69-[A-Z0-9]{5}$/.test(codeParrain)) return fail(REASONS.code_unknown[1], 404, origin, { reason: "code_unknown" });
+      if (codeParrain && !/^(STV|C69)-[A-Z0-9]{5}$/.test(codeParrain)) return fail(REASONS.code_unknown[1], 404, origin, { reason: "code_unknown" });
       // Anti-abus minimal : 5 commandes par heure et par téléphone et boutique.
       const since = new Date(Date.now() - 3600_000).toISOString();
       const { count, error: ce } = await db.from("tenant_orders").select("id", { count: "exact", head: true })

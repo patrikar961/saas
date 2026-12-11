@@ -1183,7 +1183,7 @@
     }
     return '<div class="choix" style="margin-bottom:16px">' +
       '<label class="etiquette" for="cParrain">Code parrainage (facultatif)</label>' +
-      '<input class="champ" id="cParrain" autocomplete="off" placeholder="C69-XXXXX" value="' +
+      '<input class="champ" id="cParrain" autocomplete="off" placeholder="STV-XXXXX" value="' +
         esc(ETAT.codeParrain) + '" style="text-transform:uppercase">' +
       '<p class="form__aide">Un code vous a été donné ? Saisissez-le : la remise s\'applique ' +
         'immédiatement à votre panier.' + esc(type) + '</p>' +
@@ -2187,7 +2187,7 @@
       s2 += alphabet.charAt(v % alphabet.length);
       v = Math.floor(v / alphabet.length) + 17;
     }
-    return "C69-" + s2;
+    return "STV-" + s2;
   }
 
   function demanderMonCode() {
