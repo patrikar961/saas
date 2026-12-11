@@ -54,6 +54,17 @@ const genCode = () => randomString(6, "0123456789");
 const genPassword = () => randomString(12, "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789");
 const genLinkToken = () => randomString(40, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
 
+/* V164 : limite d'essais à la connexion livreur (code à 6 chiffres = 1 million de possibilités).
+   Compteur en base partagé avec la vitrine (V128). En cas de panne du compteur on laisse passer :
+   il freine les essais en rafale, il ne doit jamais empêcher un livreur de travailler. */
+// deno-lint-ignore no-explicit-any
+async function limite(db: any, bid: string, cle: string, max: number, secondes: number): Promise<boolean> {
+  try {
+    const { data, error } = await db.rpc("tenant_rate_limit_hit_v128", { p_boutique_id: bid, p_key: cle, p_max: max, p_window_seconds: secondes });
+    if (error) { console.error("rate-limit", error.message); return true; }
+    return data !== false;
+  } catch { return true; }
+}
 /* Étapes : en_cours=0 reçue, confirmee=1, preparee=2 (prête), expediee=3 (en route), livree=4. */
 const ETAPE: Record<string, number> = { en_cours: 0, confirmee: 1, preparee: 2, expediee: 3, livree: 4 };
 
@@ -86,7 +97,7 @@ Deno.serve(async (req) => {
       .select("id,statut,central_runtime_status").eq("slug", slug).maybeSingle();
     if (be) throw be;
     if (!boutique || boutique.statut !== "active") return fail("Boutique indisponible.", 404, origin);
-    if (boutique.central_runtime_status !== "ready") return fail("Le moteur central n'est pas activé pour cette boutique.", 409, origin);
+    if (boutique.central_runtime_status !== "ready") return fail("La boutique n'est pas encore ouverte.", 409, origin);
     const bid: string = boutique.id;
     const bearer = (req.headers.get("Authorization") ?? "");
     const token = bearer.startsWith("Bearer ") ? bearer.slice(7) : "";
@@ -129,6 +140,11 @@ Deno.serve(async (req) => {
       if (action === "login") {
         const secret = str(body.secret, 120);
         if (secret.length < 4) return fail("Accès refusé.", 401, origin);
+        const ipBrute = (req.headers.get("cf-connecting-ip") ?? (req.headers.get("x-forwarded-for") ?? "").split(",")[0] ?? "").trim() || "inconnue";
+        const ipCle = hex(await crypto.subtle.digest("SHA-256", enc.encode(ipBrute))).slice(0, 24);
+        if (!(await limite(db, bid, "cl:ip:" + ipCle, 8, 600)) || !(await limite(db, bid, "cl:boutique", 40, 600))) {
+          return fail("Trop de tentatives. Réessayez dans quelques minutes.", 429, origin);
+        }
         const lookup = await secretLookup(bid, secret);
         const { data: c, error } = await db.from("tenant_couriers").select("*")
           .eq("boutique_id", bid).eq("secret_lookup", lookup).maybeSingle();
