@@ -1246,6 +1246,8 @@
       blocMoyens() +
       noticeVerification() +
       '<button class="btn btn--accent btn--large" type="button" data-envoyer-commande>Confirmer la commande</button>' +
+      '<p class="plomb" style="margin-top:10px;text-align:center;font-size:12px">En confirmant, vous acceptez les <a href="#/legal" data-aller="legal" data-legal="cgv">conditions générales de vente</a> ' +
+        'et la <a href="#/legal" data-aller="legal" data-legal="confidentialite">politique de confidentialité</a> de la boutique.</p>' +
       '<p class="plomb" style="margin-top:12px;text-align:center;font-size:12px">' +
         (API.enLigne ? "Commande enregistrée : la boutique est prévenue tout de suite." : "Mode démo : la commande reste dans ce navigateur.") + '</p>' +
       '</div></div>';
@@ -2399,6 +2401,26 @@
   }
 
   /* =======================================================
+     PAGES LÉGALES (V175) : mentions, CGV, confidentialité,
+     rédigées à partir des informations légales du commerçant.
+     ======================================================= */
+  var PAGES_LEGALES = [["mentions", "Mentions légales"], ["cgv", "CGV"], ["confidentialite", "Confidentialité"]];
+  function rendreLegal() {
+    var host = $("#legalContenu"); if (!host) return;
+    var L = window.STVLegal, r = ETAT.reglages || {};
+    var cle = PAGES_LEGALES.some(function (p) { return p[0] === ETAT.legal; }) ? ETAT.legal : "mentions";
+    ETAT.legal = cle;
+    if (!L) { host.innerHTML = '<p class="plomb">Page indisponible pour le moment.</p>'; return; }
+    var m = r.mentions_legales || {}, manque = L.manquants(m);
+    host.innerHTML =
+      '<div class="filtres" role="tablist" aria-label="Pages légales">' + PAGES_LEGALES.map(function (p) {
+        return '<button class="puce" type="button" role="tab" data-aller="legal" data-legal="' + p[0] + '" aria-pressed="' + (p[0] === cle) + '" aria-selected="' + (p[0] === cle) + '">' + esc(p[1]) + '</button>';
+      }).join("") + '</div>' +
+      (manque.length ? '<div class="bandeau" style="margin-bottom:13px">Certaines informations légales de la boutique ne sont pas encore renseignées. Pour toute question, contactez la boutique.</div>' : '') +
+      '<div class="legal">' + (cle === "cgv" ? L.cgv(m, r) : cle === "confidentialite" ? L.confidentialite(m, r) : L.mentions(m, r)) + '</div>';
+  }
+
+  /* =======================================================
      COMPTE
      ======================================================= */
   function utilisateurTelegram() {
@@ -2546,7 +2568,7 @@
   /* =======================================================
      NAVIGATION
      ======================================================= */
-  var VUES = ["boutique", "panier", "commander", "paiement", "suivi", "avis", "infos", "fiche", "compte", "rdv"];
+  var VUES = ["boutique", "panier", "commander", "paiement", "suivi", "avis", "infos", "fiche", "compte", "rdv", "legal"];
 
   function aller(vue) {
     if (VUES.indexOf(vue) === -1) vue = "boutique";
@@ -2574,6 +2596,7 @@
     if (ETAT.vue === "suivi") rendreSuivi();
     if (ETAT.vue === "avis") { rendreAvis(); majEtoiles(); }
     if (ETAT.vue === "infos") rendreInfos();
+    if (ETAT.vue === "legal") rendreLegal();
     if (ETAT.vue === "compte") rendreCompte();
     if (ETAT.vue === "rdv") rendreRdv();
     var lienRdv = document.getElementById("lienMesRdv");
@@ -2588,7 +2611,12 @@
       var t = e.target;
 
       var aller_ = t.closest("[data-aller]");
-      if (aller_) { e.preventDefault(); aller(aller_.getAttribute("data-aller")); return; }
+      if (aller_) {
+        e.preventDefault();
+        if (aller_.hasAttribute("data-legal")) ETAT.legal = aller_.getAttribute("data-legal");
+        if (aller_.getAttribute("data-aller") === "legal" && ETAT.vue === "legal") { rendreLegal(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+        aller(aller_.getAttribute("data-aller")); return;
+      }
 
       /* Le « + » est DANS la carte cliquable : il doit être testé avant,
          sinon un clic sur « + » ouvrirait la fiche au lieu d'ajouter. */

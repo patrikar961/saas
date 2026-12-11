@@ -906,3 +906,9 @@ body{font-size:calc(15px * var(--c-texte-echelle,1))}
 /* Lisibilité : aides de la carte du suivi client plus lisibles (même règle que le texte secondaire). */
 #positionLivreurClient .r-aide{font-size:13px;color:var(--c-doux-txt,var(--c-doux));line-height:1.45}
 .note-livreur-client small{color:var(--c-doux-txt,var(--c-doux));font-size:13px}
+
+/* V175 : pages légales de la vitrine */
+.legal{font-size:13.5px;line-height:1.55}
+.legal h2{font-size:20px;margin:6px 0 12px}
+.legal h3{font-size:14.5px;margin:16px 0 6px}
+.legal p{margin:0 0 9px;color:var(--c-texte)}

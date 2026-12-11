@@ -1371,6 +1371,7 @@
       questionsView(st) + vocabulaireView(st) + rendezVousView(st) + verificationView(st) +
       '<h3>Coordonnées affichées au client</h3><div class="c46-live" data-live="contact" aria-label="Aperçu de la page Infos"></div><p class="c46-muted">Un champ vide n’est pas affiché.</p>' +
       CANAUX_PUBLICS.map(function (c) { return champ46("c46-r-c-" + c[0], c[1], valeurCanal(st, c[0])); }).join("") +
+      legalView(st) +
       prechargeurView(st) +
       '<h3>Fenêtre « Ajouter à l’écran d’accueil »</h3>' + '<div class="c46-live" data-live="accueil" aria-label="Aperçu de la fenêtre"></div>' +
       coche("c46-r-a-actif", "Activer la fenêtre", ac.actif !== false) +
@@ -1481,6 +1482,41 @@
       cochePl("c46-r-vc-telegram", "Telegram (votre identifiant des coordonnées)", canaux.indexOf("telegram") !== -1) +
       (a("telegram") ? '' : '<p class="c46-muted" style="margin:-4px 0 8px 28px">⚠️ Renseignez votre Telegram dans « Coordonnées affichées au client ».</p>') +
       '<p class="c46-muted">Tant que vous n’avez pas touché « Identité vérifiée » sur la commande, elle ne peut pas être confirmée.</p>';
+  }
+  /* V175 : informations légales du vendeur (mentions légales, CGV et confidentialité de la vitrine). */
+  function legalView(st) {
+    var L = window.STVLegal; if (!L) return "";
+    var m = L.nettoyer(st.mentions_legales), manque = L.manquants(st.mentions_legales);
+    return '<h3>Informations légales</h3><p class="c46-muted">Elles remplissent automatiquement les pages « Mentions légales », « CGV » et « Confidentialité » de votre boutique, obligatoires pour vendre en ligne. ' +
+      'Les textes sont des modèles : faites-les relire par un professionnel du droit.</p>' +
+      (manque.length ? '<p class="c46-muted" data-legal-manque>⚠️ À compléter : ' + escapeHtml(manque.join(", ")) + '.</p>' : '<p class="c46-muted" data-legal-manque>✅ Informations légales complètes.</p>') +
+      '<label for="c46-r-l-statut">Vous vendez en tant que</label><select id="c46-r-l-statut">' +
+        optionsListe([["entrepreneur", "Entrepreneur individuel (dont micro-entreprise)"], ["societe", "Société"]], m.statut) + '</select>' +
+      champ46("c46-r-l-nom", "Nom et prénom, ou dénomination sociale", m.nom) +
+      champ46("c46-r-l-forme", "Forme juridique (ex. EI, SARL, SAS)", m.forme) +
+      champ46("c46-r-l-capital", "Capital social (sociétés)", m.capital) +
+      champ46("c46-r-l-siret", "SIRET", m.siret) +
+      champ46("c46-r-l-rcs", "Immatriculation (ex. RCS Lorient, RNE)", m.rcs) +
+      champ46("c46-r-l-adresse", "Adresse du siège ou de l’établissement", m.adresse) +
+      champ46("c46-r-l-email", "E-mail de contact", m.email, "email") +
+      champ46("c46-r-l-telephone", "Téléphone", m.telephone, "tel") +
+      cochePl("c46-r-l-franchise", "Franchise en base de TVA (TVA non applicable, art. 293 B du CGI)", m.franchise_tva) +
+      champ46("c46-r-l-tva", "N° de TVA intracommunautaire (si vous facturez la TVA)", m.tva) +
+      champ46("c46-r-l-directeur", "Responsable de la publication (vide = vous)", m.directeur) +
+      champ46("c46-r-l-mediateur", "Médiateur de la consommation (nom)", m.mediateur_nom, "text", "Obligatoire pour vendre aux particuliers : vous devez adhérer à un médiateur et indiquer ses coordonnées.") +
+      champ46("c46-r-l-mediateur-site", "Site du médiateur (https://…)", m.mediateur_site);
+  }
+  function collecterLegal(d) {
+    if (!document.getElementById("c46-r-l-nom") || !window.STVLegal) return "";
+    var brut = { statut: txt46("c46-r-l-statut"), nom: txt46("c46-r-l-nom"), forme: txt46("c46-r-l-forme"), capital: txt46("c46-r-l-capital"),
+      siret: txt46("c46-r-l-siret"), rcs: txt46("c46-r-l-rcs"), adresse: txt46("c46-r-l-adresse"), email: txt46("c46-r-l-email"),
+      telephone: txt46("c46-r-l-telephone"), franchise_tva: ck46("c46-r-l-franchise"), tva: txt46("c46-r-l-tva"), directeur: txt46("c46-r-l-directeur"),
+      mediateur_nom: txt46("c46-r-l-mediateur"), mediateur_site: txt46("c46-r-l-mediateur-site") };
+    if (brut.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(brut.email)) return "Informations légales : l’e-mail n’est pas valide.";
+    if (brut.siret && brut.siret.replace(/\s/g, "").length !== 14) return "Informations légales : le SIRET compte 14 chiffres.";
+    if (brut.mediateur_site && !/^https?:\/\//i.test(brut.mediateur_site)) return "Informations légales : le site du médiateur doit commencer par https://.";
+    d.mentions_legales = window.STVLegal.nettoyer(brut);
+    return "";
   }
   function collecterVerification(d) {
     if (!document.getElementById("c46-r-vc-actif")) return "";
@@ -1621,6 +1657,7 @@
     if (document.getElementById("c46-r-vocab")) d.vocabulaire = txt46("c46-r-vocab") || "auto";
     var errRdv = collecterRendezVous(d); if (errRdv) return errRdv;
     var errVc = collecterVerification(d); if (errVc) return errVc;
+    var errLg = collecterLegal(d); if (errLg) return errLg;
     if (window.STVParcours && document.getElementById("c46-r-q-offrir")) {
       d.questions_client = {};
       window.STVParcours.ORDRE.forEach(function (k) { d.questions_client[k] = ck46("c46-r-q-" + k); });
