@@ -6,8 +6,8 @@ c=[("onglet Tableau de bord en premier",'data-tab="home"' in s and 'function hom
 ("libellés de statuts en français","LIBELLES_STATUT" in s and "En livraison" in s),
 ("Réglages en rubriques repliables","function accordeon" in s and "c46-acc" in s),
 ("barre d'enregistrement visible","c46-sticky" in s),
-("bouton Trouver mon identifiant vers userinfobot","https://t.me/userinfobot" in s and "Trouver mon identifiant" in s),
-("lien du bot plateforme cliquable","https://t.me/' + encodeURIComponent(t.partage_bot)" in s)]
+("bouton Trouver mon identifiant vers userinfobot","https://t.me/userinfobot" in s and "Trouver un identifiant" in s),
+("lien du bot plateforme cliquable","\"https://t.me/\" + encodeURIComponent(t.partage_bot)" in s)]
 bad=[n for n,o in c if not o]
 for n,o in c: print(("PASS" if o else "FAIL"),n)
 sys.exit(1 if bad else 0)
