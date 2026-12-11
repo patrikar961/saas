@@ -40,11 +40,19 @@
       return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
     });
   }
+  var minuterieToast = null;
   function message(text, type) {
     var node = document.getElementById("c46-message");
-    if (!node) return;
-    node.textContent = text || "";
-    node.setAttribute("data-type", type || "info");
+    if (node) { node.textContent = text || ""; node.setAttribute("data-type", type || "info"); }
+    /* V153 : bulle flottante, visible même quand on est en bas de la page. */
+    if (!text || text === "Données à jour." || text === "Chargement…") return;
+    var t = document.getElementById("c46-toast");
+    if (!t) { t = document.createElement("div"); t.id = "c46-toast"; t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite"); document.body.appendChild(t); }
+    t.textContent = (type === "error" ? "⚠️ " : type === "success" ? "✅ " : "") + text;
+    t.setAttribute("data-type", type || "info");
+    t.classList.add("on");
+    clearTimeout(minuterieToast);
+    minuterieToast = setTimeout(function () { t.classList.remove("on"); }, type === "error" ? 6000 : 3200);
   }
   function readSession() {
     try {
@@ -224,7 +232,7 @@
       '<a class="c46-share-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' + encodeURIComponent(msgAcces) + '">WhatsApp</a>' +
       '<a class="c46-share-btn tg" target="_blank" rel="noopener noreferrer" href="https://t.me/share/url?url=' + encodeURIComponent(lienLivreur) + '&text=' + encodeURIComponent(texteTg) + '">Telegram</a>' +
       '<a class="c46-share-btn sms" href="sms:?&body=' + encodeURIComponent(msgAcces) + '">SMS</a></div></div>' : "";
-    var cartes = state.couriers.map(function (c) {
+    var cartes = state.couriers.slice().sort(function (a, b) { return (b.actif === true) - (a.actif === true); }).map(function (c) {
       var n = Object.keys(state.tour).filter(function (r) { return state.tour[r].courier_id === c.id; }).length;
       var cle = "Livreur " + c.id;
       return '<div class="c46-courier' + (c.actif ? "" : " off") + '"><div class="c46-courier-top"><span class="c46-avatar">' + escapeHtml(String(c.nom || "?").charAt(0).toUpperCase()) + '</span>' +
@@ -359,6 +367,9 @@
       '.c46 .c46-pick{flex:0 0 156px;scroll-snap-align:center;padding:8px;border:2px solid var(--c46-bord,#443a31);border-radius:14px;background:var(--c46-champ,#100e0c);text-align:center;position:relative}.c46 .c46-pick[aria-pressed="true"]{border-color:var(--c-accent,#e8a33d);background:color-mix(in srgb,var(--c-accent,#e8a33d) 12%,var(--c46-champ,#100e0c))}' +
       '.c46-pick[aria-pressed="true"]::after{content:"✓";position:absolute;top:4px;right:8px;color:var(--c-accent,#e8a33d);font-weight:800}.c46-pick b{display:block;font-size:13px;margin-top:6px}.c46-pick small{display:block;font-size:11px;color:var(--c-doux,#b8aea4);line-height:1.3;margin-top:2px}' +
       '.c46-mock{height:116px;border-radius:9px;background:#1b1612;border:1px solid rgba(127,127,127,.18);padding:6px;display:flex;flex-direction:column;gap:5px;overflow:hidden;text-align:left}.c46-mock i{display:block;border-radius:3px;background:#3a3129}.c46-mock .a{background:var(--c-accent,#e8a33d)}.c46-mock .r{display:flex;gap:4px;align-items:center}.c46-mock .g{flex:1}' +
+      '#c46-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:9999;max-width:min(92vw,460px);padding:13px 18px;border-radius:14px;background:#1f1a16;color:#fff;font:600 14px/1.4 -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);transition:opacity .2s,transform .2s;text-align:center}' +
+      '#c46-toast.on{opacity:1;transform:translate(-50%,0)}#c46-toast[data-type="error"]{background:#4a1714;border-color:#ff9b91}#c46-toast[data-type="success"]{background:#123321;border-color:#3fb950}' +
+      ':root[data-dashboard-layout="orders"] #c46-toast{bottom:84px}' +
       /* V150 : livreurs et tournées. */
       '.c46-reveal{text-align:center;border-color:var(--c-accent,#e8a33d);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-accent,#e8a33d) 25%,transparent);margin-bottom:14px}.c46-reveal-ico{font-size:40px}.c46-reveal .c46-actions{justify-content:center}' +
       '.c46 input.c46-ok{border-color:#3fb950}' +
@@ -1683,15 +1694,37 @@
       var cid2 = action.getAttribute("data-id");
       var cour2 = state.couriers.filter(function (c) { return c.id === cid2; })[0];
       if (!cour2) return;
+      var activer = action.getAttribute("data-active") === "true";
+      if (!activer && !window.confirm("Désactiver " + cour2.nom + " ? Il sera déconnecté et ne pourra plus accéder à ses livraisons tant que vous ne le réactivez pas.")) return;
+      action.disabled = true;
       courierCall("courier-save", { id: cid2, nom: cour2.nom, vehicule: cour2.vehicule, voir_montants: cour2.voir_montants,
-        voir_articles: cour2.voir_articles, actif: action.getAttribute("data-active") === "true", mode_acces: cour2.mode_acces })
-        .then(loadCouriers).then(render).catch(function (e) { message(e.message, "error"); });
+        voir_articles: cour2.voir_articles, actif: activer, mode_acces: cour2.mode_acces })
+        .then(loadCouriers).then(function () { render(); message(cour2.nom + (activer ? " est réactivé." : " est désactivé."), "success"); })
+        .catch(function (e) { action.disabled = false; message(e.message, "error"); });
       return;
     }
     if (name === "courier-delete") {
-      if (!window.confirm("Supprimer ce livreur ? Ses courses redeviennent non affectées.")) return;
-      courierCall("courier-delete", { id: action.getAttribute("data-id") })
-        .then(loadCouriers).then(render).catch(function (e) { message(e.message, "error"); });
+      var cid3 = action.getAttribute("data-id");
+      var cour3 = state.couriers.filter(function (c) { return c.id === cid3; })[0] || { nom: "ce livreur" };
+      if (!window.confirm("Supprimer " + cour3.nom + " définitivement ?")) return;
+      action.disabled = true;
+      courierCall("courier-delete", { id: cid3 })
+        .then(loadCouriers).then(function () { render(); message(cour3.nom + " a été supprimé.", "success"); })
+        .catch(function (e) {
+          action.disabled = false;
+          if (/historique/i.test(e.message || "")) {
+            /* Un livreur qui a déjà eu des commandes reste dans l'historique : on propose de le désactiver. */
+            if (cour3.actif === false) { message(cour3.nom + " a déjà eu des commandes : il reste dans l’historique, désactivé. Il n’apparaît plus dans les tournées.", "info"); return; }
+            if (window.confirm(cour3.nom + " a déjà eu des commandes : il doit rester dans l’historique de vos livraisons. Le désactiver à la place ? Il ne pourra plus se connecter.")) {
+              courierCall("courier-save", { id: cid3, nom: cour3.nom, vehicule: cour3.vehicule, voir_montants: cour3.voir_montants,
+                voir_articles: cour3.voir_articles, actif: false, mode_acces: cour3.mode_acces })
+                .then(loadCouriers).then(function () { render(); message(cour3.nom + " est désactivé.", "success"); })
+                .catch(function (e2) { message(e2.message, "error"); });
+            }
+            return;
+          }
+          message(e.message, "error");
+        });
       return;
     }
     if (name === "tour-up" || name === "tour-down") {
@@ -1935,10 +1968,14 @@
       var nom = document.getElementById("c46-lname").value.trim();
       var mode = document.getElementById("c46-lmode").value;
       if (!nom) { message("Indiquez un nom.", "error"); return; }
+      var btnCreer = event.target.querySelector("button[type=submit]");
+      if (btnCreer && btnCreer.disabled) return;
+      if (btnCreer) { btnCreer.disabled = true; btnCreer.textContent = "Création…"; }
       courierCall("courier-save", { nom: nom, mode_acces: mode, code: document.getElementById("c46-lcode").value.trim(),
         voir_montants: document.getElementById("c46-lm").checked, voir_articles: document.getElementById("c46-la").checked })
         .then(function (r) { state.secretReveal = { nom: r.livreur.nom, mode: r.livreur.mode_acces, secret: r.secret }; return loadCouriers(); })
-        .then(function () { render(); message("Livreur créé.", "success"); }).catch(function (e) { message(e.message, "error"); });
+        .then(function () { render(); message("Livreur créé.", "success"); })
+        .catch(function (e) { if (btnCreer) { btnCreer.disabled = false; btnCreer.textContent = "Créer le livreur"; } message(e.message, "error"); });
       return;
     }
     if (event.target.id === "c46-category") {
