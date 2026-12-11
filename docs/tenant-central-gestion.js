@@ -376,6 +376,9 @@
       '#c46-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:9999;max-width:min(92vw,460px);padding:13px 18px;border-radius:14px;background:#1f1a16;color:#fff;font:600 14px/1.4 -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);transition:opacity .2s,transform .2s;text-align:center}' +
       '#c46-toast.on{opacity:1;transform:translate(-50%,0)}#c46-toast[data-type="error"]{background:#4a1714;border-color:#ff9b91}#c46-toast[data-type="success"]{background:#123321;border-color:#3fb950}' +
       ':root[data-dashboard-layout="orders"] #c46-toast{bottom:84px}' +
+      '.c46-tg-option{margin:12px 0;padding:12px;border:1px solid var(--c46-bord2,#665747);border-radius:14px}.c46-tg-option>b{display:block;margin-bottom:4px}.c46 a.c46-tg-trouver{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;border:1px solid var(--c46-bord2,#665747);color:var(--c-texte,#fff);font-weight:700;text-decoration:none}' +
+      '.c46 a.c46-tg-ouvrir{display:flex;align-items:center;justify-content:center;min-height:52px;margin:8px 0;border-radius:14px;background:#229ED9;color:#fff;font-weight:800;font-size:17px;text-decoration:none}.c46-tg-ok{color:#2ecc71;font-weight:700}.c46-tg-attente{display:inline-block;animation:c46-cli 1.2s ease-in-out infinite}@keyframes c46-cli{50%{opacity:.35}}' +
+      '.c46-contact{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:150px}.c46-contact select{min-height:40px;font-size:13px;padding:0 8px}.c46 a.c46-contact-go{justify-content:center}' +
       '[data-tg-bloc][hidden],[data-c46="tg-test"][hidden]{display:none!important}' +
       '.c46-curseur{margin:10px 0}.c46-curseur label b{color:var(--c-accent,#e8a33d)}.c46-curseur-l{display:flex;align-items:center;gap:10px}.c46-curseur-l input[type=range]{flex:1;accent-color:var(--c-accent,#e8a33d);min-height:36px}' +
       '.c46 .c46-pas{width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:800;padding:0;display:grid;place-items:center}' +
@@ -948,8 +951,8 @@
         detail = '<div class="c46-odetail">' + frise(o) +
           '<div class="c46-ocontact"><div><b>' + escapeHtml(client.nom || client.name || "Client") + '</b>' +
           (tel ? '<small>' + escapeHtml(tel) + '</small>' : '<small>Téléphone non renseigné</small>') + '</div>' +
-          (tel ? '<a class="c46-obtn" href="tel:' + escapeHtml(String(tel).replace(/[^+0-9]/g, "")) + '">📞 Appeler</a>' : '') + '</div>' +
-          (adr ? '<div class="c46-ocontact"><div><b>Adresse</b><small>' + escapeHtml(client.adresse || client.address || "") + (client.code_postal || client.ville ? " · " + escapeHtml([client.code_postal, client.ville].filter(Boolean).join(" ")) : "") + '</small></div>' +
+          contactsCommande(client, tel, o.id) + '</div>' +
+          (client.mode === "meetup" ? '<div class="c46-ocontact"><div><b>🤝 Retrait sur place</b><small>Le client vient chercher sa commande.</small></div></div>' : adr ? '<div class="c46-ocontact"><div><b>Adresse</b><small>' + escapeHtml(client.adresse || client.address || "") + (client.code_postal || client.ville ? " · " + escapeHtml([client.code_postal, client.ville].filter(Boolean).join(" ")) : "") + '</small></div>' +
             '<a class="c46-obtn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(adr) + '">🧭 Itinéraire</a></div>' : '<p class="c46-muted">Adresse : non renseignée.</p>') +
           (client.creneau ? '<p>🕘 <b>Créneau :</b> ' + escapeHtml(client.creneau) + '</p>' : '') +
           (client.note ? '<p class="c46-onote">📝 ' + escapeHtml(client.note) + '</p>' : '') +
@@ -1433,19 +1436,49 @@
     var h = '<h3>Notifications Telegram</h3><p class="c46-muted">Recevez chaque nouvelle commande et chaque paiement déclaré. Vos clients qui choisissent Telegram sont prévenus à chaque étape.</p>' +
       '<label for="c46-tg-mode">Mode</label><select id="c46-tg-mode">' + optionsListe(opts, t.mode) + '</select>' +
       '<div data-tg-bloc="actif"' + (t.mode === "own" || t.mode === "shared" ? '' : ' hidden') + '>' +
-      champ46("c46-tg-chat", "Identifiant de votre chat Telegram", t.chat_id, "text", "Un nombre (négatif pour un groupe). Avec le bot de la plateforme, il se remplit tout seul grâce au code ci-dessous.");
-    h += '<div class="c46-actions" style="margin-top:0"><a class="c46-button" href="https://t.me/userinfobot" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;border:1px solid var(--c46-bord2,#665747);border-radius:10px;padding:10px 14px;background:var(--c-carte2,#28221d);color:var(--c-texte,#fff)">🔎 Trouver mon identifiant</a></div>' +
-      '<p class="c46-muted">Un bouton ouvre Telegram : touchez « Démarrer », le robot vous répond avec votre identifiant (un nombre). Copiez-le dans le champ ci-dessus.</p>';
+      champ46("c46-tg-chat", "Identifiant de votre chat Telegram", t.chat_id, "text", "Un nombre (négatif pour un groupe).");
     /* V160 : chaque bloc n'apparaît que pour le mode choisi dans la liste. */
-    h += '<div data-tg-bloc="own"' + (t.mode === "own" ? '' : ' hidden') + '><label for="c46-tg-token">Token de votre bot</label><input id="c46-tg-token" type="password" autocomplete="off" placeholder="' +
+    h += '<div data-tg-bloc="own"' + (t.mode === "own" ? '' : ' hidden') + '>' +
+      '<label for="c46-tg-token">Token de votre bot</label><input id="c46-tg-token" type="password" autocomplete="off" placeholder="' +
       (t.token_enregistre ? 'Enregistré ✓ — laissez vide pour le conserver' : '123456789:AA…') + '">' +
       '<p class="c46-muted">Créez votre bot avec @BotFather dans Telegram, puis collez ici le token qu’il vous donne. Il est chiffré et n’est jamais ré-affiché.</p></div>';
     if (t.partage_disponible) {
-      h += '<div data-tg-bloc="shared"' + (t.mode === "shared" ? '' : ' hidden') + '>' +'<p><strong>Bot de la plateforme :</strong> générez un code, puis envoyez-le au bot' + (t.partage_bot ? ' <a href="https://t.me/' + encodeURIComponent(t.partage_bot) + '" target="_blank" rel="noopener noreferrer" style="color:var(--c-accent,#e8a33d)">@' + escapeHtml(t.partage_bot) + '</a>' : '') + ' sous la forme <code>/start VOTRE_CODE</code>.</p>' +
-        (state.tgCode ? '<p>Votre code (valable ' + escapeHtml(state.tgCode.valable_minutes) + ' min) : <code>' + escapeHtml(state.tgCode.code) + '</code></p>' : '') +
-        '<div class="c46-actions"><button data-c46="tg-link">Générer un code de liaison</button></div></div>';
+      /* V165 : liaison en un geste — Telegram s'ouvre avec le code déjà rempli ; l'identifiant revient tout seul. */
+      var c = state.tgCode, lien = c && t.partage_bot ? "https://t.me/" + encodeURIComponent(t.partage_bot) + "?start=" + encodeURIComponent(c.code) : "";
+      h += '<div data-tg-bloc="shared"' + (t.mode === "shared" ? '' : ' hidden') + '>' +
+        (t.chat_id ? '<p class="c46-tg-ok">✅ Telegram relié' + (t.partage_bot ? ' à @' + escapeHtml(t.partage_bot) : '') + '.</p>' : '') +
+        '<div class="c46-tg-option"><b>⚡ Recevoir sur le Telegram de ce téléphone</b>' +
+        (lien
+          ? '<a class="c46-tg-ouvrir" href="' + escapeHtml(lien) + '" target="_blank" rel="noopener noreferrer">✈️ Ouvrir Telegram</a>' +
+            '<p class="c46-muted">Dans Telegram, touchez <b>« Démarrer »</b> : votre identifiant se remplit tout seul ici. <span class="c46-tg-attente">En attente de Telegram…</span></p>' +
+            '<p class="c46-muted">Si rien ne se passe, envoyez au bot ce message : <code>/start ' + escapeHtml(c.code) + '</code> (valable ' + escapeHtml(c.valable_minutes) + ' min).</p>'
+          : '<div class="c46-actions"><button class="c46-primary" data-c46="tg-link">🔗 ' + (t.chat_id ? 'Relier à nouveau le Telegram de ce téléphone' : 'Relier mon Telegram en un geste') + '</button></div>' +
+            '<p class="c46-muted">Vos commandes vous seront envoyées par ' + (t.partage_bot ? '<b>@' + escapeHtml(t.partage_bot) + '</b>' : 'le bot de la plateforme') + '. Le plus simple : pas besoin de chercher ni de copier votre identifiant. Telegram s’ouvre, vous touchez « Démarrer », c’est tout.</p>') +
+        '</div></div>';
     }
+    /* V165 : identifiant d'un autre compte ou d'un groupe — disponible dans les deux modes, avec son explication. */
+    h += '<div class="c46-tg-option"><b>🔎 Trouver un identifiant particulier</b>' +
+      '<p class="c46-muted">À utiliser si les commandes doivent arriver sur un autre compte Telegram que celui de ce téléphone (un associé, un groupe d’équipe…), ou avec votre propre bot. Telegram s’ouvre : touchez « Démarrer » depuis le compte concerné, le robot répond avec un nombre. Collez-le dans le champ « Identifiant » ci-dessus, puis enregistrez.</p>' +
+      '<a class="c46-tg-trouver" href="https://t.me/userinfobot" target="_blank" rel="noopener noreferrer">🔎 Trouver un identifiant</a></div>';
     return h + '</div><div class="c46-actions"><button class="c46-primary" data-c46="tg-save">Enregistrer les notifications</button> <button data-c46="tg-test"' + (t.mode === "own" || t.mode === "shared" ? '' : ' hidden') + '>Envoyer un message de test</button></div>';
+  }
+  /* V165 : après « Relier », on interroge le serveur toutes les 3 s jusqu'à ce que le bot ait reçu « Démarrer »
+     (15 minutes au plus, durée de validité du code). */
+  var minuteurTg = null;
+  function attendreLiaisonTelegram() {
+    if (minuteurTg) clearInterval(minuteurTg);
+    var avant = (state.telegram && state.telegram.chat_id) || "", debut = Date.now();
+    minuteurTg = setInterval(function () {
+      if (Date.now() - debut > 15 * 60000 || !document.getElementById("c46-tg-mode")) { clearInterval(minuteurTg); minuteurTg = null; return; }
+      call("telegram", "get").then(function (r) {
+        var t = r && r.telegram;
+        if (t && t.chat_id && (t.chat_id !== avant || !state.tgCode)) {
+          clearInterval(minuteurTg); minuteurTg = null;
+          state.telegram = t; state.tgCode = null; render();
+          message("✅ Telegram relié : vous recevrez ici les nouvelles commandes.", "success");
+        }
+      }).catch(function () {});
+    }, 3000);
   }
   function donneesLisibles(d) {
     d = d && typeof d === "object" ? d : {};
@@ -1808,7 +1841,7 @@
       return;
     }
     if (name === "tg-link") {
-      call("telegram", "link-code").then(function (r) { state.tgCode = r; render(); }).catch(function (e) { message(e.message, "error"); });
+      call("telegram", "link-code").then(function (r) { state.tgCode = r; render(); attendreLiaisonTelegram(); }).catch(function (e) { message(e.message, "error"); });
       return;
     }
     if (name === "tg-test") {
@@ -1993,6 +2026,35 @@
   root.addEventListener("change", function (e) { if (e.target && (/^c46-r-/.test(e.target.id || "") || e.target.id === "c46-theme" || e.target.id === "c46-category")) majApercusLive(); });
   root.addEventListener("focusin", function (e) { surbrillance(e.target); });
   /* V152 : numéro du livreur → WhatsApp / SMS ouverts directement sur sa conversation. */
+  /* V165 : contacter le client par le canal de son choix, parmi ceux que le commerçant propose.
+     Le canal choisi par le client est présélectionné ; le bouton suit la liste. */
+  function contactsCommande(client, tel, id) {
+    var infos = (state.settings && state.settings.infos) || {};
+    var proposes = Array.isArray(infos.canaux_client) ? infos.canaux_client.slice() : ["telegram", "whatsapp", "sms", "phone"];
+    var choixClient = String(client.contact_canal || "");
+    if (choixClient && proposes.indexOf(choixClient) === -1) proposes.unshift(choixClient);
+    if (proposes.indexOf("phone") === -1) proposes.push("phone");
+    var brut = String(tel || "").replace(/[^+0-9]/g, ""), inter = numeroInternational(tel), tgId = String(client.contact_valeur || "");
+    var DEF = {
+      phone: ["📞 Appeler", brut ? "tel:" + brut : ""],
+      sms: ["💬 SMS", inter ? "sms:+" + inter : (brut ? "sms:" + brut : "")],
+      whatsapp: ["🟢 WhatsApp", inter ? "https://wa.me/" + inter : ""],
+      telegram: ["✈️ Telegram", choixClient === "telegram" && /^[1-9][0-9]{4,19}$/.test(tgId) ? "tg://user?id=" + tgId : ""]
+    };
+    var ordre = (choixClient && DEF[choixClient] ? [choixClient] : []).concat(proposes.filter(function (c) { return c !== choixClient; }));
+    var opts = ordre.filter(function (c, i) { return DEF[c] && DEF[c][1] && ordre.indexOf(c) === i; });
+    if (!opts.length) return "";
+    var premier = DEF[opts[0]];
+    if (opts.length === 1) return '<a class="c46-obtn" href="' + escapeHtml(premier[1]) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(premier[0]) + '</a>';
+    return '<div class="c46-contact"><select class="c46-contact-sel" data-contact-for="' + escapeHtml(id) + '" aria-label="Moyen de contact">' +
+      opts.map(function (c) { return '<option value="' + escapeHtml(DEF[c][1]) + '" data-lib="' + escapeHtml(DEF[c][0]) + '">' + escapeHtml(DEF[c][0]) + (c === choixClient ? " · choix du client" : "") + '</option>'; }).join("") +
+      '</select><a class="c46-obtn c46-contact-go" data-contact-go="' + escapeHtml(id) + '" href="' + escapeHtml(premier[1]) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(premier[0]) + '</a></div>';
+  }
+  root.addEventListener("change", function (e) {
+    var t = e.target; if (!t || !t.classList || !t.classList.contains("c46-contact-sel")) return;
+    var go = root.querySelector('[data-contact-go="' + t.getAttribute("data-contact-for") + '"]'); if (!go) return;
+    var opt = t.options[t.selectedIndex]; go.href = t.value; go.textContent = opt.getAttribute("data-lib") || "Contacter";
+  });
   function numeroInternational(v) {
     var d = String(v || "").replace(/[^0-9+]/g, "");
     if (d.indexOf("00") === 0) d = d.slice(2);
