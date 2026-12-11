@@ -726,8 +726,8 @@
     if (a.telegram) l.push("Telegram");
     if (a.potato !== undefined ? a.potato : a.pota) l.push("Potato");
     if (!l.length) return "";
-    if (l.length === 1) return "Plus besoin de rouvrir " + l[0] + " :";
-    return "Plus besoin de rouvrir " + l[0] + " ou " + l[1] + " :";
+    if (l.length === 1) return "Plus besoin de rouvrir " + l[0] + " pour nous retrouver.";
+    return "Plus besoin de rouvrir " + l[0] + " ou " + l[1] + " pour nous retrouver.";
   }
 
   /* Le nom du commerce vient des Réglages : « SHOPTAVITRINE » aujourd'hui,
