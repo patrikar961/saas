@@ -270,8 +270,30 @@ Deno.serve(async (req) => {
       if (result.replayed !== true) {
         const eur = (v: unknown) => `${(Number(v) || 0).toFixed(2).replace(".", ",")} €`;
         const libMode = mode === "envoi" ? "Envoi de colis" : mode === "livraison" ? "Livraison" : "Retrait / meet-up";
+        // V160 : le commerçant voit tous les articles et variantes ; frais de livraison ou de port seulement s'il y en a un.
+        const { data: od } = await db.from("tenant_orders").select("lignes").eq("boutique_id", bid).eq("ref", result.ref).maybeSingle();
+        const lignes = Array.isArray(od?.lignes) ? (od!.lignes as Record<string, unknown>[]) : [];
+        const articles = lignes.map((l) => {
+          const q = Number(l.qte) || 0, opt = str(l.option_nom, 80);
+          return `• ${q} × ${esc(str(l.nom, 120))}${opt ? ` (${esc(opt)})` : ""} — ${eur((Number(l.prix) || 0) * q)}`;
+        }).join("\n");
+        const remise = Number(result.remise) || 0, avoir = Number(result.remise_avoir) || 0;
+        const adresseTxt = mode === "meetup" ? "" : `\n📍 ${esc([adresse, client.code_postal, client.ville].filter(Boolean).join(" "))}`;
+        const msg = [
+          `🧾 <b>Nouvelle commande ${esc(result.ref)}</b>`,
+          `👤 ${esc(nom)} · 📞 ${esc(tel)}`,
+          `🚚 ${libMode}${adresseTxt}${client.creneau ? `\n🕘 ${esc(client.creneau)}` : ""}`,
+          articles ? `\n🛒 <b>Articles</b>\n${articles}` : "",
+          "",
+          remise > 0 ? `🎁 Remise parrainage : −${eur(remise)}` : "",
+          avoir > 0 ? `🎁 Avoir utilisé : −${eur(avoir)}` : "",
+          mode === "livraison" ? `🚚 Frais de livraison : ${eur(result.frais)}` : mode === "envoi" ? `📦 Frais de port : ${eur(result.frais)}` : "",
+          `💶 <b>Total : ${eur(result.total)}</b>`,
+          `💳 ${paiement === "especes" ? "Espèces à la remise" : ({ crypto: "Crypto", pcs: "Coupons PCS", virement: "Virement" } as Record<string, string>)[paiement] + " — paiement à déclarer par le client"}`,
+          client.note ? `📝 ${esc(client.note)}` : "",
+        ].filter((x, i) => x !== "" || i === 4).join("\n");
         const attente = Promise.allSettled([
-          notifyOwner(db, bid, `🧾 <b>Nouvelle commande ${esc(result.ref)}</b>\n👤 ${esc(nom)} · 📞 ${esc(tel)}\n🚚 ${libMode}\n💶 <b>${eur(result.total)}</b> (port ${eur(result.frais)})\n💳 ${paiement === "especes" ? "Espèces à la remise" : "Paiement " + esc(paiement) + " à déclarer"}`),
+          notifyOwner(db, bid, msg),
           canal === "telegram" ? notifyClient(db, bid, canalValeur, `🧾 <b>Commande ${esc(result.ref)} reçue</b>\nTotal ${eur(result.total)}. Nous vous écrivons ici à chaque étape.`) : Promise.resolve(false),
         ]);
         await Promise.race([attente, new Promise((r) => setTimeout(r, 4500))]);

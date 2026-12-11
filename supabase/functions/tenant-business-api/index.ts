@@ -122,7 +122,7 @@ Deno.serve(async (req) => {
       return fail("Vous n'êtes pas autorisé à gérer cette boutique.", 403, origin);
     }
     if (boutique.central_runtime_status !== "ready") {
-      return fail("Le runtime central n'a pas encore été validé pour cette boutique.", 409, origin);
+      return fail("La boutique n'est pas encore ouverte.", 409, origin);
     }
 
     /* ---------- V122 : notifications Telegram de la boutique (propriétaire uniquement) ---------- */
@@ -151,10 +151,10 @@ Deno.serve(async (req) => {
           const me = await fetch(`https://api.telegram.org/bot${token}/getMe`).then((r) => r.json()).catch(() => null);
           if (!me || !me.ok) return fail("Telegram refuse ce token : vérifiez-le auprès de @BotFather.", 400, origin);
           try { const e = await encryptToken(token); patch.telegram_token_cipher = e.cipher; patch.telegram_token_iv = e.iv; }
-          catch { return fail("Le chiffrement des tokens n'est pas configuré sur la plateforme (PLATFORM_ENCRYPTION_KEY).", 503, origin); }
+          catch { return fail("L'enregistrement du token est indisponible pour le moment. Réessayez plus tard ou utilisez le bot de la plateforme.", 503, origin); }
           patch.telegram_bot_username = str(me.result?.username, 64); patch.telegram_active = true;
         }
-        if (mode === "own" && !token && !b.telegram_token_cipher) return fail("Le mode « bot propre » demande le token de votre bot.", 400, origin);
+        if (mode === "own" && !token && !b.telegram_token_cipher) return fail("Le mode « Mon propre bot » demande le token de votre bot.", 400, origin);
         if (mode === "shared" && !(sharedAvailable && b.telegram_shared_allowed !== false)) return fail("Le bot partagé n'est pas disponible pour cette boutique.", 409, origin);
         if (mode === "own") patch.telegram_active = true;
         const { data: nb, error } = await db.from("platform_boutiques").update(patch).eq("id", boutique.id).select(colonnes).single();
