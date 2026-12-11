@@ -924,3 +924,13 @@ body{font-size:calc(15px * var(--c-texte-echelle,1))}
 :root[data-boutique-fermee] #btnRecherche{display:none!important}
 #boutiqueFermee{padding:40px 10px 10px;text-align:center}
 :root:not([data-boutique-fermee]) #boutiqueFermee{display:none}
+
+/* V183 : boutons d'envoi de la vérification d'identité, un par canal choisi par la boutique. */
+.verif-canaux{display:grid;gap:9px}
+.verif-canal{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:56px;padding:10px 16px;border-radius:14px;
+  background:var(--c-carte2,#221d18);border:1px solid var(--c-bordure,#3a3129);color:var(--c-texte,#fff);font-weight:700;font-size:15.5px;text-decoration:none}
+.verif-canal .stv-ico-pastille{width:34px;height:34px}.verif-canal .stv-ico-pastille .stv-ico{width:19px;height:19px}
+.verif-canal::after{content:"›";margin-left:auto;font-size:22px;opacity:.6}
+.verif-canal--wa{border-color:color-mix(in srgb,#25D366 45%,var(--c-bordure,#3a3129))}
+.verif-canal--tg{border-color:color-mix(in srgb,#229ED9 45%,var(--c-bordure,#3a3129))}
+.verif-canal:active{transform:scale(.98)}

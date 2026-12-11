@@ -149,10 +149,10 @@
     if (c && c.actif) { ecrireCache({ cfg: c, nom: nom }); appliquer(c, nom); }
     else ecrireCache(null);
   }
-  /* Masque l'écran ; un préchargeur personnalisé reste visible au moins 0,7 s pour que le logo soit vu. */
+  /* Masque l'écran ; un préchargeur personnalisé reste visible au moins 0,35 s pour que le logo soit vu. */
   function masquer(el) {
     if (!el) return;
-    var reste = PERSO ? Math.max(0, 700 - (Date.now() - DEBUT)) : 0;
+    var reste = PERSO ? Math.max(0, 350 - (Date.now() - DEBUT)) : 0; /* V183 : 0,35 s suffisent pour voir le logo */
     setTimeout(function () { el.classList.add("fini"); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320); }, reste);
   }
 
