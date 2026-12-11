@@ -97,7 +97,7 @@ const ID = "11111111-2222-3333-4444-555555555555";
 rpcRep.tenant_booking_set_status_v171 = { ok: true, previous: "demande", item: { id: ID, ref: "ABCDEFGH23", statut: "confirmee", debut: "2026-12-20T08:30:00Z", prestation: { nom: "Coupe" }, client: { contact_canal: "telegram", contact_valeur: "123456789" } } };
 r = await gestion({ action: "set-status", id: ID, data: { statut: "confirmee" } });
 assert.equal(r.status, 200); assert.deepEqual(rpcs.find(x => x[0] === "tenant_booking_set_status_v171")[1], { p_boutique_id: "b1", p_id: ID, p_status: "confirmee" });
-assert.match(sent.find(m => m.chat_id === "123456789").text, /Rendez-vous confirmé : Coupe — dimanche 20 décembre/); ok("gestion : confirmation → le client Telegram reçoit le jour et l'heure");
+assert.match(sent.find(m => m.chat_id === "123456789").text, /Rendez-vous confirmé : Coupe — dimanche 20 décembre/); assert.match(sent.find(m => m.chat_id === "123456789").text, /\nRendez-vous <code>ABCDEFGH23<\/code>$/); ok("gestion : confirmation → le client Telegram reçoit le jour et l'heure");
 for (const corps of [{ id: "pas-un-uuid", data: { statut: "confirmee" } }, { id: ID, data: { statut: "demande" } }]) {
   r = await gestion({ action: "set-status", ...corps }); assert.equal(r.status, 400); assert.equal(rpcs.length, 0);
 }

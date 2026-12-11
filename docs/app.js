@@ -142,6 +142,8 @@
       }),
       medias: (p.medias || []).filter(function (m) { return typeof m === "string"; }),
       video: p.video || "",
+      /* V171 : prestation sur rendez-vous */
+      rdv: p.rdv && p.rdv.actif === true ? { actif: true, duree: Math.min(480, Math.max(5, Number(p.rdv.duree) || 30)) } : null,
       position: (p.position === undefined ? i : p.position)
     };
   }
@@ -373,7 +375,9 @@
     var note = p.note ? '<span class="note"><i>★</i> ' + String(p.note).replace(".", ",") + '</span>' : "";
     var format = p.options[0] ? p.options[0].nom : (p.format || "");
     /* Un produit épuisé n'a pas de bouton « + » : il ne ferait rien, en silence. */
-    var plus = rupture ? '' : '<span class="mini-plus" data-ajout="' + esc(p.id) + '" role="button" aria-label="Ajouter">+</span>';
+    var plus = rupture ? '' : p.rdv
+      ? '<span class="mini-plus" data-reserver="' + esc(p.id) + '" role="button" aria-label="Réserver">📅</span>'
+      : '<span class="mini-plus" data-ajout="' + esc(p.id) + '" role="button" aria-label="Ajouter">+</span>';
     var common = '<span class="carte__media">' + visuel + etat + '</span>';
     var body = '<span class="carte__corps"><span class="carte__rayon">' + esc(cat.nom) + '</span><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(format) + '</span><span class="carte__bas"><span>' + prix + note + '</span>' + plus + '</span></span>';
     var inner;
@@ -575,7 +579,10 @@
         '<button class="pas" type="button" data-moins ' + (ETAT.quantite <= 1 ? "disabled" : "") + '>−</button>' +
         '<b id="qteVue">' + ETAT.quantite + '</b>' +
         '<button class="pas" type="button" data-plus>+</button></div>' +
-      (enRupture(p)
+      (p.rdv
+        ? '<p class="plomb">📅 Prestation sur rendez-vous · ' + esc(window.STVRendezVous ? window.STVRendezVous.libDuree(p.rdv.duree) : p.rdv.duree + " min") + '</p>' +
+          '<div class="btn__groupe"><button class="btn btn--accent btn--large" type="button" data-reserver="' + esc(p.id) + '">📅 Réserver un créneau</button></div>'
+        : enRupture(p)
         ? '<div class="bandeau bandeau--alerte">Produit épuisé. Revenez bientôt, nous torréfions chaque semaine.</div>' +
           '<button class="btn btn--fantome btn--large" type="button" data-me-prevenir>Me prévenir du retour</button>'
         : '<div class="btn__groupe"><button class="btn btn--accent btn--large" type="button" data-ajouter-fiche>Ajouter au panier</button></div>');
@@ -941,6 +948,151 @@
     });
   }
 
+  /* =======================================================
+     V171 — RENDEZ-VOUS (métiers de service)
+     Prestation → jour → créneau libre → coordonnées → confirmation.
+     En ligne, le serveur décide (créneaux, capacité, délais) ; en démo, STVRendezVous calcule sur l'appareil.
+     ======================================================= */
+  function confRdv() { return window.STVRendezVous ? window.STVRendezVous.conf(ETAT.reglages || {}) : { actif: false }; }
+  var RDV = {
+    creneaux: function (p, jour) { return API.enLigne ? API.creneaux(p.id, jour) : window.STVRendezVous.DEMO.creneaux(ETAT.reglages || {}, p, jour); },
+    reserver: function (p, jour, heure, c) {
+      return API.enLigne ? API.reserver({ prestation: p.id, jour: jour, heure: heure, nom: c.nom, telephone: c.tel, contact: c.contact_canal, contactValeur: c.contact_valeur, note: c.note })
+        : window.STVRendezVous.DEMO.reserver(ETAT.reglages || {}, p, jour, heure, c);
+    },
+    suivre: function (ref, jeton) { return API.enLigne ? API.suivreRdv(ref, jeton) : window.STVRendezVous.DEMO.suivre(ref, jeton); },
+    annuler: function (ref, jeton) { return API.enLigne ? API.annulerRdv(ref, jeton) : window.STVRendezVous.DEMO.annuler(ETAT.reglages || {}, ref, jeton); }
+  };
+  function ouvrirRdv(id) {
+    ETAT.rdv = { prestationId: id, jour: "", heure: "", creneaux: null, chargement: false, resultat: null };
+    aller("rdv");
+  }
+  function capturerRdv() {
+    var r = ETAT.rdv || (ETAT.rdv = {});
+    ["rNom", "rTel", "rNote"].forEach(function (k) { var el = document.getElementById(k); if (el) r[k] = el.value; });
+    var tgi = document.getElementById("cTelegram"); if (tgi) ETAT.idTelegram = tgi.value.trim();
+  }
+  function chargerCreneaux() {
+    var r = ETAT.rdv, p = articleDe(r.prestationId);
+    if (!p || !r.jour) { rendreRdv(); return; }
+    r.chargement = true; r.creneaux = null; r.erreur = ""; rendreRdv();
+    var demande = r.jour;
+    RDV.creneaux(p, demande).then(function (d) {
+      if (ETAT.rdv.jour !== demande) return;
+      ETAT.rdv.creneaux = (d && d.creneaux) || []; ETAT.rdv.chargement = false; rendreRdv();
+    }).catch(function (e) { ETAT.rdv.chargement = false; ETAT.rdv.creneaux = []; ETAT.rdv.erreur = e.message || "Créneaux indisponibles."; rendreRdv(); });
+  }
+  function mesRdvHtml() {
+    var R = window.STVRendezVous;
+    if (!R || !R.mes().length) return "";
+    return '<div class="info-bloc" style="margin-top:18px"><h3>📅 Mes rendez-vous</h3><div id="mesRdvListe"><p class="plomb">Chargement…</p></div></div>';
+  }
+  var LIB_STATUT_RDV = { demande: "⏳ En attente de confirmation par la boutique", confirmee: "✅ Confirmé", annulee: "❌ Annulé", terminee: "✔️ Terminé", absent: "Absent" };
+  function remplirMesRdv() {
+    var R = window.STVRendezVous, zone = document.getElementById("mesRdvListe");
+    if (!R || !zone) return;
+    var c = confRdv(), mes = R.mes();
+    Promise.all(mes.map(function (m) { return RDV.suivre(m.ref, m.jeton).then(function (d) { return Object.assign({ jeton: m.jeton }, d.rdv); }).catch(function () { return null; }); }))
+      .then(function (l) {
+        l = l.filter(Boolean).sort(function (a, b) { return String(b.debut).localeCompare(String(a.debut)); });
+        var z = document.getElementById("mesRdvListe"); if (!z) return;
+        z.innerHTML = l.length ? l.map(function (b) {
+          var p = b.prestation || {}, peut = R.annulable(c, b);
+          return '<div class="rdv-carte" data-mon-rdv="' + esc(b.ref) + '" style="border:1px solid var(--c-bordure);border-radius:12px;padding:11px;margin-bottom:9px">' +
+            '<b>' + esc(p.nom || "Rendez-vous") + '</b><br><span>' + esc(R.quand(b.debut)) + '</span><br>' +
+            '<small>' + esc(LIB_STATUT_RDV[b.statut] || b.statut) + ' · réf. ' + esc(b.ref) + '</small>' +
+            (peut ? '<div style="margin-top:8px"><button class="btn btn--fantome btn--mini" type="button" data-rdv-annuler="' + esc(b.ref) + '">Annuler ce rendez-vous</button></div>'
+              : (b.statut === "demande" || b.statut === "confirmee") && c.annulation_client === false ? '<p class="plomb" style="font-size:12px;margin:6px 0 0">Pour annuler, contactez la boutique.</p>'
+              : (b.statut === "demande" || b.statut === "confirmee") ? '<p class="plomb" style="font-size:12px;margin:6px 0 0">Le délai d’annulation en ligne (' + c.annulation_heures + ' h avant) est passé : contactez la boutique.</p>' : '') +
+            '</div>';
+        }).join("") : '<p class="plomb">Aucun rendez-vous retrouvé sur ce téléphone.</p>';
+      });
+  }
+  function annulerRdv(ref) {
+    var R = window.STVRendezVous, m = R.mes().filter(function (x) { return x.ref === ref; })[0];
+    if (!m) return;
+    RDV.annuler(ref, m.jeton).then(function () { dire("Rendez-vous annulé. Le créneau est libéré.", "ok"); remplirMesRdv(); })
+      .catch(function (e) { dire(e.message || "Annulation impossible.", "ko"); });
+  }
+  function confirmerRdv() {
+    capturerRdv();
+    var r = ETAT.rdv, p = articleDe(r.prestationId), nom = String(r.rNom || "").trim(), tel = String(r.rTel || "").trim();
+    if (!r.jour || !r.heure) { dire("Choisissez un jour et un créneau.", "ko"); return; }
+    if (nom.length < 2) { dire("Indiquez votre nom pour continuer.", "ko"); var f0 = document.getElementById("rNom"); if (f0) f0.focus(); return; }
+    if (tel.replace(/\D/g, "").length < 9) { dire("Indiquez un téléphone valide.", "ko"); return; }
+    var canal = ETAT.contactClient || "";
+    if (canauxContact().length && !canal) { dire("Choisissez comment vous souhaitez être recontacté.", "ko"); return; }
+    if (canal === "telegram" && !utilisateurTelegram() && !/^[1-9][0-9]{4,19}$/.test(ETAT.idTelegram || "")) { dire("Indiquez votre ID Telegram numérique (pas votre @pseudo).", "ko"); return; }
+    var valeur = canal === "telegram" ? (utilisateurTelegram() ? String(utilisateurTelegram().id) : ETAT.idTelegram) : (canal ? tel : "");
+    ETAT.profil = Object.assign({}, ETAT.profil || {}, { nom: nom, telephone: tel, contact: canal }); ecrire(CLE.profil, ETAT.profil);
+    var b = $("[data-rdv-confirmer]"); if (b) { b.disabled = true; b.textContent = "Réservation…"; }
+    RDV.reserver(p, r.jour, r.heure, { nom: nom, tel: tel, contact_canal: canal, contact_valeur: valeur, note: String(r.rNote || "").trim() })
+      .then(function (d) {
+        window.STVRendezVous.garder(d.ref, d.jeton);
+        ETAT.rdv.resultat = d; rendreRdv(); window.scrollTo({ top: 0, behavior: "smooth" });
+      })
+      .catch(function (e) {
+        if (b) { b.disabled = false; b.textContent = "Confirmer le rendez-vous"; }
+        dire(e.message || "Réservation impossible.", "ko");
+        if (/pris/.test(e.message || "")) { ETAT.rdv.heure = ""; chargerCreneaux(); }
+      });
+  }
+  function rendreRdv() {
+    var host = document.getElementById("rdvContenu"), R = window.STVRendezVous;
+    if (!host || !R) return;
+    var r = ETAT.rdv || (ETAT.rdv = { prestationId: "" }), c = confRdv(), p = r.prestationId ? articleDe(r.prestationId) : null;
+    var prestations = (ETAT.produits || []).filter(function (x) { return x.rdv && !enRupture(x); });
+    if (r.resultat) {
+      var d = r.resultat, pr = d.prestation || {}, blob = "data:text/calendar;charset=utf-8," + encodeURIComponent(R.ics(d, (ETAT.reglages && ETAT.reglages.nom) || ""));
+      host.innerHTML = '<div class="bandeau" style="margin-bottom:14px"><b>' + (d.statut === "demande" ? "⏳ Demande envoyée" : "✅ Rendez-vous confirmé") + '</b><br>' +
+          (d.statut === "demande" ? "La boutique doit encore valider votre demande : vous serez prévenu." : "Votre créneau est réservé.") + '</div>' +
+        '<div class="info-bloc"><h3>' + esc(pr.nom || "") + '</h3><p>' + esc(R.quand(d.debut)) + '</p><p class="plomb">Durée : ' + esc(R.libDuree(pr.duree)) + ' · ' + euros(pr.prix) + ' · règlement sur place</p>' +
+        '<p class="plomb">Référence : <b>' + esc(d.ref) + '</b></p>' +
+        '<a class="btn btn--fantome" download="rendez-vous.ics" href="' + blob + '" data-rdv-ics>📆 Ajouter à mon agenda</a></div>' +
+        '<button class="btn btn--fantome" type="button" data-rdv-autre style="margin-top:12px">Prendre un autre rendez-vous</button>' + mesRdvHtml();
+      remplirMesRdv(); return;
+    }
+    if (!c.actif) {
+      host.innerHTML = '<div class="vide"><p class="vide__ico">📅</p><p>La prise de rendez-vous en ligne n’est pas ouverte pour le moment. Contactez la boutique.</p></div>' + mesRdvHtml();
+      remplirMesRdv(); return;
+    }
+    if (!p) {
+      host.innerHTML = (prestations.length ? '<p class="plomb">Choisissez une prestation :</p>' + prestations.map(function (x) {
+        return '<button class="moyen" type="button" data-reserver="' + esc(x.id) + '"><span class="moyen__ico">📅</span><span class="moyen__txt"><b>' + esc(x.nom) + '</b><small>' + esc(R.libDuree(x.rdv.duree)) + ' · ' + euros(prixDe(x)) + '</small></span></button>';
+      }).join("") : '<p class="plomb">Aucune prestation réservable pour le moment.</p>') + mesRdvHtml();
+      remplirMesRdv(); return;
+    }
+    var jours = R.jours(c);
+    var h = '<div class="info-bloc"><h3>' + esc(p.nom) + '</h3><p class="plomb">' + esc(R.libDuree(p.rdv.duree)) + ' · ' + euros(prixDe(p)) + ' · règlement sur place</p></div>' +
+      '<span class="etiquette">1. Choisissez un jour</span><div class="rdv-jours" style="display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px">' +
+      jours.map(function (j) {
+        return '<button class="option" type="button" data-rdv-jour="' + j.jour + '" aria-pressed="' + (j.jour === r.jour ? "true" : "false") + '"' + (j.ouvert ? "" : " disabled") +
+          ' style="flex:0 0 auto' + (j.ouvert ? "" : ";opacity:.45") + '">' + esc(j.libelle) + (j.ouvert ? "" : " · fermé") + '</button>';
+      }).join("") + '</div>';
+    if (r.jour) {
+      h += '<span class="etiquette">2. Choisissez un créneau</span>';
+      if (r.chargement) h += '<p class="plomb">Recherche des créneaux libres…</p>';
+      else if (r.erreur) h += '<div class="bandeau bandeau--alerte">' + esc(r.erreur) + '</div>';
+      else if (r.creneaux && !r.creneaux.length) h += '<p class="plomb">Plus aucun créneau libre ce jour-là. Essayez un autre jour.</p>';
+      else if (r.creneaux) h += '<div class="rdv-heures" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px">' + r.creneaux.map(function (x) {
+        return '<button class="option" type="button" data-rdv-heure="' + x + '" aria-pressed="' + (x === r.heure ? "true" : "false") + '">' + x + '</button>';
+      }).join("") + '</div>';
+    }
+    if (r.jour && r.heure) {
+      var pf = ETAT.profil || {};
+      h += '<div id="rdvForm"><span class="etiquette">3. Vos coordonnées</span>' +
+        '<div class="bloc-champ"><label class="etiquette" for="rNom">Nom</label><input class="champ" id="rNom" autocomplete="name" value="' + esc(r.rNom !== undefined ? r.rNom : pf.nom || "") + '" placeholder="Prénom et nom"></div>' +
+        '<div class="bloc-champ"><label class="etiquette" for="rTel">Téléphone</label><input class="champ" id="rTel" type="tel" autocomplete="tel" value="' + esc(r.rTel !== undefined ? r.rTel : pf.telephone || "") + '" placeholder="06 12 34 56 78"></div>' +
+        '<div class="bloc-champ"><label class="etiquette" for="rNote">Précision pour la boutique (optionnel)</label><textarea class="champ" id="rNote" rows="2" maxlength="400" placeholder="Première visite, cheveux longs…">' + esc(r.rNote || "") + '</textarea></div>' +
+        blocContactClient("Comment souhaitez-vous être prévenu ?") +
+        '<div class="bandeau" style="margin-bottom:12px">📅 ' + esc(R.quand(r.jour + "T" + r.heure + ":00")) + ' · ' + esc(p.nom) + (c.confirmation === "manuelle" ? '<br><small>La boutique confirmera votre demande.</small>' : '') + '</div>' +
+        '<button class="btn btn--accent btn--large" type="button" data-rdv-confirmer>Confirmer le rendez-vous</button>' +
+        (c.annulation_client ? '<p class="plomb" style="font-size:12px;text-align:center;margin-top:10px">Annulation en ligne possible jusqu’à ' + c.annulation_heures + ' h avant.</p>' : '') + '</div>';
+    }
+    host.innerHTML = '<button class="btn btn--fantome btn--mini" type="button" data-rdv-autre>← Prestations</button>' + h + mesRdvHtml();
+    remplirMesRdv();
+  }
+
   /* Parcours par métier : questions choisies par la boutique (ou celles de son métier par défaut). */
   function questionsMetier() {
     if (!window.STVParcours) return [];
@@ -1112,12 +1264,12 @@
   /* Le client choisit comment être joint, et DONNE sa coordonnée.
      Sans identifiant, aucun message ne peut lui parvenir : c'est la
      différence entre « je veux du WhatsApp » et « voici mon numéro ». */
-  function blocContactClient() {
+  function blocContactClient(titreCanal) {
     var dispo = canauxContact();
     var u = utilisateurTelegram();
     if (!dispo.length) {
       return '<div class="choix" style="margin-bottom:16px" id="blocContact">' +
-        '<span class="etiquette">Choisissez votre canal de communication pour le suivi de commande</span>' +
+        '<span class="etiquette">' + esc(titreCanal || "Choisissez votre canal de communication pour le suivi de commande") + '</span>' +
         '<p class="r-aide">Cette boutique n’a activé aucun canal de suivi : suivez votre commande depuis l’onglet Suivi.</p>' +
       '</div>';
     }
@@ -1126,7 +1278,7 @@
     ETAT.contactClient = choisi;
 
     var bloc = '<div class="choix" style="margin-bottom:16px" id="blocContact">' +
-      '<span class="etiquette">Choisissez votre canal de communication pour le suivi de commande</span>' +
+      '<span class="etiquette">' + esc(titreCanal || "Choisissez votre canal de communication pour le suivi de commande") + '</span>' +
       '<div class="moyens">' +
       dispo.map(function (c) {
         var note = c.cle === "telegram"
@@ -2333,7 +2485,7 @@
   /* =======================================================
      NAVIGATION
      ======================================================= */
-  var VUES = ["boutique", "panier", "commander", "paiement", "suivi", "avis", "infos", "fiche", "compte"];
+  var VUES = ["boutique", "panier", "commander", "paiement", "suivi", "avis", "infos", "fiche", "compte", "rdv"];
 
   function aller(vue) {
     if (VUES.indexOf(vue) === -1) vue = "boutique";
@@ -2362,6 +2514,9 @@
     if (ETAT.vue === "avis") { rendreAvis(); majEtoiles(); }
     if (ETAT.vue === "infos") rendreInfos();
     if (ETAT.vue === "compte") rendreCompte();
+    if (ETAT.vue === "rdv") rendreRdv();
+    var lienRdv = document.getElementById("lienMesRdv");
+    if (lienRdv) lienRdv.hidden = !(window.STVRendezVous && window.STVRendezVous.mes().length);
   }
 
   /* =======================================================
@@ -2376,6 +2531,18 @@
 
       /* Le « + » est DANS la carte cliquable : il doit être testé avant,
          sinon un clic sur « + » ouvrirait la fiche au lieu d'ajouter. */
+      /* V171 : rendez-vous */
+      var resa = t.closest("[data-reserver]");
+      if (resa) { e.preventDefault(); e.stopPropagation(); ouvrirRdv(resa.getAttribute("data-reserver")); return; }
+      var rj = t.closest("[data-rdv-jour]");
+      if (rj && !rj.disabled) { capturerRdv(); ETAT.rdv.jour = rj.getAttribute("data-rdv-jour"); ETAT.rdv.heure = ""; chargerCreneaux(); return; }
+      var rh = t.closest("[data-rdv-heure]");
+      if (rh) { capturerRdv(); ETAT.rdv.heure = rh.getAttribute("data-rdv-heure"); rendreRdv(); var fz = document.getElementById("rdvForm"); if (fz && fz.scrollIntoView) fz.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+      if (t.closest("[data-rdv-confirmer]")) { confirmerRdv(); return; }
+      var ra2 = t.closest("[data-rdv-annuler]");
+      if (ra2) { annulerRdv(ra2.getAttribute("data-rdv-annuler")); return; }
+      if (t.closest("[data-rdv-autre]")) { ETAT.rdv = { prestationId: "" }; rendreRdv(); return; }
+
       var plus = t.closest("[data-ajout]");
       if (plus) { e.preventDefault(); e.stopPropagation(); ajouter(plus.getAttribute("data-ajout"), null, 1); return; }
 
@@ -2487,6 +2654,7 @@
       var cc = t.closest("[data-contact]");
       if (cc) {
         ETAT.contactClient = cc.getAttribute("data-contact");
+        if (ETAT.vue === "rdv") { capturerRdv(); rendreRdv(); return; }
         rendreCommander(); brancherAdresse();
         return;
       }

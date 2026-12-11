@@ -25,7 +25,7 @@
     "gestion.html": ["storefront-templates.js?v=171", "prechargeur.js?v=171", "demo-serveur.js?v=171", "tenant-central-gestion.js?v=171", "demo-mode.js?v=171"],
     "livreur.html": ["nav.js?v=171", "courier-api.js?v=171", "livreur-map.js?v=171", "livreur.js?v=171", "demo-mode.js?v=171"],
     "reglages.html": ["storefront-templates.js?v=171", "reglages.js?v=171", "demo-mode.js?v=171"],
-    "index.html": ["storefront-templates.js?v=171", "contacts.js?v=171", "paiement.js?v=171", "courier-api.js?v=171", "app.js?v=171", "demo-mode.js?v=171"]
+    "index.html": ["storefront-templates.js?v=171", "contacts.js?v=171", "paiement.js?v=171", "courier-api.js?v=171", "rendez-vous.js?v=171", "app.js?v=171", "demo-mode.js?v=171"]
   };
   var page = Object.keys(pages).find(function (name) {
     return pagePath.endsWith("/" + name) || pagePath === name;

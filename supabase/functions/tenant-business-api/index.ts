@@ -55,10 +55,10 @@ function vocabulaireBoutique(donnees: unknown): string {
   return VOCABULAIRE_METIER[secteur] ?? "standard";
 }
 // deno-lint-ignore no-explicit-any
-async function prevenirClient(db: any, boutiqueId: string, item: any, titre: string) {
+async function prevenirClient(db: any, boutiqueId: string, item: any, titre: string, libelle = "Commande") {
   const cl = item && typeof item.client === "object" && item.client ? item.client : {};
   if (cl.contact_canal !== "telegram" || !/^[1-9][0-9]{4,19}$/.test(String(cl.contact_valeur ?? ""))) return;
-  await notifyClient(db, boutiqueId, String(cl.contact_valeur), `${titre}\nCommande <code>${esc(item.ref)}</code>`);
+  await notifyClient(db, boutiqueId, String(cl.contact_valeur), `${titre}\n${libelle} <code>${esc(item.ref)}</code>`);
 }
 const validRecordId = (v: string) => /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,119}$/.test(v);
 
@@ -229,7 +229,7 @@ Deno.serve(async (req) => {
         annulee: `❌ Rendez-vous annulé par la boutique : ${esc(nomP)} — ${esc(quand)}. N'hésitez pas à en reprendre un autre.`,
         terminee: "🙏 Merci de votre visite, à bientôt !",
       };
-      if (titres[statut]) await prevenirClient(db, boutique.id, item, titres[statut]);
+      if (titres[statut]) await prevenirClient(db, boutique.id, item, titres[statut], "Rendez-vous");
       return json({ item }, 200, origin);
     }
 

@@ -102,6 +102,8 @@
       options: options,
       medias: galerie.filter(function (m) { return m && m.type === "image" && typeof m.url === "string"; }).map(function (m) { return m.url; }),
       video: (galerie.filter(function (m) { return m && m.type === "video" && typeof m.url === "string"; })[0] || {}).url || "",
+      /* V171 : prestation sur rendez-vous */
+      rdv: c.rdv && c.rdv.actif === true ? { actif: true, duree: Number(c.rdv.duree) || 30 } : null,
       position: i
     };
   }
@@ -252,6 +254,18 @@
         return d && d.ok ? { ok: true, remise: d.remise } : { ok: false, erreur: (d && d.erreur) || "Code refusé." };
       }).catch(function (e) { return { ok: false, erreur: (e && e.message) || "Vérification impossible." }; });
     },
+    /* V171 : rendez-vous (créneaux, réservation idempotente, suivi et annulation par référence + jeton). */
+    creneaux: function (prestationId, jour) {
+      return appeler("booking-slots", { prestation: prestationId, jour: jour }, 1);
+    },
+    reserver: function (c) {
+      var corps = { prestation: c.prestation, jour: c.jour, heure: c.heure, nom: c.nom, telephone: c.telephone,
+        contact: c.contact || "", contactValeur: c.contactValeur || "", note: c.note || "" };
+      corps.idem_key = cleIdempotence("rdv:" + JSON.stringify(corps));
+      return appeler("create-booking", corps, 0).then(function (d) { oublierIdempotence(); return d; });
+    },
+    suivreRdv: function (ref, jeton) { return appeler("track-booking", { ref: ref, token: jeton }, 1); },
+    annulerRdv: function (ref, jeton) { return appeler("cancel-booking", { ref: ref, token: jeton }, 0); },
     notifierCommande: function () { return Promise.resolve(null); },
     notifierClient: function () { return Promise.resolve(null); }
   };
