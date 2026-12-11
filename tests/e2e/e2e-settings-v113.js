@@ -13,6 +13,7 @@ const serveur = http.createServer((q, r) => {
   if (!f.startsWith(DOCS) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r);
 });
+const { connexionDemo, enregistrerReglages } = require("./demo-console");
 const CENTRAL = "https://wsvhjliujvgsarjcnuzt.supabase.co";
 (async () => {
   await new Promise(ok => serveur.listen(0, ok)); const U = "http://localhost:" + serveur.address().port + "/";
@@ -22,12 +23,11 @@ const CENTRAL = "https://wsvhjliujvgsarjcnuzt.supabase.co";
     /* 1. démo locale */
     let ctx = await b.newContext({ viewport: { width: 430, height: 900 } }), p = await ctx.newPage(), Q = "?mode=local&boutique=e2e";
     const erreurs = []; p.on("pageerror", e => erreurs.push(e.message));
-    await p.goto(U + "reglages.html" + Q); await p.waitForTimeout(700);
-    await p.fill("input[type=password]", "corner69"); await p.click("text=Entrer"); await p.waitForTimeout(900);
+    await connexionDemo(p, U, Q, "reglages");
     const clic = (sel) => p.evaluate((s) => document.querySelector(s).click(), sel);
-    await clic('button.theme[data-theme="ivoire"]'); await clic('button.r-disposition[data-dashboard-layout="neon"]'); await clic('button.r-catalog-choice[data-catalog-layout="elegant"]');
+    await clic('[data-pick-key="theme"][data-pick="ivoire"]'); await clic('[data-pick-key="dashboard_layout"][data-pick="neon"]'); await clic('[data-pick-key="catalogue_layout"][data-pick="elegant"]');
     assert.equal((await snap(p)).dash, "neon", "le choix du tableau de bord doit s'appliquer tout de suite"); ok("démo : un clic sur une disposition du tableau de bord l'applique immédiatement");
-    await clic("#rEnregistrer"); await p.waitForTimeout(900);
+    await enregistrerReglages(p);
     await p.goto(U + "gestion.html" + Q); await p.waitForTimeout(1200);
     let s = await snap(p); assert.deepEqual([s.theme, s.dash], ["ivoire", "neon"]); ok("démo : la gestion applique le thème et la disposition enregistrés");
     await p.goto(U + "index.html" + Q); await p.waitForTimeout(1500);

@@ -10,6 +10,8 @@ const serveur = http.createServer((q, r) => {
   if (!f.startsWith(DOCS) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r);
 });
+/* Démo : Réglages = onglet Réglages de la console du produit (audit de synchronisation). */
+const { connexionDemo, enregistrerReglages } = require("./demo-console.js");
 (async () => {
   await new Promise(ok => serveur.listen(0, ok)); const U = "http://localhost:" + serveur.address().port + "/";
   const b = await chromium.launch(); let n = 0; const ok = (t) => { n++; console.log("OK — " + t); };
@@ -44,17 +46,17 @@ const serveur = http.createServer((q, r) => {
     await p.context().close();
     /* 4. le commerçant ne propose que WhatsApp et l'appel */
     p = await page(); Q = "?mode=local&boutique=c115b";
-    await p.goto(U + "reglages.html" + Q); await p.waitForTimeout(700); await p.fill("input[type=password]", "corner69"); await p.click("text=Entrer"); await p.waitForTimeout(900);
-    await p.evaluate(() => { ["telegram", "sms"].forEach(k => { const e = document.getElementById("rCanalClient_" + k); e.checked = false; e.dispatchEvent(new Event("change", { bubbles: true })); }); document.getElementById("rEnregistrer").click(); });
-    await p.waitForTimeout(900);
+    await connexionDemo(p, U, Q, "reglages");
+    await p.evaluate(() => { ["telegram", "sms"].forEach(k => { const e = document.getElementById("c46-r-cc-" + k); e.checked = false; e.dispatchEvent(new Event("change", { bubbles: true })); }); });
+    await enregistrerReglages(p);
     await versCommande(p, Q);
     assert.deepEqual(await boutons(p), ["whatsapp", "phone"]); ok("les canaux décochés dans Réglages disparaissent de la commande");
     await p.context().close();
     /* 5. tout décoché : message explicite, commande possible sans canal */
     p = await page(); Q = "?mode=local&boutique=c115c";
-    await p.goto(U + "reglages.html" + Q); await p.waitForTimeout(700); await p.fill("input[type=password]", "corner69"); await p.click("text=Entrer"); await p.waitForTimeout(900);
-    await p.evaluate(() => { ["telegram", "sms", "whatsapp", "phone"].forEach(k => { document.getElementById("rCanalClient_" + k).checked = false; }); document.getElementById("rEnregistrer").click(); });
-    await p.waitForTimeout(900); await versCommande(p, Q);
+    await connexionDemo(p, U, Q, "reglages");
+    await p.evaluate(() => { ["telegram", "sms", "whatsapp", "phone"].forEach(k => { document.getElementById("c46-r-cc-" + k).checked = false; }); });
+    await enregistrerReglages(p); await versCommande(p, Q);
     assert.deepEqual(await boutons(p), []); assert.match(await p.evaluate(() => document.getElementById("blocContact").innerText), /n’a activé aucun canal/); ok("aucun canal activé : message explicite, pas de blocage");
     await p.context().close();
     assert.deepEqual(erreurs, [], erreurs.join(" | ")); ok("aucune erreur JavaScript");

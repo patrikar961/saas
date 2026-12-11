@@ -14,9 +14,13 @@ const serveur = http.createServer((q, r) => {
   await new Promise(ok => serveur.listen(0, ok)); const U = "http://localhost:" + serveur.address().port + "/";
   const b = await chromium.launch(); let n = 0; const ok = (t) => { n++; console.log("OK — " + t); }; const erreurs = [];
   async function ouvrir(slug) { const ctx = await b.newContext({ viewport: { width: 430, height: 900 } }); await ctx.route(/^https?:\/\/(?!localhost)/, r => r.abort()); const p = await ctx.newPage(); p.on("pageerror", e => erreurs.push(e.message)); return p; }
+  /* Démo : Réglages = onglet Réglages de la console du produit (audit de synchronisation). */
+  const { connexionDemo, enregistrerReglages } = require("./demo-console.js");
   async function regler(p, Q, modes) {
-    await p.goto(U + "reglages.html" + Q); await p.waitForTimeout(700); await p.fill("input[type=password]", "corner69"); await p.click("text=Entrer"); await p.waitForTimeout(900);
-    await p.evaluate((m) => { for (const [id, v] of Object.entries(m)) document.getElementById(id).checked = v; document.getElementById("rEnregistrer").click(); }, modes); await p.waitForTimeout(900);
+    await connexionDemo(p, U, Q, "reglages");
+    const ids = { mMeetup: "c46-r-m-meetup", mLivraison: "c46-r-m-livraison", mEnvoi: "c46-r-m-envoi" };
+    await p.evaluate(([m, ids]) => { for (const [id, v] of Object.entries(m)) document.getElementById(ids[id]).checked = v; }, [modes, ids]);
+    await enregistrerReglages(p);
   }
   async function commander(p, Q) {
     await p.goto(U + "index.html" + Q); await p.waitForTimeout(1200);

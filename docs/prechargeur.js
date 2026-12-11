@@ -22,7 +22,9 @@
   function normaliser(c) {
     c = c && typeof c === "object" ? c : {};
     var img = c.image && typeof c.image === "object" ? c.image : null;
-    var url = img && typeof img.url === "string" && /^https:\/\//.test(img.url) ? img.url : (typeof c.image === "string" && /^https:\/\//.test(c.image) ? c.image : "");
+    /* https (boutique réelle) ou photo stockée sur l'appareil (démo : data:image/…). */
+    var okUrl = function (u) { return typeof u === "string" && (/^https:\/\//.test(u) || /^data:image\/(png|jpe?g|webp|gif|avif);base64,/.test(u)); };
+    var url = img && okUrl(img.url) ? img.url : (okUrl(c.image) ? c.image : "");
     return {
       actif: c.actif === true,
       style: IDS.indexOf(c.style) !== -1 ? c.style : "anneau",
