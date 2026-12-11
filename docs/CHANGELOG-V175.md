@@ -22,7 +22,7 @@
 
 ## NON VÉRIFIÉ
 - **Textes juridiques non relus par un juriste** : ce sont des modèles. Les faire relire avant d'ouvrir à de vrais commerçants.
-- Identité de ShopTavitrine : seule l'adresse est renseignée (8 rue Cade, 13014 Marseille — ville déduite du code postal). Il manque l'e-mail de contact et, si l'exploitant est une société ou un entrepreneur, sa dénomination exacte (`PLATEFORME` dans `docs/legal.js`).
+- Identité de ShopTavitrine : ShopTavitrine, 8 rue Cade, 13014 Marseille (ville déduite du code postal), contact@shoptavitrine.fr. Si l'exploitant est une société ou un entrepreneur sous un autre nom, ajouter sa dénomination exacte (`PLATEFORME.editeur` dans `docs/legal.js`).
 - Pas essayé sur `gazier` en ligne.
 
 ## Constat (non corrigé)

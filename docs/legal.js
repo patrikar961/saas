@@ -16,7 +16,7 @@
     nom: "ShopTavitrine",
     editeur: "",   /* dénomination ou nom de l'exploitant, si différent du nom commercial */
     adresse: "8 rue Cade, 13014 Marseille",
-    email: "",
+    email: "contact@shoptavitrine.fr",
     telephone: ""
   };
 
