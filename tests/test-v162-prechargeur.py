@@ -25,5 +25,5 @@ ok("STVPrechargeur.depuisBoutique(data.boutique)" in ld, "le résolveur applique
 ok("STVPrechargeur.masquer(ce)" in app, "l'écran se masque via le module (durée minimale pour voir le logo)")
 ok('id="c46-r-pl-actif"' in ges or 'cochePl("c46-r-pl-actif"' in ges, "gestion : interrupteur")
 ok('curseurPl("c46-r-pl-tl"' in ges and 'curseurPl("c46-r-pl-ta"' in ges and 'data-d="-1"' in ges, "gestion : curseurs taille du logo / de l'animation avec − et +")
-ok('mediaCall("upload", { scope: "catalog" }, f)' in ges, "gestion : dépôt du logo dans l'espace médias de la boutique")
+ok(('mediaCall("upload", { scope: "catalog" }, f)' in ges) or ('envoyerMedia({ scope: "catalog" }, f)' in ges and 'return mediaCall("upload", fields, pret)' in ges), "gestion : dépôt du logo dans l'espace médias de la boutique")
 print(f"\nTOTAL {n} contrôles OK")

@@ -73,7 +73,8 @@
   /* ---------- Catalogue : format démo ⇄ format produit ---------- */
   function produitsDemo() {
     var perso = lire(K.produits, null);
-    return (perso && perso.length ? perso : (window.CORNER69_PRODUITS || [])).slice();
+    /* V181 : un catalogue vidé par le commerçant reste vide (null = jamais modifié → catalogue de démo). */
+    return (Array.isArray(perso) ? perso : (window.CORNER69_PRODUITS || [])).slice();
   }
   function produitVersProduit(p) {
     return {
@@ -99,12 +100,14 @@
   }
   function categoriesDemo() {
     var perso = lire(K.categories, null);
-    return (perso && perso.length ? perso : (window.CORNER69_CATEGORIES || [])).slice();
+    return (Array.isArray(perso) ? perso : (window.CORNER69_CATEGORIES || [])).slice();
   }
 
   /* ---------- Réglages : mêmes clés que le produit, plus les raccourcis lus par la vitrine de démo ---------- */
   function reglagesDemo() {
     var r = lire(K.reglages, null);
+    /* V181 : ancien nom de démonstration resté sur certains téléphones, remplacé par le nom actuel. */
+    if (r && /^\s*corner\s*69\s*$/i.test(String(r.nom || ""))) { r.nom = "ShopTavitrine"; ecrire(K.reglages, r); }
     if (r) return r;
     var base = (window.CORNER69 && window.CORNER69.identite) || window.CORNER69_REGLAGES || {};
     return JSON.parse(JSON.stringify({ nom: base.nom || "", slogan: base.slogan || "", baseline: base.baseline || "", accroche: base.accroche || "",
@@ -349,7 +352,7 @@
     var action = form.get("action"), file = form.get("file");
     if (action === "delete") return rep({ deleted: true });
     if (!file || !file.type || !/^image\//.test(file.type)) return refus("Démonstration : seules les photos sont acceptées ici (les vidéos le sont dans votre vraie boutique).", 400);
-    if (file.size > 1500000) return refus("Démonstration : photo limitée à 1,5 Mo sur cet appareil (4 Mo dans votre vraie boutique).", 413);
+    if (file.size > 1500000) return refus("Démonstration : photo limitée à 1,5 Mo sur cet appareil (sans limite gênante dans votre vraie boutique : les photos y sont réduites automatiquement).", 413);
     return new Promise(function (ok) {
       var fr = new FileReader();
       fr.onload = function () {
