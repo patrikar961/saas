@@ -143,8 +143,7 @@
     return true;
   }
 
-  $("texteCgu").innerHTML = '<p><i>Modèle à faire relire par un juriste avant ouverture commerciale.</i></p>' +
-    CGU.map(function (c) { return "<h3>" + esc(c[0]) + "</h3><p>" + esc(c[1]) + "</p>"; }).join("");
+  $("texteCgu").innerHTML =     CGU.map(function (c) { return "<h3>" + esc(c[0]) + "</h3><p>" + esc(c[1]) + "</p>"; }).join("");
   $("lienCgu").addEventListener("click", function (e) { e.preventDefault(); $("cgu").open = true; $("cgu").scrollIntoView({ behavior: "smooth" }); });
   var pref = document.querySelector(".ins__prefixe"); if (pref) pref.textContent = racine().replace(/^https?:\/\//, "") + "?boutique=";
   if (!retourConfirmation()) montrer("etapeFormulaire");
