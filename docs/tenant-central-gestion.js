@@ -489,6 +489,19 @@
       ':root[data-dashboard-layout="minimal"] .c46-tabs button,:root[data-dashboard-layout="orders"] .c46-tabs button,:root[data-dashboard-layout="rail"] .c46-tabs button,:root[data-dashboard-layout="elegant"] .c46-tabs button,:root[data-dashboard-layout="compact"] .c46-tabs button{box-shadow:none}' +
       ':root[data-c46-clair="1"] .c46 button,:root[data-c46-clair="1"] .c46-card{box-shadow:0 2px 10px rgba(0,0,0,.06)}' +
       '.c46-acc{border:1px solid var(--c-bordure,#443a31);border-radius:14px;margin:10px 0;background:rgba(255,255,255,.02)}.c46-acc>summary{cursor:pointer;padding:15px 16px;font-weight:700;font-size:16px;list-style:none;display:flex;gap:10px;align-items:center}.c46-acc>summary::-webkit-details-marker{display:none}.c46-acc>summary::after{content:"▾";margin-left:auto;color:var(--c-accent,#e8a33d);transition:transform .15s}.c46-acc[open]>summary::after{transform:rotate(180deg)}.c46-acc[open]>summary{border-bottom:1px solid var(--c-bordure,#443a31)}.c46-acc-body{padding:4px 16px 16px}' +
+      /* V178 : lignes de commande et raccourcis du tableau de bord. */
+      '.c46-cmd{display:grid;gap:6px;padding:14px 0;border-bottom:1px solid var(--c46-bord,#443a31)}.c46-cmd:last-child{border-bottom:0;padding-bottom:4px}' +
+      '.c46-cmd__haut,.c46-cmd__bas{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}' +
+      '.c46-cmd__client{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c46-cmd__total{font-size:16px;flex:none}' +
+      '.c46-cmd__ref{font-size:12.5px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-variant-numeric:tabular-nums}' +
+      '.c46-pastille{flex:none;display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:99px;font-size:12.5px;font-weight:700;' +
+        'color:var(--p);background:color-mix(in srgb,var(--p) 16%,transparent);border:1px solid color-mix(in srgb,var(--p) 35%,transparent)}' +
+      '.c46-pastille::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--p)}' +
+      '.c46 .c46-cmd__action{margin-top:4px}.c46 .c46-cmd__action button{width:100%;min-height:44px;padding:10px 14px;border-radius:12px;font-size:15px;font-weight:700;box-shadow:none}' +
+      '@media(min-width:700px){.c46-cmd{grid-template-columns:1fr auto;column-gap:16px;align-items:center}.c46-cmd__haut,.c46-cmd__bas{grid-column:1}.c46-cmd__action{grid-column:2;grid-row:1/3;margin:0}.c46 .c46-cmd__action button{width:auto}}' +
+      '.c46-raccourcis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}' +
+      '.c46 .c46-raccourcis button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:78px;padding:12px 6px;border-radius:14px;font-size:14px;font-weight:700;line-height:1.2;text-align:center}' +
+      '.c46-raccourcis button span{font-size:22px;line-height:1}' +
       /* Réglages regroupés en 4 familles : moins de rubriques à faire défiler. */
       '.c46-groupe{margin:12px 0;border-width:1.5px}.c46-groupe>summary{padding:18px 16px;font-size:18px}.c46-groupe>summary .c46-gico{font-size:24px}' +
       '.c46-groupe>summary .c46-gtxt{display:flex;flex-direction:column;gap:3px;min-width:0}.c46-groupe>summary small{font-size:13.5px;font-weight:500;opacity:.72;line-height:1.35}' +
@@ -852,12 +865,16 @@
     return n ? '<button class="c46-primary" data-c46="quick-status" data-id="' + escapeHtml(o.id) + '" data-next="' + n[0] + '">' + lib + '</button>' : "";
   }
   function pastille(o) {
-    return '<span style="display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;color:#14100c;background:' + (COULEUR_STATUT[o.statut] || "#8f857a") + '">' + escapeHtml(libelleStatut(o.statut, o)) + '</span>';
+    var c = COULEUR_STATUT[o.statut] || "#8f857a";
+    return '<span class="c46-pastille" style="--p:' + c + '">' + escapeHtml(libelleStatut(o.statut, o)) + '</span>';
   }
+  /* V178 : ligne de commande lisible — client et total en tête, référence et état dessous, action sur toute la largeur. */
   function ligneCommande(o, avecAction) {
-    return '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--c46-bord,#443a31)">' +
-      '<div><strong>' + escapeHtml(o.ref) + '</strong> · ' + escapeHtml(nomClient(o)) + '<br><small>' + escapeHtml(heureCourte(o)) + ' · ' + euros(totalCommande(o)) + '</small></div>' +
-      '<div>' + pastille(o) + (avecAction ? ' ' + actionRapide(o) : '') + '</div></div>';
+    var action = avecAction ? actionRapide(o) : "";
+    return '<div class="c46-cmd">' +
+      '<div class="c46-cmd__haut"><strong class="c46-cmd__client">' + escapeHtml(nomClient(o)) + '</strong><strong class="c46-cmd__total">' + euros(totalCommande(o)) + '</strong></div>' +
+      '<div class="c46-cmd__bas"><span class="c46-cmd__ref">' + escapeHtml(o.ref) + ' · ' + escapeHtml(heureCourte(o)) + '</span>' + pastille(o) + '</div>' +
+      (action ? '<div class="c46-cmd__action">' + action + '</div>' : '') + '</div>';
   }
   function chiffresJour() {
     var now = new Date(), jour = 0, ca = 0, todo = 0, somme = 0, nb = 0;
@@ -874,7 +891,7 @@
     return '<div class="c46-card" style="text-align:center"><div style="font-size:' + (grand ? 34 : 26) + 'px;font-weight:800;color:var(--c-accent,#e8a33d)">' + valeur + '</div><small>' + escapeHtml(label) + '</small></div>';
   }
   function raccourcis() {
-    return '<div class="c46-actions"><button data-tab="products">Mes produits</button><button data-tab="orders">Toutes les commandes</button><button data-tab="settings">Réglages</button></div>';
+    return '<div class="c46-raccourcis"><button data-tab="products"><span aria-hidden="true">🛍️</span>Mes produits</button><button data-tab="orders"><span aria-hidden="true">📦</span>Commandes</button><button data-tab="settings"><span aria-hidden="true">⚙️</span>Réglages</button></div>';
   }
   /* V176 : abonnement ShopTavitrine (Stripe). Le serveur retrouve la boutique par le compte connecté. */
   function billingCall(action, extra) {
