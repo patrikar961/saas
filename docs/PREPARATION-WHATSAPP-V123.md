@@ -2,6 +2,8 @@
 
 État : le site continue d'utiliser le lien WhatsApp pré-rempli (`wa.me`). Aucun envoi automatique WhatsApp n'est branché, aucune fonction déployée, aucune migration appliquée.
 
+**V167 (en attendant Meta)** : après chaque changement d'étape, la gestion propose « 🟢 Prévenir … sur WhatsApp » (ou « par SMS » si le client l'a choisi) avec le message déjà écrit ; le commerçant touche « Envoyer ». Les clients Telegram sont prévenus automatiquement. Les modèles Meta à faire approuver devront reprendre ces textes (étape adaptée au mode : retrait, envoi, livraison).
+
 ## Fichiers préparés
 - `supabase/prepared/whatsapp-cloud-api.ts` : envoi d'un modèle de message via l'API Cloud de Meta, normalisation du numéro.
 - `supabase/prepared/20261210_corner69_v123_whatsapp_modes_PREPAREE.sql` : colonnes de mode (off / own / shared), identifiant de numéro et token chiffré.
