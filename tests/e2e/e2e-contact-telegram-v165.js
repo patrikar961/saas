@@ -34,6 +34,7 @@ const cmd = (id, ref, client) => ({ id, ref, statut: "preparee", cree_le: new Da
       if (u.includes("tenant-business-api")) { const c = JSON.parse(r.request().postData() || "{}");
         if (c.resource === "settings") return rep({ settings: { donnees: { modes: { meetup: true, livraison: true }, livraison: { frais: 3, gratuiteAPartirDe: 0 }, infos: { canaux_client: ["whatsapp", "sms", "telegram"] } } } });
         if (c.resource === "orders" && c.action === "list") return rep({ items: commandes });
+        if (c.resource === "orders" && c.action === "set-status") { const o = commandes.find(x => x.id === c.id); o.statut = c.data.statut; return rep({ item: { id: o.id, ref: o.ref, statut: o.statut } }); }
         if (c.resource === "telegram" && c.action === "get") { gets++; if (codes && gets > 3) tg = Object.assign({}, tg, { chat_id: "9042720554" }); return rep({ telegram: tg }); }
         if (c.resource === "telegram" && c.action === "link-code") { codes++; gets = 0; return rep({ code: "A1B2C3D4E5", valable_minutes: 15, bot: "Shopetavitrinebot" }); }
         return rep({ items: [] }); }
@@ -64,6 +65,25 @@ const cmd = (id, ref, client) => ({ id, ref, statut: "preparee", cree_le: new Da
     await ouvrir("11111111-1111-4111-8111-111111111111");
     const frises = await p.evaluate(() => document.querySelector(".c46-frise").innerText);
     assert.match(frises, /Prête à retirer/); assert.match(frises, /Rendez-vous en cours/); assert.match(frises, /Remise au client/); ok("frise du retrait : Prête à retirer → Rendez-vous en cours → Remise au client");
+
+    /* ---------- V167 : prévenir sur WhatsApp après un changement d'étape ---------- */
+    await p.click('[data-c46="quick-status"][data-id="11111111-1111-4111-8111-111111111111"]'); await p.waitForTimeout(900);
+    const pv = await p.evaluate(() => { const a = document.querySelector(".c46-prevenir-go"); return a && { href: a.getAttribute("href"), txt: a.textContent }; });
+    assert.ok(pv, "bouton Prévenir absent"); assert.match(pv.txt, /Prévenir Martin sur WhatsApp/);
+    assert.ok(pv.href.startsWith("https://wa.me/33637107719?text=")); assert.match(decodeURIComponent(pv.href), /Nous vous attendons au point de rendez-vous pour la commande AAAA000001/);
+    ok("après « Démarrer le rendez-vous » : bouton « Prévenir Martin sur WhatsApp » avec le message déjà écrit");
+    assert.ok(await p.$("#c46-prevenir-flottant .c46-prevenir-go")); ok("la commande a quitté « À traiter » : la proposition reste visible en bas de l'écran");
+    await p.click('[data-c46="prevenir-fermer"]'); await p.waitForTimeout(300);
+    assert.equal(await p.$(".c46-prevenir"), null); ok("« Pas besoin » ferme la proposition");
+    commandes[0].client.contact_canal = "sms";
+    await p.click('[data-c46-ofiltre="all"]'); await p.waitForTimeout(300);
+    await p.click('[data-c46="quick-status"][data-id="11111111-1111-4111-8111-111111111111"]'); await p.waitForTimeout(900);
+    const pv2 = await p.evaluate(() => { const a = document.querySelector(".c46-prevenir-go"); return a && { href: a.getAttribute("href"), txt: a.textContent }; });
+    assert.ok(pv2, "proposition absente après remise (commande sortie du filtre)"); assert.match(pv2.txt, /par SMS/); assert.ok(pv2.href.startsWith("sms:+33637107719?&body=")); assert.match(decodeURIComponent(pv2.href), /remise/);
+    ok("client qui a choisi le SMS : « Prévenir par SMS », message de remise déjà écrit");
+    await p.click('[data-c46="prevenir-fermer"]'); await p.waitForTimeout(300);
+    await p.click('[data-c46="quick-status"][data-id="22222222-2222-4222-8222-222222222222"]'); await p.waitForTimeout(900);
+    assert.equal(await p.$(".c46-prevenir-go"), null); ok("client Telegram : pas de bouton, il est prévenu automatiquement");
 
     /* ---------- 2) Telegram en un geste ---------- */
     await p.goto(U + "gestion.html?boutique=demo#reglages"); await p.reload(); await p.waitForTimeout(2200);

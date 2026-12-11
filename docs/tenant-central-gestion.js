@@ -376,6 +376,8 @@
       '#c46-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:9999;max-width:min(92vw,460px);padding:13px 18px;border-radius:14px;background:#1f1a16;color:#fff;font:600 14px/1.4 -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);transition:opacity .2s,transform .2s;text-align:center}' +
       '#c46-toast.on{opacity:1;transform:translate(-50%,0)}#c46-toast[data-type="error"]{background:#4a1714;border-color:#ff9b91}#c46-toast[data-type="success"]{background:#123321;border-color:#3fb950}' +
       ':root[data-dashboard-layout="orders"] #c46-toast{bottom:84px}' +
+      '#c46-prevenir-flottant{position:fixed;left:10px;right:10px;bottom:84px;z-index:9000;max-width:520px;margin:0 auto;background:var(--c-carte,#1d1915);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5)}#c46-prevenir-flottant .c46-prevenir{margin:0}' +
+      '.c46-prevenir{margin:10px 0;padding:12px;border-radius:14px;border:1px solid #25D366;background:color-mix(in srgb,#25D366 12%,transparent)}.c46 a.c46-prevenir-go{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;background:#25D366;color:#06210f;font-weight:800;font-size:16px;text-decoration:none}.c46 .c46-prevenir-x{min-height:0;padding:4px 10px;font-size:12px;background:none;border:0;text-decoration:underline}' +
       '.c46-tg-option{margin:12px 0;padding:12px;border:1px solid var(--c46-bord2,#665747);border-radius:14px}.c46-tg-option>b{display:block;margin-bottom:4px}.c46 a.c46-tg-trouver{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;border:1px solid var(--c46-bord2,#665747);color:var(--c-texte,#fff);font-weight:700;text-decoration:none}' +
       '.c46 a.c46-tg-ouvrir{display:flex;align-items:center;justify-content:center;min-height:52px;margin:8px 0;border-radius:14px;background:#229ED9;color:#fff;font-weight:800;font-size:17px;text-decoration:none}.c46-tg-ok{color:#2ecc71;font-weight:700}.c46-tg-attente{display:inline-block;animation:c46-cli 1.2s ease-in-out infinite}@keyframes c46-cli{50%{opacity:.35}}' +
       '.c46-contact{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:150px}.c46-contact select{min-height:40px;font-size:13px;padding:0 8px}.c46 a.c46-contact-go{justify-content:center}' +
@@ -961,7 +963,7 @@
         detail = '<div class="c46-odetail">' + frise(o) +
           '<div class="c46-ocontact"><div><b>' + escapeHtml(client.nom || client.name || "Client") + '</b>' +
           (tel ? '<small>' + escapeHtml(tel) + '</small>' : '<small>Téléphone non renseigné</small>') + '</div>' +
-          contactsCommande(client, tel, o.id) + '</div>' +
+          contactsCommande(client, tel, o.id) + '</div>' + bandeauPrevenir(o) +
           (client.mode === "meetup" ? '<div class="c46-ocontact"><div><b>🤝 Retrait sur place</b><small>Le client vient chercher sa commande.</small></div></div>' : adr ? '<div class="c46-ocontact"><div><b>Adresse</b><small>' + escapeHtml(client.adresse || client.address || "") + (client.code_postal || client.ville ? " · " + escapeHtml([client.code_postal, client.ville].filter(Boolean).join(" ")) : "") + '</small></div>' +
             '<a class="c46-obtn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(adr) + '">🧭 Itinéraire</a></div>' : '<p class="c46-muted">Adresse : non renseignée.</p>') +
           (client.creneau ? '<p>🕘 <b>Créneau :</b> ' + escapeHtml(client.creneau) + '</p>' : '') +
@@ -1797,7 +1799,8 @@
     if (qs) {
       qs.disabled = true;
       call("orders", "set-status", { id: qs.getAttribute("data-id"), data: { statut: qs.getAttribute("data-next") } })
-        .then(loadAll).catch(function (e) { qs.disabled = false; message(e.message, "error"); });
+        .then(function () { state.aPrevenir = qs.getAttribute("data-id"); state.selectedOrderId = state.aPrevenir; return loadAll(); })
+        .then(prevenirFlottant).catch(function (e) { qs.disabled = false; message(e.message, "error"); });
       return;
     }
     var of = event.target.closest("[data-c46-ofiltre]");
@@ -1999,8 +2002,9 @@
     } else if (name === "save-status") {
       var select = root.querySelector('[data-order-status="' + action.getAttribute("data-id") + '"]');
       if (!select) return;
-      call("orders", "set-status", { id: action.getAttribute("data-id"), data: { statut: select.value } })
-        .then(loadAll).catch(function (e) { message(e.message, "error"); });
+      var idPrev = action.getAttribute("data-id");
+      call("orders", "set-status", { id: idPrev, data: { statut: select.value } })
+        .then(function () { state.aPrevenir = idPrev; state.selectedOrderId = idPrev; return loadAll(); }).then(prevenirFlottant).catch(function (e) { message(e.message, "error"); });
     } else if (name === "save-settings") {
       try {
         var parsed = JSON.parse(JSON.stringify(state.settings || {}));
@@ -2060,6 +2064,47 @@
       opts.map(function (c) { return '<option value="' + escapeHtml(DEF[c][1]) + '" data-lib="' + escapeHtml(DEF[c][0]) + '">' + escapeHtml(DEF[c][0]) + (c === choixClient ? " · choix du client" : "") + '</option>'; }).join("") +
       '</select><a class="c46-obtn c46-contact-go" data-contact-go="' + escapeHtml(id) + '" href="' + escapeHtml(premier[1]) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(premier[0]) + '</a></div>';
   }
+  /* V167 : prévenir le client sur WhatsApp (ou par SMS s'il l'a choisi) juste après un changement d'étape.
+     Le message est déjà écrit : le commerçant n'a plus qu'à toucher « Envoyer ». Telegram est prévenu automatiquement.
+     (L'envoi WhatsApp automatique demandera le compte WhatsApp Business validé par Meta.) */
+  var MESSAGES_ETAPE = {
+    livraison: { confirmee: "✅ Votre commande {ref} est confirmée.", preparee: "📦 Votre commande {ref} est prête, elle part bientôt en livraison.", expediee: "🚚 Votre commande {ref} est en route.", livree: "🎯 Votre commande {ref} est livrée. Merci de votre confiance !" },
+    meetup: { confirmee: "✅ Votre commande {ref} est confirmée.", preparee: "🛍️ Votre commande {ref} est prête : vous pouvez venir la chercher.", expediee: "🤝 Nous vous attendons au point de rendez-vous pour la commande {ref}.", livree: "🎯 Commande {ref} remise. Merci et à bientôt !" },
+    envoi: { confirmee: "✅ Votre commande {ref} est confirmée.", preparee: "📦 Votre colis {ref} est prêt, il part bientôt.", expediee: "📦 Votre colis {ref} a été expédié.", livree: "🎯 Votre colis {ref} est livré. Merci de votre confiance !" }
+  };
+  MESSAGES_ETAPE.livraison.annulee = MESSAGES_ETAPE.meetup.annulee = MESSAGES_ETAPE.envoi.annulee = "❌ Votre commande {ref} a été annulée. N’hésitez pas à nous contacter.";
+  function messagePrevenir(o) {
+    var modele = (MESSAGES_ETAPE[modeCommande(o)] || {})[o.statut];
+    if (!modele) return "";
+    var nom = (state.settings && state.settings.nom) || tenant.nom || "";
+    return (nom ? nom + " — " : "") + modele.replace("{ref}", o.ref || "");
+  }
+  function bandeauPrevenir(o) {
+    if (state.aPrevenir !== o.id) return "";
+    var client = o.client || {}, inter = numeroInternational(client.tel), texte = messagePrevenir(o);
+    if (!inter || !texte || client.contact_canal === "telegram") return "";
+    var sms = client.contact_canal === "sms";
+    var lien = sms ? "sms:+" + inter + "?&body=" + encodeURIComponent(texte) : "https://wa.me/" + inter + "?text=" + encodeURIComponent(texte);
+    return '<div class="c46-prevenir"><a class="c46-prevenir-go" href="' + escapeHtml(lien) + '" target="_blank" rel="noopener noreferrer" data-c46="prevenir-ok">' +
+      (sms ? "💬 Prévenir " : "🟢 Prévenir ") + escapeHtml(client.nom || "le client") + (sms ? " par SMS" : " sur WhatsApp") + '</a>' +
+      '<p class="c46-muted">Le message est déjà écrit : « ' + escapeHtml(texte) + ' ». Il ne reste qu’à toucher « Envoyer ».</p>' +
+      '<button type="button" class="c46-prevenir-x" data-c46="prevenir-fermer" aria-label="Ne pas prévenir">Pas besoin</button></div>';
+  }
+  function prevenirFlottant() {
+    var ancien = document.getElementById("c46-prevenir-flottant"); if (ancien) ancien.remove();
+    if (!state.aPrevenir || root.querySelector(".c46-prevenir")) return;
+    var o = (state.orders || []).filter(function (x) { return x.id === state.aPrevenir; })[0];
+    var h = o ? bandeauPrevenir(o) : "";
+    if (!h) return;
+    var div = document.createElement("div"); div.id = "c46-prevenir-flottant"; div.className = "c46"; div.innerHTML = h;
+    root.appendChild(div);
+  }
+  root.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-c46="prevenir-fermer"],[data-c46="prevenir-ok"]') : null;
+    if (!t) return;
+    if (t.getAttribute("data-c46") === "prevenir-fermer") { state.aPrevenir = ""; render(); prevenirFlottant(); }
+    else setTimeout(function () { state.aPrevenir = ""; render(); prevenirFlottant(); }, 600);
+  });
   root.addEventListener("change", function (e) {
     var t = e.target; if (!t || !t.classList || !t.classList.contains("c46-contact-sel")) return;
     var go = root.querySelector('[data-contact-go="' + t.getAttribute("data-contact-for") + '"]'); if (!go) return;
