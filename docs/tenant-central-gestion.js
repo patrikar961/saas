@@ -377,6 +377,16 @@
       '#c46-toast.on{opacity:1;transform:translate(-50%,0)}#c46-toast[data-type="error"]{background:#4a1714;border-color:#ff9b91}#c46-toast[data-type="success"]{background:#123321;border-color:#3fb950}' +
       ':root[data-dashboard-layout="orders"] #c46-toast{bottom:84px}' +
       '[data-tg-bloc][hidden],[data-c46="tg-test"][hidden]{display:none!important}' +
+      '.c46-curseur{margin:10px 0}.c46-curseur label b{color:var(--c-accent,#e8a33d)}.c46-curseur-l{display:flex;align-items:center;gap:10px}.c46-curseur-l input[type=range]{flex:1;accent-color:var(--c-accent,#e8a33d);min-height:36px}' +
+      '.c46 .c46-pas{width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:800;padding:0;display:grid;place-items:center}' +
+      '.c46-pl-pastilles{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.c46 .c46-pl-past{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--c46-bord2,#665747);position:relative}' +
+      '.c46 .c46-pl-past[aria-pressed="true"]{outline:3px solid var(--c-accent,#e8a33d);outline-offset:2px}.c46 .c46-pl-past--auto{width:auto;border-radius:18px;padding:0 12px;font-size:12px}' +
+      '.c46-pl-past--perso{display:grid;place-items:center;cursor:pointer;overflow:hidden}.c46-pl-past--perso input{position:absolute;inset:0;opacity:0;cursor:pointer}' +
+      '.c46 .c46-pl-tuile{flex:0 0 112px}.c46-pl-mini{display:grid;place-items:center;height:96px;border-radius:10px;overflow:hidden}' +
+      '.c46-pl-phone{position:relative;width:min(240px,80%);aspect-ratio:9/16;margin:0 auto;border-radius:28px;border:3px solid var(--c46-bord2,#665747);display:grid;place-items:center;overflow:hidden}' +
+      '.c46-pl-phone.off{opacity:.45;filter:grayscale(.6)}.c46-pl-zoom{transform:scale(.62)}' +
+      '.c46-pl-plein{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;cursor:pointer}' +
+      '[data-c46="pl-retirer"][hidden]{display:none!important}' +
       /* V150 : livreurs et tournées. */
       '.c46-reveal{text-align:center;border-color:var(--c-accent,#e8a33d);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-accent,#e8a33d) 25%,transparent);margin-bottom:14px}.c46-reveal-ico{font-size:40px}.c46-reveal .c46-actions{justify-content:center}' +
       '.c46 input.c46-ok{border-color:#3fb950}' +
@@ -1240,6 +1250,54 @@
     infos.template_designs = designs;
     return infos;
   }
+  /* V161 : préchargeur personnalisé (logo ou photo du commerçant, style d'animation, tailles, couleurs). */
+  var FONDS_PL = ["#000000", "#0b0908", "#111827", "#1e1b4b", "#ffffff", "#f5efe6", "#fde68a", "#fbcfe8"];
+  function cochePl(id, texte, on) { return '<label class="c46-gps-optin"><input id="' + id + '" type="checkbox"' + (on ? " checked" : "") + '> ' + escapeHtml(texte) + '</label>'; }
+  function curseurPl(id, label, min, max, pas, val, unite) {
+    return '<div class="c46-curseur"><label for="' + id + '">' + escapeHtml(label) + ' <b data-val-for="' + id + '">' + val + ' ' + unite + '</b></label>' +
+      '<div class="c46-curseur-l"><button type="button" class="c46-pas" data-pas="' + id + '" data-d="-1" aria-label="Diminuer">−</button>' +
+      '<input id="' + id + '" type="range" min="' + min + '" max="' + max + '" step="' + pas + '" value="' + val + '" data-unite="' + unite + '">' +
+      '<button type="button" class="c46-pas" data-pas="' + id + '" data-d="1" aria-label="Augmenter">+</button></div></div>';
+  }
+  function pastillesPl(cle, courant, liste, libelleDefaut, idPerso) {
+    return '<input type="hidden" id="c46-r-pl-' + cle + '" value="' + escapeHtml(courant) + '"><div class="c46-pl-pastilles" data-pl-groupe="' + cle + '">' +
+      '<button type="button" class="c46-pl-past c46-pl-past--auto" data-pl-val="" data-pl-cible="' + cle + '" aria-pressed="' + (!courant) + '">' + escapeHtml(libelleDefaut) + '</button>' +
+      liste.map(function (c) { return '<button type="button" class="c46-pl-past" data-pl-val="' + c + '" data-pl-cible="' + cle + '" style="background:' + c + '" aria-pressed="' + (courant === c) + '" aria-label="' + c + '"></button>'; }).join("") +
+      '<label class="c46-pl-past c46-pl-past--perso" title="Autre couleur">🎨<input id="' + idPerso + '" data-pl-cible="' + cle + '" type="color" value="' + (courant || "#e8a33d") + '"></label></div>';
+  }
+  function prechargeurView(st) {
+    var P = window.STVPrechargeur;
+    if (!P) return "";
+    var brut = st.prechargeur || {}, c = P.normaliser(brut);
+    var img = brut.image && typeof brut.image === "object" && brut.image.path ? { path: brut.image.path, url: brut.image.url } : null;
+    return '<h3>Préchargeur</h3><div class="c46-live" data-live="prechargeur" aria-label="Aperçu du préchargeur"></div>' +
+      '<p class="c46-muted">L’écran qui s’affiche pendant l’ouverture de votre boutique. Déposez votre logo ou une photo, choisissez une animation et réglez les tailles.</p>' +
+      cochePl("c46-r-pl-actif", "Activer mon préchargeur", c.actif) +
+      '<input type="hidden" id="c46-r-pl-image" value="' + escapeHtml(img ? JSON.stringify(img) : "") + '">' +
+      '<div class="c46-upload"><label class="c46-upload-btn" for="c46-pl-file">📷 Déposer mon logo ou ma photo</label>' +
+      '<input id="c46-pl-file" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif">' +
+      '<button type="button" class="c46-upload-btn" data-c46="pl-retirer"' + (img ? '' : ' hidden') + '>🗑️ Retirer l’image</button></div>' +
+      '<p class="c46-muted">Sans image, l’initiale de votre boutique est affichée. Une image carrée donne le meilleur rendu.</p>' +
+      '<h4>Animation</h4><input type="hidden" id="c46-r-pl-style" value="' + escapeHtml(c.style) + '">' +
+      '<div class="c46-pickrow c46-pl-styles" data-live="prechargeur-styles" role="listbox" aria-label="Styles de préchargeur"></div>' +
+      '<label for="c46-r-pl-forme">Forme du logo</label><select id="c46-r-pl-forme">' + optionsListe(P.FORMES, c.forme) + '</select>' +
+      curseurPl("c46-r-pl-tl", "Taille du logo", 40, 240, 4, c.taille_logo, "px") +
+      curseurPl("c46-r-pl-ta", "Taille de l’animation", 50, 200, 5, c.taille, "%") +
+      '<label>Couleur de l’animation</label>' + pastillesPl("couleur", c.couleur, P.COULEURS, "Couleur de la boutique", "c46-pl-couleur-perso") +
+      '<label>Fond de l’écran</label>' + pastillesPl("fond", c.fond, FONDS_PL, "Fond de la boutique", "c46-pl-fond-perso") +
+      cochePl("c46-r-pl-nom", "Afficher le nom de la boutique sous le logo", c.nom) +
+      '<div class="c46-actions"><button type="button" data-c46="pl-plein">▶ Voir en plein écran</button></div>';
+  }
+  function cfgPrechargeurForm() {
+    var img = null; try { img = JSON.parse(valChamp("c46-r-pl-image") || "null"); } catch (e) { img = null; }
+    return {
+      actif: valChamp("c46-r-pl-actif") === true, style: valChamp("c46-r-pl-style") || "anneau", forme: valChamp("c46-r-pl-forme") || "arrondi",
+      image: img && img.path ? { path: String(img.path).slice(0, 300), url: String(img.url || "").slice(0, 500) } : null,
+      taille_logo: Number(valChamp("c46-r-pl-tl")) || 112, taille: Number(valChamp("c46-r-pl-ta")) || 100,
+      couleur: valChamp("c46-r-pl-couleur"), fond: valChamp("c46-r-pl-fond"), nom: valChamp("c46-r-pl-nom") === true
+    };
+  }
+  function nomPrechargeur() { return valChamp("c46-r-nom") || (state.settings && state.settings.nom) || tenant.nom || ""; }
   function boutiqueView() {
     var st = state.settings || {}, l = st.livraison || {}, m = st.modes || { meetup: true, livraison: true, envoi: false, lieu_meetup: "" };
     var ac = st.accueil || {}, infos = st.infos || {}, pa = st.parrainage || {};
@@ -1278,6 +1336,7 @@
       CANAUX_CLIENT.map(function (c) { return coche("c46-r-cc-" + c[0], c[1], actifs.indexOf(c[0]) !== -1); }).join("") +
       '<h3>Coordonnées affichées au client</h3><div class="c46-live" data-live="contact" aria-label="Aperçu de la page Infos"></div><p class="c46-muted">Un champ vide n’est pas affiché.</p>' +
       CANAUX_PUBLICS.map(function (c) { return champ46("c46-r-c-" + c[0], c[1], valeurCanal(st, c[0])); }).join("") +
+      prechargeurView(st) +
       '<h3>Fenêtre « Ajouter à l’écran d’accueil »</h3>' + '<div class="c46-live" data-live="accueil" aria-label="Aperçu de la fenêtre"></div>' +
       coche("c46-r-a-actif", "Activer la fenêtre", ac.actif !== false) +
       champ46("c46-r-a-titre", "Titre", ac.titre) + champ46("c46-r-a-commentaire", "Commentaire", ac.commentaire) + champ46("c46-r-a-bouton", "Bouton", ac.bouton) +
@@ -1328,6 +1387,7 @@
     if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.valeur)) return "L’adresse e-mail n’est pas valide.";
     var wa = d.contact.filter(function (c) { return c.cle === "whatsapp"; })[0];
     if (wa && (wa.valeur.length < 8 || wa.valeur.length > 15)) return "Le numéro WhatsApp doit comporter 8 à 15 chiffres (indicatif compris).";
+    if (document.getElementById("c46-r-pl-style")) d.prechargeur = cfgPrechargeurForm();
     d.accueil = Object.assign({}, d.accueil || {}, {
       actif: ck46("c46-r-a-actif"), titre: txt46("c46-r-a-titre"), commentaire: txt46("c46-r-a-commentaire"), bouton: txt46("c46-r-a-bouton"),
       frequence: txt46("c46-r-a-freq") || "once"
@@ -1335,7 +1395,7 @@
     if (JSON.stringify(d).length > LIMITE_REGLAGES) return "Les réglages dépassent la taille autorisée : retirez des médias de catalogue ou raccourcissez les textes.";
     return "";
   }
-  var ICONES_RUBRIQUES = { "Suivi GPS": "📍", "Identité": "🏷️", "Livraison": "🚚", "Modes de service": "🤝", "Règlement": "💳", "Parrainage": "🎁", "Canaux": "💬", "Coordonnées": "📞", "Fenêtre": "📲", "Apparence": "🎨", "Modèle": "🖌️", "Notifications": "🔔", "Variantes": "🧩" };
+  var ICONES_RUBRIQUES = { "Préchargeur": "⏳", "Suivi GPS": "📍", "Identité": "🏷️", "Livraison": "🚚", "Modes de service": "🤝", "Règlement": "💳", "Parrainage": "🎁", "Canaux": "💬", "Coordonnées": "📞", "Fenêtre": "📲", "Apparence": "🎨", "Modèle": "🖌️", "Notifications": "🔔", "Variantes": "🧩" };
   /* Découpe le contenu à chaque titre <h3> et range chaque rubrique dans un bloc repliable. */
   function accordeon(html) {
     var morceaux = html.split("<h3>").slice(1);
@@ -1501,6 +1561,28 @@
           (choix.length ? '<div class="c46-sheet-chips">' + choix.map(function (c, i) { return '<span' + (i === 0 ? ' class="on"' : '') + '>' + (ICO2[c[0]] || "") + " " + escapeHtml(c[1]) + '</span>'; }).join("") + '</div>'
             : '<small class="c46-sheet-note">Aucun canal coché : le client ne pourra pas choisir comment être prévenu.</small>') +
           '</div><p class="c46-live-legend">Le choix proposé au client pendant sa commande</p>';
+      } else if (k === "prechargeur" || k === "prechargeur-styles") {
+        var PL = window.STVPrechargeur;
+        if (!PL) return;
+        PL.injecterCss();
+        var cf = cfgPrechargeurForm(), nomPl = nomPrechargeur();
+        var base = { image: cf.image && cf.image.url, couleur: cf.couleur, forme: cf.forme, actif: true };
+        if (k === "prechargeur-styles") {
+          h = PL.STYLES.map(function (st2) {
+            return '<button type="button" class="c46-pick c46-pl-tuile" data-pl-pick="' + st2[0] + '" aria-pressed="' + (st2[0] === cf.style) + '">' +
+              '<span class="c46-pl-mini" style="background:' + (cf.fond || p.fond) + ';--c-accent:' + p.accent + ';--c-texte:' + p.texte + '">' + PL.html(Object.assign({}, base, { style: st2[0], taille_logo: 40, taille: 55, nom: false }), nomPl) + '</span>' +
+              '<b>' + escapeHtml(st2[1]) + '</b></button>';
+          }).join("");
+        } else {
+          h = '<div class="c46-pl-phone' + (cf.actif ? '' : ' off') + '" style="' + style + ';--c-accent:' + p.accent + ';--c-texte:' + p.texte + ';background:' + (cf.fond || p.fond) + '">' +
+            '<div class="c46-pl-zoom">' + PL.html(Object.assign({}, cf, base), nomPl) + '</div></div>' +
+            '<p class="c46-live-legend">' + (cf.actif ? "Ce que voient vos clients pendant l’ouverture de la boutique" : "Préchargeur désactivé : vos clients voient une simple barre de chargement") + '</p>';
+        }
+        z.innerHTML = h;
+        Array.prototype.forEach.call(root.querySelectorAll("[data-val-for]"), function (b2) {
+          var inp = document.getElementById(b2.getAttribute("data-val-for")); if (inp) b2.textContent = inp.value + " " + (inp.getAttribute("data-unite") || "");
+        });
+        return;
       } else if (k === "parrainage") {
         var on = valChamp("c46-r-p-actif"), fixe = valChamp("c46-r-p-type") === "fixe";
         var fmt = function (id) { var n = Number(String(valChamp(id)).replace(",", ".")); return Number.isFinite(n) && n > 0 ? (fixe ? n.toFixed(2).replace(".", ",") + " €" : String(n).replace(".", ",") + " %") : ""; };
@@ -1591,6 +1673,58 @@
     var d = event.target;
     if (d && d.classList && d.classList.contains("c46-acc")) { state.accOpen[d.getAttribute("data-acc")] = d.open; if (d.open) centrerChoix(d); }
   }, true);
+  /* V161 : interactions du préchargeur (styles, pastilles, curseurs +/−, image, plein écran). */
+  function majPl() { majApercusLive(); }
+  root.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("[data-pl-pick],[data-pl-val],[data-pas],[data-c46='pl-retirer'],[data-c46='pl-plein']") : null;
+    if (!t || !root.contains(t)) return;
+    if (t.hasAttribute("data-pl-pick")) { document.getElementById("c46-r-pl-style").value = t.getAttribute("data-pl-pick"); majPl(); return; }
+    if (t.hasAttribute("data-pl-val")) {
+      var cible = document.getElementById("c46-r-pl-" + t.getAttribute("data-pl-cible")); if (!cible) return;
+      cible.value = t.getAttribute("data-pl-val");
+      Array.prototype.forEach.call(t.parentNode.querySelectorAll("[data-pl-val]"), function (x) { x.setAttribute("aria-pressed", String(x === t)); });
+      majPl(); return;
+    }
+    if (t.hasAttribute("data-pas")) {
+      var r = document.getElementById(t.getAttribute("data-pas")); if (!r) return;
+      var v = Number(r.value) + Number(t.getAttribute("data-d")) * Number(r.step || 1);
+      r.value = String(Math.min(Number(r.max), Math.max(Number(r.min), v))); majPl(); return;
+    }
+    if (t.getAttribute("data-c46") === "pl-retirer") {
+      document.getElementById("c46-r-pl-image").value = ""; t.hidden = true; majPl();
+      message("Image retirée. Enregistrez les réglages pour confirmer.", "info"); return;
+    }
+    if (t.getAttribute("data-c46") === "pl-plein" && window.STVPrechargeur) {
+      var cf = cfgPrechargeurForm(), pal = paletteVitrine(), ov = document.createElement("div");
+      ov.className = "c46-pl-plein"; ov.style.background = cf.fond || pal.fond;
+      ov.style.setProperty("--c-accent", pal.accent); ov.style.setProperty("--c-texte", pal.texte);
+      ov.innerHTML = window.STVPrechargeur.html(Object.assign({}, cf, { actif: true, image: cf.image && cf.image.url }), nomPrechargeur());
+      ov.title = "Toucher pour fermer";
+      ov.addEventListener("click", function () { ov.remove(); });
+      document.body.appendChild(ov); setTimeout(function () { if (ov.parentNode) ov.remove(); }, 4000);
+    }
+  });
+  root.addEventListener("input", function (e) {
+    var t = e.target; if (!t) return;
+    if (t.id === "c46-pl-couleur-perso" || t.id === "c46-pl-fond-perso") {
+      var cible = document.getElementById("c46-r-pl-" + t.getAttribute("data-pl-cible")); if (cible) cible.value = t.value;
+      Array.prototype.forEach.call(t.closest(".c46-pl-pastilles").querySelectorAll("[data-pl-val]"), function (x) { x.setAttribute("aria-pressed", "false"); });
+      majPl();
+    }
+  });
+  root.addEventListener("change", function (e) {
+    var t = e.target; if (!t || t.id !== "c46-pl-file") return;
+    var f = t.files && t.files[0]; if (!f) return;
+    if (f.size > 4 * 1024 * 1024) { message("L’image est limitée à 4 Mo.", "error"); t.value = ""; return; }
+    t.disabled = true; message("Envoi de l’image…");
+    mediaCall("upload", { scope: "catalog" }, f).then(function (r) {
+      var m = r && r.media; if (!m || !m.path) throw new Error("Envoi de l’image impossible.");
+      document.getElementById("c46-r-pl-image").value = JSON.stringify({ path: m.path, url: m.url });
+      var bt = root.querySelector('[data-c46="pl-retirer"]'); if (bt) bt.hidden = false;
+      var ac = document.getElementById("c46-r-pl-actif"); if (ac && !ac.checked) ac.checked = true;
+      majPl(); message("Image ajoutée. Enregistrez les réglages pour la publier.", "success");
+    }).catch(function (err) { message(err.message, "error"); }).finally(function () { t.disabled = false; t.value = ""; });
+  });
   root.addEventListener("click", function (event) {
     var chipA = event.target.closest("[data-c46-arch]");
     if (chipA) {
@@ -1601,7 +1735,7 @@
       return;
     }
     var pick = event.target.closest(".c46-pick");
-    if (pick) {
+    if (pick && !pick.hasAttribute("data-pl-pick")) {
       var rowP = pick.parentNode, champ = document.querySelector('input[data-c46-apparence="' + pick.getAttribute("data-pick-key") + '"]');
       Array.prototype.forEach.call(rowP.querySelectorAll(".c46-pick"), function (b) { b.setAttribute("aria-pressed", b === pick ? "true" : "false"); });
       if (champ) { champ.value = pick.getAttribute("data-pick"); champ.dispatchEvent(new Event("change", { bubbles: true })); }

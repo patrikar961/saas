@@ -17,6 +17,40 @@ const validHost = (value: string) => value.length <= 253 && value.length >= 4 &&
   value.split(".").length >= 2 && value.split(".").every(label =>
     label.length >= 1 && label.length <= 63 && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label));
 
+// V161 : préchargeur personnalisé (liste blanche). L'image n'est acceptée que si elle a été déposée
+// dans l'espace médias de CETTE boutique ; l'adresse publique est recalculée ici, jamais reprise du navigateur.
+const STYLES_PL = ["anneau", "arc", "double", "orbite", "points", "vague", "barre", "remplissage", "pulsation", "battement",
+  "halo", "ondes", "rebond", "flottement", "rotation", "eclat", "fondu", "zoom"];
+const FORMES_PL = ["arrondi", "cercle", "carre", "libre"];
+const HEX_PL = /^#[0-9a-fA-F]{6}$/;
+const bornePl = (v: unknown, min: number, max: number, d: number) => {
+  const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : d;
+};
+// deno-lint-ignore no-explicit-any
+async function prechargeurPublic(db: any, id: string, nomBoutique: string) {
+  try {
+    const { data } = await db.from("tenant_settings").select("donnees").eq("boutique_id", id).maybeSingle();
+    const d = data && typeof data.donnees === "object" && data.donnees ? data.donnees : {};
+    const p = d.prechargeur && typeof d.prechargeur === "object" ? d.prechargeur : null;
+    if (!p || p.actif !== true) return null;
+    const chemin = p.image && typeof p.image === "object" ? String(p.image.path ?? "") : "";
+    const okImage = new RegExp("^" + id + "/catalog/[0-9a-f-]{36}\\.(jpg|jpeg|png|webp|gif|avif)$", "i").test(chemin);
+    const image = okImage ? { url: db.storage.from("corner69-tenant-media").getPublicUrl(chemin).data.publicUrl } : null;
+    return {
+      actif: true,
+      style: STYLES_PL.includes(p.style) ? p.style : "anneau",
+      forme: FORMES_PL.includes(p.forme) ? p.forme : "arrondi",
+      image,
+      taille_logo: bornePl(p.taille_logo, 40, 240, 112),
+      taille: bornePl(p.taille, 50, 200, 100),
+      couleur: HEX_PL.test(String(p.couleur ?? "")) ? p.couleur : "",
+      fond: HEX_PL.test(String(p.fond ?? "")) ? p.fond : "",
+      nom: p.nom !== false,
+      titre: String((typeof d.nom === "string" && d.nom.trim()) || nomBoutique || "").slice(0, 60),
+    };
+  } catch { return null; }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "GET") return json({ error: "Méthode non autorisée." }, 405);
@@ -59,7 +93,8 @@ Deno.serve(async (req) => {
       }, 503);
     }
     return json({
-      boutique: { id: boutique.id, slug: boutique.slug, nom: boutique.nom, secteur: boutique.secteur, template_id: boutique.template_id },
+      boutique: { id: boutique.id, slug: boutique.slug, nom: boutique.nom, secteur: boutique.secteur, template_id: boutique.template_id,
+        prechargeur: await prechargeurPublic(db, boutique.id, boutique.nom) },
       runtime_ready: true,
     });
   } catch (error) {

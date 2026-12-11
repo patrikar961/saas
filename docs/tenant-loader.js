@@ -18,13 +18,13 @@
     !!cfg.centralPublishableKey &&
     !/VOTRE|YOUR_|CHANGE_ME|PLACEHOLDER/i.test(String(cfg.centralPublishableKey));
   var pagePath = location.pathname.toLowerCase();
-  var common = ["catalog.js?v=161", "config.js?v=161", "supabase.js?v=161", "theme.js?v=161",
-    "template-design.js?v=161", "store-config.js?v=161"];
+  var common = ["catalog.js?v=162", "config.js?v=162", "supabase.js?v=162", "theme.js?v=162",
+    "template-design.js?v=162", "store-config.js?v=162"];
   var pages = {
-    "gestion.html": ["gestion.js?v=161", "demo-mode.js?v=161"],
-    "livreur.html": ["nav.js?v=161", "courier-api.js?v=161", "livreur-map.js?v=161", "livreur.js?v=161", "demo-mode.js?v=161"],
-    "reglages.html": ["storefront-templates.js?v=161", "reglages.js?v=161", "demo-mode.js?v=161"],
-    "index.html": ["storefront-templates.js?v=161", "contacts.js?v=161", "paiement.js?v=161", "courier-api.js?v=161", "app.js?v=161", "demo-mode.js?v=161"]
+    "gestion.html": ["gestion.js?v=162", "demo-mode.js?v=162"],
+    "livreur.html": ["nav.js?v=162", "courier-api.js?v=162", "livreur-map.js?v=162", "livreur.js?v=162", "demo-mode.js?v=162"],
+    "reglages.html": ["storefront-templates.js?v=162", "reglages.js?v=162", "demo-mode.js?v=162"],
+    "index.html": ["storefront-templates.js?v=162", "contacts.js?v=162", "paiement.js?v=162", "courier-api.js?v=162", "app.js?v=162", "demo-mode.js?v=162"]
   };
   var page = Object.keys(pages).find(function (name) {
     return pagePath.endsWith("/" + name) || pagePath === name;
@@ -182,6 +182,8 @@
       throw new Error("Cette boutique n'est pas encore ouverte.");
     }
     window.CORNER69_TENANT = data.boutique;
+    /* Préchargeur personnalisé du commerçant (logo, style, tailles) dès que la boutique est connue. */
+    if (window.STVPrechargeur) { try { window.STVPrechargeur.depuisBoutique(data.boutique); } catch (e) {} }
     window.URL_BASE = String(cfg.centralUrl).replace(/\/$/, "");
     window.CLE_PUBLIQUE = cfg.centralPublishableKey;
     document.documentElement.setAttribute("data-corner69-store", data.boutique.slug);
@@ -193,7 +195,7 @@
        recalculés côté serveur, commande idempotente, suivi par jeton haché). Le module
        tenant-central-storefront.js remplace Corner69API AVANT app.js. */
     if (page === "index.html") {
-      return charger(common.concat(["tenant-central-storefront.js?v=161"], pages["index.html"]));
+      return charger(common.concat(["tenant-central-storefront.js?v=162"], pages["index.html"]));
     }
 
     /* V113 : les réglages historiques (mot de passe + RPC globales) n'existent pas sur le
@@ -205,7 +207,7 @@
     }
 
     var centralPageScripts = page === "gestion.html"
-      ? ["storefront-templates.js?v=161", "tenant-central-gestion.js?v=161"]
+      ? ["storefront-templates.js?v=162", "prechargeur.js?v=162", "tenant-central-gestion.js?v=162"]
       : pages[page];
     return charger(common.concat(centralPageScripts));
   }).catch(function (error) {

@@ -2560,7 +2560,8 @@
       afficher();
       proposerAccueil();
       var ce = $("#chargeEcran");
-      if (ce) { ce.classList.add("fini"); setTimeout(function () { ce.remove(); }, 320); }
+      if (ce && window.STVPrechargeur) window.STVPrechargeur.masquer(ce);
+      else if (ce) { ce.classList.add("fini"); setTimeout(function () { ce.remove(); }, 320); }
     });
   }
 
