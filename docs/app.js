@@ -200,10 +200,12 @@
       return Promise.resolve();
     }
     return Promise.all([
-      API.catalogue().catch(function () { return null; }),
+      /* V176 : boutique fermée (essai terminé, abonnement arrêté) → message clair au lieu d'un catalogue vide. */
+      API.catalogue().catch(function (e) { if (e && e.raison === "store_closed") ETAT.boutiqueFermee = true; return null; }),
       API.reglages().catch(function () { return null; }),
       API.avis().catch(function () { return null; })
     ]).then(function (r) {
+      if (ETAT.boutiqueFermee) afficherBoutiqueFermee();
       /* Central : un catalogue vide est une réponse valide, pas un échec à masquer par la démo. */
       if (r[0] && (r[0].length || API.central)) ETAT.produits = r[0].map(normaliser);
       if (r[1]) ETAT.reglages = Object.assign({}, ETAT.reglages, r[1]);
@@ -2398,6 +2400,23 @@
       if (tg && tg.addToHomeScreen) { tg.addToHomeScreen(); return; }
       dire("Partager, puis « Ajouter à l'écran d'accueil ».", "");
     });
+  }
+
+  /* V176 : vitrine fermée par la plateforme (fin d'essai ou abonnement arrêté). Les données restent intactes ;
+     le suivi des commandes déjà passées reste accessible. */
+  function afficherBoutiqueFermee() {
+    var main = document.getElementById("contenu");
+    if (!main || document.getElementById("boutiqueFermee")) return;
+    var bloc = document.createElement("div");
+    bloc.id = "boutiqueFermee";
+    bloc.className = "vide";
+    bloc.innerHTML = '<p class="vide__ico">🔒</p><h1 class="titre">Boutique momentanément fermée</h1>' +
+      '<p class="plomb">Cette boutique ne prend pas de commandes pour le moment. Vous pouvez toujours suivre une commande déjà passée.</p>' +
+      '<button class="btn btn--fantome" type="button" data-aller="suivi">Suivre ma commande</button>';
+    main.insertBefore(bloc, main.firstChild);
+    var vb = document.querySelector('.vue[data-vue="boutique"]');
+    if (vb) vb.setAttribute("data-fermee", "1");
+    document.documentElement.setAttribute("data-boutique-fermee", "1");
   }
 
   /* =======================================================

@@ -912,3 +912,15 @@ body{font-size:calc(15px * var(--c-texte-echelle,1))}
 .legal h2{font-size:20px;margin:6px 0 12px}
 .legal h3{font-size:14.5px;margin:16px 0 6px}
 .legal p{margin:0 0 9px;color:var(--c-texte)}
+
+/* V176 : boutique fermée — seuls le message, le suivi et les pages légales restent visibles. */
+:root[data-boutique-fermee] .vue[data-vue="boutique"],
+:root[data-boutique-fermee] .vue[data-vue="fiche"],
+:root[data-boutique-fermee] .vue[data-vue="panier"],
+:root[data-boutique-fermee] .vue[data-vue="commander"],
+:root[data-boutique-fermee] .vue[data-vue="rdv"],
+:root[data-boutique-fermee] .onglet[data-aller="panier"],
+:root[data-boutique-fermee] #btnPanier,
+:root[data-boutique-fermee] #btnRecherche{display:none!important}
+#boutiqueFermee{padding:40px 10px 10px;text-align:center}
+:root:not([data-boutique-fermee]) #boutiqueFermee{display:none}
