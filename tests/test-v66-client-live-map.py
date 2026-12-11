@@ -8,7 +8,7 @@ checks = {
     'fond OpenStreetMap avec attribution': 'tile.openstreetmap.org/{z}/{x}/{y}.png' in app and 'openstreetmap.org/copyright' in app,
     'marqueur déplacé à chaque position': 'marqueurPositionClient.setLatLng([lat, lng])' in app,
     'carte recentrée sur la dernière position': 'cartePositionClient.panTo([lat, lng]' in app,
-    'instance Leaflet détruite en cas de perte réseau': 'cartePositionClient.remove(); } catch (e) {} cartePositionClient = null' in app,
+    'instance Leaflet détruite en cas de perte réseau': 'function retirerCartePosition() {\n        if (cartePositionClient) { try { cartePositionClient.remove(); } catch (e) {} }\n        cartePositionClient = null;' in app and '}).catch(function () {\n          retirerCartePosition();' in app,
     'coordonnées bornées avant affichage': 'lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180' in app,
     'mise à jour automatique conservée': '}, 15000);' in app,
     'lecture publique par jeton de commande': 'positionSuivi: function (ref, token)' in api,

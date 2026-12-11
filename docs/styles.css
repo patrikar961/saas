@@ -887,3 +887,17 @@ body{font-size:calc(15px * var(--c-texte-echelle,1))}
 /* V119 : le rayon des blocs choisi dans le studio l'emporte sur les rayons des mises en page du catalogue */
 :root[data-corner69-template-design] #grille .carte,:root[data-corner69-template-design] #grille .carte-produit{border-radius:var(--c-bloc-rayon,var(--r))}
 :root[data-corner69-template-design] #grille{gap:var(--c-bloc-espace,11px)}
+
+/* Chantier 1 — carte du suivi client : zone cartographique sans position (démo / indisponible). */
+.carte-attente{position:relative;height:180px;border-radius:12px;overflow:hidden;margin:8px 0 10px;
+  background-color:var(--c-carte2,#1e2a33);
+  background-image:
+    linear-gradient(115deg,transparent 46%,color-mix(in srgb,var(--c-doux,#9aa) 28%,transparent) 46%,color-mix(in srgb,var(--c-doux,#9aa) 28%,transparent) 50%,transparent 50%),
+    linear-gradient(25deg,transparent 62%,color-mix(in srgb,var(--c-doux,#9aa) 20%,transparent) 62%,color-mix(in srgb,var(--c-doux,#9aa) 20%,transparent) 65%,transparent 65%),
+    repeating-linear-gradient(0deg,color-mix(in srgb,var(--c-texte,#fff) 6%,transparent) 0 1px,transparent 1px 28px),
+    repeating-linear-gradient(90deg,color-mix(in srgb,var(--c-texte,#fff) 6%,transparent) 0 1px,transparent 1px 28px);
+  display:flex;align-items:center;justify-content:center;border:1px solid color-mix(in srgb,var(--c-texte,#fff) 10%,transparent)}
+.carte-attente__badge{position:absolute;top:10px;left:10px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;
+  background:var(--c-accent,#e8a33d);color:var(--c-accent-texte,#111)}
+.carte-attente__txt{padding:8px 14px;border-radius:12px;font-weight:600;font-size:14px;background:color-mix(in srgb,var(--c-fond,#000) 70%,transparent);color:var(--c-texte,#fff)}
+.position-perimee{color:#f0b35a;font-weight:600}

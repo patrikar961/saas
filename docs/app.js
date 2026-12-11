@@ -1684,7 +1684,10 @@
     });
   }
 
+  /* Chantier 1 (carte du suivi) : une seule minuterie / carte / écouteur à la fois. */
+  var nettoyerSuiviPosition = null;
   function rendreSuivi() {
+    if (nettoyerSuiviPosition) { try { nettoyerSuiviPosition(); } catch (e) {} nettoyerSuiviPosition = null; }
     var host = $("#suiviContenu");
     if (!ETAT.mesRefs.length) {
       host.innerHTML = '<div class="vide"><p class="vide__ico">🧾</p><p>Aucune commande pour l\'instant.</p></div>' +
@@ -1752,9 +1755,7 @@
             return '<p>' + a.qte + ' × ' + esc(a.nom) + (a.option ? " (" + esc(a.option) + ")" : "") + ' — ' + euros(a.prix * a.qte) + '</p>';
           }).join("") +
           '<p style="margin-top:8px">' + (c.mode === "meetup" ? "Remise : retrait en main propre" : "Adresse : " + esc(c.adresse)) + '</p></div>' +
-        (API.enLigne && c.ref && c.jeton && window.Corner69CourierAPI && window.Corner69CourierAPI.central
-          ? '<section class="info-bloc" id="positionLivreurClient" style="margin-top:12px"><h3>Position du livreur</h3><p>Vérification de la disponibilité du suivi…</p><button class="btn btn--fantome" type="button" data-actualiser-position>Actualiser la position</button></section>'
-          : '') +
+        zonePositionHtml(c) +
         (!API.enLigne ? (function () {
           var messages = notesLivreurClient(c.ref);
           return messages.length
@@ -1774,6 +1775,19 @@
       var positionSuiviEnCours = false;
       var minuteriePosition = null;
       var cartePositionClient = null, marqueurPositionClient = null, leafletPositionPromise = null;
+      var dernierePositionFraiche = 0, derniereHeurePosition = null;
+      /* Si aucune lecture serveur récente n'a confirmé la position (réseau coupé, onglet en
+         arrière-plan…), elle est signalée comme non actualisée et le repère est atténué. */
+      function signalerPositionPerimee() {
+        if (!cartePositionClient || !dernierePositionFraiche || Date.now() - dernierePositionFraiche < 45000) return;
+        var h = zonePosition && zonePosition.querySelector("[data-position-horodatage]");
+        if (h) { h.textContent = "⚠️ Position non actualisée depuis " + heure(derniereHeurePosition) + " : en attente d’une nouvelle position du livreur."; h.classList.add("position-perimee"); }
+        if (marqueurPositionClient && marqueurPositionClient.setOpacity) marqueurPositionClient.setOpacity(0.35);
+      }
+      function retirerCartePosition() {
+        if (cartePositionClient) { try { cartePositionClient.remove(); } catch (e) {} }
+        cartePositionClient = null; marqueurPositionClient = null; dernierePositionFraiche = 0;
+      }
       function chargerCartePositionClient() {
         if (window.L && window.L.map) return Promise.resolve(window.L);
         if (leafletPositionPromise) return leafletPositionPromise;
@@ -1789,8 +1803,9 @@
           var script = document.createElement("script");
           script.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
           script.crossOrigin = "";
-          script.onload = function () { window.L && window.L.map ? resolve(window.L) : reject(new Error("Carte indisponible")); };
-          script.onerror = function () { leafletPositionPromise = null; reject(new Error("Carte indisponible")); };
+          var delai = window.setTimeout(function () { leafletPositionPromise = null; reject(new Error("Carte indisponible")); }, 12000);
+          script.onload = function () { window.clearTimeout(delai); window.L && window.L.map ? resolve(window.L) : reject(new Error("Carte indisponible")); };
+          script.onerror = function () { window.clearTimeout(delai); leafletPositionPromise = null; reject(new Error("Carte indisponible")); };
           document.head.appendChild(script);
         });
         return leafletPositionPromise;
@@ -1801,24 +1816,33 @@
         if (!carteHost) {
           zonePosition.innerHTML = '<h3>Position du livreur</h3><p data-position-horodatage></p>' +
             '<div data-carte-position-livreur role="img" aria-label="Carte indiquant la dernière position transmise par le livreur" style="height:240px;min-height:200px;border-radius:12px;overflow:hidden;background:#eee"></div>' +
+            '<p class="r-aide" data-tuiles-ko hidden>Le fond de carte ne se charge pas sur ce réseau. <a data-lien-position target="_blank" rel="noopener" href="#">Ouvrir la position dans Google Maps</a>.</p>' +
             '<p class="r-aide">Position indicative, actualisée automatiquement lorsque cette page est ouverte.</p>' +
             '<button class="btn btn--fantome" type="button" data-actualiser-position>Actualiser la position</button>';
           carteHost = zonePosition.querySelector("[data-carte-position-livreur]");
         }
         var horodatage = zonePosition.querySelector("[data-position-horodatage]");
-        if (horodatage) horodatage.textContent = "Dernière position reçue : " + heure(maj);
+        if (horodatage) { horodatage.textContent = "Dernière position reçue : " + heure(maj); horodatage.classList.remove("position-perimee"); }
+        var lienPos = zonePosition.querySelector("[data-lien-position]");
+        if (lienPos) lienPos.href = "https://www.google.com/maps?q=" + encodeURIComponent(lat + "," + lng);
+        dernierePositionFraiche = Date.now(); derniereHeurePosition = maj;
         return chargerCartePositionClient().then(function (L) {
           if (!zonePosition || !zonePosition.isConnected) return false;
           var host = zonePosition.querySelector("[data-carte-position-livreur]");
           if (!host) return false;
           if (!cartePositionClient) {
             cartePositionClient = L.map(host, { scrollWheelZoom: false, zoomControl: true }).setView([lat, lng], 15);
-            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            var tuiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
               maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
             }).addTo(cartePositionClient);
+            tuiles.once("tileerror", function () {
+              var note = zonePosition && zonePosition.querySelector("[data-tuiles-ko]");
+              if (note) note.hidden = false;
+            });
             marqueurPositionClient = L.marker([lat, lng]).addTo(cartePositionClient).bindPopup("Dernière position du livreur");
           } else {
             marqueurPositionClient.setLatLng([lat, lng]);
+            if (marqueurPositionClient.setOpacity) marqueurPositionClient.setOpacity(1);
             cartePositionClient.panTo([lat, lng], { animate: true, duration: 0.5 });
           }
           window.setTimeout(function () { if (cartePositionClient) cartePositionClient.invalidateSize(); }, 80);
@@ -1838,7 +1862,7 @@
           if (!zonePosition || !zonePosition.isConnected) return;
           if (r && r.poll === false) {
             if (minuteriePosition) { window.clearInterval(minuteriePosition); minuteriePosition = null; }
-            if (cartePositionClient) { try { cartePositionClient.remove(); } catch (e) {} cartePositionClient = null; marqueurPositionClient = null; }
+            retirerCartePosition();
             zonePosition.innerHTML = '<h3>Position du livreur</h3><p>Le commerçant a désactivé le partage GPS pour cette boutique.</p>';
             return;
           }
@@ -1848,27 +1872,44 @@
               return afficherPositionSurCarte(lat, lng, r.position.maj_le);
             }
           }
-          if (cartePositionClient) { try { cartePositionClient.remove(); } catch (e) {} cartePositionClient = null; marqueurPositionClient = null; }
+          retirerCartePosition();
           zonePosition.innerHTML = '<h3>Position du livreur</h3><p>' + (r && r.reason === 'not_shipped' ? 'La position du livreur sera visible dès que votre commande sera en route.' : r && r.reason === 'order_closed' ? 'Cette commande est terminée : le suivi n’est plus disponible.' : 'Le livreur n’a pas encore partagé sa position. Elle apparaîtra ici dès qu’il sera en route et actif sur son téléphone.') + '</p><button class="btn btn--fantome" type="button" data-actualiser-position>Actualiser la position</button>';
         }).catch(function () {
-          if (cartePositionClient) { try { cartePositionClient.remove(); } catch (e) {} cartePositionClient = null; marqueurPositionClient = null; }
+          retirerCartePosition();
           if (zonePosition && zonePosition.isConnected) zonePosition.innerHTML = '<h3>Position du livreur</h3><p>Le suivi GPS n’est pas disponible pour cette commande. Vérifiez votre connexion et réessayez.</p><button class="btn btn--fantome" type="button" data-actualiser-position>Réessayer</button>';
-        }).then(function () { positionSuiviEnCours = false; });
+        }).then(function () {
+          positionSuiviEnCours = false;
+          /* Le bouton de la carte restait grisé après une lecture réussie. */
+          var b = zonePosition && zonePosition.querySelector("[data-actualiser-position]");
+          if (b) b.disabled = false;
+        });
       }
-      if (zonePosition) {
+      if (zonePosition && zonePosition.getAttribute("data-mode-carte") === "reel") {
         zonePosition.addEventListener("click", function (event) {
           if (event.target && event.target.closest("[data-actualiser-position]")) actualiserPositionLivreur();
         });
+        /* La vue Suivi est masquée (pas retirée) quand le client va sur un autre onglet :
+           pas de lecture serveur tant que la zone n'est pas réellement visible. */
+        var zoneVisible = function () { return !document.hidden && zonePosition.isConnected && zonePosition.offsetParent !== null; };
+        var auRetour = function () {
+          if (!zonePosition.isConnected) return;
+          signalerPositionPerimee();
+          if (zoneVisible() && minuteriePosition) actualiserPositionLivreur();
+        };
+        var arreterSuiviPosition = function () {
+          if (minuteriePosition) { window.clearInterval(minuteriePosition); minuteriePosition = null; }
+          document.removeEventListener("visibilitychange", auRetour);
+          retirerCartePosition();
+        };
+        nettoyerSuiviPosition = arreterSuiviPosition;
+        document.addEventListener("visibilitychange", auRetour);
         actualiserPositionLivreur();
         /* Actualisation automatique toutes les 15 secondes, uniquement lorsque
            la fiche est encore affichée et que l'onglet est visible. */
         minuteriePosition = window.setInterval(function () {
-          if (!zonePosition.isConnected) {
-            window.clearInterval(minuteriePosition);
-            if (cartePositionClient) { try { cartePositionClient.remove(); } catch (e) {} cartePositionClient = null; marqueurPositionClient = null; }
-            return;
-          }
-          if (!document.hidden) actualiserPositionLivreur();
+          if (!zonePosition.isConnected) { arreterSuiviPosition(); return; }
+          signalerPositionPerimee();
+          if (zoneVisible()) actualiserPositionLivreur();
         }, 15000);
       }
       /* Le client peut aussi rafraîchir la position sans recharger toute sa page. */
@@ -1889,6 +1930,32 @@
         aller("panier");
       });
     });
+  }
+
+  /* Chantier 1 : la zone « Position du livreur » est séparée de la lecture de la position.
+     - réel : suivi connecté (jeton de la commande + API livreur centrale) → lecture serveur ;
+     - démo : zone cartographique explicitement « Démonstration », AUCUNE position simulée ;
+     - indisponible : connecté mais sans jeton / sans API centrale → explication.
+     Le retrait en main propre n'a pas de livreur : pas de zone en démo / indisponible. */
+  function modeCartePosition(c) {
+    if (API.enLigne && c.ref && c.jeton && window.Corner69CourierAPI && window.Corner69CourierAPI.central) return "reel";
+    if (c.mode === "meetup" || c.mode === "envoi") return "";
+    return API.enLigne ? "indisponible" : "demo";
+  }
+  function zonePositionHtml(c) {
+    var mode = modeCartePosition(c);
+    if (mode === "reel") {
+      return '<section class="info-bloc" id="positionLivreurClient" data-mode-carte="reel" style="margin-top:12px"><h3>Position du livreur</h3><p>Vérification de la disponibilité du suivi…</p><button class="btn btn--fantome" type="button" data-actualiser-position>Actualiser la position</button></section>';
+    }
+    if (!mode) return "";
+    var demo = mode === "demo";
+    return '<section class="info-bloc" id="positionLivreurClient" data-mode-carte="' + mode + '" style="margin-top:12px"><h3>Position du livreur</h3>' +
+      '<div class="carte-attente" role="img" aria-label="' + (demo ? "Zone de carte de démonstration, sans position réelle" : "Zone de carte, position indisponible") + '">' +
+        (demo ? '<span class="carte-attente__badge">Démonstration</span>' : '') +
+        '<span class="carte-attente__txt">' + (demo ? "📍 Aucune position simulée" : "📍 Position indisponible") + '</span></div>' +
+      '<p>' + (demo
+        ? "Mode démonstration : la position réelle du livreur s’affiche ici uniquement lorsque la boutique est en ligne, que le commerçant a activé le suivi GPS et que le livreur partage sa position pendant la livraison."
+        : "Le suivi de position n’est pas disponible pour cette commande sur cet appareil. Ouvrez le suivi depuis le lien reçu après votre commande pour voir la position du livreur, si la boutique l’a activée.") + '</p></section>';
   }
 
   function chercherSuivi(ref) {
