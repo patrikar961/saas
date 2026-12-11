@@ -376,6 +376,7 @@
       '#c46-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:9999;max-width:min(92vw,460px);padding:13px 18px;border-radius:14px;background:#1f1a16;color:#fff;font:600 14px/1.4 -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);transition:opacity .2s,transform .2s;text-align:center}' +
       '#c46-toast.on{opacity:1;transform:translate(-50%,0)}#c46-toast[data-type="error"]{background:#4a1714;border-color:#ff9b91}#c46-toast[data-type="success"]{background:#123321;border-color:#3fb950}' +
       ':root[data-dashboard-layout="orders"] #c46-toast{bottom:84px}' +
+      '[data-tg-bloc][hidden],[data-c46="tg-test"][hidden]{display:none!important}' +
       /* V150 : livreurs et tournées. */
       '.c46-reveal{text-align:center;border-color:var(--c-accent,#e8a33d);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-accent,#e8a33d) 25%,transparent);margin-bottom:14px}.c46-reveal-ico{font-size:40px}.c46-reveal .c46-actions{justify-content:center}' +
       '.c46 input.c46-ok{border-color:#3fb950}' +
@@ -1371,18 +1372,20 @@
     if (t.partage_disponible) opts.push(["shared", "Bot de la plateforme (aucun bot à créer)"]);
     var h = '<h3>Notifications Telegram</h3><p class="c46-muted">Recevez chaque nouvelle commande et chaque paiement déclaré. Vos clients qui choisissent Telegram sont prévenus à chaque étape.</p>' +
       '<label for="c46-tg-mode">Mode</label><select id="c46-tg-mode">' + optionsListe(opts, t.mode) + '</select>' +
+      '<div data-tg-bloc="actif"' + (t.mode === "own" || t.mode === "shared" ? '' : ' hidden') + '>' +
       champ46("c46-tg-chat", "Identifiant de votre chat Telegram", t.chat_id, "text", "Un nombre (négatif pour un groupe). Avec le bot de la plateforme, il se remplit tout seul grâce au code ci-dessous.");
     h += '<div class="c46-actions" style="margin-top:0"><a class="c46-button" href="https://t.me/userinfobot" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;border:1px solid var(--c46-bord2,#665747);border-radius:10px;padding:10px 14px;background:var(--c-carte2,#28221d);color:var(--c-texte,#fff)">🔎 Trouver mon identifiant</a></div>' +
       '<p class="c46-muted">Un bouton ouvre Telegram : touchez « Démarrer », le robot vous répond avec votre identifiant (un nombre). Copiez-le dans le champ ci-dessus.</p>';
-    h += '<label for="c46-tg-token">Token de votre bot (mode « propre bot »)</label><input id="c46-tg-token" type="password" autocomplete="off" placeholder="' +
+    /* V160 : chaque bloc n'apparaît que pour le mode choisi dans la liste. */
+    h += '<div data-tg-bloc="own"' + (t.mode === "own" ? '' : ' hidden') + '><label for="c46-tg-token">Token de votre bot</label><input id="c46-tg-token" type="password" autocomplete="off" placeholder="' +
       (t.token_enregistre ? 'Enregistré ✓ — laissez vide pour le conserver' : '123456789:AA…') + '">' +
-      '<p class="c46-muted">Le token est chiffré côté serveur et n’est jamais ré-affiché.</p>';
+      '<p class="c46-muted">Créez votre bot avec @BotFather dans Telegram, puis collez ici le token qu’il vous donne. Il est chiffré et n’est jamais ré-affiché.</p></div>';
     if (t.partage_disponible) {
-      h += '<p><strong>Bot de la plateforme :</strong> générez un code, puis envoyez-le au bot' + (t.partage_bot ? ' <a href="https://t.me/' + encodeURIComponent(t.partage_bot) + '" target="_blank" rel="noopener noreferrer" style="color:var(--c-accent,#e8a33d)">@' + escapeHtml(t.partage_bot) + '</a>' : '') + ' sous la forme <code>/start VOTRE_CODE</code>.</p>' +
+      h += '<div data-tg-bloc="shared"' + (t.mode === "shared" ? '' : ' hidden') + '>' +'<p><strong>Bot de la plateforme :</strong> générez un code, puis envoyez-le au bot' + (t.partage_bot ? ' <a href="https://t.me/' + encodeURIComponent(t.partage_bot) + '" target="_blank" rel="noopener noreferrer" style="color:var(--c-accent,#e8a33d)">@' + escapeHtml(t.partage_bot) + '</a>' : '') + ' sous la forme <code>/start VOTRE_CODE</code>.</p>' +
         (state.tgCode ? '<p>Votre code (valable ' + escapeHtml(state.tgCode.valable_minutes) + ' min) : <code>' + escapeHtml(state.tgCode.code) + '</code></p>' : '') +
-        '<div class="c46-actions"><button data-c46="tg-link">Générer un code de liaison</button></div>';
+        '<div class="c46-actions"><button data-c46="tg-link">Générer un code de liaison</button></div></div>';
     }
-    return h + '<div class="c46-actions"><button class="c46-primary" data-c46="tg-save">Enregistrer les notifications</button> <button data-c46="tg-test">Envoyer un message de test</button></div>';
+    return h + '</div><div class="c46-actions"><button class="c46-primary" data-c46="tg-save">Enregistrer les notifications</button> <button data-c46="tg-test"' + (t.mode === "own" || t.mode === "shared" ? '' : ' hidden') + '>Envoyer un message de test</button></div>';
   }
   function donneesLisibles(d) {
     d = d && typeof d === "object" ? d : {};
@@ -1844,6 +1847,15 @@
   }
   root.addEventListener("input", surFormStudio);
   root.addEventListener("input", function (e) { var t = e.target; if (t && (/^c46-(r-|pname|price|description)/.test(t.id || "") || (t.classList && (t.classList.contains("c46-opt-nom") || t.classList.contains("c46-opt-prix"))))) majApercusLive(); });
+  root.addEventListener("change", function (e) {
+    if (!e.target || e.target.id !== "c46-tg-mode") return;
+    var m = e.target.value;
+    root.querySelectorAll("[data-tg-bloc]").forEach(function (z) {
+      var k = z.getAttribute("data-tg-bloc");
+      z.hidden = k === "actif" ? m === "off" : k !== m;
+    });
+    var test = root.querySelector('[data-c46="tg-test"]'); if (test) test.hidden = m === "off";
+  });
   root.addEventListener("change", function (e) { if (e.target && (/^c46-r-/.test(e.target.id || "") || e.target.id === "c46-theme" || e.target.id === "c46-category")) majApercusLive(); });
   root.addEventListener("focusin", function (e) { surbrillance(e.target); });
   /* V152 : numéro du livreur → WhatsApp / SMS ouverts directement sur sa conversation. */
