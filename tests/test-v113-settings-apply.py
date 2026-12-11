@@ -28,7 +28,7 @@ checks = {
     "gestion centrale : les 5 dispositions ont une règle CSS": all(('data-dashboard-layout="%s"' % k) in cen for k in ("neon", "compact", "minimal", "orders", "business")),
     "gestion centrale : couleurs pilotées par le thème": "var(--c-fond,#171411)" in cen and "var(--c-accent,#d7a86e)" in cen,
     # cache navigateur : plus de ?v=39/63 figés pour les scripts modifiés
-    "loader : scripts versionnés ?v=157": ldr.count("?v=157") >= 15 and "?v=39" not in ldr and "?v=63" not in ldr,
+    "loader : scripts versionnés ?v=158": ldr.count("?v=158") >= 15 and "?v=39" not in ldr and "?v=63" not in ldr,
 }
 for label, ok in checks.items():
     print(("OK" if ok else "FAIL") + " - " + label)
