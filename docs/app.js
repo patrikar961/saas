@@ -417,7 +417,7 @@
     var contenu = (photo ? '<img src="' + esc(photo) + '" alt="' + esc(titre) + '" loading="eager">' : '') +
       '<span class="banniere__voile"></span>' +
       '<span class="banniere__txt">' +
-        '<span class="banniere__titre">' + esc(String((ETAT.reglages && ETAT.reglages.nom) || "").toUpperCase()) + (ETAT.reglages && ETAT.reglages.nom ? " · " : "") + 'À LA UNE</span>' +
+        '<span class="banniere__titre">' + esc(String((ETAT.reglages && ETAT.reglages.nom) || nomEnregistre() || "").toUpperCase()) + ((ETAT.reglages && ETAT.reglages.nom) || nomEnregistre() ? " · " : "") + 'À LA UNE</span>' +
         '<span class="banniere__nom">' + esc(titre) + '</span>' +
         (b.texte ? '<span class="banniere__accroche">' + esc(b.texte) + '</span>' : '') +
         (p ? '<span class="banniere__prix">' + euros(prixDe(p)) + '</span>' : '') +
@@ -446,7 +446,7 @@
     var heroT = (r.infos && r.infos.hero_titre) || profilSecteur.hero, heroA = (r.infos && r.infos.hero_accent) || profilSecteur.accent;
     $("#herosTitre").innerHTML = esc(heroT) + '<br><em>' + esc(heroA) + '</em>';
     $("#herosTexte").textContent = r.accroche || profilSecteur.description || "";
-    var oeilHero = document.querySelector(".heros .oeil"); if (oeilHero) oeilHero.textContent = r.slogan || r.nom || profilSecteur.nom || "La boutique";
+    var oeilHero = document.querySelector(".heros .oeil"); if (oeilHero) oeilHero.textContent = r.slogan || r.nom || nomEnregistre() || profilSecteur.nom || "La boutique";
     /* V114 : « Dès 45 € de panier » était écrit en dur dans index.html, quel que soit le réglage. */
     var preuveFrais = document.querySelector(".heros .preuves li:nth-child(3)");
     if (preuveFrais) {
@@ -734,7 +734,18 @@
      le nom du prochain client demain. Jamais écrit en dur. */
   function nomBoutique() {
     var r = ETAT.reglages || {};
-    return r.nom || (window.CORNER69 && window.CORNER69.identite && window.CORNER69.identite.nom) || "la boutique";
+    return r.nom || nomEnregistre() || (window.CORNER69 && window.CORNER69.identite && window.CORNER69.identite.nom) || "la boutique";
+  }
+  /* Nom saisi à la création de la boutique (plateforme). Sur une vraie boutique, il remplace
+     la marque ShopTavitrine quand le commerçant n'a pas encore rempli le nom dans ses Réglages. */
+  function nomEnregistre() {
+    var T = window.CORNER69_TENANT;
+    return T && !T.localDemo && T.slug && typeof T.nom === "string" ? T.nom.trim() : "";
+  }
+  /* Nom affiché dans l'en-tête : Réglages → nom de la boutique → marque (démo uniquement). */
+  function nomEnTete() {
+    var r = ETAT.reglages || {};
+    return String(r.nom || "").trim() || nomEnregistre() || "ShopTavitrine";
   }
 
   function proposerAccueil() {
@@ -2494,12 +2505,12 @@
 
     charger().then(function () {
       var r = ETAT.reglages || {};
-      $("#marqueNom").innerHTML = esc(r.nom || "ShopTavitrine").replace(/(\d+)$/, "<b>$1</b>");
+      $("#marqueNom").innerHTML = esc(nomEnTete()).replace(/(\d+)$/, "<b>$1</b>");
       $("#marqueTag").textContent = r.slogan || "";
-      document.title = (r.nom || "ShopTavitrine") + (r.slogan ? " — " + r.slogan : "");
+      document.title = nomEnTete() + (r.slogan ? " — " + r.slogan : "");
       var descriptionMeta = document.querySelector('meta[name="description"]');
       var profilMeta = (r.infos && window.Corner69Theme.secteurs[r.infos.secteur || "cafe"]) || window.Corner69Theme.secteurs.cafe;
-      if (descriptionMeta) descriptionMeta.setAttribute("content", (r.nom || "La boutique") + " — " + (profilMeta.description || "Découvrez la sélection de la boutique."));
+      if (descriptionMeta) descriptionMeta.setAttribute("content", (r.nom || nomEnregistre() || "La boutique") + " — " + (profilMeta.description || "Découvrez la sélection de la boutique."));
       /* V134 : une vraie boutique n'affiche jamais « Démo » à ses clients. */
       if (API.central) { $("#bandeau").innerHTML = ""; $("#bandeau").hidden = true; }
       else $("#bandeau").innerHTML = '<b>Démo</b><span>' +
