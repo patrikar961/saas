@@ -371,11 +371,57 @@
           }))
         : "") +
       (liste.length
-        ? liste.map(function (c, i) { return carte(c, ETAT.onglet === "tournee" ? i : undefined); }).join("")
+        ? (ETAT.onglet === "tournee" && liste.length > 1
+            /* V182 : un arrêt par écran, on passe au suivant d'un glissement, dans l'ordre de la tournée. */
+            ? '<div class="lv-pager" role="group" aria-label="Arrêts de la tournée">' +
+                '<button class="lv-pager__btn" type="button" data-arret-pas="-1" aria-label="Arrêt précédent">‹</button>' +
+                '<div class="lv-pager__centre"><span class="lv-pager__txt">Arrêt <b id="lvArretNum">1</b> sur ' + liste.length + '</span>' +
+                '<span class="lv-pager__points">' + liste.map(function (c, i) { return '<i data-arret-point="' + i + '"></i>'; }).join("") + '</span></div>' +
+                '<button class="lv-pager__btn" type="button" data-arret-pas="1" aria-label="Arrêt suivant">›</button></div>' +
+              '<div class="lv-stops" id="lvStops">' + liste.map(function (c, i) { return carte(c, i); }).join("") + '</div>'
+            : liste.map(function (c, i) { return carte(c, ETAT.onglet === "tournee" ? i : undefined); }).join(""))
         : '<div class="vide"><p class="vide__ico">' + (ETAT.onglet === "tournee" ? "🛵" : "✅") + '</p>' +
           '<p>' + (ETAT.onglet === "tournee" ? "Rien à livrer pour l'instant." : "Aucune livraison terminée.") + '</p></div>');
     majStatut();
     monterCarte(enCours);
+    brancherArrets();
+  }
+
+  /* V182 : défilement des arrêts — position gardée entre deux actualisations, points et compteur à jour. */
+  function brancherArrets() {
+    var piste = $("#lvStops");
+    if (!piste) return;
+    var cartes = $$(".g-cmd", piste);
+    function indexCourant() {
+      var x = piste.scrollLeft, meilleur = 0, ecart = Infinity;
+      cartes.forEach(function (el, i) { var d = Math.abs(el.offsetLeft - piste.offsetLeft - x); if (d < ecart) { ecart = d; meilleur = i; } });
+      return meilleur;
+    }
+    function marquerArret(i) {
+      var num = $("#lvArretNum"); if (num) num.textContent = String(i + 1);
+      $$("[data-arret-point]").forEach(function (p) { p.classList.toggle("on", Number(p.getAttribute("data-arret-point")) === i); });
+      var prec = document.querySelector('[data-arret-pas="-1"]'), suiv = document.querySelector('[data-arret-pas="1"]');
+      if (prec) prec.disabled = i <= 0;
+      if (suiv) suiv.disabled = i >= cartes.length - 1;
+      if (cartes[i]) ETAT.arretRef = cartes[i].getAttribute("data-ref");
+    }
+    var depart = 0;
+    if (ETAT.arretRef) cartes.forEach(function (el, i) { if (el.getAttribute("data-ref") === ETAT.arretRef) depart = i; });
+    if (depart && cartes[depart]) piste.scrollLeft = cartes[depart].offsetLeft - piste.offsetLeft;
+    marquerArret(depart);
+    var minuterie = null;
+    piste.addEventListener("scroll", function () {
+      clearTimeout(minuterie);
+      minuterie = setTimeout(function () { marquerArret(indexCourant()); }, 60);
+    }, { passive: true });
+  }
+  function allerArret(i, doux) {
+    var piste = $("#lvStops"); if (!piste) return false;
+    var cartes = $$(".g-cmd", piste); if (!cartes.length) return false;
+    i = Math.max(0, Math.min(cartes.length - 1, i));
+    ETAT.arretRef = cartes[i].getAttribute("data-ref");
+    piste.scrollTo({ left: cartes[i].offsetLeft - piste.offsetLeft, behavior: doux === false ? "auto" : "smooth" });
+    return true;
   }
 
   /* V112 : sur l'onglet « Livrées » la carte n'est pas montée, mais le partage GPS peut
@@ -408,7 +454,8 @@
       onSelect: function (ref) {
         $$(".g-cmd").forEach(function (el) { el.classList.toggle("g-cmd--choisie", el.getAttribute("data-ref") === ref); });
         var el = document.querySelector('.g-cmd[data-ref="' + (window.CSS && CSS.escape ? CSS.escape(ref) : ref) + '"]');
-        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        if (el && el.parentNode && el.parentNode.id === "lvStops") { allerArret($$(".g-cmd", el.parentNode).indexOf(el)); el.parentNode.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+        else if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
       },
       enregistrerGeo: API.livreurGeo ? function (ref, lat, lng, h) { API.livreurGeo(ref, lat, lng, h).catch(function () {}); } : null,
       suiviGpsAutorise: ETAT.serveur && ETAT.suiviGpsClient,
@@ -455,6 +502,10 @@
   }
   function nomCanal(c) {
     return ({ whatsapp: "WhatsApp", sms: "SMS", phone: "Téléphone", telegram: "Telegram" })[canalContact(c)] || "canal choisi";
+  }
+  function icoContact(c) {
+    var n = ({ whatsapp: "whatsapp", sms: "sms", phone: "phone", telegram: "telegram" })[canalContact(c)];
+    return n && window.STVIcones ? window.STVIcones.pastille(n) : "";
   }
   function actionCanal(c) {
     return canalContact(c) === "phone" ? "Appeler le client" : "Ouvrir " + nomCanal(c);
@@ -555,7 +606,7 @@
           return '<div class="g-note"><span>' + esc(heure(n.date)) + '</span> ' + esc(n.texte) + '</div>';
         }).join("") + '</div>' : '') +
         '<div class="g-cmd__actions">' +
-          '<button class="btn btn--fantome btn--mini" type="button" data-contact-client="' + esc(c.ref) + '">' + esc(actionCanal(c)) + '</button>' +
+          '<button class="btn btn--fantome btn--mini btn-canal" type="button" data-contact-client="' + esc(c.ref) + '">' + icoContact(c) + '<span>' + esc(actionCanal(c)) + '</span></button>' +
           ((!API.enLigne || API.livreurNote) ? '<button class="btn btn--fantome btn--mini" type="button" data-note-client="' + esc(c.ref) + '">' + (API.enLigne ? 'Envoyer au suivi client' : 'Ajouter au suivi démo') + '</button>' : '') +
           (c.adresse || c.ville ? '<button class="btn btn--fantome btn--mini" type="button" data-carte-ref="' + esc(c.ref) + '">🗺️ Sur la carte</button>' : '') +
         '</div>' +
@@ -646,6 +697,14 @@
       if (window.Corner69LivreurMap && window.Corner69LivreurMap.desactiverSuiviGps) window.Corner69LivreurMap.desactiverSuiviGps();
       rendre(); return;
     }
+    var pas = e.target.closest("[data-arret-pas]");
+    if (pas) {
+      var cartesP = $$("#lvStops .g-cmd"), courant = 0;
+      cartesP.forEach(function (el, i) { if (el.getAttribute("data-ref") === ETAT.arretRef) courant = i; });
+      allerArret(courant + Number(pas.getAttribute("data-arret-pas"))); return;
+    }
+    var point = e.target.closest("[data-arret-point]");
+    if (point) { allerArret(Number(point.getAttribute("data-arret-point"))); return; }
     var ong = e.target.closest("[data-onglet]");
     if (ong) { ETAT.onglet = ong.getAttribute("data-onglet"); rendre(); return; }
     var contactBtn = e.target.closest("[data-contact-client]");

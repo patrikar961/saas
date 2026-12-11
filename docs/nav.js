@@ -41,9 +41,14 @@
   }
 
 
+  /* V182 : pictogramme du service (icones-canaux.js), sinon l'emoji d'origine. */
+  function icone(p) {
+    return window.STVIcones && p.ico ? window.STVIcones.pastille(p.ico) : '<span class="nav-app__ico">' + p.emoji + '</span>';
+  }
+
   var APPS = [
     {
-      cle: "google",
+      cle: "google", ico: "maps",
       nom: "Google Maps",
       emoji: "🗺️",
       un: googleUn,
@@ -51,7 +56,7 @@
       note: "L'itinéraire complet, jusqu'à 10 arrêts."
     },
     {
-      cle: "waze",
+      cle: "waze", ico: "waze",
       nom: "Waze",
       emoji: "🚗",
       un: wazeUn,
@@ -74,7 +79,7 @@
       APPS.map(function (p) {
         return '<a class="nav-app" target="_blank" rel="noopener" ' +
           'href="' + p.un(a) + '">' +
-          '<span class="nav-app__ico">' + p.emoji + '</span>' + p.nom + '</a>';
+          icone(p) + '<span>' + p.nom + '</span></a>';
       }).join("") + '</div>';
 
     /* Waze a besoin de son propre schéma pour s'ouvrir en
@@ -97,7 +102,7 @@
       APPS.map(function (p) {
         return '<a class="nav-app" target="_blank" rel="noopener" ' +
           'href="' + p.tournee(liste) + '">' +
-          '<span class="nav-app__ico">' + p.emoji + '</span>' + p.nom + '</a>';
+          icone(p) + '<span>' + p.nom + '</span></a>';
       }).join("") +
       (liste.length > 10
         ? '<p class="nav-apps__aide">Au-delà de 10 adresses, Google Maps n\'en accepte pas plus : ' +
