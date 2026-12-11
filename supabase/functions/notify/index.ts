@@ -149,7 +149,7 @@ Deno.serve(async (req: Request) => {
     const verdicts: Array<Record<string, string>> = [];
     let telegramTeste = false;
     if (destination && JETON) {
-      const r = await envoyer(`✈️ Test CORNER69 — le canal Telegram fonctionne.\nReçu depuis la page Réglages.`, destination);
+      const r = await envoyer(`✈️ Test réussi — le canal Telegram fonctionne.\nReçu depuis la page Réglages.`, destination);
       telegramTeste = true;
       verdicts.push({ nom: "Telegram", cle: "telegram", etat: r.ok ? "parti" : "echec", message: r.ok ? "message accepté par Telegram sur la destination configurée" : `Telegram a refusé le message (${r.status})` });
     }
@@ -157,7 +157,7 @@ Deno.serve(async (req: Request) => {
       const nom = String(c.nom || c.cle);
       if (c.type === "telegram") {
         if (!telegramTeste) {
-          const r = await envoyer(`✈️ Test CORNER69 — le canal Telegram fonctionne.\nReçu depuis la page Réglages.`, destination);
+          const r = await envoyer(`✈️ Test réussi — le canal Telegram fonctionne.\nReçu depuis la page Réglages.`, destination);
           verdicts.push({ nom, cle: c.cle, etat: r.ok ? "parti" : "echec", message: r.ok ? "message accepté par Telegram sur la destination configurée" : `refus de Telegram (${r.status})` });
           telegramTeste = true;
         }

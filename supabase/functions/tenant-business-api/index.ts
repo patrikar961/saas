@@ -174,7 +174,7 @@ Deno.serve(async (req) => {
       if (action === "test") {
         const bot = await resolveBot(db, boutique.id);
         if (!bot || !bot.chat) return fail("Notifications non configurées : choisissez un mode et renseignez le chat.", 409, origin);
-        const ok = await sendTelegram(bot.token, bot.chat, "✈️ Test CORNER69 : les notifications de votre boutique fonctionnent.");
+        const ok = await sendTelegram(bot.token, bot.chat, "✈️ Test réussi : les notifications de votre boutique fonctionnent.");
         if (!ok) return fail("Telegram n'a pas accepté le message : vérifiez le token et l'identifiant de chat (le bot doit avoir reçu un message de votre part).", 502, origin);
         return json({ ok: true }, 200, origin);
       }
