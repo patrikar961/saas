@@ -10,7 +10,7 @@ checks = {
     "le livreur réagit au refus serveur active=false": "resultat.active === false" in courier and "desactiverSuiviGps()" in courier,
     "la destruction de la carte arrête le partage serveur": "detruire: function ()" in mapjs and "etat.suiviGpsAutorise && etat.arreterPartage" in mapjs,
     "le client actualise automatiquement toutes les 15 secondes": "}, 15000);" in app and "actualiserPositionLivreur();" in app,
-    "l’actualisation ne tourne pas lorsque l’onglet est masqué": "if (!document.hidden) actualiserPositionLivreur();" in app,
+    "l’actualisation ne tourne pas lorsque l’onglet est masqué": "var zoneVisible = function () { return !document.hidden" in app and "if (zoneVisible()) actualiserPositionLivreur();" in app,
     "les requêtes de position sont sérialisées": "positionSuiviEnCours" in app,
     "la minuterie s’arrête lorsque la fiche est démontée": "if (!zonePosition.isConnected)" in app and "window.clearInterval(minuteriePosition)" in app,
 }
