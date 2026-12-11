@@ -2864,8 +2864,10 @@
     if (route && VUES.indexOf(route) !== -1) ETAT.vue = route;
     /* V114 : un lien interne (#infos, #suivi…) ouvert dans la page déjà chargée était ignoré. */
     window.addEventListener("hashchange", function () {
-      var r2 = (window.location.hash || "").replace(/^#\/?/, "");
-      if (r2 && VUES.indexOf(r2) !== -1 && r2 !== ETAT.vue) aller(r2);
+      /* V174 : revenir en arrière jusqu'à l'adresse de la boutique (sans #/vue)
+         ramène sur la boutique au lieu de rester sur la page en cours. */
+      var r2 = (window.location.hash || "").replace(/^#\/?/, "") || "boutique";
+      if (VUES.indexOf(r2) !== -1 && r2 !== ETAT.vue) aller(r2);
     });
 
     charger().then(function () {
