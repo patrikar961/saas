@@ -126,7 +126,7 @@
       creneau: cl.creneau || "", note: cl.note || "",
       paiement: cl.paiement || "especes", paye_etat: cl.paye_etat || "attendu",
       hash_crypto: cl.hash_crypto || "", ref_virement: cl.ref_virement || "", codes_pcs: cl.codes_pcs_declares ? "déclarés" : "",
-      client_nom: cl.nom || "", client_tel: cl.tel || "",
+      client_nom: cl.nom || "", client_tel: cl.tel || "", verification: cl.verification || "",
       contact_canal: cl.contact_canal || "", contact_valeur: cl.contact_valeur || "", contact: cl.contact_canal || "",
       sous_total: Number(tot.sous_total || 0), frais: Number(tot.frais || 0), total: Number(tot.total || 0),
       remise_parrainage: Number(tot.remise_parrainage || 0), remise_avoir: Number(tot.remise_avoir || 0),

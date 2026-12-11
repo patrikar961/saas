@@ -115,7 +115,7 @@ Deno.serve(async (req) => {
     const allowedActions: Record<string, string[]> = {
       products: ["list", "save", "delete"],
       categories: ["list", "save", "delete"],
-      orders: ["list", "set-status", "set-payment", "pcs-codes"],
+      orders: ["list", "set-status", "set-payment", "pcs-codes", "verif-client"],
       settings: ["get", "save"],
       drivers: ["list", "save", "delete"],
       payments: ["list", "save", "delete"],
@@ -466,6 +466,28 @@ Deno.serve(async (req) => {
       return json({ paye_etat: res.paye_etat }, 200, origin);
     }
 
+    /* V172 : décision du commerçant sur l'identité d'un nouveau client (pièce + selfie reçus sur WhatsApp/Telegram). */
+    if (resource === "orders" && action === "verif-client") {
+      if (!/^[0-9a-f-]{36}$/i.test(id) || typeof data.verifie !== "boolean") return fail("Demande invalide.", 400, origin);
+      const { data: r, error } = await db.rpc("tenant_order_verify_client_v172", { p_boutique_id: boutique.id, p_order_id: id, p_verifie: data.verifie });
+      if (error) { if (["22023", "22P02"].includes(String(error.code))) return fail("Demande invalide.", 400, origin); throw error; }
+      const res = isObject(r) ? r : {};
+      if (res.ok !== true) {
+        if (res.reason === "not_found") return fail("Commande introuvable dans cette boutique.", 404, origin);
+        return fail("Cette commande n'attend pas de vérification. Actualisez la liste.", 409, origin);
+      }
+      if (data.verifie !== true) {
+        // Refus : la commande est annulée par la transition habituelle (mêmes verrous et règles que « Annuler »).
+        const { error: ae } = await db.rpc("tenant_business_order_set_status_atomic_v99", { p_boutique_id: boutique.id, p_order_id: id, p_new_status: "annulee" });
+        if (ae && !["22023", "P0001"].includes(String(ae.code))) throw ae;
+      }
+      const { data: oc } = await db.from("tenant_orders").select("ref,client").eq("boutique_id", boutique.id).eq("id", id).maybeSingle();
+      if (oc) await prevenirClient(db, boutique.id, oc, data.verifie === true
+        ? "🪪 Identité vérifiée, merci ! Votre commande va être confirmée."
+        : "❌ Vérification d'identité refusée : la commande est annulée. Contactez la boutique pour en savoir plus.");
+      return json({ verification: res.verification }, 200, origin);
+    }
+
     if (resource === "orders" && action === "pcs-codes") {
       if (!id) return fail("Commande invalide.", 400, origin);
       const { data: r, error } = await db.rpc("tenant_business_order_pcs_codes_v120", { p_boutique_id: boutique.id, p_order_id: id });
@@ -484,6 +506,10 @@ Deno.serve(async (req) => {
       // de la tournée et des lectures commerçant. Aucun statut terminal ne
       // peut donc changer en parallèle d'une validation d'affectation/position.
       const { data: avant } = await db.from("tenant_orders").select("ref,statut,client").eq("boutique_id", boutique.id).eq("id", id).maybeSingle();
+      // V172 : un nouveau client dont l'identité n'est pas encore vérifiée ne peut pas voir sa commande avancer (annuler reste possible).
+      if (avant && isObject(avant.client) && avant.client.verification === "a_faire" && !["annulee", "archivee", "en_cours"].includes(status)) {
+        return fail("Nouveau client : vérifiez d'abord son identité (pièce d'identité et selfie vidéo) avant de confirmer.", 409, origin);
+      }
       const { data: result, error } = await db.rpc("tenant_business_order_set_status_atomic_v99", {
         p_boutique_id: boutique.id,
         p_order_id: id,

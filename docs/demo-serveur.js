@@ -25,7 +25,7 @@
     reglages: "corner69.reglages.demo", livreurs: "corner69.livreurs.perso", assign: "corner69.assignations",
     ordre: "corner69.ordre.tournee", notes: "corner69.notes.client", avis: "corner69.avis.demo",
     avisAttente: "corner69.avis.attente", records: "corner69.demo.records.", telegram: "corner69.demo.telegram",
-    mdp: "corner69.gestion.mdp", rdv: "corner69.rdv.demo", theme: "corner69.theme", layout: "corner69.catalogue.layout", dash: "corner69.dashboard.layout"
+    mdp: "corner69.gestion.mdp", rdv: "corner69.rdv.demo", verifies: "corner69.clients.verifies", theme: "corner69.theme", layout: "corner69.catalogue.layout", dash: "corner69.dashboard.layout"
   };
   /* Nom affiché dans la console : celui des Réglages de la démo, sinon celui du catalogue de démo. */
   function nomDemo() {
@@ -55,7 +55,8 @@
         contact_canal: e.contact_canal || e.contact || "", contact_valeur: e.contact_valeur || "",
         paiement: e.paiement || "especes", paye_etat: e.paye_etat || "attendu",
         codes_pcs_declares: !!e.codes_pcs, hash_crypto: e.hash_crypto || "", ref_virement: e.ref_virement || "",
-        metier: e.metier && typeof e.metier === "object" ? e.metier : undefined
+        metier: e.metier && typeof e.metier === "object" ? e.metier : undefined,
+        verification: e.verification || undefined
       },
       lignes: (e.articles || []).map(function (a) { return { id: a.id, nom: a.nom, option_nom: a.option || "", prix: Number(a.prix) || 0, qte: Number(a.qte) || 1 }; }),
       totaux: { sous_total: Number(e.sous_total) || 0, frais: Number(e.frais) || 0, remise: Number(e.remise_parrainage) || 0, total: Number(e.total) || 0 }
@@ -181,6 +182,7 @@
         var vers = String(d.statut || "");
         if (!transitionPermise(actuel.statut, vers)) return refus("Transition refusée : " + actuel.statut + " → " + vers + ". Suivez les étapes de traitement dans l'ordre.");
         if (vers === "expediee" && e.mode === "envoi" && e.paye_etat !== "recu") return refus("Paiement non reçu : validez d'abord la réception des fonds avant d'expédier un envoi.");
+        if (e.verification === "a_faire" && ["annulee", "archivee", "en_cours"].indexOf(vers) === -1) return refus("Nouveau client : vérifiez d'abord son identité (pièce d'identité et selfie vidéo) avant de confirmer.");
         e.statut = vers; if (ETAPE[vers] !== undefined) e.etape = ETAPE[vers]; e.maj_le = maintenant();
         loc[b.id] = e; ecrire(K.commandes, loc);
         return rep({ item: { id: b.id, ref: b.id, statut: vers, maj_le: e.maj_le } });
@@ -191,6 +193,17 @@
         return rep({ paye_etat: e.paye_etat });
       }
       if (act === "pcs-codes") return e.codes_pcs ? rep({ codes: String(e.codes_pcs) }) : refus("Aucun coupon PCS pour cette commande.", 404);
+      /* V172 : même règle que le serveur — le client vérifié est mémorisé (par numéro) pour cette boutique. */
+      if (act === "verif-client") {
+        if (e.verification !== "a_faire") return refus("Cette commande n'attend pas de vérification. Actualisez la liste.");
+        e.verification = d.verifie === true ? "verifiee" : "refusee"; e.maj_le = maintenant();
+        if (d.verifie === true) {
+          var verifies = lire(K.verifies, []) || [], cle = String(e.client_tel || "").replace(/\D/g, "").slice(-9);
+          if (cle.length === 9 && verifies.indexOf(cle) === -1) { verifies.push(cle); ecrire(K.verifies, verifies); }
+        } else { e.statut = "annulee"; }
+        loc[b.id] = e; ecrire(K.commandes, loc);
+        return rep({ verification: e.verification });
+      }
     }
     if (res === "products") {
       var liste = produitsDemo();

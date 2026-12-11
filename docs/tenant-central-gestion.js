@@ -837,7 +837,9 @@
     if (isNaN(d.getTime())) return "";
     return memeJour(d, new Date()) ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
   }
+  function verifAFaire(o) { return !!(o && o.client && o.client.verification === "a_faire" && o.statut === "en_cours"); }
   function actionRapide(o) {
+    if (verifAFaire(o)) return '<button class="c46-primary" data-c46="verif-client" data-id="' + escapeHtml(o.id) + '" data-v="1">🪪 Identité vérifiée</button>';
     var n = STATUT_SUIVANT[o.statut], lm = LIBELLES_MODE[modeCommande(o)];
     var P = window.STVParcours, metier = n && P ? P.libelleBouton(vocab46(), o.statut, modeCommande(o)) : "";
     var lib = n && (metier || (lm.suivant && lm.suivant[o.statut]) || n[1]);
@@ -984,7 +986,7 @@
             '<a class="c46-obtn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(adr) + '">🧭 Itinéraire</a></div>' : '<p class="c46-muted">Adresse : non renseignée.</p>') +
           (client.creneau ? '<p>🕘 <b>Créneau :</b> ' + escapeHtml(client.creneau) + '</p>' : '') +
           (client.note ? '<p class="c46-onote">📝 ' + escapeHtml(client.note) + '</p>' : '') +
-          demandesClient(client) +
+          demandesClient(client) + bandeauVerification(o) +
           '<div class="c46-olines">' + (lineRows || '<p class="c46-muted">Aucun article détaillé dans cette commande.</p>') + '</div>' +
           remisesDetail46(totals) +
           '<p class="c46-ototal"><span>Total enregistré</span><b>' + escapeHtml(total !== undefined && Number.isFinite(Number(total)) ? Number(total).toFixed(2).replace(".", ",") + ' €' : 'Non renseigné') + '</b></p>' +
@@ -996,7 +998,7 @@
       }
       return '<div class="c46-order' + (ouvert ? " open" : "") + '" data-q="' + escapeHtml(q) + '" style="border-left-color:' + (COULEUR_STATUT[o.statut] || "#8f857a") + '">' +
         '<div class="c46-otop"><div><b>' + escapeHtml(o.ref) + '</b> <small>' + escapeHtml(heureCourte(o)) + '</small></div>' + pastille(o) + '</div>' +
-        '<div class="c46-omid"><div><span>' + escapeHtml(nomClient(o)) + '</span><small>' + escapeHtml(ICONE_MODE[client.mode] || "") + (client.creneau ? " · " + escapeHtml(client.creneau) : "") + resumeDemandes(client) + '</small>' + paiementBadge(o) + '</div><b class="c46-oprix">' + euros(totalCommande(o)) + '</b></div>' +
+        '<div class="c46-omid"><div><span>' + escapeHtml(nomClient(o)) + '</span><small>' + escapeHtml(ICONE_MODE[client.mode] || "") + (client.creneau ? " · " + escapeHtml(client.creneau) : "") + resumeDemandes(client) + (client.verification === "a_faire" ? " · 🪪 à vérifier" : "") + '</small>' + paiementBadge(o) + '</div><b class="c46-oprix">' + euros(totalCommande(o)) + '</b></div>' +
         '<div class="c46-oact">' + actionRapide(o) + '<button data-c46="toggle-order-detail" data-id="' + escapeHtml(o.id) + '">' + (ouvert ? 'Masquer ▴' : 'Détail ▾') + '</button></div>' +
         detail + '</div>';
     }).join("");
@@ -1366,7 +1368,7 @@
       '<p class="c46-muted">Le gain du parrain devient un avoir déduit de sa prochaine commande. Au-delà de cette durée, l’avoir non utilisé est perdu. Un changement ne s’applique qu’aux nouveaux gains.</p>' +
       '<h3>Canaux proposés au client à la commande</h3><div class="c46-live" data-live="canaux" aria-label="Aperçu du choix du client"></div><p class="c46-muted">Le client choisit comment être prévenu et recontacté. Cochez ce que vous assurez.</p>' +
       CANAUX_CLIENT.map(function (c) { return coche("c46-r-cc-" + c[0], c[1], actifs.indexOf(c[0]) !== -1); }).join("") +
-      questionsView(st) + vocabulaireView(st) + rendezVousView(st) +
+      questionsView(st) + vocabulaireView(st) + rendezVousView(st) + verificationView(st) +
       '<h3>Coordonnées affichées au client</h3><div class="c46-live" data-live="contact" aria-label="Aperçu de la page Infos"></div><p class="c46-muted">Un champ vide n’est pas affiché.</p>' +
       CANAUX_PUBLICS.map(function (c) { return champ46("c46-r-c-" + c[0], c[1], valeurCanal(st, c[0])); }).join("") +
       prechargeurView(st) +
@@ -1375,6 +1377,17 @@
       champ46("c46-r-a-titre", "Titre", ac.titre) + champ46("c46-r-a-commentaire", "Commentaire", ac.commentaire) + champ46("c46-r-a-bouton", "Bouton", ac.bouton) +
       '<label for="c46-r-a-freq">Fréquence d’apparition</label><select id="c46-r-a-freq">' +
         optionsListe([["once", "Une seule fois"], ["session", "Une fois par session"], ["day", "Une fois par jour"], ["always", "À chaque visite"]], ac.frequence || "once") + '</select>';
+  }
+  /* V172 : vérification d'identité d'un nouveau client. */
+  function bandeauVerification(o) {
+    var v = o.client && o.client.verification;
+    if (v === "verifiee") return '<p class="c46-muted">🪪 Identité du client vérifiée.</p>';
+    if (v === "refusee") return '<p class="c46-muted">🪪 Vérification refusée.</p>';
+    if (v !== "a_faire") return "";
+    return '<div class="c46-ocontact c46-verif" style="flex-direction:column;align-items:stretch;border:1px solid var(--c-accent,#d7a86e);border-radius:12px;padding:10px;margin:8px 0">' +
+      '<div><b>🪪 Nouveau client : vérification à faire</b><small>Il doit vous envoyer une photo de sa pièce d’identité et un selfie vidéo où il dit votre texte. Vérifiez que le visage et le nom correspondent, puis décidez.</small></div>' +
+      '<div class="c46-actions" style="margin-top:8px"><button class="c46-primary" data-c46="verif-client" data-id="' + escapeHtml(o.id) + '" data-v="1">✅ Identité vérifiée</button> ' +
+      '<button data-c46="verif-client" data-id="' + escapeHtml(o.id) + '" data-v="0">❌ Refuser et annuler</button></div></div>';
   }
   /* Parcours par métier : réponses du client (destinataire, carte, date, allergies, personnalisation). */
   function demandesClient(client) {
@@ -1449,6 +1462,35 @@
       (off ? '<p class="c46-message" data-type="info">La prise de rendez-vous est coupée : vos clients ne peuvent pas réserver. Activez-la dans Réglages → Rendez-vous.</p>' : '') +
       '<div class="c46-chips" style="margin-top:6px">' + chips + '</div>' +
       (cartes ? '<div class="c46-orders">' + cartes + '</div>' : '<div class="c46-empty">' + (choix === "attente" ? "Aucune demande à valider. 🎉" : "Aucun rendez-vous ce jour-là.") + '</div>') + '</div>';
+  }
+  /* V172 : vérification d'identité des nouveaux clients (pièce d'identité + selfie vidéo envoyés à la boutique). */
+  var TEXTE_VERIF_DEFAUT = "Je suis {nom}. Je commande chez {boutique}, commande {ref}.";
+  function verificationView(st) {
+    var v = st.verification_clients && typeof st.verification_clients === "object" ? st.verification_clients : {};
+    var canaux = Array.isArray(v.canaux) && v.canaux.length ? v.canaux : ["whatsapp"];
+    var contact = Array.isArray(st.contact) ? st.contact : [];
+    var a = function (cle) { return contact.some(function (c) { return c && c.cle === cle && c.valeur; }); };
+    return '<h3>Vérification des nouveaux clients</h3><p class="c46-muted">À sa première commande, le client vous envoie une photo de sa pièce d’identité et un selfie vidéo où il dit le texte ci-dessous. ' +
+      'Ces documents arrivent directement sur votre téléphone : ils ne sont jamais conservés par la plateforme. Une fois vérifié, le client ne le refait plus.</p>' +
+      cochePl("c46-r-vc-actif", "Demander une vérification d’identité aux nouveaux clients", v.actif === true) +
+      '<label for="c46-r-vc-texte">Texte à dire dans le selfie vidéo</label><textarea id="c46-r-vc-texte" class="c46-texte" rows="2" maxlength="200">' + escapeHtml(v.texte || TEXTE_VERIF_DEFAUT) + '</textarea>' +
+      '<p class="c46-muted">Vous pouvez écrire {nom} (nom du client), {ref} (référence de la commande) et {boutique} (nom de votre boutique) : ils seront remplacés pour chaque client.</p>' +
+      '<label>Le client vous les envoie sur</label>' +
+      cochePl("c46-r-vc-whatsapp", "WhatsApp (votre numéro des coordonnées)", canaux.indexOf("whatsapp") !== -1) +
+      (a("whatsapp") ? '' : '<p class="c46-muted" style="margin:-4px 0 8px 28px">⚠️ Renseignez votre numéro WhatsApp dans « Coordonnées affichées au client ».</p>') +
+      cochePl("c46-r-vc-telegram", "Telegram (votre identifiant des coordonnées)", canaux.indexOf("telegram") !== -1) +
+      (a("telegram") ? '' : '<p class="c46-muted" style="margin:-4px 0 8px 28px">⚠️ Renseignez votre Telegram dans « Coordonnées affichées au client ».</p>') +
+      '<p class="c46-muted">Tant que vous n’avez pas touché « Identité vérifiée » sur la commande, elle ne peut pas être confirmée.</p>';
+  }
+  function collecterVerification(d) {
+    if (!document.getElementById("c46-r-vc-actif")) return "";
+    var canaux = []; if (ck46("c46-r-vc-whatsapp")) canaux.push("whatsapp"); if (ck46("c46-r-vc-telegram")) canaux.push("telegram");
+    var actif = ck46("c46-r-vc-actif");
+    if (actif && !canaux.length) return "Vérification des nouveaux clients : choisissez WhatsApp et/ou Telegram.";
+    var texte = txt46("c46-r-vc-texte").slice(0, 200);
+    if (actif && texte.length < 5) return "Vérification des nouveaux clients : écrivez le texte à dire dans le selfie vidéo.";
+    d.verification_clients = { actif: actif, texte: texte || TEXTE_VERIF_DEFAUT, canaux: canaux.length ? canaux : ["whatsapp"] };
+    return "";
   }
   /* V171 : réglages des rendez-vous (horaires par jour avec pause, capacité, délais, confirmation). */
   var JOURS_RDV = [["1", "Lundi"], ["2", "Mardi"], ["3", "Mercredi"], ["4", "Jeudi"], ["5", "Vendredi"], ["6", "Samedi"], ["7", "Dimanche"]];
@@ -1578,6 +1620,7 @@
     d.infos = collecterStudio(Object.assign({}, d.infos || {}, { canaux_client: CANAUX_CLIENT.filter(function (c) { return ck46("c46-r-cc-" + c[0]); }).map(function (c) { return c[0]; }) }));
     if (document.getElementById("c46-r-vocab")) d.vocabulaire = txt46("c46-r-vocab") || "auto";
     var errRdv = collecterRendezVous(d); if (errRdv) return errRdv;
+    var errVc = collecterVerification(d); if (errVc) return errVc;
     if (window.STVParcours && document.getElementById("c46-r-q-offrir")) {
       d.questions_client = {};
       window.STVParcours.ORDRE.forEach(function (k) { d.questions_client[k] = ck46("c46-r-q-" + k); });
@@ -1604,7 +1647,7 @@
     if (JSON.stringify(d).length > LIMITE_REGLAGES) return "Les réglages dépassent la taille autorisée : retirez des médias de catalogue ou raccourcissez les textes.";
     return "";
   }
-  var ICONES_RUBRIQUES = { "Préchargeur": "⏳", "Suivi GPS": "📍", "Identité": "🏷️", "Livraison": "🚚", "Modes de service": "🤝", "Règlement": "💳", "Parrainage": "🎁", "Canaux": "💬", "Questions": "📝", "Noms des étapes": "🏷️", "Rendez-vous": "📅", "Coordonnées": "📞", "Fenêtre": "📲", "Apparence": "🎨", "Modèle": "🖌️", "Notifications": "🔔", "Variantes": "🧩" };
+  var ICONES_RUBRIQUES = { "Préchargeur": "⏳", "Suivi GPS": "📍", "Identité": "🏷️", "Livraison": "🚚", "Modes de service": "🤝", "Règlement": "💳", "Parrainage": "🎁", "Canaux": "💬", "Questions": "📝", "Noms des étapes": "🏷️", "Rendez-vous": "📅", "Vérification": "🪪", "Coordonnées": "📞", "Fenêtre": "📲", "Apparence": "🎨", "Modèle": "🖌️", "Notifications": "🔔", "Variantes": "🧩" };
   /* Découpe le contenu à chaque titre <h3> et range chaque rubrique dans un bloc repliable. */
   function accordeon(html) {
     var morceaux = html.split("<h3>").slice(1);
@@ -2025,6 +2068,17 @@
     if (tab) {
       state.tab = tab.getAttribute("data-tab");
       refreshCurrent().then(render).catch(function (e) { message(e.message, "error"); });
+      return;
+    }
+    var vAct = event.target.closest('[data-c46="verif-client"]');
+    if (vAct && root.contains(vAct)) {
+      var okV = vAct.getAttribute("data-v") === "1";
+      if (!okV && !window.confirm("Refuser ce client ? Sa commande sera annulée.")) return;
+      vAct.disabled = true;
+      call("orders", "verif-client", { id: vAct.getAttribute("data-id"), data: { verifie: okV } })
+        .then(function () { return call("orders", "list"); }).then(function (r) { state.orders = r.items || []; render();
+          message(okV ? "Identité vérifiée : vous pouvez confirmer la commande. Ce client ne sera plus vérifié à l’avenir." : "Client refusé : la commande est annulée.", "success"); })
+        .catch(function (e) { vAct.disabled = false; message(e.message, "error"); });
       return;
     }
     var rdvAct = event.target.closest('[data-c46="rdv-jour"],[data-c46="rdv-status"]');
