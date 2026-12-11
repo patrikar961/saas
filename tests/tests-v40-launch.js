@@ -4,7 +4,7 @@ const assert = require("assert");
 const html = fs.readFileSync(require("path").resolve(__dirname, "../docs/lancer.html"), "utf8");
 const loader = fs.readFileSync(require("path").resolve(__dirname, "../docs/tenant-loader.js"), "utf8");
 assert.ok(html.includes("La boutique clé en main"));
-assert.ok(html.includes("La boutique SaaS"));
+assert.ok(html.includes("Mon abonnement"));  /* renommé à la demande du propriétaire (ex-« La boutique SaaS ») */
 assert.ok(html.includes("Créer ma boutique de démonstration"));
 assert.ok(html.includes('id="create-demo-dialog"'));
 assert.ok(html.includes('id="demo-store-name"'));
