@@ -218,7 +218,9 @@
       '<input readonly class="c46-secret' + (rev.mode === "link" ? "" : " big") + '" value="' + escapeHtml(valeurAcces) + '" onclick="this.select()">' +
       '<div class="c46-actions"><button class="c46-primary" data-c46="copy-secret">📋 Copier</button>' +
       '<button data-c46="hide-secret">J’ai transmis l’accès</button></div>' +
-      '<p class="c46-muted" style="margin-top:14px">Ou envoyez-le directement :</p><div class="c46-share">' +
+      '<p class="c46-muted" style="margin-top:14px">Ou envoyez-le directement :</p>' +
+      '<label for="c46-share-tel">Numéro du livreur (facultatif)</label><input id="c46-share-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="ex. 06 12 34 56 78" data-msg="' + escapeHtml(msgAcces) + '">' +
+      '<p class="c46-muted" style="margin:4px 0 10px">Avec son numéro, WhatsApp et SMS s’ouvrent directement sur sa conversation.</p><div class="c46-share">' +
       '<a class="c46-share-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' + encodeURIComponent(msgAcces) + '">WhatsApp</a>' +
       '<a class="c46-share-btn tg" target="_blank" rel="noopener noreferrer" href="https://t.me/share/url?url=' + encodeURIComponent(lienLivreur) + '&text=' + encodeURIComponent(texteTg) + '">Telegram</a>' +
       '<a class="c46-share-btn sms" href="sms:?&body=' + encodeURIComponent(msgAcces) + '">SMS</a></div></div>' : "";
@@ -359,6 +361,7 @@
       '.c46-mock{height:116px;border-radius:9px;background:#1b1612;border:1px solid rgba(127,127,127,.18);padding:6px;display:flex;flex-direction:column;gap:5px;overflow:hidden;text-align:left}.c46-mock i{display:block;border-radius:3px;background:#3a3129}.c46-mock .a{background:var(--c-accent,#e8a33d)}.c46-mock .r{display:flex;gap:4px;align-items:center}.c46-mock .g{flex:1}' +
       /* V150 : livreurs et tournées. */
       '.c46-reveal{text-align:center;border-color:var(--c-accent,#e8a33d);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-accent,#e8a33d) 25%,transparent);margin-bottom:14px}.c46-reveal-ico{font-size:40px}.c46-reveal .c46-actions{justify-content:center}' +
+      '.c46 input.c46-ok{border-color:#3fb950}' +
       '.c46-share{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.c46 a.c46-share-btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;color:#fff;font-weight:700;text-decoration:none}.c46 a.c46-share-btn.wa{background:#25d366;color:#06301a}.c46 a.c46-share-btn.tg{background:#229ed9}.c46 a.c46-share-btn.sms{background:var(--c-carte2,#28221d);color:var(--c-texte,#fff);border:1px solid var(--c46-bord2,#665747)}' +
       '.c46 input.c46-secret{text-align:center;font-family:ui-monospace,monospace}.c46 input.c46-secret.big{font-size:28px;letter-spacing:.2em;font-weight:800;min-height:64px}' +
       '.c46-couriers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:10px 0}' +
@@ -1791,6 +1794,22 @@
   root.addEventListener("input", function (e) { var t = e.target; if (t && (/^c46-(r-|pname|price|description)/.test(t.id || "") || (t.classList && (t.classList.contains("c46-opt-nom") || t.classList.contains("c46-opt-prix"))))) majApercusLive(); });
   root.addEventListener("change", function (e) { if (e.target && (/^c46-r-/.test(e.target.id || "") || e.target.id === "c46-theme" || e.target.id === "c46-category")) majApercusLive(); });
   root.addEventListener("focusin", function (e) { surbrillance(e.target); });
+  /* V152 : numéro du livreur → WhatsApp / SMS ouverts directement sur sa conversation. */
+  function numeroInternational(v) {
+    var d = String(v || "").replace(/[^0-9+]/g, "");
+    if (d.indexOf("00") === 0) d = d.slice(2);
+    else if (d.charAt(0) === "+") d = d.slice(1);
+    else if (/^0[1-9][0-9]{8}$/.test(d)) d = "33" + d.slice(1);
+    return /^[1-9][0-9]{7,14}$/.test(d) ? d : "";
+  }
+  root.addEventListener("input", function (e) {
+    if (!e.target || e.target.id !== "c46-share-tel") return;
+    var num = numeroInternational(e.target.value), msg = e.target.getAttribute("data-msg") || "";
+    var wa = root.querySelector("a.c46-share-btn.wa"), sms = root.querySelector("a.c46-share-btn.sms");
+    if (wa) wa.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(msg);
+    if (sms) sms.href = "sms:" + (num ? "+" + num : "") + "?&body=" + encodeURIComponent(msg);
+    e.target.classList.toggle("c46-ok", !!num);
+  });
   root.addEventListener("input", function (e) { if (e.target && e.target.id === "c46-osearch") { state.ordersQuery = e.target.value; filtrerCommandes(); } });
   root.addEventListener("change", function (event) {
     if (event.target && event.target.id === "c46-opt-pick") {

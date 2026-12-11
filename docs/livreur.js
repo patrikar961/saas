@@ -605,6 +605,12 @@
       if (c.etape >= 4) ETAT.onglet = "finies";
       rendre();
       dire(ref + (c.etape >= 4 ? " livrée ✓" : " en route"), "ok");
+      /* V152 : au départ, la position part tout de suite ; si le partage n'est pas activé, on le rappelle. */
+      if (c.etape === 3 && ETAT.suiviGpsClient) {
+        var carteL = window.Corner69LivreurMap;
+        if (carteL && carteL.suiviActif && carteL.suiviActif()) { setTimeout(function () { carteL.envoyerMaintenant && carteL.envoyerMaintenant(); }, 300); }
+        else dire(ref + " en route. Touchez « 📍 Partager ma position avec les clients » sur la carte pour que votre client vous suive.", "ok");
+      }
     }).catch(function (e) { dire(e.message, "ko"); });
   }
 
