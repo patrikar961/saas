@@ -55,10 +55,10 @@ function vocabulaireBoutique(donnees: unknown): string {
   return VOCABULAIRE_METIER[secteur] ?? "standard";
 }
 // deno-lint-ignore no-explicit-any
-async function prevenirClient(db: any, boutiqueId: string, item: any, titre: string) {
+async function prevenirClient(db: any, boutiqueId: string, item: any, titre: string, libelle = "Commande") {
   const cl = item && typeof item.client === "object" && item.client ? item.client : {};
   if (cl.contact_canal !== "telegram" || !/^[1-9][0-9]{4,19}$/.test(String(cl.contact_valeur ?? ""))) return;
-  await notifyClient(db, boutiqueId, String(cl.contact_valeur), `${titre}\nCommande <code>${esc(item.ref)}</code>`);
+  await notifyClient(db, boutiqueId, String(cl.contact_valeur), `${titre}\n${libelle} <code>${esc(item.ref)}</code>`);
 }
 const validRecordId = (v: string) => /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,119}$/.test(v);
 
@@ -123,6 +123,7 @@ Deno.serve(async (req) => {
       referrals: ["list"],
       notifications: ["list", "save", "delete"],
       telegram: ["get", "save", "link-code", "test"],
+      bookings: ["list", "set-status"],
     };
     if (!allowedActions[resource] || !allowedActions[resource].includes(action)) {
       return fail("Action non autorisée pour cette ressource.", 400, origin);
@@ -198,6 +199,38 @@ Deno.serve(async (req) => {
         if (!ok) return fail("Telegram n'a pas accepté le message : vérifiez le token et l'identifiant de chat (le bot doit avoir reçu un message de votre part).", 502, origin);
         return json({ ok: true }, 200, origin);
       }
+    }
+
+    /* ---------- V171 : rendez-vous (agenda du commerçant) ---------- */
+    if (resource === "bookings") {
+      if (action === "list") {
+        const depuis = new Date(Date.now() - 60 * 86400_000).toISOString();
+        const { data, error } = await db.from("tenant_bookings").select("id,ref,prestation_id,prestation,debut,fin,statut,client,cree_le,maj_le")
+          .eq("boutique_id", boutique.id).gte("debut", depuis).order("debut", { ascending: true }).limit(400);
+        if (error) throw error;
+        return json({ items: data ?? [] }, 200, origin);
+      }
+      const bid = str(body.id, 40);
+      const d = isObject(body.data) ? body.data : {};
+      const statut = str(d.statut, 12);
+      if (!/^[0-9a-f-]{36}$/i.test(bid) || !["confirmee", "annulee", "terminee", "absent"].includes(statut)) return fail("Demande invalide.", 400, origin);
+      const { data: r, error } = await db.rpc("tenant_booking_set_status_v171", { p_boutique_id: boutique.id, p_id: bid, p_status: statut });
+      if (error) { if (["22023", "22P02"].includes(String(error.code))) return fail("Demande invalide.", 400, origin); throw error; }
+      const res = isObject(r) ? r : {};
+      if (res.ok !== true) {
+        if (res.reason === "not_found") return fail("Rendez-vous introuvable dans cette boutique.", 404, origin);
+        return fail("Changement impossible depuis l'état actuel. Actualisez l'agenda.", 409, origin);
+      }
+      const item = isObject(res.item) ? res.item : {};
+      const quand = (() => { try { return new Date(String(item.debut)).toLocaleString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }); } catch { return ""; } })();
+      const nomP = isObject(item.prestation) ? str(item.prestation.nom, 160) : "";
+      const titres: Record<string, string> = {
+        confirmee: `📅 Rendez-vous confirmé : ${esc(nomP)} — ${esc(quand)}`,
+        annulee: `❌ Rendez-vous annulé par la boutique : ${esc(nomP)} — ${esc(quand)}. N'hésitez pas à en reprendre un autre.`,
+        terminee: "🙏 Merci de votre visite, à bientôt !",
+      };
+      if (titres[statut]) await prevenirClient(db, boutique.id, item, titres[statut], "Rendez-vous");
+      return json({ item }, 200, origin);
     }
 
     const tables: Record<string, string> = {

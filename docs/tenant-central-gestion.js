@@ -316,6 +316,7 @@
           '<button data-tab="products" class="' + (state.tab === "products" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🛍️</span><span class="c46-lab">Catalogue</span></button>' +
           '<button data-tab="categories" class="' + (state.tab === "categories" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🗂️</span><span class="c46-lab">Catégories</span></button>' +
           '<button data-tab="orders" class="' + (state.tab === "orders" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">📦</span><span class="c46-lab">Commandes</span></button>' +
+          (rdvVisible() ? '<button data-tab="bookings" class="' + (state.tab === "bookings" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">📅</span><span class="c46-lab">Rendez-vous' + (rdvEnAttente() ? ' (' + rdvEnAttente() + ')' : '') + '</span></button>' : '') +
           '<button data-tab="settings" class="' + (state.tab === "settings" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">⚙️</span><span class="c46-lab">Réglages</span></button>' +
           '<button data-tab="couriers" class="' + (state.tab === "couriers" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🚚</span><span class="c46-lab">Livreurs &amp; tournées</span></button>' +
           '<button data-tab="business" class="' + (state.tab === "business" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">⭐</span><span class="c46-lab">Avis et parrainage</span></button>' +
@@ -712,7 +713,8 @@
       return '<div class="c46-prod' + (p.actif ? "" : " off") + '">' +
         '<div class="c46-prod-img">' + (img ? '<img loading="lazy" src="' + escapeHtml(img) + '" alt="">' : '<span>' + escapeHtml((cat && cat.emoji) || "🛍️") + '</span>') +
         (p.actif ? "" : '<em class="c46-prod-badge">Masqué</em>') + '</div>' +
-        '<div class="c46-prod-body"><small>' + escapeHtml(cat ? cat.nom : "Sans catégorie") + '</small><b>' + escapeHtml(p.nom) + '</b><span class="c46-prod-prix">' + euros(p.prix) + '</span></div>' +
+        '<div class="c46-prod-body"><small>' + escapeHtml(cat ? cat.nom : "Sans catégorie") + '</small><b>' + escapeHtml(p.nom) + '</b><span class="c46-prod-prix">' + euros(p.prix) +
+          (p.contenu && p.contenu.rdv && p.contenu.rdv.actif === true ? ' · 📅 ' + escapeHtml(libDuree(p.contenu.rdv.duree)) : '') + '</span></div>' +
         '<div class="c46-prod-actions"><button class="c46-primary" data-c46="edit-product" data-id="' + escapeHtml(p.id) + '">Modifier</button>' +
         '<button data-c46="toggle-product" data-id="' + escapeHtml(p.id) + '" data-active="' + (!p.actif) + '" title="' + (p.actif ? "Masquer aux clients" : "Afficher aux clients") + '">' + (p.actif ? "🙈" : "👁️") + '</button>' +
         '<button data-c46="delete-product" data-id="' + escapeHtml(p.id) + '" title="Supprimer">🗑️</button></div></div>';
@@ -730,6 +732,7 @@
       '<label for="c46-price">Prix (€)</label><input id="c46-price" type="number" inputmode="decimal" min="0" max="10000000" step="0.01" required placeholder="0,00" value="' + escapeHtml(editing ? editing.prix : '') + '">' +
       '<label for="c46-category">Catégorie</label><div class="c46-inline"><select id="c46-category">' + optionsListe(catOptions, rayon) + '</select><button type="button" data-tab="categories" title="Gérer les catégories">＋</button></div>' +
       '<label for="c46-description">Description</label><textarea id="c46-description" class="c46-texte" rows="3" placeholder="Ce qui rend ce produit unique…">' + escapeHtml(content.description || '') + '</textarea>' +
+      champRdvProduit(content) +
       '<h3>Photos et vidéos</h3><p class="c46-muted">La première photo sert de vignette. Photos : 8 Mo maximum, vidéo : 4 Mo maximum.</p>' +
       '<div class="c46-upload"><label class="c46-upload-btn" for="c46-product-media">📷 Ajouter des photos</label><input id="c46-product-media" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple>' +
       '<label class="c46-upload-btn" for="c46-product-video">🎬 Ajouter une vidéo</label><input id="c46-product-video" class="c46-file" type="file" accept="video/mp4,video/webm,video/quicktime"></div>' +
@@ -1363,7 +1366,7 @@
       '<p class="c46-muted">Le gain du parrain devient un avoir déduit de sa prochaine commande. Au-delà de cette durée, l’avoir non utilisé est perdu. Un changement ne s’applique qu’aux nouveaux gains.</p>' +
       '<h3>Canaux proposés au client à la commande</h3><div class="c46-live" data-live="canaux" aria-label="Aperçu du choix du client"></div><p class="c46-muted">Le client choisit comment être prévenu et recontacté. Cochez ce que vous assurez.</p>' +
       CANAUX_CLIENT.map(function (c) { return coche("c46-r-cc-" + c[0], c[1], actifs.indexOf(c[0]) !== -1); }).join("") +
-      questionsView(st) + vocabulaireView(st) +
+      questionsView(st) + vocabulaireView(st) + rendezVousView(st) +
       '<h3>Coordonnées affichées au client</h3><div class="c46-live" data-live="contact" aria-label="Aperçu de la page Infos"></div><p class="c46-muted">Un champ vide n’est pas affiché.</p>' +
       CANAUX_PUBLICS.map(function (c) { return champ46("c46-r-c-" + c[0], c[1], valeurCanal(st, c[0])); }).join("") +
       prechargeurView(st) +
@@ -1390,6 +1393,134 @@
     if (m.allergies) r += " · ⚠️";
     if (m.perso) r += " · ✍️";
     return escapeHtml(r);
+  }
+  /* V171 : agenda des rendez-vous (par jour, demandes à valider, actions et messages prêts à envoyer). */
+  function rdvVisible() {
+    var r = state.settings && state.settings.rendez_vous;
+    return !!(r && r.actif === true) || (state.products || []).some(function (p) { return p.contenu && p.contenu.rdv && p.contenu.rdv.actif === true; }) || (state.bookings || []).length > 0;
+  }
+  function rdvEnAttente() { return (state.bookings || []).filter(function (b) { return b.statut === "demande"; }).length; }
+  function chargerRdv() { return call("bookings", "list").then(function (r) { state.bookings = r.items || []; }); }
+  function jourParis(iso) { try { return new Date(iso).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" }); } catch (e) { return String(iso).slice(0, 10); } }
+  function heureParis(iso) { try { return new Date(iso).toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } }
+  function quandParis(iso) { try { return new Date(iso).toLocaleString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } }
+  var LIB_RDV = { demande: ["À valider", "#e8a33d"], confirmee: ["Confirmé", "#4cc38a"], annulee: ["Annulé", "#e5736a"], terminee: ["Terminé", "#8f857a"], absent: ["Absent", "#b58ae6"] };
+  function messageRdv(b) {
+    var nom = (state.settings && state.settings.nom) || tenant.nom || "", p = b.prestation || {}, q = quandParis(b.debut);
+    var t = b.statut === "confirmee" ? "📅 Votre rendez-vous « " + (p.nom || "") + " » le " + q + " est confirmé. À bientôt !"
+      : b.statut === "annulee" ? "❌ Votre rendez-vous « " + (p.nom || "") + " » du " + q + " est annulé. N’hésitez pas à en reprendre un autre."
+      : b.statut === "demande" ? "⏳ Nous avons bien reçu votre demande de rendez-vous « " + (p.nom || "") + " » le " + q + "." : "";
+    return t ? (nom ? nom + " — " : "") + t : "";
+  }
+  function bookingsView() {
+    var liste = state.bookings || [], auj = jourParis(new Date().toISOString());
+    var jours = [];
+    for (var k = 0; k < 8; k++) jours.push(jourParis(new Date(Date.now() + k * 86400000).toISOString()));
+    var choix = state.rdvJour || (rdvEnAttente() ? "attente" : auj);
+    var nb = function (j) { return liste.filter(function (b) { return jourParis(b.debut) === j && b.statut !== "annulee"; }).length; };
+    var chips = '<button type="button" class="c46-chip' + (choix === "attente" ? " on" : "") + '" data-c46="rdv-jour" data-jour="attente">⏳ À valider (' + rdvEnAttente() + ')</button>' +
+      jours.map(function (j, i) {
+        var d = new Date(j + "T12:00:00"), lib = i === 0 ? "Aujourd’hui" : i === 1 ? "Demain" : d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" });
+        return '<button type="button" class="c46-chip' + (choix === j ? " on" : "") + '" data-c46="rdv-jour" data-jour="' + j + '">' + escapeHtml(lib) + (nb(j) ? ' · ' + nb(j) : '') + '</button>';
+      }).join("") +
+      '<button type="button" class="c46-chip' + (choix === "tous" ? " on" : "") + '" data-c46="rdv-jour" data-jour="tous">À venir</button>';
+    var filtre = choix === "attente" ? function (b) { return b.statut === "demande"; }
+      : choix === "tous" ? function (b) { return new Date(b.fin).getTime() >= Date.now() && (b.statut === "demande" || b.statut === "confirmee"); }
+      : function (b) { return jourParis(b.debut) === choix; };
+    var cartes = liste.filter(filtre).map(function (b) {
+      var c = b.client || {}, p = b.prestation || {}, lib = LIB_RDV[b.statut] || [b.statut, "#8f857a"], inter = numeroInternational(c.tel), msg = messageRdv(b);
+      var bouton = function (st, texte, prim) { return '<button type="button"' + (prim ? ' class="c46-primary"' : '') + ' data-c46="rdv-status" data-id="' + escapeHtml(b.id) + '" data-statut="' + st + '">' + texte + '</button>'; };
+      var actions = b.statut === "demande" ? bouton("confirmee", "✅ Confirmer", true) + ' ' + bouton("annulee", "Refuser")
+        : b.statut === "confirmee" ? bouton("terminee", "✔️ Terminé", true) + ' ' + bouton("absent", "Absent") + ' ' + bouton("annulee", "Annuler") : "";
+      return '<div class="c46-order" data-rdv="' + escapeHtml(b.ref) + '" style="border-left-color:' + lib[1] + '">' +
+        '<div class="c46-otop"><div><b>' + escapeHtml(heureParis(b.debut)) + ' → ' + escapeHtml(heureParis(b.fin)) + '</b> <small>' + escapeHtml(choix === "attente" || choix === "tous" ? quandParis(b.debut) : "") + '</small></div>' +
+        '<span style="display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;color:#14100c;background:' + lib[1] + '">' + escapeHtml(lib[0]) + '</span></div>' +
+        '<div class="c46-omid"><div><span>' + escapeHtml(p.nom || "Prestation") + '</span><small>' + escapeHtml((c.nom || "Client") + (c.tel ? " · " + c.tel : "")) + ' · ' + escapeHtml(libDuree(p.duree)) + '</small>' +
+        (c.note ? '<small>📝 ' + escapeHtml(c.note) + '</small>' : '') + '</div><b>' + escapeHtml(euros(p.prix)) + '</b></div>' +
+        '<div class="c46-oact">' + actions + '</div>' +
+        (msg && inter && c.contact_canal !== "telegram" ? '<div class="c46-ocontact"><div><small>Message prêt : « ' + escapeHtml(msg) + ' »</small></div>' +
+          '<a class="c46-obtn" target="_blank" rel="noopener noreferrer" href="' + escapeHtml((c.contact_canal === "sms" ? "sms:+" + inter + "?&body=" : "https://wa.me/" + inter + "?text=") + encodeURIComponent(msg)) + '">' +
+          (c.contact_canal === "sms" ? "💬 Prévenir par SMS" : "🟢 Prévenir sur WhatsApp") + '</a></div>' : '') +
+        (c.contact_canal === "telegram" ? '<p class="c46-muted">✈️ Le client est prévenu automatiquement sur Telegram.</p>' : '') +
+        '</div>';
+    }).join("");
+    var off = !(state.settings && state.settings.rendez_vous && state.settings.rendez_vous.actif === true);
+    return '<div class="c46-card"><h2>Rendez-vous</h2>' +
+      (off ? '<p class="c46-message" data-type="info">La prise de rendez-vous est coupée : vos clients ne peuvent pas réserver. Activez-la dans Réglages → Rendez-vous.</p>' : '') +
+      '<div class="c46-chips" style="margin-top:6px">' + chips + '</div>' +
+      (cartes ? '<div class="c46-orders">' + cartes + '</div>' : '<div class="c46-empty">' + (choix === "attente" ? "Aucune demande à valider. 🎉" : "Aucun rendez-vous ce jour-là.") + '</div>') + '</div>';
+  }
+  /* V171 : réglages des rendez-vous (horaires par jour avec pause, capacité, délais, confirmation). */
+  var JOURS_RDV = [["1", "Lundi"], ["2", "Mardi"], ["3", "Mercredi"], ["4", "Jeudi"], ["5", "Vendredi"], ["6", "Samedi"], ["7", "Dimanche"]];
+  var HORAIRES_RDV_DEFAUT = { "1": [["09:00", "12:00"], ["14:00", "19:00"]], "2": [["09:00", "12:00"], ["14:00", "19:00"]], "3": [["09:00", "12:00"], ["14:00", "19:00"]],
+    "4": [["09:00", "12:00"], ["14:00", "19:00"]], "5": [["09:00", "12:00"], ["14:00", "19:00"]], "6": [["09:00", "12:00"], ["14:00", "18:00"]], "7": [] };
+  function rendezVousView(st) {
+    var r = st.rendez_vous && typeof st.rendez_vous === "object" ? st.rendez_vous : {}, h = r.horaires && typeof r.horaires === "object" ? r.horaires : null;
+    var heure = function (id, v) { return '<input id="' + id + '" type="time" step="300" value="' + escapeHtml(v || "") + '" style="flex:1;min-width:0">'; };
+    var jours = JOURS_RDV.map(function (j) {
+      var plages = h ? (Array.isArray(h[j[0]]) ? h[j[0]].map(function (p) { return [p.debut, p.fin]; }) : []) : HORAIRES_RDV_DEFAUT[j[0]];
+      var p1 = plages[0] || ["", ""], p2 = plages[1] || ["", ""], id = "c46-r-rdv-j" + j[0];
+      return '<div class="c46-rdv-jour" style="border-top:1px solid var(--c46-bord,#443a31);padding:8px 0">' + cochePl(id + "-on", j[1], plages.length > 0) +
+        '<div class="c46-inline" style="gap:6px;align-items:center">' + heure(id + "-d1", p1[0]) + '<span>→</span>' + heure(id + "-f1", p1[1]) + '</div>' +
+        '<div class="c46-inline" style="gap:6px;align-items:center;margin-top:4px"><small class="c46-muted" style="flex:0 0 auto">puis</small>' + heure(id + "-d2", p2[0]) + '<span>→</span>' + heure(id + "-f2", p2[1]) + '</div></div>';
+    }).join("");
+    var num = function (v, d) { return v === undefined || v === null || v === "" ? d : Number(v); };
+    return '<h3>Rendez-vous</h3><p class="c46-muted">Pour les prestations sur rendez-vous (cochez « Prestation sur rendez-vous » dans la fiche du produit). Le client choisit un jour et un créneau libre ; il règle sur place.</p>' +
+      cochePl("c46-r-rdv-actif", "Proposer la prise de rendez-vous", r.actif === true) +
+      '<label for="c46-r-rdv-confirmation">Confirmation</label><select id="c46-r-rdv-confirmation">' +
+        optionsListe([["auto", "Automatique : le créneau est confirmé tout de suite"], ["manuelle", "Je valide chaque demande"]], r.confirmation === "manuelle" ? "manuelle" : "auto") + '</select>' +
+      '<label for="c46-r-rdv-capacite">Clients reçus en même temps</label><select id="c46-r-rdv-capacite">' +
+        optionsListe([1, 2, 3, 4, 5, 6, 8, 10].map(function (n) { return [String(n), n === 1 ? "1 (un seul à la fois)" : String(n) + " (postes ou employés en parallèle)"]; }), String(num(r.capacite, 1))) + '</select>' +
+      '<label for="c46-r-rdv-pas">Un créneau toutes les</label><select id="c46-r-rdv-pas">' +
+        optionsListe([10, 15, 20, 30, 60].map(function (n) { return [String(n), n + " minutes"]; }), String(num(r.pas, 30))) + '</select>' +
+      '<h4>Horaires d’ouverture</h4><p class="c46-muted">Une ou deux plages par jour (la seconde permet une pause déjeuner). Décochez un jour pour le fermer.</p>' + jours +
+      '<h4>Délais et annulation</h4>' +
+      '<label for="c46-r-rdv-max">Réservation possible jusqu’à</label><select id="c46-r-rdv-max">' +
+        optionsListe([7, 14, 30, 60, 90].map(function (n) { return [String(n), n + " jours à l’avance"]; }), String(num(r.delai_max_jours, 30))) + '</select>' +
+      '<label for="c46-r-rdv-min">Délai minimum avant un rendez-vous</label><select id="c46-r-rdv-min">' +
+        optionsListe([[0, "Aucun"], [1, "1 heure"], [2, "2 heures"], [4, "4 heures"], [12, "12 heures"], [24, "24 heures"], [48, "48 heures"]].map(function (x) { return [String(x[0]), x[1]]; }), String(num(r.delai_min_heures, 2))) + '</select>' +
+      cochePl("c46-r-rdv-annul", "Le client peut annuler lui-même en ligne", r.annulation_client !== false) +
+      '<label for="c46-r-rdv-annul-h">Jusqu’à</label><select id="c46-r-rdv-annul-h">' +
+        optionsListe([2, 6, 12, 24, 48, 72].map(function (n) { return [String(n), n + " heures avant le rendez-vous"]; }), String(num(r.annulation_heures, 24))) + '</select>';
+  }
+  /* Lit la rubrique Rendez-vous ; renvoie un message d'erreur ou "". */
+  function collecterRendezVous(d) {
+    if (!document.getElementById("c46-r-rdv-actif")) return "";
+    var horaires = {}, erreur = "";
+    var mn = function (v) { var m = /^([01][0-9]|2[0-3]):([0-5][0-9])$/.exec(v || ""); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; };
+    JOURS_RDV.forEach(function (j) {
+      var id = "c46-r-rdv-j" + j[0], l = [];
+      if (ck46(id + "-on")) {
+        [["-d1", "-f1"], ["-d2", "-f2"]].forEach(function (p, i) {
+          var a = txt46(id + p[0]), b = txt46(id + p[1]);
+          if (!a && !b) return;
+          if (mn(a) < 0 || mn(b) < 0 || mn(b) <= mn(a)) { erreur = erreur || (j[1] + " : l’heure de fin doit suivre l’heure de début."); return; }
+          if (i === 1 && l.length && mn(a) < mn(l[0].fin)) { erreur = erreur || (j[1] + " : la seconde plage doit commencer après la première."); return; }
+          l.push({ debut: a, fin: b });
+        });
+        if (!l.length) erreur = erreur || (j[1] + " : indiquez au moins une plage horaire, ou décochez le jour.");
+      }
+      horaires[j[0]] = l;
+    });
+    if (erreur) return erreur;
+    d.rendez_vous = {
+      actif: ck46("c46-r-rdv-actif"), confirmation: txt46("c46-r-rdv-confirmation") === "manuelle" ? "manuelle" : "auto",
+      capacite: parseInt(txt46("c46-r-rdv-capacite"), 10) || 1, pas: parseInt(txt46("c46-r-rdv-pas"), 10) || 30,
+      delai_max_jours: parseInt(txt46("c46-r-rdv-max"), 10) || 30, delai_min_heures: parseInt(txt46("c46-r-rdv-min"), 10) || 0,
+      annulation_client: ck46("c46-r-rdv-annul"), annulation_heures: parseInt(txt46("c46-r-rdv-annul-h"), 10) || 24, horaires: horaires
+    };
+    return "";
+  }
+  /* V171 : prestation sur rendez-vous (durée) dans la fiche produit. */
+  var DUREES_RDV = [15, 20, 30, 45, 60, 75, 90, 120, 150, 180, 240];
+  function libDuree(m) { m = Number(m) || 0; var h = Math.floor(m / 60), r = m % 60; return h ? h + " h" + (r ? " " + (r < 10 ? "0" : "") + r : "") : m + " min"; }
+  function champRdvProduit(content) {
+    var rdv = content && content.rdv && content.rdv.actif === true ? content.rdv : null, duree = rdv ? Number(rdv.duree) || 30 : 30;
+    if (DUREES_RDV.indexOf(duree) === -1) DUREES_RDV.push(duree);
+    return '<label class="c46-gps-optin"><input id="c46-rdv-on" type="checkbox"' + (rdv ? " checked" : "") + '> 📅 Prestation sur rendez-vous</label>' +
+      '<label for="c46-rdv-duree">Durée de la prestation</label><select id="c46-rdv-duree">' +
+      optionsListe(DUREES_RDV.map(function (m) { return [String(m), libDuree(m)]; }), String(duree)) + '</select>' +
+      '<p class="c46-muted">Le client choisit un jour et un créneau au lieu d’ajouter au panier. Vos horaires se règlent dans Réglages → Rendez-vous.</p>';
   }
   /* Parcours par métier (étape 2) : choix du vocabulaire des étapes. */
   function vocabulaireView(st) {
@@ -1446,6 +1577,7 @@
     d.parrainage = { actif: ck46("c46-r-p-actif"), type: ptype, filleul: pfil, parrain: ppar, minimum: num46("c46-r-p-minimum"), max_remise: num46("c46-r-p-max"), avoir_jours: Math.min(3650, Math.trunc(num46("c46-r-p-jours"))) };
     d.infos = collecterStudio(Object.assign({}, d.infos || {}, { canaux_client: CANAUX_CLIENT.filter(function (c) { return ck46("c46-r-cc-" + c[0]); }).map(function (c) { return c[0]; }) }));
     if (document.getElementById("c46-r-vocab")) d.vocabulaire = txt46("c46-r-vocab") || "auto";
+    var errRdv = collecterRendezVous(d); if (errRdv) return errRdv;
     if (window.STVParcours && document.getElementById("c46-r-q-offrir")) {
       d.questions_client = {};
       window.STVParcours.ORDRE.forEach(function (k) { d.questions_client[k] = ck46("c46-r-q-" + k); });
@@ -1472,7 +1604,7 @@
     if (JSON.stringify(d).length > LIMITE_REGLAGES) return "Les réglages dépassent la taille autorisée : retirez des médias de catalogue ou raccourcissez les textes.";
     return "";
   }
-  var ICONES_RUBRIQUES = { "Préchargeur": "⏳", "Suivi GPS": "📍", "Identité": "🏷️", "Livraison": "🚚", "Modes de service": "🤝", "Règlement": "💳", "Parrainage": "🎁", "Canaux": "💬", "Questions": "📝", "Noms des étapes": "🏷️", "Coordonnées": "📞", "Fenêtre": "📲", "Apparence": "🎨", "Modèle": "🖌️", "Notifications": "🔔", "Variantes": "🧩" };
+  var ICONES_RUBRIQUES = { "Préchargeur": "⏳", "Suivi GPS": "📍", "Identité": "🏷️", "Livraison": "🚚", "Modes de service": "🤝", "Règlement": "💳", "Parrainage": "🎁", "Canaux": "💬", "Questions": "📝", "Noms des étapes": "🏷️", "Rendez-vous": "📅", "Coordonnées": "📞", "Fenêtre": "📲", "Apparence": "🎨", "Modèle": "🖌️", "Notifications": "🔔", "Variantes": "🧩" };
   /* Découpe le contenu à chaque titre <h3> et range chaque rubrique dans un bloc repliable. */
   function accordeon(html) {
     var morceaux = html.split("<h3>").slice(1);
@@ -1729,7 +1861,7 @@
     });
   }
   function render() {
-    var content = state.tab === "home" ? homeView() : state.tab === "orders" ? ordersView() : state.tab === "settings" ? settingsView() :
+    var content = state.tab === "home" ? homeView() : state.tab === "orders" ? ordersView() : state.tab === "settings" ? settingsView() : state.tab === "bookings" ? bookingsView() :
       state.tab === "business" ? businessView() : state.tab === "couriers" ? couriersView() : state.tab === "categories" ? categoriesView() : productsView();
     shell(content);
     filtrerCommandes();
@@ -1746,8 +1878,10 @@
       call("orders", "list"),
       call("settings", "get"),
       /* Chargé AVANT le premier affichage : aucun re-rendu tardif ne vient effacer une saisie. */
-      call("telegram", "get").then(function (r) { return r.telegram; }).catch(function () { return false; })
+      call("telegram", "get").then(function (r) { return r.telegram; }).catch(function () { return false; }),
+      call("bookings", "list").then(function (r) { return r.items || []; }).catch(function () { return []; })
     ]).then(function (results) {
+      state.bookings = results[5];
       state.telegram = results[4];
       state.products = results[0].items || [];
       state.categories = results[1].items || [];
@@ -1768,6 +1902,7 @@
     if (state.tab === "home") return Promise.all([call("orders", "list"), call("settings", "get")]).then(function (r) { state.orders = r[0].items || []; state.settings = (r[1].settings && r[1].settings.donnees) || {}; appliquerApparence(state.settings); });
     if (state.tab === "orders") return call("orders", "list").then(function (r) { state.orders = r.items || []; });
     if (state.tab === "couriers") return loadCouriers();
+    if (state.tab === "bookings") return chargerRdv();
     if (state.tab === "business") return call(state.businessResource, "list").then(function (r) { state.businessItems = r.items || []; });
     return call("settings", "get").then(function (r) { state.settings = r.settings.donnees || {}; appliquerApparence(state.settings); });
   }
@@ -1890,6 +2025,17 @@
     if (tab) {
       state.tab = tab.getAttribute("data-tab");
       refreshCurrent().then(render).catch(function (e) { message(e.message, "error"); });
+      return;
+    }
+    var rdvAct = event.target.closest('[data-c46="rdv-jour"],[data-c46="rdv-status"]');
+    if (rdvAct && root.contains(rdvAct)) {
+      if (rdvAct.getAttribute("data-c46") === "rdv-jour") { state.rdvJour = rdvAct.getAttribute("data-jour"); render(); return; }
+      var stRdv = rdvAct.getAttribute("data-statut");
+      if (stRdv === "annulee" && !window.confirm("Annuler ce rendez-vous ? Le créneau redevient libre.")) return;
+      rdvAct.disabled = true;
+      call("bookings", "set-status", { id: rdvAct.getAttribute("data-id"), data: { statut: stRdv } })
+        .then(function () { return chargerRdv(); }).then(function () { render(); message(stRdv === "confirmee" ? "Rendez-vous confirmé." : stRdv === "annulee" ? "Rendez-vous annulé." : "Rendez-vous mis à jour.", "success"); })
+        .catch(function (e) { rdvAct.disabled = false; message(e.message, "error"); });
       return;
     }
     var resourceButton = event.target.closest("[data-business-resource]");
@@ -2363,6 +2509,9 @@
     }
     contenu.description = description;
     contenu.options = options;
+    var rdvOn = document.getElementById("c46-rdv-on");
+    if (rdvOn && rdvOn.checked) contenu.rdv = { actif: true, duree: Math.min(480, Math.max(5, parseInt(document.getElementById("c46-rdv-duree").value, 10) || 30)) };
+    else delete contenu.rdv;
     var payload = { id: id, nom: name, prix: price, rayon: category, actif: existing ? existing.actif !== false : true, stock: stock, contenu: contenu };
     var pendingMedia = state.pendingProductMedia[id] || [];
     contenu.media_gallery = (Array.isArray(contenu.media_gallery) ? contenu.media_gallery : []).concat(pendingMedia);
