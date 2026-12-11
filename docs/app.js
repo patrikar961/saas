@@ -2138,7 +2138,18 @@
           : 'Vous n\'avez encore parrainé personne.') + '</p>' +
       (Number(ETAT.monCode.avoir) > 0
         ? '<p class="code-parrain__aide"><b>Avoir disponible : ' + euros(ETAT.monCode.avoir) +
-          '</b> — déduit automatiquement de votre prochaine commande.</p>' : '');
+          '</b> — déduit automatiquement de votre prochaine commande.' + expirationAvoir(ETAT.monCode) + '</p>' : '');
+  }
+
+  /* V159 : l'avoir peut expirer (durée choisie par la boutique). On
+     prévient le client du montant concerné et de la date limite. */
+  function expirationAvoir(m) {
+    var d = m && m.avoir_expire_le ? new Date(m.avoir_expire_le) : null;
+    if (!d || isNaN(d.getTime())) return "";
+    var jour = d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+    var part = Number(m.avoir_expirant) > 0 && Number(m.avoir_expirant) < Number(m.avoir)
+      ? euros(m.avoir_expirant) + " à utiliser avant le " : "À utiliser avant le ";
+    return ' <span class="code-parrain__expire">' + esc(part + jour) + '.</span>';
   }
 
   /* Un code parrainage, fabriqué sur place quand il n'y a pas de

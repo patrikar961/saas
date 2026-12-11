@@ -105,7 +105,7 @@ function publicSettings(d: Record<string, unknown>) {
   if (isObj(d.parrainage)) {
     const p = d.parrainage as Record<string, unknown>;
     const n = (v: unknown) => (typeof v === "number" && isFinite(v) && v >= 0 ? v : 0);
-    out.parrainage = { actif: p.actif === true, type: p.type === "fixe" ? "fixe" : "pct", filleul: n(p.filleul), parrain: n(p.parrain), minimum: n(p.minimum), max_remise: n(p.max_remise) };
+    out.parrainage = { actif: p.actif === true, type: p.type === "fixe" ? "fixe" : "pct", filleul: n(p.filleul), parrain: n(p.parrain), minimum: n(p.minimum), max_remise: n(p.max_remise), avoir_jours: Math.min(3650, Math.trunc(n(p.avoir_jours))) };
   }
   for (const k of ["nom", "slogan", "baseline", "accroche", "contact", "accueil", "infos", "theme", "catalogue_layout", "catalogue_medias"]) {
     if (d[k] !== undefined) out[k] = d[k];
@@ -312,7 +312,9 @@ Deno.serve(async (req) => {
       if (de) { if (String(de.code) === "22023") return fail("Demande invalide.", 400, origin); throw de; }
       const r = isObj(d) ? d : {};
       if (r.ok !== true) { const m = REASONS[String(r.reason)]; return fail(m ? m[1] : "Code indisponible.", m ? m[0] : 404, origin, { reason: r.reason }); }
-      return json({ ok: true, code: r.code, filleuls: Number(r.filleuls) || 0, en_attente: Number(r.en_attente) || 0, gains: Number(r.gains) || 0, avoir: Number(r.avoir) || 0 }, 200, origin);
+      return json({ ok: true, code: r.code, filleuls: Number(r.filleuls) || 0, en_attente: Number(r.en_attente) || 0, gains: Number(r.gains) || 0, avoir: Number(r.avoir) || 0,
+        // V159 : prochaine expiration de l'avoir (null = sans expiration) et montant concerné.
+        avoir_expire_le: typeof r.avoir_expire_le === "string" ? r.avoir_expire_le : null, avoir_expirant: Number(r.avoir_expirant) || 0 }, 200, origin);
     }
 
     /* ---------- Avis (commande livrée uniquement) ---------- */

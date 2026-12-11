@@ -555,6 +555,7 @@ html:not([data-corner69-mode="local"]) .charge-ecran__logo,html:not([data-corner
 }
 .code-parrain__lbl{font-size:11.5px;color:var(--c-doux-txt,var(--c-doux));display:block;margin:0 0 3px}
 .code-parrain__aide{font-size:11.5px;color:var(--c-doux-txt,var(--c-doux));margin:9px 0 0;line-height:1.5}
+.code-parrain__expire{display:block;margin-top:3px;font-weight:600;color:var(--c-texte)}
 
 /* ---------------- Onglet Parrainage (gestion) ---------------- */
 .pr-tuiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 14px}
