@@ -1,4 +1,4 @@
-// CORNER69 V118/V120 (+ parcours par métier V169) — API publique de la vitrine centrale (catalogue, commande, suivi).
+// CORNER69 V118/V120 (+ parcours par métier V169, rendez-vous V171) — API publique de la vitrine centrale (catalogue, commande, suivi).
 // Secrets : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_ORIGIN, COURIER_SECRET_PEPPER (≥ 32).
 // Aucun boutique_id n'est accepté du navigateur : le slug est résolu côté serveur.
 // Prix, frais, stock et totaux sont recalculés en SQL (tenant_storefront_order_create_v124 → v118).
@@ -73,6 +73,13 @@ const REASONS: Record<string, [number, string]> = {
   referral_not_first: [409, "Le code parrainage est réservé à une première commande."],
   referral_minimum: [422, "Le montant minimum pour utiliser un code parrainage n'est pas atteint."],
   order_cancelled: [409, "Cette commande est annulée."],
+  // V171 : rendez-vous
+  rdv_closed: [409, "Les rendez-vous ne sont pas ouverts dans cette boutique."],
+  service_unknown: [404, "Cette prestation n'est pas réservable."],
+  slot_unavailable: [409, "Ce créneau vient d'être pris. Choisissez-en un autre."],
+  too_late: [409, "Il est trop tard pour annuler en ligne : contactez la boutique."],
+  cancel_disabled: [409, "L'annulation en ligne n'est pas proposée : contactez la boutique."],
+  not_cancellable: [409, "Ce rendez-vous ne peut plus être annulé."],
   code_unavailable: [503, "Code indisponible, réessayez dans un instant."],
   invalid_item: [400, "Un article du panier est invalide."],
   invalid_quantity: [400, "Une quantité du panier est invalide."],
@@ -113,6 +120,9 @@ function publicSettings(d: Record<string, unknown>) {
   // Parcours par métier : questions posées au client (choix du commerçant, booléens seulement).
   const qc = questionsPubliques(d.questions_client);
   if (qc) out.questions_client = qc;
+  // V171 : rendez-vous — sous-ensemble public (affichage et annulation ; le serveur revérifie tout).
+  const rdv = rendezVousPublic(d.rendez_vous);
+  if (rdv) out.rendez_vous = rdv;
   // V170 : vocabulaire des étapes (valeur fermée).
   if (typeof d.vocabulaire === "string" && ["auto", "standard", "cuisine", "confection"].includes(d.vocabulaire)) out.vocabulaire = d.vocabulaire;
   return out;
@@ -139,6 +149,24 @@ function reponsesMetier(v: unknown): Record<string, unknown> | null | { erreur: 
   const perso = str(v.perso, 120); if (perso) out.perso = perso;
   return Object.keys(out).length ? out : null;
 }
+function rendezVousPublic(v: unknown) {
+  if (!isObj(v) || v.actif !== true) return undefined;
+  const ent = (x: unknown, min: number, max: number, def: number) => (typeof x === "number" && Number.isInteger(x) ? Math.min(max, Math.max(min, x)) : def);
+  const horaires: Record<string, { debut: string; fin: string }[]> = {};
+  const h = isObj(v.horaires) ? v.horaires : {};
+  for (const j of ["1", "2", "3", "4", "5", "6", "7"]) {
+    const l = Array.isArray(h[j]) ? h[j] as unknown[] : [];
+    horaires[j] = l.filter(isObj).map((p) => ({ debut: str(p.debut, 5), fin: str(p.fin, 5) }))
+      .filter((p) => /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(p.debut) && /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(p.fin)).slice(0, 4);
+  }
+  return { actif: true, confirmation: v.confirmation === "manuelle" ? "manuelle" : "auto", delai_max_jours: ent(v.delai_max_jours, 1, 180, 30),
+    annulation_client: v.annulation_client !== false, annulation_heures: ent(v.annulation_heures, 0, 168, 24), horaires };
+}
+const QUAND = (iso: unknown) => {
+  try {
+    return new Date(String(iso)).toLocaleString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  } catch { return String(iso ?? ""); }
+};
 function questionsPubliques(v: unknown) {
   if (!isObj(v)) return undefined;
   const q: Record<string, boolean> = {};
@@ -177,7 +205,8 @@ Deno.serve(async (req) => {
     const slug = str(body.slug, 49).toLowerCase();
     const action = str(body.action, 20);
     if (!/^[a-z0-9][a-z0-9-]{1,48}$/.test(slug)) return fail("Identifiant de boutique invalide.", 400, origin);
-    if (!["catalogue", "create-order", "track", "declare-payment", "leave-review", "verify-referral", "my-referral", "track-by-phone"].includes(action)) return fail("Action non autorisée.", 400, origin);
+    if (!["catalogue", "create-order", "track", "declare-payment", "leave-review", "verify-referral", "my-referral", "track-by-phone",
+      "booking-slots", "create-booking", "track-booking", "cancel-booking"].includes(action)) return fail("Action non autorisée.", 400, origin);
 
     const { data: boutique, error: be } = await db.from("platform_boutiques")
       .select("id,nom,statut,central_runtime_status").eq("slug", slug).maybeSingle();
@@ -354,6 +383,76 @@ Deno.serve(async (req) => {
       }, 200, origin);
     }
 
+    /* ---------- V171 : créneaux libres d'une prestation (public, lecture seule) ---------- */
+    if (action === "booking-slots") {
+      if (!(await limite(db, bid, "bs:" + ipCle, 120, 600))) return fail(TROP, 429, origin, { reason: "rate_limited" });
+      const jour = str(body.jour, 10), prestation = str(body.prestation, 120);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(jour) || !prestation) return fail("Demande invalide.", 400, origin);
+      const { data: d, error: de } = await db.rpc("tenant_booking_slots_v171", { p_boutique_id: bid, p_prestation_id: prestation, p_jour: jour });
+      if (de) { if (["22023", "22007", "22008"].includes(String(de.code))) return fail("Demande invalide.", 400, origin); throw de; }
+      const r = isObj(d) ? d : {};
+      if (r.ok !== true) { const m = REASONS[String(r.reason)]; return fail(m ? m[1] : "Indisponible.", m ? m[0] : 409, origin, { reason: r.reason }); }
+      return json({ ok: true, creneaux: Array.isArray(r.creneaux) ? r.creneaux : [], duree: Number(r.duree) || 0 }, 200, origin);
+    }
+
+    /* ---------- V171 : réservation d'un rendez-vous ---------- */
+    if (action === "create-booking") {
+      if (!(await limite(db, bid, "cb:" + ipCle, 20, 600))) return fail(TROP, 429, origin, { reason: "rate_limited" });
+      const idem = str(body.idem_key, 100);
+      if (!/^[A-Za-z0-9_-]{24,100}$/.test(idem)) return fail("Requête invalide (clé d'idempotence).", 400, origin);
+      const prestation = str(body.prestation, 120), jour = str(body.jour, 10), heure = str(body.heure, 5);
+      if (!prestation || !/^\d{4}-\d{2}-\d{2}$/.test(jour) || !/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(heure)) return fail("Choisissez un jour et un créneau.", 400, origin);
+      const nom = str(body.nom, 80), tel = str(body.telephone, 30);
+      if (nom.length < 2) return fail("Indiquez votre nom.", 400, origin);
+      if (tel.replace(/\D/g, "").length < 9 || !/^[0-9 +().-]{9,30}$/.test(tel)) return fail("Indiquez un téléphone valide.", 400, origin);
+      const canal = str(body.contact, 12);
+      let canalValeur = "";
+      if (canal) {
+        if (!CANAUX.includes(canal)) return fail("Canal de contact invalide.", 400, origin);
+        if (canal === "telegram") {
+          canalValeur = str(body.contactValeur, 20);
+          if (!/^[1-9][0-9]{4,19}$/.test(canalValeur)) return fail("Indiquez votre ID Telegram numérique (pas votre @pseudo).", 400, origin);
+        } else canalValeur = tel;
+      }
+      const since = new Date(Date.now() - 3600_000).toISOString();
+      const { count, error: ce } = await db.from("tenant_bookings").select("id", { count: "exact", head: true })
+        .eq("boutique_id", bid).eq("client->>tel", tel).gte("cree_le", since);
+      if (ce) throw ce;
+      if ((count ?? 0) >= 5) return fail("Trop de réservations récentes avec ce numéro. Réessayez plus tard.", 429, origin);
+      const client = { nom, tel, contact_canal: canal, contact_valeur: canalValeur, note: str(body.note, 400) };
+      const token = await hmac(pepper, "rdv:" + bid + ":" + idem);
+      let r: Record<string, unknown> | null = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const { data, error } = await db.rpc("tenant_booking_create_v171", {
+          p_boutique_id: bid, p_idem: idem, p_ref: randomRef(), p_token_hash: await sha256(token),
+          p_prestation_id: prestation, p_debut: `${jour} ${heure}:00 Europe/Paris`, p_client: client,
+        });
+        if (error) { if (["22023", "22007", "22008"].includes(String(error.code))) return fail("Réservation invalide.", 400, origin); throw error; }
+        r = isObj(data) ? data : null;
+        if (r && r.reason === "ref_conflict") continue;
+        break;
+      }
+      if (!r) throw new Error("Réponse de réservation invalide.");
+      if (r.ok !== true) { const m = REASONS[String(r.reason)]; return fail(m ? m[1] : "Réservation refusée.", m ? m[0] : 409, origin, { reason: r.reason }); }
+      const p = isObj(r.prestation) ? r.prestation : {};
+      if (r.replayed !== true) {
+        const eur = (v: unknown) => `${(Number(v) || 0).toFixed(2).replace(".", ",")} €`;
+        const msg = [
+          `📅 <b>${r.statut === "demande" ? "Demande de rendez-vous" : "Nouveau rendez-vous"} ${esc(r.ref)}</b>`,
+          `👤 ${esc(nom)} · 📞 ${esc(tel)}`,
+          `✂️ ${esc(p.nom)} (${Number(p.duree) || 0} min) — ${eur(p.prix)}`,
+          `🕘 ${esc(QUAND(r.debut))}`,
+          r.statut === "demande" ? "⏳ À confirmer dans votre tableau de bord." : "✅ Confirmé automatiquement.",
+          client.note ? `📝 ${esc(client.note)}` : "",
+        ].filter(Boolean).join("\n");
+        await Promise.race([Promise.allSettled([
+          notifyOwner(db, bid, msg),
+          canal === "telegram" ? notifyClient(db, bid, canalValeur, `📅 <b>Rendez-vous ${r.statut === "demande" ? "demandé" : "confirmé"}</b>\n${esc(p.nom)} — ${esc(QUAND(r.debut))}\nRéférence <code>${esc(r.ref)}</code>`) : Promise.resolve(false),
+        ]), new Promise((ok) => setTimeout(ok, 4500))]);
+      }
+      return json({ ok: true, ref: r.ref, jeton: token, statut: r.statut, debut: r.debut, fin: r.fin, prestation: p, replayed: r.replayed === true }, 200, origin);
+    }
+
     /* ---------- V126 : suivi depuis un autre appareil (référence + téléphone de la commande), lecture seule ---------- */
     if (action === "track-by-phone") {
       const r = str(body.ref, 40).toUpperCase();
@@ -377,6 +476,23 @@ Deno.serve(async (req) => {
     const ref = str(body.ref, 40).toUpperCase();
     const suivi = str(body.token, 200);
     if (!ref || suivi.length < 16) return fail("Suivi invalide.", 400, origin);
+
+    /* ---------- V171 : suivi et annulation d'un rendez-vous (référence + jeton) ---------- */
+    if (action === "track-booking") {
+      const { data: b, error: e } = await db.from("tenant_bookings").select("ref,statut,debut,fin,prestation,cree_le,maj_le")
+        .eq("boutique_id", bid).eq("ref", ref).eq("suivi_hash", await sha256(suivi)).maybeSingle();
+      if (e) throw e;
+      if (!b) return fail("Rendez-vous introuvable.", 404, origin);
+      return json({ ok: true, rdv: b }, 200, origin);
+    }
+    if (action === "cancel-booking") {
+      const { data: d, error: de } = await db.rpc("tenant_booking_cancel_v171", { p_boutique_id: bid, p_ref: ref, p_token_hash: await sha256(suivi) });
+      if (de) { if (String(de.code) === "22023") return fail("Demande invalide.", 400, origin); throw de; }
+      const r = isObj(d) ? d : {};
+      if (r.ok !== true) { const m = REASONS[String(r.reason)]; return fail(m ? m[1] : "Annulation refusée.", m ? m[0] : 409, origin, { reason: r.reason }); }
+      await Promise.race([notifyOwner(db, bid, `❌ <b>Rendez-vous annulé par le client</b> : <code>${esc(ref)}</code>. Le créneau est de nouveau libre.`), new Promise((ok) => setTimeout(ok, 4500))]);
+      return json({ ok: true, statut: "annulee" }, 200, origin);
+    }
 
     /* ---------- V124 : mon code parrainage (référence + jeton) ---------- */
     if (action === "my-referral") {

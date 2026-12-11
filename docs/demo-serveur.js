@@ -25,7 +25,7 @@
     reglages: "corner69.reglages.demo", livreurs: "corner69.livreurs.perso", assign: "corner69.assignations",
     ordre: "corner69.ordre.tournee", notes: "corner69.notes.client", avis: "corner69.avis.demo",
     avisAttente: "corner69.avis.attente", records: "corner69.demo.records.", telegram: "corner69.demo.telegram",
-    mdp: "corner69.gestion.mdp", theme: "corner69.theme", layout: "corner69.catalogue.layout", dash: "corner69.dashboard.layout"
+    mdp: "corner69.gestion.mdp", rdv: "corner69.rdv.demo", theme: "corner69.theme", layout: "corner69.catalogue.layout", dash: "corner69.dashboard.layout"
   };
   /* Nom affiché dans la console : celui des Réglages de la démo, sinon celui du catalogue de démo. */
   function nomDemo() {
@@ -80,7 +80,8 @@
       stock: { etat: p.stock === "rupture" ? "rupture" : "disponible" },
       contenu: { description: p.description || "", emoji: p.emoji || "", format: p.format || "", badge: p.badge || "",
         options: (p.options || []).map(function (o) { return { id: String(o.id), nom: o.nom, prix: Number(o.prix) || 0 }; }),
-        media_gallery: (p.medias || p.media_gallery || []).filter(function (m) { return m && m.url; }) },
+        media_gallery: (p.medias || p.media_gallery || []).filter(function (m) { return m && m.url; }),
+        rdv: p.rdv && p.rdv.actif === true ? { actif: true, duree: Number(p.rdv.duree) || 30 } : undefined },
       cree_le: p.cree_le || "", maj_le: p.maj_le || ""
     };
   }
@@ -91,7 +92,8 @@
       stock: s.etat === "rupture" ? "rupture" : "disponible",
       description: c.description || "", emoji: c.emoji || (ancien && ancien.emoji) || "🛒", format: c.format || "", badge: c.badge || "",
       options: (c.options || []).map(function (o) { return { id: String(o.id), nom: o.nom, prix: Number(o.prix) || 0 }; }),
-      medias: c.media_gallery || [], maj_le: maintenant()
+      medias: c.media_gallery || [], maj_le: maintenant(),
+      rdv: c.rdv && c.rdv.actif === true ? { actif: true, duree: Math.min(480, Math.max(5, Number(c.rdv.duree) || 30)) } : undefined
     });
   }
   function categoriesDemo() {
@@ -231,6 +233,20 @@
       return act === "save" ? rep({ item: { id: cible.id, donnees: Object.assign({}, cible.donnees, d) } }) : rep({ deleted: true });
     }
     if (res === "referrals") return rep({ items: [] });
+    /* V171 : rendez-vous de démonstration (mêmes transitions que la base). */
+    if (res === "bookings") {
+      var rdvs = lire(K.rdv, []) || [];
+      if (act === "list") return rep({ items: rdvs.slice().sort(function (a, b) { return String(a.debut).localeCompare(String(b.debut)); }) });
+      if (act === "set-status") {
+        var cibleR = rdvs.filter(function (x) { return x.id === b.id; })[0], st = d.statut;
+        if (!cibleR) return refus("Rendez-vous introuvable dans cette boutique.", 404);
+        var permis = (cibleR.statut === "demande" && ["confirmee", "annulee"].indexOf(st) !== -1) || (cibleR.statut === "confirmee" && ["terminee", "absent", "annulee"].indexOf(st) !== -1);
+        if (!permis) return refus("Changement impossible depuis l'état actuel. Actualisez l'agenda.", 409);
+        cibleR.statut = st; cibleR.maj_le = maintenant();
+        if (st === "annulee") cibleR.client = Object.assign({}, cibleR.client, { annule_par: "boutique" });
+        ecrire(K.rdv, rdvs); return rep({ item: cibleR });
+      }
+    }
     if (["drivers", "payments", "notifications"].indexOf(res) !== -1) {
       var recs = lire(K.records + res, []) || [];
       if (act === "list") return rep({ items: recs });
