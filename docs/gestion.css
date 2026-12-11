@@ -629,3 +629,6 @@ code{
 .lv-carte__envoi[data-etat="ok"]{background:rgba(63,185,80,.16);color:#7ee2a8}
 .lv-carte__envoi[data-etat="ko"]{background:rgba(229,115,106,.16);color:#ffb3ab}
 .lv-carte__envoi[data-etat="attente"]{background:rgba(232,163,61,.16)}
+
+/* V180 : les liens Gestion / Livreur / Réglages / Boutique servent à la démonstration ; masqués pour les vrais commerçants et livreurs. */
+:root:not([data-corner69-mode="local"]) .liens--interne{display:none}
