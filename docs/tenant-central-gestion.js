@@ -796,7 +796,16 @@
   var LIBELLES_STATUT = { en_cours: "Nouvelle", confirmee: "Confirmée", preparee: "Préparée", expediee: "En livraison", livree: "Livrée", annulee: "Annulée", archivee: "Archivée" };
   var STATUT_SUIVANT = { en_cours: ["confirmee", "Confirmer"], confirmee: ["preparee", "Marquer préparée"], preparee: ["expediee", "Marquer expédiée"], expediee: ["livree", "Marquer livrée"] };
   var COULEUR_STATUT = { en_cours: "#e8a33d", confirmee: "#5aa9e6", preparee: "#b58ae6", expediee: "#4cc38a", livree: "#8f857a", annulee: "#e5736a", archivee: "#6f665c" };
-  function libelleStatut(st) { return LIBELLES_STATUT[st] || st; }
+  /* V166 : mêmes étapes côté serveur, mais des mots qui correspondent au mode de la commande. */
+  var LIBELLES_MODE = {
+    meetup: { preparee: "Prête à retirer", expediee: "Rendez-vous en cours", livree: "Remise au client",
+      suivant: { confirmee: "Marquer prête à retirer", preparee: "Démarrer le rendez-vous", expediee: "Marquer remise au client" } },
+    envoi: { preparee: "Colis prêt", expediee: "Expédiée", livree: "Livrée",
+      suivant: { confirmee: "Marquer colis prêt", preparee: "Marquer expédiée", expediee: "Marquer livrée" } },
+    livraison: { expediee: "En livraison", livree: "Livrée", suivant: { preparee: "Marquer en livraison", expediee: "Marquer livrée" } }
+  };
+  function modeCommande(o) { var m = o && o.client && o.client.mode; return LIBELLES_MODE[m] ? m : "livraison"; }
+  function libelleStatut(st, o) { var lm = LIBELLES_MODE[modeCommande(o)]; return (lm && lm[st]) || LIBELLES_STATUT[st] || st; }
   function euros(n) { n = Number(n); return (Number.isFinite(n) ? n : 0).toFixed(2).replace(".", ",") + " €"; }
   function totalCommande(o) {
     var t = o && o.totaux && typeof o.totaux === "object" ? o.totaux : {};
@@ -812,11 +821,12 @@
     return memeJour(d, new Date()) ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
   }
   function actionRapide(o) {
-    var n = STATUT_SUIVANT[o.statut];
-    return n ? '<button class="c46-primary" data-c46="quick-status" data-id="' + escapeHtml(o.id) + '" data-next="' + n[0] + '">' + n[1] + '</button>' : "";
+    var n = STATUT_SUIVANT[o.statut], lm = LIBELLES_MODE[modeCommande(o)];
+    var lib = n && ((lm.suivant && lm.suivant[o.statut]) || n[1]);
+    return n ? '<button class="c46-primary" data-c46="quick-status" data-id="' + escapeHtml(o.id) + '" data-next="' + n[0] + '">' + lib + '</button>' : "";
   }
   function pastille(o) {
-    return '<span style="display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;color:#14100c;background:' + (COULEUR_STATUT[o.statut] || "#8f857a") + '">' + escapeHtml(libelleStatut(o.statut)) + '</span>';
+    return '<span style="display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;color:#14100c;background:' + (COULEUR_STATUT[o.statut] || "#8f857a") + '">' + escapeHtml(libelleStatut(o.statut, o)) + '</span>';
   }
   function ligneCommande(o, avecAction) {
     return '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--c46-bord,#443a31)">' +
@@ -906,7 +916,7 @@
     if (o.statut === "annulee" || o.statut === "archivee") return '<p class="c46-muted">' + (o.statut === "annulee" ? "❌ Commande annulée." : "🗄️ Commande archivée.") + '</p>';
     var idx = ETAPES.indexOf(o.statut);
     return '<ol class="c46-frise">' + ETAPES.map(function (e, i) {
-      return '<li class="' + (i < idx ? "fait" : i === idx ? "ici" : "") + '"><i></i><span>' + escapeHtml(libelleStatut(e)) + '</span></li>';
+      return '<li class="' + (i < idx ? "fait" : i === idx ? "ici" : "") + '"><i></i><span>' + escapeHtml(libelleStatut(e, o)) + '</span></li>';
     }).join("") + '</ol>';
   }
   function ordersView() {
@@ -961,7 +971,7 @@
           '<p class="c46-ototal"><span>Total enregistré</span><b>' + escapeHtml(total !== undefined && Number.isFinite(Number(total)) ? Number(total).toFixed(2).replace(".", ",") + ' €' : 'Non renseigné') + '</b></p>' +
           paiementDetail(selected) +
           (choix.length > 1 ? '<details class="c46-acc c46-sub"><summary>Autre étape</summary><div class="c46-acc-body"><div class="c46-inline"><select data-order-status="' + escapeHtml(o.id) + '">' +
-            choix.map(function (st) { return '<option value="' + escapeHtml(st) + '"' + (o.statut === st ? " selected" : "") + '>' + escapeHtml(libelleStatut(st)) + '</option>'; }).join("") +
+            choix.map(function (st) { return '<option value="' + escapeHtml(st) + '"' + (o.statut === st ? " selected" : "") + '>' + escapeHtml(libelleStatut(st, o)) + '</option>'; }).join("") +
             '</select><button data-c46="save-status" data-id="' + escapeHtml(o.id) + '" style="flex:0 0 auto;padding:0 14px">OK</button></div></div></details>' : '') +
           '</div>';
       }

@@ -31,9 +31,16 @@ async function encryptToken(token: string) {
   return { cipher: b64(cipher), iv: b64(iv) };
 }
 const ETAPES_CLIENT: Record<string, string> = {
-  confirmee: "✅ Commande confirmée", preparee: "📦 Commande en préparation", expediee: "🚚 Commande expédiée / en route",
+  confirmee: "✅ Commande confirmée", preparee: "📦 Votre commande est prête, elle part bientôt en livraison.", expediee: "🚚 Votre commande est en route.",
   livree: "🎯 Commande livrée. Merci de votre confiance !", annulee: "❌ Commande annulée",
 };
+// V166 : le message suit le mode de la commande (retrait, envoi de colis ou livraison).
+const ETAPES_MODE: Record<string, Record<string, string>> = {
+  meetup: { preparee: "🛍️ Votre commande est prête : vous pouvez venir la chercher.", expediee: "🤝 La boutique vous attend au point de rendez-vous.",
+    livree: "🎯 Commande remise. Merci et à bientôt !" },
+  envoi: { preparee: "📦 Votre colis est prêt, il part bientôt.", expediee: "📦 Votre colis a été expédié.", livree: "🎯 Colis livré. Merci de votre confiance !" },
+};
+const messageEtape = (status: string, mode: unknown) => (ETAPES_MODE[String(mode)] ?? {})[status] ?? ETAPES_CLIENT[status];
 // deno-lint-ignore no-explicit-any
 async function prevenirClient(db: any, boutiqueId: string, item: any, titre: string) {
   const cl = item && typeof item.client === "object" && item.client ? item.client : {};
@@ -430,6 +437,7 @@ Deno.serve(async (req) => {
       // V99 : la transition propriétaire partage le verrou boutique du GPS,
       // de la tournée et des lectures commerçant. Aucun statut terminal ne
       // peut donc changer en parallèle d'une validation d'affectation/position.
+      const { data: avant } = await db.from("tenant_orders").select("ref,statut,client").eq("boutique_id", boutique.id).eq("id", id).maybeSingle();
       const { data: result, error } = await db.rpc("tenant_business_order_set_status_atomic_v99", {
         p_boutique_id: boutique.id,
         p_order_id: id,
@@ -450,7 +458,11 @@ Deno.serve(async (req) => {
         return fail("Transition refusée : " + str(result.previous, 24) + " → " + status + ". Suivez les étapes de traitement dans l'ordre.", 409, origin);
       }
       if (!isObject(result.item)) throw new Error("Commande non retournée après transition atomique.");
-      if (ETAPES_CLIENT[status]) await prevenirClient(db, boutique.id, result.item, ETAPES_CLIENT[status]);
+      // V166 : la transition ne renvoie pas le client ; on l'a relu juste avant pour pouvoir le prévenir
+      // (avant : jamais prévenu), et seulement si l'étape change vraiment.
+      if (ETAPES_CLIENT[status] && avant && avant.statut !== status) {
+        await prevenirClient(db, boutique.id, avant, messageEtape(status, isObject(avant.client) ? avant.client.mode : ""));
+      }
       return json({ item: result.item }, 200, origin);
     }
 
