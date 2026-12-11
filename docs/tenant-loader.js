@@ -18,14 +18,14 @@
     !!cfg.centralPublishableKey &&
     !/VOTRE|YOUR_|CHANGE_ME|PLACEHOLDER/i.test(String(cfg.centralPublishableKey));
   var pagePath = location.pathname.toLowerCase();
-  var common = ["catalog.js?v=177", "config.js?v=177", "supabase.js?v=177", "theme.js?v=177",
-    "template-design.js?v=177", "store-config.js?v=177", "parcours-metier.js?v=177"];
+  var common = ["catalog.js?v=178", "config.js?v=178", "supabase.js?v=178", "theme.js?v=178",
+    "template-design.js?v=178", "store-config.js?v=178", "parcours-metier.js?v=178"];
   var pages = {
     /* Audit synchro démo : la démo utilise la VRAIE console du produit, branchée sur un serveur simulé local. */
-    "gestion.html": ["storefront-templates.js?v=177", "prechargeur.js?v=177", "legal.js?v=177", "demo-serveur.js?v=177", "tenant-central-gestion.js?v=177", "demo-mode.js?v=177"],
-    "livreur.html": ["nav.js?v=177", "courier-api.js?v=177", "livreur-map.js?v=177", "livreur.js?v=177", "demo-mode.js?v=177"],
-    "reglages.html": ["storefront-templates.js?v=177", "reglages.js?v=177", "demo-mode.js?v=177"],
-    "index.html": ["storefront-templates.js?v=177", "contacts.js?v=177", "paiement.js?v=177", "courier-api.js?v=177", "rendez-vous.js?v=177", "legal.js?v=177", "app.js?v=177", "demo-mode.js?v=177"]
+    "gestion.html": ["storefront-templates.js?v=178", "prechargeur.js?v=178", "legal.js?v=178", "demo-serveur.js?v=178", "tenant-central-gestion.js?v=178", "demo-mode.js?v=178"],
+    "livreur.html": ["nav.js?v=178", "courier-api.js?v=178", "livreur-map.js?v=178", "livreur.js?v=178", "demo-mode.js?v=178"],
+    "reglages.html": ["storefront-templates.js?v=178", "reglages.js?v=178", "demo-mode.js?v=178"],
+    "index.html": ["storefront-templates.js?v=178", "contacts.js?v=178", "paiement.js?v=178", "courier-api.js?v=178", "rendez-vous.js?v=178", "legal.js?v=178", "app.js?v=178", "demo-mode.js?v=178"]
   };
   var page = Object.keys(pages).find(function (name) {
     return pagePath.endsWith("/" + name) || pagePath === name;
@@ -198,7 +198,7 @@
        recalculés côté serveur, commande idempotente, suivi par jeton haché). Le module
        tenant-central-storefront.js remplace Corner69API AVANT app.js. */
     if (page === "index.html") {
-      return charger(common.concat(["tenant-central-storefront.js?v=177"], pages["index.html"]));
+      return charger(common.concat(["tenant-central-storefront.js?v=178"], pages["index.html"]));
     }
 
     /* V113 : les réglages historiques (mot de passe + RPC globales) n'existent pas sur le
@@ -210,7 +210,7 @@
     }
 
     var centralPageScripts = page === "gestion.html"
-      ? ["storefront-templates.js?v=177", "prechargeur.js?v=177", "tenant-central-gestion.js?v=177"]
+      ? ["storefront-templates.js?v=178", "prechargeur.js?v=178", "tenant-central-gestion.js?v=178"]
       : pages[page];
     return charger(common.concat(centralPageScripts));
   }).catch(function (error) {

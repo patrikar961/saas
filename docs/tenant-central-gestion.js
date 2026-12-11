@@ -495,6 +495,8 @@
       '.c46-groupe>.c46-acc-body{padding:0 8px 10px}.c46-groupe .c46-acc:not(.c46-sub){margin:8px 0}' +
       '.c46-sticky{position:sticky;bottom:0;padding:12px 0;background:linear-gradient(to top,var(--c-fond,#0b0a09) 70%,transparent);z-index:5}' +
       '@media(max-width:600px){.c46{margin:8px;padding:15px}.c46 th,.c46 td{padding:8px 5px;font-size:12px}}' +
+      /* V178 : téléphone — moins de cadres imbriqués, plus de largeur utile pour le contenu. */
+      '@media(max-width:600px){.c46{margin:0;padding:12px;border-radius:0;border-left:0;border-right:0}.c46-card{padding:14px}.c46-acc>summary{padding:13px 12px}.c46-acc-body{padding:4px 12px 14px}.c46-groupe>.c46-acc-body{padding:0 0 6px}.c46-groupe .c46-acc{margin:8px 0}.c46-groupe>summary{padding:14px 12px;gap:10px}.c46-groupe>summary .c46-gico{font-size:21px}.c46-groupe>summary small{font-size:13px}:root[data-dashboard-layout="rail"] .c46{padding-left:64px}:root[data-dashboard-layout="rail"] .c46-tabs{width:54px;padding:12px 4px}:root[data-dashboard-layout="rail"] .c46-tabs .c46-lab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}:root[data-dashboard-layout="rail"] .c46-tabs .c46-ico{font-size:22px}}' +
       '</style>';
   }
   function renderLogin(errorText, okText) {

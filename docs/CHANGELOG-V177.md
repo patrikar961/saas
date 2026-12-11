@@ -25,3 +25,10 @@
 
 ## NON VÉRIFIÉ
 - Pas essayé sur la vraie console d'administration (compte administrateur) ni sur `gazier`.
+
+# V178 — finitions (même livraison)
+- **Espace commerçant sur téléphone** : moins de cadres imbriqués et plus de largeur utile. Le style « Rail d'icônes » n'affiche plus que les icônes sur téléphone (les libellés restent lus par les lecteurs d'écran).
+- **Questions fréquentes** sur la page de présentation (9 questions : essai, fin d'essai, résiliation, commission, technique, notifications, livraison et rendez-vous, obligations légales, nom de domaine).
+- **Information cookies** (`info-cookies.js`) en haut de la vitrine, de la page de présentation et de l'inscription : aucun cookie publicitaire ni de suivi, lien « En savoir plus » et croix pour fermer (mémorisé). Comme le site ne stocke que le nécessaire, aucun consentement n'est demandé.
+- Nouvelle page **`confidentialite.html`** pour ShopTavitrine (données des commerçants, Stripe, stockage, services tiers, droits). Liens depuis le pied de la page de présentation et l'inscription.
+- Cache `?v=178`.
