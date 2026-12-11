@@ -7,7 +7,7 @@ cat = (R / "docs" / "catalog.js").read_text(encoding="utf-8"); sql = (R / "supab
 ok = {
  "horaires par défaut = de vrais horaires (plus « Expédition 48 h »)": 'baseline: "Lun–Sam 8h–19h · Dim 9h–13h"' in cat,
  "le jeu d'amorçage SQL est aligné": "Expédition 48 h" not in sql,
- "scripts versionnés ?v=172": "?v=172" in (R / "docs" / "tenant-loader.js").read_text(encoding="utf-8"),
+ "scripts versionnés ?v=173": "?v=173" in (R / "docs" / "tenant-loader.js").read_text(encoding="utf-8"),
 }
 bad = [k for k, v in ok.items() if not v]
 for k, v in ok.items(): print(("OK   " if v else "FAIL ") + k)
