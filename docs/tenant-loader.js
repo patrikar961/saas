@@ -18,14 +18,14 @@
     !!cfg.centralPublishableKey &&
     !/VOTRE|YOUR_|CHANGE_ME|PLACEHOLDER/i.test(String(cfg.centralPublishableKey));
   var pagePath = location.pathname.toLowerCase();
-  var common = ["catalog.js?v=182", "config.js?v=182", "supabase.js?v=182", "theme.js?v=182",
-    "template-design.js?v=182", "store-config.js?v=182", "parcours-metier.js?v=182", "icones-canaux.js?v=182"];
+  var common = ["catalog.js?v=183", "config.js?v=183", "supabase.js?v=183", "theme.js?v=183",
+    "template-design.js?v=183", "store-config.js?v=183", "parcours-metier.js?v=183", "icones-canaux.js?v=183"];
   var pages = {
     /* Audit synchro démo : la démo utilise la VRAIE console du produit, branchée sur un serveur simulé local. */
-    "gestion.html": ["storefront-templates.js?v=182", "prechargeur.js?v=182", "legal.js?v=182", "demo-serveur.js?v=182", "tenant-central-gestion.js?v=182", "demo-mode.js?v=182"],
-    "livreur.html": ["nav.js?v=182", "courier-api.js?v=182", "livreur-map.js?v=182", "livreur.js?v=182", "demo-mode.js?v=182"],
-    "reglages.html": ["storefront-templates.js?v=182", "reglages.js?v=182", "demo-mode.js?v=182"],
-    "index.html": ["storefront-templates.js?v=182", "contacts.js?v=182", "paiement.js?v=182", "courier-api.js?v=182", "rendez-vous.js?v=182", "legal.js?v=182", "app.js?v=182", "demo-mode.js?v=182"]
+    "gestion.html": ["storefront-templates.js?v=183", "prechargeur.js?v=183", "legal.js?v=183", "demo-serveur.js?v=183", "tenant-central-gestion.js?v=183", "demo-mode.js?v=183"],
+    "livreur.html": ["nav.js?v=183", "courier-api.js?v=183", "livreur-map.js?v=183", "livreur.js?v=183", "demo-mode.js?v=183"],
+    "reglages.html": ["storefront-templates.js?v=183", "reglages.js?v=183", "demo-mode.js?v=183"],
+    "index.html": ["storefront-templates.js?v=183", "contacts.js?v=183", "paiement.js?v=183", "courier-api.js?v=183", "rendez-vous.js?v=183", "legal.js?v=183", "app.js?v=183", "demo-mode.js?v=183"]
   };
   var page = Object.keys(pages).find(function (name) {
     return pagePath.endsWith("/" + name) || pagePath === name;
@@ -97,18 +97,21 @@
     window.__C69_STORAGE_NAMESPACE__ = slug;
   }
 
+  /* V183 : les fichiers se téléchargent tous en même temps (plus vite sur téléphone)
+     mais s'exécutent toujours dans l'ordre de la liste (async = false). */
   function charger(urls) {
-    return urls.reduce(function (promise, src) {
-      return promise.then(function () {
-        return new Promise(function (resolve, reject) {
-          var script = document.createElement("script");
-          script.src = src;
-          script.onload = resolve;
-          script.onerror = function () { reject(new Error("Impossible de charger " + src)); };
-          document.body.appendChild(script);
-        });
+    return new Promise(function (resolve, reject) {
+      if (!urls.length) { resolve(); return; }
+      var restants = urls.length, echec = false;
+      urls.forEach(function (src) {
+        var script = document.createElement("script");
+        script.src = src;
+        script.async = false;
+        script.onload = function () { if (!echec && --restants === 0) resolve(); };
+        script.onerror = function () { if (!echec) { echec = true; reject(new Error("Impossible de charger " + src)); } };
+        document.body.appendChild(script);
       });
-    }, Promise.resolve());
+    });
   }
 
   function afficherErreur(message, titre) {
@@ -162,7 +165,7 @@
     if ("index.html" === page) { location.replace("lancer.html"); return; }
     if (page === "gestion.html" || page === "reglages.html") {
       if (page === "reglages.html") { location.replace("gestion.html" + location.hash); return; }
-      charger(["connexion-commercant.js?v=182"]).catch(function (error) { afficherErreur(error.message); });
+      charger(["connexion-commercant.js?v=183"]).catch(function (error) { afficherErreur(error.message); });
       return;
     }
     if (page === "livreur.html") {
@@ -215,7 +218,7 @@
        recalculés côté serveur, commande idempotente, suivi par jeton haché). Le module
        tenant-central-storefront.js remplace Corner69API AVANT app.js. */
     if (page === "index.html") {
-      return charger(common.concat(["tenant-central-storefront.js?v=182"], pages["index.html"]));
+      return charger(common.concat(["tenant-central-storefront.js?v=183"], pages["index.html"]));
     }
 
     /* V113 : les réglages historiques (mot de passe + RPC globales) n'existent pas sur le
@@ -227,7 +230,7 @@
     }
 
     var centralPageScripts = page === "gestion.html"
-      ? ["storefront-templates.js?v=182", "prechargeur.js?v=182", "tenant-central-gestion.js?v=182"]
+      ? ["storefront-templates.js?v=183", "prechargeur.js?v=183", "tenant-central-gestion.js?v=183"]
       : pages[page];
     return charger(common.concat(centralPageScripts));
   }).catch(function (error) {

@@ -15,11 +15,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="ShopTavitrine — Votre boutique en ligne">
 <meta property="og:description" content="Boutique et suivi de commande dans Telegram.">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<!-- V183 : le module Telegram n'est chargé que dans Telegram (mini app) : ailleurs il ralentissait l'ouverture de la vitrine. -->
+<script>if (/tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewProxy) document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');</script>
 <link rel="stylesheet" href="styles.css?v=30">
 <link rel="stylesheet" href="theme.css?v=30">
   <link rel="stylesheet" href="demo-mode.css?v=30">
-<link rel="stylesheet" href="ordinateur.css?v=182">
+<link rel="stylesheet" href="ordinateur.css?v=183">
 </head>
 <body>
 <a class="evite" href="#contenu">Aller au contenu</a>
@@ -206,7 +207,7 @@
     <div class="charge-ecran__barre"><i></i></div>
   </div>
 </div>
-<script src="prechargeur.js?v=182"></script>
+<script src="prechargeur.js?v=183"></script>
 
 
 
@@ -220,7 +221,7 @@
 
   
 <script src="tenant-config.js"></script>
-<script src="tenant-loader.js?v=182"></script>
-<script src="info-cookies.js?v=182" data-legal="confidentialite"></script>
+<script src="tenant-loader.js?v=183"></script>
+<script src="info-cookies.js?v=183" data-legal="confidentialite"></script>
 </body>
 </html>

@@ -1149,7 +1149,7 @@
         detail = '<div class="c46-odetail">' + frise(o) +
           '<div class="c46-ocontact"><div><b>' + escapeHtml(client.nom || client.name || "Client") + '</b>' +
           (tel ? '<small>' + escapeHtml(tel) + '</small>' : '<small>Téléphone non renseigné</small>') + '</div>' +
-          contactsCommande(client, tel, o.id) + '</div>' + bandeauPrevenir(o) +
+          contactsCommande(client, tel, o.id) + '</div>' + bandeauPrevenir(o, true) +
           (client.mode === "meetup" ? '<div class="c46-ocontact"><div><b>🤝 Retrait sur place</b><small>Le client vient chercher sa commande.</small></div></div>' : adr ? '<div class="c46-ocontact"><div><b>Adresse</b><small>' + escapeHtml(client.adresse || client.address || "") + (client.code_postal || client.ville ? " · " + escapeHtml([client.code_postal, client.ville].filter(Boolean).join(" ")) : "") + '</small></div>' +
             '<a class="c46-obtn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(adr) + '">🧭 Itinéraire</a></div>' : '<p class="c46-muted">Adresse : non renseignée.</p>') +
           (client.creneau ? '<p>🕘 <b>Créneau :</b> ' + escapeHtml(client.creneau) + '</p>' : '') +
@@ -1649,17 +1649,18 @@
     var v = st.verification_clients && typeof st.verification_clients === "object" ? st.verification_clients : {};
     var canaux = Array.isArray(v.canaux) && v.canaux.length ? v.canaux : ["whatsapp"];
     var contact = Array.isArray(st.contact) ? st.contact : [];
-    var a = function (cle) { return contact.some(function (c) { return c && c.cle === cle && c.valeur; }); };
     return '<h3>Vérification des nouveaux clients</h3><p class="c46-muted">À sa première commande, le client vous envoie une photo de sa pièce d’identité et un selfie vidéo où il dit le texte ci-dessous. ' +
       'Ces documents arrivent directement sur votre téléphone : ils ne sont jamais conservés par la plateforme. Une fois vérifié, le client ne le refait plus.</p>' +
       cochePl("c46-r-vc-actif", "Demander une vérification d’identité aux nouveaux clients", v.actif === true) +
       '<label for="c46-r-vc-texte">Texte à dire dans le selfie vidéo</label><textarea id="c46-r-vc-texte" class="c46-texte" rows="2" maxlength="200">' + escapeHtml(v.texte || TEXTE_VERIF_DEFAUT) + '</textarea>' +
       '<p class="c46-muted">Vous pouvez écrire {nom} (nom du client), {ref} (référence de la commande) et {boutique} (nom de votre boutique) : ils seront remplacés pour chaque client.</p>' +
       '<label>Le client vous les envoie sur</label>' +
-      cochePl("c46-r-vc-whatsapp", "WhatsApp (votre numéro des coordonnées)", canaux.indexOf("whatsapp") !== -1) +
-      (a("whatsapp") ? '' : '<p class="c46-muted" style="margin:-4px 0 8px 28px">⚠️ Renseignez votre numéro WhatsApp dans « Coordonnées affichées au client ».</p>') +
-      cochePl("c46-r-vc-telegram", "Telegram (votre identifiant des coordonnées)", canaux.indexOf("telegram") !== -1) +
-      (a("telegram") ? '' : '<p class="c46-muted" style="margin:-4px 0 8px 28px">⚠️ Renseignez votre Telegram dans « Coordonnées affichées au client ».</p>') +
+      cochePl("c46-r-vc-whatsapp", "WhatsApp", canaux.indexOf("whatsapp") !== -1) +
+      /* V183 : le numéro et l'identifiant se saisissent ici ; ils restent les mêmes que dans « Coordonnées affichées au client ». */
+      '<div class="c46-vc-lien" data-vc-pour="whatsapp"><label for="c46-r-vc-wa">Votre numéro WhatsApp</label><input id="c46-r-vc-wa" type="tel" inputmode="tel" placeholder="ex. 06 12 34 56 78" data-vc-miroir="c46-r-c-whatsapp" value="' + escapeHtml(valeurCanal(st, "whatsapp") || "") + '"></div>' +
+      cochePl("c46-r-vc-telegram", "Telegram", canaux.indexOf("telegram") !== -1) +
+      '<div class="c46-vc-lien" data-vc-pour="telegram"><label for="c46-r-vc-tg">Votre identifiant Telegram</label><input id="c46-r-vc-tg" type="text" autocomplete="off" placeholder="ex. @maboutique" data-vc-miroir="c46-r-c-telegram" value="' + escapeHtml(valeurCanal(st, "telegram") || "") + '"></div>' +
+      '<p class="c46-muted">Le client verra un bouton « Envoyer sur WhatsApp » et/ou « Envoyer sur Telegram » qui ouvre directement votre conversation.</p>' +
       '<p class="c46-muted">Tant que vous n’avez pas touché « Identité vérifiée » sur la commande, elle ne peut pas être confirmée.</p>';
   }
   /* V175 : informations légales du vendeur (mentions légales, CGV et confidentialité de la vitrine). */
@@ -1843,7 +1844,7 @@
     var tel = function (v) { return String(v).replace(/[^\d]/g, ""); };
     d.contact = CANAUX_PUBLICS.map(function (c) {
       var v = txt46("c46-r-c-" + c[0]);
-      if (c[0] === "whatsapp") v = tel(v);
+      if (c[0] === "whatsapp") { v = tel(v); if (/^0[1-9]\d{8}$/.test(v)) v = "33" + v.slice(1); else if (/^00\d{8,15}$/.test(v)) v = v.slice(2); } /* V183 : 06… → 336… pour que WhatsApp ouvre la bonne conversation */
       else if (c[0] === "phone") v = v.replace(/[^\d+ ]/g, "").trim();
       else if (c[0] === "telegram") v = v.replace(/^https?:\/\/(www\.)?t\.me\//i, "").replace(/^@/, "").replace(/\/+$/, "");
       return { cle: c[0], nom: c[1].replace(/ \(.*\)/, ""), famille: c[2], valeur: v, actif: v.length > 0, type: c[0] };
@@ -2568,6 +2569,22 @@
   });
   root.addEventListener("change", function (e) { if (e.target && (/^c46-r-/.test(e.target.id || "") || e.target.id === "c46-theme" || e.target.id === "c46-category")) majApercusLive(); });
   root.addEventListener("focusin", function (e) { surbrillance(e.target); });
+  /* V183 : numéro WhatsApp / identifiant Telegram de la vérification = mêmes champs que les coordonnées (dans les deux sens). */
+  root.addEventListener("input", function (e) {
+    var t = e.target; if (!t || !t.id) return;
+    var miroir = t.getAttribute("data-vc-miroir");
+    if (miroir) { var c = document.getElementById(miroir); if (c) { c.value = t.value; c.dispatchEvent(new Event("change", { bubbles: true })); } return; }
+    var lie = root.querySelector('[data-vc-miroir="' + t.id + '"]'); if (lie) lie.value = t.value;
+  });
+  /* Les champs de la vérification n'apparaissent que pour les canaux cochés. */
+  function majVcLiens() {
+    [["whatsapp", "c46-r-vc-whatsapp"], ["telegram", "c46-r-vc-telegram"]].forEach(function (x) {
+      var bloc = root.querySelector('[data-vc-pour="' + x[0] + '"]'), ck = document.getElementById(x[1]);
+      if (bloc && ck) bloc.hidden = !ck.checked;
+    });
+  }
+  root.addEventListener("change", function (e) { if (e.target && /^c46-r-vc-(whatsapp|telegram)$/.test(e.target.id || "")) majVcLiens(); });
+  new MutationObserver(function () { if (root.querySelector("[data-vc-pour]")) majVcLiens(); }).observe(root, { childList: true });
   /* V152 : numéro du livreur → WhatsApp / SMS ouverts directement sur sa conversation. */
   /* V165 : contacter le client par le canal de son choix, parmi ceux que le commerçant propose.
      Le canal choisi par le client est présélectionné ; le bouton suit la liste. */
@@ -2609,24 +2626,27 @@
     var nom = (state.settings && state.settings.nom) || tenant.nom || "";
     return (nom ? nom + " — " : "") + modele.replace("{ref}", o.ref || "");
   }
-  function bandeauPrevenir(o) {
-    if (state.aPrevenir !== o.id) return "";
+  /* V183 : dans la fiche commande, « Prévenir » reste toujours disponible (message de l'étape en cours),
+     même après avoir fermé la proposition qui suit un changement d'étape. */
+  function bandeauPrevenir(o, toujours) {
+    var proposition = state.aPrevenir === o.id;
+    if (!proposition && !toujours) return "";
     var client = o.client || {}, inter = numeroInternational(client.tel), texte = messagePrevenir(o);
     if (!inter || !texte || client.contact_canal === "telegram") return "";
     var sms = client.contact_canal === "sms";
     var lien = sms ? "sms:+" + inter + "?&body=" + encodeURIComponent(texte) : "https://wa.me/" + inter + "?text=" + encodeURIComponent(texte);
     /* V181 : proposition plus discrète — une ligne compacte, l'aperçu du message, une croix pour fermer. */
     var ico = window.STVIcones ? window.STVIcones.svg(sms ? "sms" : "whatsapp") : "";
-    return '<div class="c46-prevenir' + (sms ? ' c46-prevenir--sms' : '') + '">' +
+    return '<div class="c46-prevenir' + (sms ? ' c46-prevenir--sms' : '') + (proposition ? '' : ' c46-prevenir--fiche') + '" data-prev-id="' + escapeHtml(o.id) + '">' +
       '<a class="c46-prevenir-go" href="' + escapeHtml(lien) + '" target="_blank" rel="noopener noreferrer" data-c46="prevenir-ok">' +
         '<span class="c46-prev-ico">' + ico + '</span>' +
         '<span class="c46-prev-txt"><b>Prévenir ' + escapeHtml(client.nom || "le client") + (sms ? " par SMS" : " sur WhatsApp") + '</b>' +
         '<small>« ' + escapeHtml(texte) + ' »</small></span><span class="c46-prev-fleche" aria-hidden="true">›</span></a>' +
-      '<button type="button" class="c46-prevenir-x" data-c46="prevenir-fermer" aria-label="Pas besoin de prévenir" title="Pas besoin">✕</button></div>';
+      (proposition ? '<button type="button" class="c46-prevenir-x" data-c46="prevenir-fermer" aria-label="Pas besoin de prévenir" title="Pas besoin">✕</button>' : '') + '</div>';
   }
   function prevenirFlottant() {
     var ancien = document.getElementById("c46-prevenir-flottant"); if (ancien) ancien.remove();
-    if (!state.aPrevenir || root.querySelector(".c46-prevenir")) return;
+    if (!state.aPrevenir || root.querySelector('.c46-prevenir[data-prev-id="' + (window.CSS && CSS.escape ? CSS.escape(state.aPrevenir) : state.aPrevenir) + '"]:not(.c46-prevenir--fiche)')) return;
     var o = (state.orders || []).filter(function (x) { return x.id === state.aPrevenir; })[0];
     var h = o ? bandeauPrevenir(o) : "";
     if (!h) return;
