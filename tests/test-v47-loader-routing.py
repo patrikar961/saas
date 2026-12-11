@@ -2,7 +2,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 src = (ROOT / "docs/tenant-loader.js").read_text()
 checks = {
-    "central gestion routes to new console": '"tenant-central-gestion.js?v=178"]' in src,
+    "central gestion routes to new console": '"tenant-central-gestion.js?v=179"]' in src,
     "local demo path still uses historical page scripts": "charger(common.concat(pages[page]))" in src,
     "force-local flag remains supported": 'params.get("mode") === "local"' in src,
     "tenant central must pass resolver runtime gate": "data.runtime_ready !== true" in src,

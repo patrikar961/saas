@@ -489,6 +489,22 @@
       ':root[data-dashboard-layout="minimal"] .c46-tabs button,:root[data-dashboard-layout="orders"] .c46-tabs button,:root[data-dashboard-layout="rail"] .c46-tabs button,:root[data-dashboard-layout="elegant"] .c46-tabs button,:root[data-dashboard-layout="compact"] .c46-tabs button{box-shadow:none}' +
       ':root[data-c46-clair="1"] .c46 button,:root[data-c46-clair="1"] .c46-card{box-shadow:0 2px 10px rgba(0,0,0,.06)}' +
       '.c46-acc{border:1px solid var(--c-bordure,#443a31);border-radius:14px;margin:10px 0;background:rgba(255,255,255,.02)}.c46-acc>summary{cursor:pointer;padding:15px 16px;font-weight:700;font-size:16px;list-style:none;display:flex;gap:10px;align-items:center}.c46-acc>summary::-webkit-details-marker{display:none}.c46-acc>summary::after{content:"▾";margin-left:auto;color:var(--c-accent,#e8a33d);transition:transform .15s}.c46-acc[open]>summary::after{transform:rotate(180deg)}.c46-acc[open]>summary{border-bottom:1px solid var(--c-bordure,#443a31)}.c46-acc-body{padding:4px 16px 16px}' +
+      /* V179 : écrans du commerçant sur téléphone — navigation sur une ligne, cartes produits et commandes sans débordement. */
+      '@media(max-width:700px){' +
+        ':root:not([data-dashboard-layout="rail"]):not([data-dashboard-layout="orders"]):not([data-dashboard-layout="compact"]):not([data-dashboard-layout="tiles"]):not([data-console]) .c46-tabs{' +
+          'flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:14px -12px 10px;padding:2px 12px 6px;scroll-padding-inline:12px}' +
+        ':root:not([data-dashboard-layout="rail"]):not([data-dashboard-layout="orders"]):not([data-dashboard-layout="compact"]):not([data-dashboard-layout="tiles"]):not([data-console]) .c46-tabs::-webkit-scrollbar{display:none}' +
+        ':root:not([data-dashboard-layout="rail"]):not([data-dashboard-layout="orders"]):not([data-dashboard-layout="compact"]):not([data-dashboard-layout="tiles"]):not([data-console]) .c46-tabs button{flex:0 0 auto;white-space:nowrap}' +
+      '}' +
+      '.c46 .c46-prod-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 10px 10px}' +
+      '.c46 .c46-prod-actions button{width:100%;min-width:0;min-height:38px;padding:0;display:grid;place-items:center;border-radius:10px;box-shadow:none}' +
+      '.c46 .c46-prod-actions .c46-primary{grid-column:1/-1;font-size:14px;font-weight:700}' +
+      '.c46-otop{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}.c46-otop>div{min-width:0}' +
+      '.c46-otop b{display:block;font-size:13px;letter-spacing:.01em;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}' +
+      '.c46-otop small{display:block;font-size:12.5px;opacity:.7}.c46-omid span{font-size:16px;font-weight:700}' +
+      '.c46 .c46-oact button{min-height:44px;padding:8px 12px;border-radius:12px;font-size:15px;font-weight:700;line-height:1.2;box-shadow:none;display:flex;align-items:center;justify-content:center;text-align:center}' +
+      '.c46 .c46-oact button:last-child{flex:0 0 auto;min-width:96px}' +
+      '.c46-vide{display:grid;justify-items:center;gap:6px;text-align:center;padding:28px 18px}.c46-vide span{font-size:30px}.c46-vide b{font-size:16px}.c46-vide p{margin:0;max-width:340px}' +
       /* V178 : lignes de commande et raccourcis du tableau de bord. */
       '.c46-cmd{display:grid;gap:6px;padding:14px 0;border-bottom:1px solid var(--c46-bord,#443a31)}.c46-cmd:last-child{border-bottom:0;padding-bottom:4px}' +
       '.c46-cmd__haut,.c46-cmd__bas{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}' +
@@ -1878,8 +1894,12 @@
       '<div class="c46-actions">' + resources.map(function (r) {
         return '<button data-business-resource="' + r + '"' + (r === state.businessResource ? ' class="c46-primary"' : '') + '>' + labels[r] + '</button>';
       }).join("") + '</div></div>' +
-      '<div class="c46-card c46-table" style="margin-top:14px"><table><thead><tr>' + entete + '</tr></thead><tbody>' +
-      (rows || '<tr><td colspan="4">' + (avis ? "Aucun avis pour le moment." : "Aucune donnée de parrainage pour le moment.") + '</td></tr>') + '</tbody></table></div>';
+      (rows
+        ? '<div class="c46-card c46-table" style="margin-top:14px"><table><thead><tr>' + entete + '</tr></thead><tbody>' + rows + '</tbody></table></div>'
+        /* V179 : état vide lisible au lieu d'un tableau vide. */
+        : '<div class="c46-card c46-vide" style="margin-top:14px"><span aria-hidden="true">' + (avis ? "⭐" : "🎁") + '</span><b>' +
+            (avis ? "Aucun avis pour le moment" : "Aucun parrainage pour le moment") + '</b><p class="c46-muted">' +
+            (avis ? "Les avis arrivent ici quand un client note une commande livrée." : "Les parrainages apparaissent dès qu’un client utilise un code.") + '</p></div>');
   }
   /* ---------- Aperçus en direct : le commerçant voit sa boutique pendant qu'il écrit ---------- */
   var CHAMP_VERS_APERCU = { "c46-r-nom": "nom", "c46-r-slogan": "slogan", "c46-r-baseline": "baseline", "c46-r-accroche": "accroche",
@@ -2027,6 +2047,12 @@
     centrerChoix();
     majApercusLive();
     majApercuStudio();
+    /* V179 : sur téléphone, l'onglet actif reste visible dans la barre défilante. */
+    var actif = root.querySelector(".c46-tabs button.active");
+    if (actif && actif.parentNode.scrollWidth > actif.parentNode.clientWidth) {
+      var barre = actif.parentNode;
+      barre.scrollLeft = Math.max(0, actif.offsetLeft - (barre.clientWidth - actif.offsetWidth) / 2);
+    }
   }
   function loadAll() {
     shell('<div class="c46-empty">Chargement des données de la boutique…</div>');
