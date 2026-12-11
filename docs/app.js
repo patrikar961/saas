@@ -38,6 +38,8 @@
     contactClient: "",
     numWhatsApp: "",
     idTelegram: "",
+    /* Parcours par métier : réponses aux questions activées par la boutique. */
+    metier: { offrir: false, destinataire: "", tel: "", message: "", date: "", allergies: "", perso: "" },
     whatsappOuvert: false,
     monCode: null,
     monCodeEnCours: false,
@@ -664,6 +666,9 @@
     if (wa) ETAT.numWhatsApp = wa.value.trim();
     var tgi = document.getElementById("cTelegram");
     if (tgi) ETAT.idTelegram = tgi.value.trim();
+    var m = ETAT.metier, ids = { destinataire: "mDest", tel: "mDestTel", message: "mMsg", date: "mDate", allergies: "mAllergies", perso: "mPerso" };
+    Object.keys(ids).forEach(function (k) { var el = document.getElementById(ids[k]); if (el && typeof el.value === "string") m[k] = el.value; });
+    var off = document.getElementById("mOffrir"); if (off) m.offrir = !!off.checked;
     ETAT.profil = p;
     return p;
   }
@@ -936,6 +941,56 @@
     });
   }
 
+  /* Parcours par métier : questions choisies par la boutique (ou celles de son métier par défaut). */
+  function questionsMetier() {
+    if (!window.STVParcours) return [];
+    var r = ETAT.reglages || {};
+    var secteur = (r.infos && r.infos.secteur) || document.documentElement.getAttribute("data-sector") || "";
+    return window.STVParcours.actives(r, secteur);
+  }
+  function blocQuestionsMetier() {
+    var q = questionsMetier(), m = ETAT.metier, h = "";
+    if (!q.length) return "";
+    var envoiOuLivraison = modeInfos().adresse;
+    if (q.indexOf("offrir") !== -1) {
+      h += '<label class="bloc-champ" style="display:flex;gap:9px;align-items:center;cursor:pointer"><input type="checkbox" id="mOffrir"' + (m.offrir ? " checked" : "") + '> <span>🎁 C’est pour offrir</span></label>' +
+        '<div id="mOffrirChamps"' + (m.offrir ? "" : " hidden") + '>' +
+          '<div class="bloc-champ"><label class="etiquette" for="mDest">Nom du destinataire</label>' +
+            '<input class="champ" id="mDest" maxlength="80" value="' + esc(m.destinataire) + '" placeholder="Prénom et nom"></div>' +
+          (envoiOuLivraison ? '<div class="bloc-champ"><label class="etiquette" for="mDestTel">Téléphone du destinataire (optionnel)</label>' +
+            '<input class="champ" id="mDestTel" type="tel" maxlength="30" value="' + esc(m.tel) + '" placeholder="Pour le prévenir de la livraison"></div>' : '') +
+          '<div class="bloc-champ"><label class="etiquette" for="mMsg">Message de la carte (optionnel)</label>' +
+            '<textarea class="champ" id="mMsg" rows="2" maxlength="300" placeholder="Joyeux anniversaire !">' + esc(m.message) + '</textarea></div>' +
+          (envoiOuLivraison ? '<p class="plomb" style="font-size:12px;margin:-4px 0 12px">L’adresse indiquée plus haut est celle du destinataire.</p>' : '') +
+        '</div>';
+    }
+    if (q.indexOf("date") !== -1) {
+      var auj = window.STVParcours.aujourdhui();
+      h += '<div class="bloc-champ"><label class="etiquette" for="mDate">Date souhaitée (optionnel)</label>' +
+        '<input class="champ" id="mDate" type="date" min="' + auj + '" value="' + esc(m.date) + '"></div>';
+    }
+    if (q.indexOf("allergies") !== -1) {
+      h += '<div class="bloc-champ"><label class="etiquette" for="mAllergies">Allergies et précisions (optionnel)</label>' +
+        '<textarea class="champ" id="mAllergies" rows="2" maxlength="300" placeholder="Sans gluten, allergie aux fruits à coque…">' + esc(m.allergies) + '</textarea></div>';
+    }
+    if (q.indexOf("perso") !== -1) {
+      h += '<div class="bloc-champ"><label class="etiquette" for="mPerso">Personnalisation (optionnel)</label>' +
+        '<input class="champ" id="mPerso" maxlength="120" value="' + esc(m.perso) + '" placeholder="Texte à graver, prénom, initiales…"></div>';
+    }
+    return h;
+  }
+  /* Réponses à envoyer avec la commande (null s'il n'y en a pas). Renvoie { erreur } si une réponse est invalide. */
+  function reponsesMetier() {
+    var q = questionsMetier(), m = ETAT.metier;
+    if (!q.length || !window.STVParcours) return null;
+    if (q.indexOf("offrir") !== -1 && m.offrir && String(m.destinataire || "").trim().length < 2) return { erreur: "Indiquez le nom du destinataire.", champ: "mDest" };
+    if (q.indexOf("date") !== -1 && m.date && m.date < window.STVParcours.aujourdhui()) return { erreur: "Choisissez une date à partir d’aujourd’hui.", champ: "mDate" };
+    var brut = { date: m.date, allergies: m.allergies, perso: m.perso };
+    if (m.offrir) brut.offrir = { destinataire: m.destinataire, tel: m.tel, message: m.message };
+    var net = window.STVParcours.nettoyer(brut, q);
+    return Object.keys(net).length ? net : null;
+  }
+
   function rendreCommander() {
     /* On récupère la saisie en cours, puis on redessine. */
     capturerSaisie();
@@ -975,6 +1030,7 @@
       '<div class="bloc-champ"><label class="etiquette" for="cNote">Note pour la boutique (optionnel)</label>' +
         '<textarea class="champ" id="cNote" rows="2" placeholder="Sonnette, code, étage…">' +
           esc(p.note || "") + '</textarea></div>' +
+      blocQuestionsMetier() +
       '<div class="totaux" style="margin-bottom:14px">' +
         '<div class="total-ligne"><span>Sous-total</span><b>' + euros(sous) + '</b></div>' +
         (modeInfos().frais
@@ -1453,6 +1509,13 @@
         return;
       }
     }
+    capturerSaisie();
+    var repM = reponsesMetier();
+    if (repM && repM.erreur) {
+      dire(repM.erreur, "ko");
+      var fm = document.getElementById(repM.champ); if (fm) fm.focus();
+      return;
+    }
     var canalValeur = canal === "telegram"
       ? (utilisateurTelegram() ? String(utilisateurTelegram().id) : (ETAT.idTelegram || ""))
       : (canal ? tel : "");
@@ -1484,6 +1547,7 @@
       contact: canal,
       contactValeur: canalValeur,
       note: v(f.note),
+      metier: repM || undefined,
       sousTotal: sous,
       frais: modeInfos().frais ? frais(sous) : 0,
       total: sous + (modeInfos().frais ? frais(sous) : 0),
@@ -1552,6 +1616,7 @@
       mode: corps.mode,
       creneau: corps.creneau,
       note: corps.note,
+      metier: corps.metier || null,
       contact_canal: corps.contact || "",
       contact_valeur: corps.contactValeur || "",
       contact: corps.contact || "",
@@ -1590,6 +1655,8 @@
     ETAT.monCode = null; /* V124 : le code personnel se crée à la première commande */
     ETAT.panier = [];
     enregistrerPanier();
+    /* Les réponses « pour offrir », date, allergies… valent pour cette commande seulement. */
+    ETAT.metier = { offrir: false, destinataire: "", tel: "", message: "", date: "", allergies: "", perso: "" };
     ETAT.suivi = c;
     /* Le message au commerçant part de son côté (Telegram).
        Ici, si le client a choisi WhatsApp, on lui ouvre la
@@ -2468,6 +2535,12 @@
       if (t.closest("[data-fermer-panier]")) { fermerTiroir(); return; }
     });
 
+    document.addEventListener("change", function (e) {
+      if (e.target && e.target.id === "mOffrir") {
+        ETAT.metier.offrir = !!e.target.checked;
+        var z = document.getElementById("mOffrirChamps"); if (z) z.hidden = !e.target.checked;
+      }
+    });
     document.addEventListener("input", function (e) {
       if (e.target.id === "recherche") {
         ETAT.recherche = e.target.value;

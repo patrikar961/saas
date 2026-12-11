@@ -54,7 +54,8 @@
         code_postal: e.code_postal || "", ville: e.ville || "", mode: e.mode || "livraison", creneau: e.creneau || "", note: e.note || "",
         contact_canal: e.contact_canal || e.contact || "", contact_valeur: e.contact_valeur || "",
         paiement: e.paiement || "especes", paye_etat: e.paye_etat || "attendu",
-        codes_pcs_declares: !!e.codes_pcs, hash_crypto: e.hash_crypto || "", ref_virement: e.ref_virement || ""
+        codes_pcs_declares: !!e.codes_pcs, hash_crypto: e.hash_crypto || "", ref_virement: e.ref_virement || "",
+        metier: e.metier && typeof e.metier === "object" ? e.metier : undefined
       },
       lignes: (e.articles || []).map(function (a) { return { id: a.id, nom: a.nom, option_nom: a.option || "", prix: Number(a.prix) || 0, qte: Number(a.qte) || 1 }; }),
       totaux: { sous_total: Number(e.sous_total) || 0, frais: Number(e.frais) || 0, remise: Number(e.remise_parrainage) || 0, total: Number(e.total) || 0 }

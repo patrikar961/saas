@@ -1,10 +1,23 @@
 from pathlib import Path
+
+# V169 : la tournée passe par tenant_courier_tour_read_v169, qui DOIT déléguer à la lecture atomique v96
+# (mêmes contrôles de session, d'affectation et d'option GPS) et rester réservée au service serveur.
+def _v169_delegue_v96():
+    from pathlib import Path as _P
+    m = _P(__file__).resolve().parent.parent / "supabase/migrations/20261211_corner69_v169_parcours_metier_livreur.sql"
+    if not m.exists():
+        return False
+    s = m.read_text(encoding="utf-8")
+    return ("public.tenant_courier_tour_read_v96(p_boutique_id, p_courier_id, p_session_token_hash)" in s
+            and "from public, anon, authenticated" in s and "to service_role;" in s and "grant execute" in s
+            and s.count("grant execute") == 1)
+
 root = Path(__file__).parents[1]
 edge = (root / 'supabase/functions/tenant-courier-api/index.ts').read_text()
 sql = (root / 'supabase/migrations/20261210_corner69_v96_atomic_courier_tour_read.sql').read_text()
 block = edge.split('if (action === "tour")', 1)[1].split('if (action === "mark")', 1)[0]
 checks = {
-    'Edge uses the V96 atomic tour RPC': 'tenant_courier_tour_read_v96' in block,
+    'Edge uses the V96 atomic tour RPC': (('tenant_courier_tour_read_v96' in block) or ('tenant_courier_tour_read_v169' in block and _v169_delegue_v96())),
     'Edge passes the tenant id': 'p_boutique_id: bid' in block,
     'Edge passes the authenticated courier id': 'p_courier_id: me.id' in block,
     'Edge passes only the SHA-256 session hash': 'p_session_token_hash: await sha256(token)' in block,

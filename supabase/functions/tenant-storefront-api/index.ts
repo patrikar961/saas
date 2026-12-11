@@ -1,4 +1,4 @@
-// CORNER69 V118/V120 — API publique de la vitrine centrale (catalogue, commande, suivi).
+// CORNER69 V118/V120 (+ parcours par métier V169) — API publique de la vitrine centrale (catalogue, commande, suivi).
 // Secrets : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_ORIGIN, COURIER_SECRET_PEPPER (≥ 32).
 // Aucun boutique_id n'est accepté du navigateur : le slug est résolu côté serveur.
 // Prix, frais, stock et totaux sont recalculés en SQL (tenant_storefront_order_create_v124 → v118).
@@ -110,8 +110,40 @@ function publicSettings(d: Record<string, unknown>) {
   for (const k of ["nom", "slogan", "baseline", "accroche", "contact", "accueil", "infos", "theme", "catalogue_layout", "catalogue_medias"]) {
     if (d[k] !== undefined) out[k] = d[k];
   }
+  // Parcours par métier : questions posées au client (choix du commerçant, booléens seulement).
+  const qc = questionsPubliques(d.questions_client);
+  if (qc) out.questions_client = qc;
   return out;
 }
+// Parcours par métier : réponses du client aux questions de la boutique. Texte borné, date au format AAAA-MM-JJ
+// (aujourd'hui ou plus tard, dans l'année). Renvoie null s'il n'y a rien, ou { erreur } si la date est invalide.
+function reponsesMetier(v: unknown): Record<string, unknown> | null | { erreur: string } {
+  if (!isObj(v)) return null;
+  const out: Record<string, unknown> = {};
+  if (isObj(v.offrir)) {
+    const o = { destinataire: str(v.offrir.destinataire, 80), tel: str(v.offrir.tel, 30), message: str(v.offrir.message, 300) };
+    if (o.tel && !/^[0-9 +().-]{6,30}$/.test(o.tel)) return { erreur: "Le téléphone du destinataire est invalide." };
+    if (o.destinataire || o.message) out.offrir = o;
+  }
+  const date = str(v.date, 10);
+  if (date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(Date.parse(date + "T00:00:00Z"))) return { erreur: "La date souhaitée est invalide." };
+    const hier = new Date(Date.now() - 36 * 3600_000).toISOString().slice(0, 10); // marge de fuseau horaire
+    const max = new Date(Date.now() + 366 * 86400_000).toISOString().slice(0, 10);
+    if (date < hier || date > max) return { erreur: "Choisissez une date à partir d'aujourd'hui (dans l'année)." };
+    out.date = date;
+  }
+  const allergies = str(v.allergies, 300); if (allergies) out.allergies = allergies;
+  const perso = str(v.perso, 120); if (perso) out.perso = perso;
+  return Object.keys(out).length ? out : null;
+}
+function questionsPubliques(v: unknown) {
+  if (!isObj(v)) return undefined;
+  const q: Record<string, boolean> = {};
+  for (const k of ["offrir", "date", "allergies", "perso"]) q[k] = v[k] === true;
+  return q;
+}
+
 function stockEtat(stock: unknown, optionId?: string): "disponible" | "rupture" {
   const s = isObj(stock) ? stock : {};
   if (s.etat === "rupture") return "rupture";
@@ -235,11 +267,14 @@ Deno.serve(async (req) => {
       if (ce) throw ce;
       if ((count ?? 0) >= 5) return fail("Trop de commandes récentes avec ce numéro. Réessayez plus tard.", 429, origin);
 
-      const client = {
+      const metier = reponsesMetier(body.metier);
+      if (metier && typeof metier.erreur === "string") return fail(metier.erreur, 400, origin);
+      const client: Record<string, unknown> = {
         nom, tel, adresse, code_postal: str(body.codePostal, 12), ville: str(body.ville, 80),
         creneau: str(body.creneau, 80), note: str(body.note, 400),
         contact_canal: canal, contact_valeur: canalValeur,
       };
+      if (metier) client.metier = metier;
       // Jeton de suivi dérivé de la clé d'idempotence + secret serveur : un rejeu réseau
       // retrouve le même jeton, sans jamais le stocker en clair.
       const token = await hmac(pepper, "suivi:" + bid + ":" + idem);
@@ -278,6 +313,18 @@ Deno.serve(async (req) => {
           return `• ${q} × ${esc(str(l.nom, 120))}${opt ? ` (${esc(opt)})` : ""} — ${eur((Number(l.prix) || 0) * q)}`;
         }).join("\n");
         const remise = Number(result.remise) || 0, avoir = Number(result.remise_avoir) || 0;
+        const lignesMetier = (m: Record<string, unknown> | null) => {
+          if (!m) return [] as string[];
+          const o = isObj(m.offrir) ? m.offrir : null, l: string[] = [];
+          if (o && (o.destinataire || o.message)) {
+            l.push(`🎁 <b>Pour offrir</b>${o.destinataire ? ` à ${esc(o.destinataire)}` : ""}${o.tel ? ` · 📞 ${esc(o.tel)}` : ""}`);
+            if (o.message) l.push(`💌 Carte : « ${esc(o.message)} »`);
+          }
+          if (m.date) { const [a, mo, j] = String(m.date).split("-"); l.push(`📅 Souhaitée le ${j}/${mo}/${a}`); }
+          if (m.allergies) l.push(`⚠️ Allergies / précisions : ${esc(m.allergies)}`);
+          if (m.perso) l.push(`✍️ Personnalisation : ${esc(m.perso)}`);
+          return l;
+        };
         const adresseTxt = mode === "meetup" ? "" : `\n📍 ${esc([adresse, client.code_postal, client.ville].filter(Boolean).join(" "))}`;
         const msg = [
           `🧾 <b>Nouvelle commande ${esc(result.ref)}</b>`,
@@ -291,6 +338,7 @@ Deno.serve(async (req) => {
           `💶 <b>Total : ${eur(result.total)}</b>`,
           `💳 ${paiement === "especes" ? "Espèces à la remise" : ({ crypto: "Crypto", pcs: "Coupons PCS", virement: "Virement" } as Record<string, string>)[paiement] + " — paiement à déclarer par le client"}`,
           client.note ? `📝 ${esc(client.note)}` : "",
+          ...lignesMetier(metier as Record<string, unknown> | null),
         ].filter((x, i) => x !== "" || i === 4).join("\n");
         const attente = Promise.allSettled([
           notifyOwner(db, bid, msg),

@@ -197,6 +197,8 @@
         contact: c.contact || "", contactValeur: c.contactValeur || "",
         codeParrain: c.codeParrain || ""
       };
+      /* Parcours par métier : réponses aux questions de la boutique (offrir, date, allergies, personnalisation). */
+      if (c.metier && typeof c.metier === "object") corps.metier = c.metier;
       corps.idem_key = cleIdempotence(JSON.stringify(corps));
       /* Pas de nouvelle tentative automatique sur 5xx : le serveur est idempotent,
          mais l'utilisateur garde la main et la même clé en cas de nouvel essai. */
