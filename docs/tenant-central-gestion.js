@@ -1271,6 +1271,8 @@
       '<label for="c46-r-p-type">Type de remise</label><select id="c46-r-p-type">' + optionsListe([["pct", "Pourcentage (%)"], ["fixe", "Montant fixe (€)"]], pa.type === "fixe" ? "fixe" : "pct") + '</select>' +
       champ46("c46-r-p-filleul", "Remise du filleul", pa.filleul, "number") + champ46("c46-r-p-parrain", "Gain du parrain", pa.parrain, "number") +
       champ46("c46-r-p-minimum", "Sous-total minimum (€)", pa.minimum, "number") + champ46("c46-r-p-max", "Remise maximale (€, 0 = aucune limite)", pa.max_remise, "number") +
+      '<label for="c46-r-p-jours">Validité de l’avoir du parrain</label><select id="c46-r-p-jours">' + optionsListe(DUREES_AVOIR, dureeAvoir(pa.avoir_jours)) + '</select>' +
+      '<p class="c46-muted">Le gain du parrain devient un avoir déduit de sa prochaine commande. Au-delà de cette durée, l’avoir non utilisé est perdu. Un changement ne s’applique qu’aux nouveaux gains.</p>' +
       '<h3>Canaux proposés au client à la commande</h3><div class="c46-live" data-live="canaux" aria-label="Aperçu du choix du client"></div><p class="c46-muted">Le client choisit comment être prévenu et recontacté. Cochez ce que vous assurez.</p>' +
       CANAUX_CLIENT.map(function (c) { return coche("c46-r-cc-" + c[0], c[1], actifs.indexOf(c[0]) !== -1); }).join("") +
       '<h3>Coordonnées affichées au client</h3><div class="c46-live" data-live="contact" aria-label="Aperçu de la page Infos"></div><p class="c46-muted">Un champ vide n’est pas affiché.</p>' +
@@ -1281,6 +1283,16 @@
       '<label for="c46-r-a-freq">Fréquence d’apparition</label><select id="c46-r-a-freq">' +
         optionsListe([["once", "Une seule fois"], ["session", "Une fois par session"], ["day", "Une fois par jour"], ["always", "À chaque visite"]], ac.frequence || "once") + '</select>';
   }
+  /* V159 : durée de validité de l'avoir de parrainage, choisie par le commerçant (0 = sans limite). */
+  var DUREES_AVOIR = [["0", "Sans limite de durée"], ["30", "30 jours"], ["60", "60 jours"], ["90", "3 mois"], ["180", "6 mois"], ["365", "1 an"]];
+  function dureeAvoir(v) {
+    var n = Math.trunc(Number(v)) || 0;
+    if (n <= 0) return "0";
+    n = Math.min(n, 3650);
+    if (!DUREES_AVOIR.some(function (d) { return d[0] === String(n); })) DUREES_AVOIR.push([String(n), n + " jours"]);
+    return String(n);
+  }
+  function texteDureeAvoir(v) { var n = Math.trunc(Number(v)) || 0, d = DUREES_AVOIR.filter(function (x) { return x[0] === String(n); })[0]; return n > 0 ? (d ? d[1] : n + " jours") : ""; }
   function num46(id) { var v = parseFloat(String((document.getElementById(id) || {}).value || "").replace(",", ".")); return isFinite(v) && v >= 0 ? v : 0; }
   function txt46(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
   function ck46(id) { var e = document.getElementById(id); return !!(e && e.checked); }
@@ -1299,7 +1311,7 @@
     d.iban = txt46("c46-r-iban").replace(/\s+/g, " ").slice(0, 60); d.titulaire = txt46("c46-r-titulaire").slice(0, 80);
     var ptype = txt46("c46-r-p-type") === "fixe" ? "fixe" : "pct", pfil = num46("c46-r-p-filleul"), ppar = num46("c46-r-p-parrain");
     if (ptype === "pct" && (pfil > 100 || ppar > 100)) return "Un pourcentage de parrainage ne peut pas dépasser 100.";
-    d.parrainage = { actif: ck46("c46-r-p-actif"), type: ptype, filleul: pfil, parrain: ppar, minimum: num46("c46-r-p-minimum"), max_remise: num46("c46-r-p-max") };
+    d.parrainage = { actif: ck46("c46-r-p-actif"), type: ptype, filleul: pfil, parrain: ppar, minimum: num46("c46-r-p-minimum"), max_remise: num46("c46-r-p-max"), avoir_jours: Math.min(3650, Math.trunc(num46("c46-r-p-jours"))) };
     d.infos = collecterStudio(Object.assign({}, d.infos || {}, { canaux_client: CANAUX_CLIENT.filter(function (c) { return ck46("c46-r-cc-" + c[0]); }).map(function (c) { return c[0]; }) }));
     var tel = function (v) { return String(v).replace(/[^\d]/g, ""); };
     d.contact = CANAUX_PUBLICS.map(function (c) {
@@ -1493,6 +1505,7 @@
         h = '<div class="c46-sheet c46-gift' + (on ? "" : " off") + '" style="' + style + '"><div class="c46-gift-ico">🎁</div><div class="c46-sheet-h">Parrainez vos proches</div>' +
           '<p>Votre filleul reçoit <b>' + (fil || '<em class="c46-auto">sa remise</em>') + '</b> sur sa première commande' + (min && min !== "0,00 €" ? ' (dès ' + min + ' d’achat)' : '') + '.</p>' +
           '<p>Vous gagnez <b>' + (par || '<em class="c46-auto">votre gain</em>') + '</b> dès que sa commande est livrée' + (max && max !== "0,00 €" ? ' (remise plafonnée à ' + max + ')' : '') + '.</p>' +
+          (texteDureeAvoir(valChamp("c46-r-p-jours")) ? '<p>Votre avoir reste valable <b>' + escapeHtml(texteDureeAvoir(valChamp("c46-r-p-jours"))) + '</b>.</p>' : '') +
           '<span class="c46-ph-cta">Partager mon code</span></div>' +
           '<p class="c46-live-legend">' + (on ? "Ce que voit votre client" : "Parrainage désactivé : vos clients ne le verront pas") + '</p>';
       } else if (k === "accueil") {

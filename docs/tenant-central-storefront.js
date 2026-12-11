@@ -240,7 +240,7 @@
       function essai(i) {
         if (i >= refs.length) return Promise.resolve(attente);
         return appeler("my-referral", { ref: refs[i], token: j[refs[i]] }, 0).then(function (d) {
-          return { ok: true, code: d.code, filleuls: d.filleuls, en_attente: d.en_attente, gains: d.gains, avoir: Number(d.avoir || 0) };
+          return { ok: true, code: d.code, filleuls: d.filleuls, en_attente: d.en_attente, gains: d.gains, avoir: Number(d.avoir || 0), avoir_expire_le: d.avoir_expire_le || null, avoir_expirant: Number(d.avoir_expirant || 0) };
         }).catch(function () { return essai(i + 1); });
       }
       return essai(0);
