@@ -1,0 +1,122 @@
+/* =====================================================
+   ShopTavitrine — espace commerçant « Pro » (V177)
+   Interface sobre et nette : menu latéral sur ordinateur, onglets défilants sur téléphone,
+   cartes claires, typographie régulière, réglages en pages. Clair par défaut, sombre au choix
+   (Réglages → Apparence → Couleurs du tableau de bord).
+   Activé par :root[data-console="pro"] ; les styles décoratifs historiques (néon, verre…)
+   restent disponibles et désactivent ce mode.
+   ===================================================== */
+:root[data-console="pro"]{
+  --pro-rayon:12px;--pro-ombre:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+:root[data-console="pro"][data-c46-clair="0"]{--pro-ombre:none}
+:root[data-console="pro"] body{background:var(--c-fond)!important}
+:root[data-console="pro"] .page--gestion{padding:0 0 calc(var(--safe-bas,0px) + 24px);max-width:none}
+:root[data-console="pro"] .page--gestion + .liens{display:none}
+
+/* ---------- Cadre ---------- */
+:root[data-console="pro"][data-dashboard-layout] .c46{
+  max-width:1280px;margin:0 auto;padding:0 16px 24px;border:0;border-radius:0;background:transparent;font-size:15px;line-height:1.5;
+}
+:root[data-console="pro"][data-dashboard-layout] .c46-head{
+  position:sticky;top:0;z-index:30;margin:0 -16px;padding:12px 16px;gap:12px;flex-wrap:nowrap;
+  background:color-mix(in srgb,var(--c-fond) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--c-bordure);
+}
+:root[data-console="pro"][data-dashboard-layout] .c46-head .c46-kicker,
+:root[data-console="pro"][data-dashboard-layout] .c46-head .c46-muted{display:none}
+:root[data-console="pro"][data-dashboard-layout] .c46 h1{font-size:18px;font-weight:700;letter-spacing:-.01em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-console="pro"][data-dashboard-layout] .c46-head>div{min-width:0}
+:root[data-console="pro"][data-dashboard-layout] .c46-head [data-c46="logout"]{flex:none;min-height:36px;padding:6px 12px;font-size:14px}
+
+/* ---------- Navigation ---------- */
+:root[data-console="pro"][data-dashboard-layout] .c46-tabs{
+  position:sticky;top:61px;z-index:29;display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none;
+  margin:0 -16px 8px;padding:8px 16px;border:0;border-bottom:1px solid var(--c-bordure);border-radius:0;
+  background:color-mix(in srgb,var(--c-fond) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+:root[data-console="pro"][data-dashboard-layout] .c46-tabs::-webkit-scrollbar{display:none}
+:root[data-console="pro"][data-dashboard-layout] .c46-tabs button{
+  flex:0 0 auto;display:flex;flex-direction:row;align-items:center;gap:7px;min-height:38px;padding:7px 12px;
+  border:0;border-radius:9px;background:transparent;box-shadow:none;color:var(--c-doux);font-size:14.5px;font-weight:600;text-transform:none;letter-spacing:0;
+}
+:root[data-console="pro"][data-dashboard-layout] .c46-tabs button .c46-ico{margin:0;font-size:16px;filter:saturate(.85)}
+:root[data-console="pro"][data-dashboard-layout] .c46-tabs button.active{background:var(--c-carte2);color:var(--c-texte);font-weight:700}
+:root[data-console="pro"][data-dashboard-layout] .c46-tabs button:hover{color:var(--c-texte)}
+
+/* ---------- Contenu ---------- */
+:root[data-console="pro"][data-dashboard-layout] .c46-message{min-height:0;margin:4px 0;font-size:14px}
+:root[data-console="pro"][data-dashboard-layout] .c46-message:empty{display:none}
+:root[data-console="pro"][data-dashboard-layout] .c46 h2{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:0 0 6px}
+:root[data-console="pro"][data-dashboard-layout] .c46 h3{font-size:16px;font-weight:700}
+:root[data-console="pro"][data-dashboard-layout] .c46-muted{font-size:14px;color:var(--c-doux)}
+:root[data-console="pro"][data-dashboard-layout] .c46-foot{font-size:13px;color:var(--c-doux);text-align:center;margin-top:20px}
+:root[data-console="pro"][data-dashboard-layout] .c46-card{
+  background:var(--c-carte);border:1px solid var(--c-bordure);border-top:1px solid var(--c-bordure);border-radius:var(--pro-rayon);
+  box-shadow:var(--pro-ombre);padding:18px;margin:0 0 14px;
+}
+:root[data-console="pro"][data-dashboard-layout] .c46-grid{gap:12px}
+
+/* Boutons et champs */
+:root[data-console="pro"][data-dashboard-layout] .c46 button:not(.c46-pick):not(.c46-chip){
+  min-height:40px;padding:8px 14px;border-radius:9px;font-size:14.5px;font-weight:600;line-height:1.2;
+  background:var(--c-carte);border:1px solid var(--c46-bord2);color:var(--c-texte);box-shadow:var(--pro-ombre);
+}
+:root[data-console="pro"][data-dashboard-layout] .c46-tabs button{box-shadow:none!important;border:0!important}
+:root[data-console="pro"][data-dashboard-layout] .c46-tabs button:not(.active){background:transparent!important}
+:root[data-console="pro"][data-dashboard-layout] .c46-tabs button.active{background:var(--c-carte2)!important}
+:root[data-console="pro"][data-dashboard-layout] .c46 .c46-primary,
+:root[data-console="pro"][data-dashboard-layout] .c46 button.c46-primary{background:var(--c-accent)!important;border-color:var(--c-accent)!important;color:var(--c-accent-texte)!important}
+:root[data-console="pro"][data-dashboard-layout] .c46 button:disabled{opacity:.5}
+:root[data-console="pro"][data-dashboard-layout] .c46 label{font-size:14px;font-weight:600;color:var(--c-texte);margin:14px 0 6px}
+:root[data-console="pro"][data-dashboard-layout] .c46 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+:root[data-console="pro"][data-dashboard-layout] .c46 select{min-height:42px;padding:9px 12px;border-radius:8px;font-size:15px;border:1px solid var(--c46-bord2);background:var(--c46-champ);color:var(--c-texte)}
+:root[data-console="pro"][data-dashboard-layout] .c46 textarea{border-radius:8px;font-size:15px;font-family:inherit}
+:root[data-console="pro"][data-dashboard-layout] .c46 input:focus,
+:root[data-console="pro"][data-dashboard-layout] .c46 select:focus,
+:root[data-console="pro"][data-dashboard-layout] .c46 textarea:focus{outline:2px solid #2c6ecb;outline-offset:1px;border-color:#2c6ecb}
+:root[data-console="pro"][data-dashboard-layout] .c46 button:focus-visible{outline:2px solid #2c6ecb;outline-offset:2px}
+:root[data-console="pro"][data-dashboard-layout] .c46 table{font-size:14.5px}
+:root[data-console="pro"][data-dashboard-layout] .c46 th{font-size:13px;font-weight:600;color:var(--c-doux);text-transform:none}
+
+/* Blocs repliables */
+:root[data-console="pro"][data-dashboard-layout] .c46-acc{border-radius:var(--pro-rayon);background:var(--c-carte);box-shadow:var(--pro-ombre);margin:10px 0}
+:root[data-console="pro"][data-dashboard-layout] .c46-acc>summary{font-size:15.5px;font-weight:650;padding:14px 16px}
+:root[data-console="pro"][data-dashboard-layout] .c46-acc.c46-sub{box-shadow:none;background:transparent}
+
+/* ---------- Réglages : liste de familles, puis une page par famille ---------- */
+:root[data-console="pro"] .c46-groupe{border:1px solid var(--c-bordure)}
+:root[data-console="pro"] .c46-groupe>summary{padding:16px}
+:root[data-console="pro"] .c46-groupe>summary .c46-gico{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--c-carte2);font-size:20px;flex:none}
+:root[data-console="pro"] .c46-groupe>summary .c46-gtxt{font-size:16px;font-weight:700}
+:root[data-console="pro"] .c46-groupe>summary::after{content:"›"!important;font-size:24px;line-height:1;transform:none!important;color:var(--c-doux)!important}
+/* Une famille ouverte occupe la page : les autres disparaissent, son titre devient « ‹ Réglages ». */
+:root[data-console="pro"] .c46-card:has(> .c46-groupe[open]) > .c46-groupe:not([open]),
+:root[data-console="pro"] .c46-card:has(> .c46-groupe[open]) > h2,
+:root[data-console="pro"] .c46-card:has(> .c46-groupe[open]) > .c46-muted{display:none}
+:root[data-console="pro"] .c46-card:has(> .c46-groupe[open]){background:transparent;border:0;box-shadow:none;padding:0}
+:root[data-console="pro"] .c46-groupe[open]{border:0;background:transparent;box-shadow:none;margin-top:4px}
+:root[data-console="pro"] .c46-groupe[open]>summary{padding:6px 0 12px;border:0}
+:root[data-console="pro"] .c46-groupe[open]>summary::before{content:"‹";font-size:28px;line-height:1;color:var(--c-doux);margin-right:2px}
+:root[data-console="pro"] .c46-groupe[open]>summary::after{content:""!important}
+:root[data-console="pro"] .c46-groupe[open]>summary .c46-gtxt{font-size:20px}
+:root[data-console="pro"] .c46-groupe[open]>.c46-acc-body{padding:0}
+:root[data-console="pro"] .c46-groupe[open] .c46-acc:not(.c46-sub){margin:0 0 12px}
+
+/* ---------- Ordinateur : menu latéral ---------- */
+@media (min-width:1024px){
+  :root[data-console="pro"][data-dashboard-layout] .c46{
+    display:grid;grid-template-columns:232px minmax(0,1fr);column-gap:28px;align-items:start;padding:0 24px 32px;
+  }
+  :root[data-console="pro"][data-dashboard-layout] .c46>*{grid-column:2}
+  :root[data-console="pro"][data-dashboard-layout] .c46-head{grid-column:1/-1;margin:0 -24px 20px;padding:14px 24px}
+  :root[data-console="pro"][data-dashboard-layout] .c46 h1{font-size:19px}
+  :root[data-console="pro"][data-dashboard-layout] .c46-tabs{
+    grid-column:1;grid-row:2/span 40;position:sticky;top:84px;flex-direction:column;gap:2px;overflow:visible;
+    margin:0;padding:0;border:0;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+  :root[data-console="pro"][data-dashboard-layout] .c46-tabs button{width:100%;justify-content:flex-start;min-height:40px;padding:8px 12px}
+  :root[data-console="pro"][data-dashboard-layout] .c46-card{padding:20px 22px}
+  :root[data-console="pro"][data-dashboard-layout] .c46-sticky{bottom:0}
+}
