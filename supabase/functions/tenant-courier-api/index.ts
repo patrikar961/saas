@@ -190,7 +190,7 @@ Deno.serve(async (req) => {
         // Lecture transactionnelle unique : session, livreur, affectations,
         // commandes, notes, géocodage et réglage GPS sont assemblés sous le
         // verrou boutique partagé par toutes les mutations sensibles.
-        const { data: tour, error: tourError } = await db.rpc("tenant_courier_tour_read_v96", {
+        const { data: tour, error: tourError } = await db.rpc("tenant_courier_tour_read_v169", { // V169 : v96 + destinataire et date souhaitée (parcours par métier)
           p_boutique_id: bid,
           p_courier_id: me.id,
           p_session_token_hash: await sha256(token),

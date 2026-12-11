@@ -971,6 +971,7 @@
             '<a class="c46-obtn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(adr) + '">🧭 Itinéraire</a></div>' : '<p class="c46-muted">Adresse : non renseignée.</p>') +
           (client.creneau ? '<p>🕘 <b>Créneau :</b> ' + escapeHtml(client.creneau) + '</p>' : '') +
           (client.note ? '<p class="c46-onote">📝 ' + escapeHtml(client.note) + '</p>' : '') +
+          demandesClient(client) +
           '<div class="c46-olines">' + (lineRows || '<p class="c46-muted">Aucun article détaillé dans cette commande.</p>') + '</div>' +
           remisesDetail46(totals) +
           '<p class="c46-ototal"><span>Total enregistré</span><b>' + escapeHtml(total !== undefined && Number.isFinite(Number(total)) ? Number(total).toFixed(2).replace(".", ",") + ' €' : 'Non renseigné') + '</b></p>' +
@@ -982,7 +983,7 @@
       }
       return '<div class="c46-order' + (ouvert ? " open" : "") + '" data-q="' + escapeHtml(q) + '" style="border-left-color:' + (COULEUR_STATUT[o.statut] || "#8f857a") + '">' +
         '<div class="c46-otop"><div><b>' + escapeHtml(o.ref) + '</b> <small>' + escapeHtml(heureCourte(o)) + '</small></div>' + pastille(o) + '</div>' +
-        '<div class="c46-omid"><div><span>' + escapeHtml(nomClient(o)) + '</span><small>' + escapeHtml(ICONE_MODE[client.mode] || "") + (client.creneau ? " · " + escapeHtml(client.creneau) : "") + '</small>' + paiementBadge(o) + '</div><b class="c46-oprix">' + euros(totalCommande(o)) + '</b></div>' +
+        '<div class="c46-omid"><div><span>' + escapeHtml(nomClient(o)) + '</span><small>' + escapeHtml(ICONE_MODE[client.mode] || "") + (client.creneau ? " · " + escapeHtml(client.creneau) : "") + resumeDemandes(client) + '</small>' + paiementBadge(o) + '</div><b class="c46-oprix">' + euros(totalCommande(o)) + '</b></div>' +
         '<div class="c46-oact">' + actionRapide(o) + '<button data-c46="toggle-order-detail" data-id="' + escapeHtml(o.id) + '">' + (ouvert ? 'Masquer ▴' : 'Détail ▾') + '</button></div>' +
         detail + '</div>';
     }).join("");
@@ -1352,6 +1353,7 @@
       '<p class="c46-muted">Le gain du parrain devient un avoir déduit de sa prochaine commande. Au-delà de cette durée, l’avoir non utilisé est perdu. Un changement ne s’applique qu’aux nouveaux gains.</p>' +
       '<h3>Canaux proposés au client à la commande</h3><div class="c46-live" data-live="canaux" aria-label="Aperçu du choix du client"></div><p class="c46-muted">Le client choisit comment être prévenu et recontacté. Cochez ce que vous assurez.</p>' +
       CANAUX_CLIENT.map(function (c) { return coche("c46-r-cc-" + c[0], c[1], actifs.indexOf(c[0]) !== -1); }).join("") +
+      questionsView(st) +
       '<h3>Coordonnées affichées au client</h3><div class="c46-live" data-live="contact" aria-label="Aperçu de la page Infos"></div><p class="c46-muted">Un champ vide n’est pas affiché.</p>' +
       CANAUX_PUBLICS.map(function (c) { return champ46("c46-r-c-" + c[0], c[1], valeurCanal(st, c[0])); }).join("") +
       prechargeurView(st) +
@@ -1360,6 +1362,38 @@
       champ46("c46-r-a-titre", "Titre", ac.titre) + champ46("c46-r-a-commentaire", "Commentaire", ac.commentaire) + champ46("c46-r-a-bouton", "Bouton", ac.bouton) +
       '<label for="c46-r-a-freq">Fréquence d’apparition</label><select id="c46-r-a-freq">' +
         optionsListe([["once", "Une seule fois"], ["session", "Une fois par session"], ["day", "Une fois par jour"], ["always", "À chaque visite"]], ac.frequence || "once") + '</select>';
+  }
+  /* Parcours par métier : réponses du client (destinataire, carte, date, allergies, personnalisation). */
+  function demandesClient(client) {
+    var P = window.STVParcours, l = P ? P.lignes(client && client.metier) : [];
+    if (!l.length) return "";
+    return '<div class="c46-ocontact c46-demandes"><div><b>Demandes du client</b>' + l.map(function (x) {
+      return '<small>' + x.emoji + ' <b>' + escapeHtml(x.libelle) + ' :</b> ' + escapeHtml(x.texte) + '</small>';
+    }).join("") + '</div></div>';
+  }
+  function resumeDemandes(client) {
+    var m = client && client.metier;
+    if (!m || typeof m !== "object") return "";
+    var r = "";
+    if (m.offrir) r += " · 🎁";
+    if (m.date && window.STVParcours) { var p = String(m.date).split("-"); if (p.length === 3) r += " · 📅 " + p[2] + "/" + p[1]; }
+    if (m.allergies) r += " · ⚠️";
+    if (m.perso) r += " · ✍️";
+    return escapeHtml(r);
+  }
+  /* Parcours par métier : questions posées au client à la commande (proposées selon le métier, modifiables). */
+  function questionsView(st) {
+    var P = window.STVParcours;
+    if (!P) return "";
+    var secteur = (st.infos && st.infos.secteur) || tenant.secteur || "";
+    var actives = P.actives(st, secteur), conseil = P.parDefaut(secteur);
+    var T = window.Corner69Theme, nomMetier = T && T.secteurs && T.secteurs[secteur] ? T.secteurs[secteur].nom : "";
+    return '<h3>Questions au client</h3><p class="c46-muted">Des questions ajoutées au formulaire de commande. Les réponses apparaissent dans la fiche de la commande et dans vos notifications.' +
+      (conseil.length ? ' Conseillées pour votre métier' + (nomMetier ? ' (' + escapeHtml(nomMetier) + ')' : '') + ' : ' + conseil.map(function (k) { return P.QUESTIONS[k].titre.toLowerCase(); }).join(", ") + '.' : '') + '</p>' +
+      P.ORDRE.map(function (k) {
+        var q = P.QUESTIONS[k];
+        return cochePl("c46-r-q-" + k, q.emoji + " " + q.titre, actives.indexOf(k) !== -1) + '<p class="c46-muted" style="margin:-4px 0 10px 28px">' + escapeHtml(q.aide) + '</p>';
+      }).join("");
   }
   /* V159 : durée de validité de l'avoir de parrainage, choisie par le commerçant (0 = sans limite). */
   var DUREES_AVOIR = [["0", "Sans limite de durée"], ["30", "30 jours"], ["60", "60 jours"], ["90", "3 mois"], ["180", "6 mois"], ["365", "1 an"]];
@@ -1391,6 +1425,10 @@
     if (ptype === "pct" && (pfil > 100 || ppar > 100)) return "Un pourcentage de parrainage ne peut pas dépasser 100.";
     d.parrainage = { actif: ck46("c46-r-p-actif"), type: ptype, filleul: pfil, parrain: ppar, minimum: num46("c46-r-p-minimum"), max_remise: num46("c46-r-p-max"), avoir_jours: Math.min(3650, Math.trunc(num46("c46-r-p-jours"))) };
     d.infos = collecterStudio(Object.assign({}, d.infos || {}, { canaux_client: CANAUX_CLIENT.filter(function (c) { return ck46("c46-r-cc-" + c[0]); }).map(function (c) { return c[0]; }) }));
+    if (window.STVParcours && document.getElementById("c46-r-q-offrir")) {
+      d.questions_client = {};
+      window.STVParcours.ORDRE.forEach(function (k) { d.questions_client[k] = ck46("c46-r-q-" + k); });
+    }
     var tel = function (v) { return String(v).replace(/[^\d]/g, ""); };
     d.contact = CANAUX_PUBLICS.map(function (c) {
       var v = txt46("c46-r-c-" + c[0]);
@@ -1413,7 +1451,7 @@
     if (JSON.stringify(d).length > LIMITE_REGLAGES) return "Les réglages dépassent la taille autorisée : retirez des médias de catalogue ou raccourcissez les textes.";
     return "";
   }
-  var ICONES_RUBRIQUES = { "Préchargeur": "⏳", "Suivi GPS": "📍", "Identité": "🏷️", "Livraison": "🚚", "Modes de service": "🤝", "Règlement": "💳", "Parrainage": "🎁", "Canaux": "💬", "Coordonnées": "📞", "Fenêtre": "📲", "Apparence": "🎨", "Modèle": "🖌️", "Notifications": "🔔", "Variantes": "🧩" };
+  var ICONES_RUBRIQUES = { "Préchargeur": "⏳", "Suivi GPS": "📍", "Identité": "🏷️", "Livraison": "🚚", "Modes de service": "🤝", "Règlement": "💳", "Parrainage": "🎁", "Canaux": "💬", "Questions": "📝", "Coordonnées": "📞", "Fenêtre": "📲", "Apparence": "🎨", "Modèle": "🖌️", "Notifications": "🔔", "Variantes": "🧩" };
   /* Découpe le contenu à chaque titre <h3> et range chaque rubrique dans un bloc repliable. */
   function accordeon(html) {
     var morceaux = html.split("<h3>").slice(1);

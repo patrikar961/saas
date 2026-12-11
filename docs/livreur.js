@@ -175,6 +175,9 @@
         ville: e.ville || "",
         creneau: e.creneau || "",
         note: e.note || "",
+        destinataire: e.metier && e.metier.offrir ? e.metier.offrir.destinataire || "" : "",
+        destinataire_tel: e.metier && e.metier.offrir ? e.metier.offrir.tel || "" : "",
+        date_souhaitee: e.metier && e.metier.date ? e.metier.date : "",
         sous_total: e.sous_total,
         remise_parrainage: e.remise_parrainage,
         articles: e.articles || [],
@@ -525,6 +528,13 @@
         '<br>' + esc(adresse) +
         (c.note ? '<br><i>« ' + esc(c.note) + ' »</i>' : "") +
       '</div>' +
+      /* Parcours par métier : commande à offrir, la remise se fait au destinataire. */
+      (c.destinataire
+        ? '<div class="g-consigne">🎁 <b>À remettre à : ' + esc(c.destinataire) + '</b>' +
+            (chiffres(c.destinataire_tel).length >= 9 ? ' · <a href="tel:' + esc(c.destinataire_tel) + '">' + esc(c.destinataire_tel) + '</a>' : "") +
+          '</div>'
+        : "") +
+      (c.date_souhaitee ? '<div class="g-consigne">📅 Souhaitée le ' + esc(window.STVParcours ? window.STVParcours.dateLisible(c.date_souhaitee) : c.date_souhaitee) + '</div>' : "") +
       (motDe(c.ref) || vehiculeDe(c.ref)
         ? '<div class="g-consigne">' +
             (vehiculeDe(c.ref) ? '<b>🚗 ' + esc(vehiculeDe(c.ref)) + '</b>' : "") +
