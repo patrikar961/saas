@@ -1,0 +1,70 @@
+/* =====================================================
+   ShopTavitrine — Version ordinateur (V173)
+   Uniquement à partir de 1024 px de large : le téléphone
+   et la tablette gardent exactement leur affichage.
+   ===================================================== */
+@media (min-width:1024px){
+  /* ---- En-tête : marque, onglets, outils sur une ligne ---- */
+  .tete{padding:12px max(24px,calc((100% - 1200px)/2 + 24px));gap:22px}
+  .marque__nom{font-size:19px}
+  .marque__tag{font-size:11.5px}
+
+  .tete .onglets{
+    position:static;z-index:auto;
+    background:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+    border:0;padding:0;margin:0 auto;
+    display:flex;gap:4px;
+  }
+  .tete .onglet{
+    flex-direction:row;gap:7px;font-size:13.5px;
+    padding:8px 13px;border-radius:999px;
+  }
+  .tete .onglet svg{width:18px;height:18px}
+  .tete .onglet:hover{background:var(--c-carte);color:var(--c-texte)}
+  .tete .onglet.actif{background:color-mix(in srgb,var(--c-accent) 14%,transparent);color:var(--c-accent)}
+  .tete .onglet__pastille{position:static;margin-left:2px}
+  .tete .tete__outils{margin-left:0}
+
+  /* ---- Corps : plus de place, plus de réserve pour une barre du bas ---- */
+  .page{max-width:1200px;padding:22px 24px 56px}
+  .vue[data-vue="suivi"],.vue[data-vue="avis"],.vue[data-vue="infos"],
+  .vue[data-vue="compte"],.vue[data-vue="rdv"],.vue[data-vue="paiement"]{max-width:960px;margin:0 auto}
+
+  /* ---- Catalogue : 4 colonnes, 2 pour les présentations en liste ----
+     Les présentations par métier (styles.css, theme.css) visent déjà
+     « :root[...] #grille » : le triple :root passe devant elles sur
+     ordinateur seulement, sans toucher à l'affichage téléphone. */
+  #tri{max-width:320px}
+  :root:root:root #grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  :root:root:root:is([data-catalog-layout="elegant"],[data-catalog-layout="premium"],[data-catalog-layout="visual"],[data-catalog-layout="signature"],[data-storefront-card="menu"],[data-storefront-card="grocery"],[data-storefront-card="service"],[data-storefront="service"],[data-storefront="artisan"]) #grille{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  /* Les cartes « mises en avant » (pleine largeur sur téléphone) prennent 2 colonnes sur 4. */
+  :root[data-catalog-layout="editorial"] #grille .carte:nth-child(4n+1),
+  :root[data-catalog-layout="dynamic"] #grille .carte:nth-child(3n),
+  :root[data-storefront="florist"] #grille .carte:nth-child(3n+1),
+  :root[data-template-family="masonry"] #grille .carte:nth-child(4n+1){grid-column:span 2}
+  .carte{transition:transform .18s ease,box-shadow .18s ease}
+  .carte:hover{transform:translateY(-2px);box-shadow:var(--ombre)}
+
+  /* ---- Fiche produit : visuel à gauche, achat à droite ---- */
+  #fiche{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);column-gap:40px;align-items:start}
+  #fiche>*{grid-column:2}
+  #fiche>[data-retour]{grid-column:1/-1;justify-self:start;margin-bottom:14px}
+  #fiche>.fiche__visuel,#fiche>.fiche-carrousel{
+    grid-column:1;grid-row:2/span 30;position:sticky;top:90px;margin:0;
+  }
+  #fiche>.fiche__visuel{aspect-ratio:1/1}
+  .fiche__nom{font-size:28px}
+  .fiche__prix{font-size:30px}
+  .fiche__desc{font-size:15px}
+
+  /* ---- Panier et commande : saisie à gauche, récapitulatif à droite ---- */
+  .cmd-grille{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);gap:32px;align-items:start}
+  .cmd-col--recap{
+    position:sticky;top:90px;
+    background:var(--c-carte);border:1px solid var(--c-bordure);
+    border-radius:var(--c-bloc-rayon,var(--r));padding:18px;
+  }
+
+  /* ---- Messages : en bas à droite, sans masquer le contenu ---- */
+  .msg-bas{left:auto;right:24px;bottom:24px;width:380px;max-width:380px;margin:0}
+}

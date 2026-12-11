@@ -620,6 +620,7 @@
           : (sous >= l.seuil
             ? '<div class="bandeau bandeau--ok">Livraison offerte 🎉</div>'
             : '<div class="bandeau">Plus que ' + euros(l.seuil - sous) + " pour la livraison offerte.</div>"))) +
+      '<div class="cmd-grille"><div class="cmd-col cmd-col--infos">' +
       ETAT.panier.map(function (x, i) {
         var p = articleDe(x.id);
         if (!p) return "";
@@ -638,6 +639,7 @@
           '</span>' +
         '</div>';
       }).join("") +
+      '</div><div class="cmd-col cmd-col--recap">' +
       '<div class="totaux">' +
         '<div class="total-ligne"><span>Sous-total</span><b>' + euros(sous) + '</b></div>' +
         '<div class="total-ligne"><span>Livraison</span><b>' + (f === 0 ? "Offerte" : euros(f)) + '</b></div>' +
@@ -645,7 +647,8 @@
       '</div>' +
       '<button class="btn btn--accent btn--large" style="margin-top:14px" type="button" data-aller="commander"' +
         (manque > 0 ? " disabled" : "") + '>' +
-        (manque > 0 ? "Minimum non atteint" : "Passer commande") + '</button>';
+        (manque > 0 ? "Minimum non atteint" : "Passer commande") + '</button>' +
+      '</div></div>';
   }
 
   /* =======================================================
@@ -1193,7 +1196,7 @@
     capturerSaisie();
     var p = ETAT.profil || {};
     var sous = totalPanier();
-    $("#commandeContenu").innerHTML =
+    $("#commandeContenu").innerHTML = '<div class="cmd-grille"><div class="cmd-col cmd-col--infos">' +
       '<button class="btn btn--fantome btn--mini" type="button" data-aller="panier">← Panier</button>' +
       '<h1 class="titre" style="margin-top:10px">Vos coordonnées</h1>' +
       '<p class="plomb">Renseignez vos coordonnées, puis choisissez comment régler.</p>' +
@@ -1228,6 +1231,7 @@
         '<textarea class="champ" id="cNote" rows="2" placeholder="Sonnette, code, étage…">' +
           esc(p.note || "") + '</textarea></div>' +
       blocQuestionsMetier() +
+      '</div><div class="cmd-col cmd-col--recap">' +
       '<div class="totaux" style="margin-bottom:14px">' +
         '<div class="total-ligne"><span>Sous-total</span><b>' + euros(sous) + '</b></div>' +
         (modeInfos().frais
@@ -1243,7 +1247,8 @@
       noticeVerification() +
       '<button class="btn btn--accent btn--large" type="button" data-envoyer-commande>Confirmer la commande</button>' +
       '<p class="plomb" style="margin-top:12px;text-align:center;font-size:12px">' +
-        (API.enLigne ? "Commande enregistrée : la boutique est prévenue tout de suite." : "Mode démo : la commande reste dans ce navigateur.") + '</p>';
+        (API.enLigne ? "Commande enregistrée : la boutique est prévenue tout de suite." : "Mode démo : la commande reste dans ce navigateur.") + '</p>' +
+      '</div></div>';
   }
 
   /* =======================================================
@@ -2814,7 +2819,33 @@
   /* =======================================================
      DÉMARRAGE
      ======================================================= */
+  /* Version ordinateur (V173) : sur un grand écran, la barre d'onglets passe
+     dans l'en-tête. Les clics restent délégués par data-aller : rien d'autre
+     ne change. Sur téléphone, la barre reste en bas, à sa place d'origine. */
+  function placerNavigation() {
+    var nav = document.querySelector("nav.onglets");
+    var tete = document.querySelector("header.tete");
+    if (!nav || !tete || !window.matchMedia) return;
+    var mq = window.matchMedia("(min-width:1024px)");
+    var repere = document.createComment("place-onglets");
+    nav.parentNode.insertBefore(repere, nav);
+    function appliquer() {
+      if (mq.matches) {
+        var outils = tete.querySelector(".tete__outils");
+        if (nav.parentNode !== tete) tete.insertBefore(nav, outils || null);
+        document.documentElement.setAttribute("data-ecran", "ordinateur");
+      } else {
+        if (nav.parentNode === tete) repere.parentNode.insertBefore(nav, repere.nextSibling);
+        document.documentElement.removeAttribute("data-ecran");
+      }
+    }
+    appliquer();
+    if (mq.addEventListener) mq.addEventListener("change", appliquer);
+    else if (mq.addListener) mq.addListener(appliquer);
+  }
+
   function demarrer() {
+    placerNavigation();
     var secteurInitial = (CFG.identite && CFG.identite.infos && CFG.identite.infos.secteur) || "cafe";
     var profilInitial = window.Corner69Theme.secteurs[secteurInitial] || window.Corner69Theme.secteurs.cafe;
     var theme = lire("corner69.theme", null) || (CFG.identite && CFG.identite.theme) || profilInitial.palette || "nuit-cafe";
