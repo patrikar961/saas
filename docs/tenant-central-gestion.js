@@ -235,9 +235,9 @@
       '<p class="c46-muted" style="margin-top:14px">Ou envoyez-le directement :</p>' +
       '<label for="c46-share-tel">Numéro du livreur (facultatif)</label><input id="c46-share-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="ex. 06 12 34 56 78" data-msg="' + escapeHtml(msgAcces) + '">' +
       '<p class="c46-muted" style="margin:4px 0 10px">Avec son numéro, WhatsApp et SMS s’ouvrent directement sur sa conversation.</p><div class="c46-share">' +
-      '<a class="c46-share-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' + encodeURIComponent(msgAcces) + '">WhatsApp</a>' +
-      '<a class="c46-share-btn tg" target="_blank" rel="noopener noreferrer" href="https://t.me/share/url?url=' + encodeURIComponent(lienLivreur) + '&text=' + encodeURIComponent(texteTg) + '">Telegram</a>' +
-      '<a class="c46-share-btn sms" href="sms:?&body=' + encodeURIComponent(msgAcces) + '">SMS</a></div></div>' : "";
+      '<a class="c46-share-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' + encodeURIComponent(msgAcces) + '">' + icoCanal("whatsapp") + '<span>WhatsApp</span></a>' +
+      '<a class="c46-share-btn tg" target="_blank" rel="noopener noreferrer" href="https://t.me/share/url?url=' + encodeURIComponent(lienLivreur) + '&text=' + encodeURIComponent(texteTg) + '">' + icoCanal("telegram") + '<span>Telegram</span></a>' +
+      '<a class="c46-share-btn sms" href="sms:?&body=' + encodeURIComponent(msgAcces) + '">' + icoCanal("sms") + '<span>SMS</span></a></div></div>' : "";
     var cartes = state.couriers.slice().sort(function (a, b) { return (b.actif === true) - (a.actif === true); }).map(function (c) {
       var n = Object.keys(state.tour).filter(function (r) { return state.tour[r].courier_id === c.id; }).length;
       var cle = "Livreur " + c.id;
@@ -379,9 +379,9 @@
       ':root[data-dashboard-layout="orders"] #c46-toast{bottom:84px}' +
       '#c46-prevenir-flottant{position:fixed;left:12px;right:12px;bottom:84px;z-index:9000;max-width:460px;margin:0 auto;padding:0;border:0;background:none;box-shadow:none}#c46-prevenir-flottant .c46-prevenir{margin:0;box-shadow:0 12px 34px rgba(0,0,0,.45);animation:c46PrevIn .25s ease-out}' +
       '@keyframes c46PrevIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}' +
-      '.c46-prevenir{--prev:#25D366;position:relative;display:flex;align-items:center;margin:10px 0;border-radius:14px;border:1px solid color-mix(in srgb,var(--prev) 35%,transparent);background:color-mix(in srgb,var(--prev) 8%,var(--c-carte,#1d1915))}.c46-prevenir--sms{--prev:#5aa9ff}' +
+      '.c46-prevenir{--prev:#25D366;position:relative;display:flex;align-items:center;margin:10px 0;border-radius:14px;border:1px solid color-mix(in srgb,var(--prev) 35%,transparent);background:color-mix(in srgb,var(--prev) 8%,var(--c-carte,#1d1915))}.c46-prevenir--sms{--prev:#34C759}' +
       '.c46 a.c46-prevenir-go{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:10px 6px 10px 12px;color:var(--c-texte,#fff);text-decoration:none;background:none;border:0;min-height:0}' +
-      '.c46-prev-ico{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--prev);color:#fff}.c46-prev-ico svg{width:20px;height:20px}' +
+      '.c46-prev-ico{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--prev);color:#fff}.c46-prev-ico svg{width:20px;height:20px}.c46-prev-ico{--stv-ico-fond:var(--prev)}' +
       '.c46-prev-txt{min-width:0;display:flex;flex-direction:column;gap:2px}.c46-prev-txt b{font-size:14.5px;font-weight:700;line-height:1.25}.c46-prev-txt small{font-size:12.5px;line-height:1.35;opacity:.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
       '.c46-prev-fleche{flex:none;font-size:22px;line-height:1;color:var(--prev);padding:0 2px}' +
       '.c46 .c46-prevenir-x{flex:none;align-self:stretch;min-height:0;width:40px;padding:0;border:0;border-left:1px solid color-mix(in srgb,var(--prev) 20%,transparent);border-radius:0 14px 14px 0;background:none;color:var(--c-texte,#fff);opacity:.55;font-size:14px}.c46 .c46-prevenir-x:hover{opacity:1}' +
@@ -402,7 +402,7 @@
       /* V150 : livreurs et tournées. */
       '.c46-reveal{text-align:center;border-color:var(--c-accent,#e8a33d);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-accent,#e8a33d) 25%,transparent);margin-bottom:14px}.c46-reveal-ico{font-size:40px}.c46-reveal .c46-actions{justify-content:center}' +
       '.c46 input.c46-ok{border-color:#3fb950}' +
-      '.c46-share{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.c46 a.c46-share-btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;color:#fff;font-weight:700;text-decoration:none}.c46 a.c46-share-btn.wa{background:#25d366;color:#06301a}.c46 a.c46-share-btn.tg{background:#229ed9}.c46 a.c46-share-btn.sms{background:var(--c-carte2,#28221d);color:var(--c-texte,#fff);border:1px solid var(--c46-bord2,#665747)}' +
+      '.c46-share{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.c46 a.c46-share-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:84px;padding:12px 6px;border-radius:16px;font-weight:700;font-size:14px;text-decoration:none;transition:transform .12s,border-color .12s}.c46 a.c46-share-btn{background:var(--c-carte2,#221d18);color:var(--c-texte,#fff);border:1px solid var(--c46-bord,#3a3129)}.c46 a.c46-share-btn:active{transform:scale(.96)}.c46 a.c46-share-btn .stv-ico-pastille{width:40px;height:40px;box-shadow:0 4px 14px rgba(0,0,0,.3)}.c46 a.c46-share-btn .stv-ico-pastille .stv-ico{width:22px;height:22px}.c46 a.c46-share-btn.wa:hover{border-color:#25D366}.c46 a.c46-share-btn.tg:hover{border-color:#229ED9}.c46 a.c46-share-btn.sms:hover{border-color:#34C759}' +
       '.c46 input.c46-secret{text-align:center;font-family:ui-monospace,monospace}.c46 input.c46-secret.big{font-size:28px;letter-spacing:.2em;font-weight:800;min-height:64px}' +
       '.c46-couriers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:10px 0}' +
       '.c46-courier{padding:12px;border:1px solid var(--c46-bord,#443a31);border-radius:16px;background:var(--c-carte2,#28221d)}.c46-courier.off{opacity:.6}.c46-courier-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}' +
@@ -622,6 +622,8 @@
       }).catch(function (error) { renderReset(token, error.message); });
     });
   }
+  /* V182 : pictogramme de canal (module icones-canaux.js), avec repli silencieux s'il manque. */
+  function icoCanal(nom) { return window.STVIcones ? window.STVIcones.pastille(nom) : ""; }
   function mediaCall(action, fields, file) {
     var form = new FormData();
     form.append("slug", tenant.slug);
@@ -2614,9 +2616,7 @@
     var sms = client.contact_canal === "sms";
     var lien = sms ? "sms:+" + inter + "?&body=" + encodeURIComponent(texte) : "https://wa.me/" + inter + "?text=" + encodeURIComponent(texte);
     /* V181 : proposition plus discrète — une ligne compacte, l'aperçu du message, une croix pour fermer. */
-    var ico = sms
-      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2z"/></svg>'
-      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.5.2.5.3.1.2.1.7-.2 1.3z"/></svg>';
+    var ico = window.STVIcones ? window.STVIcones.svg(sms ? "sms" : "whatsapp") : "";
     return '<div class="c46-prevenir' + (sms ? ' c46-prevenir--sms' : '') + '">' +
       '<a class="c46-prevenir-go" href="' + escapeHtml(lien) + '" target="_blank" rel="noopener noreferrer" data-c46="prevenir-ok">' +
         '<span class="c46-prev-ico">' + ico + '</span>' +

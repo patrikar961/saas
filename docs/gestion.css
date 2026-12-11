@@ -141,6 +141,12 @@ code{
   border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700;
   text-decoration:none;color:var(--c-texte);
 }
+/* V182 : boutons d'itinéraire avec pictogramme rond, même largeur, plus faciles à toucher. */
+.nav-apps{display:flex;flex-wrap:wrap;gap:8px}
+.nav-apps .nav-app{flex:1 1 0;min-width:0;justify-content:center;gap:9px;min-height:50px;padding:8px 12px;border-radius:14px;font-size:14.5px}
+.nav-apps .nav-app .stv-ico-pastille{width:30px;height:30px}
+.nav-apps .nav-app>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-apps .nav-app .stv-ico-pastille .stv-ico{width:18px;height:18px}
 .nav-app:active{transform:scale(.97)}
 .nav-app__ico{font-size:15px}
 
@@ -632,3 +638,21 @@ code{
 
 /* V180 : les liens Gestion / Livreur / Réglages / Boutique servent à la démonstration ; masqués pour les vrais commerçants et livreurs. */
 :root:not([data-corner69-mode="local"]) .liens--interne{display:none}
+
+/* V182 : arrêts du livreur — un arrêt par écran, glissement latéral dans l'ordre de la tournée.
+   La carte suivante dépasse légèrement pour montrer qu'on peut glisser. */
+.lv-pager{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+.lv-pager__btn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--c-bordure);background:var(--c-carte2);color:var(--c-texte);font-size:26px;line-height:1;display:grid;place-items:center;padding:0 0 3px;cursor:pointer}
+.lv-pager__btn:disabled{opacity:.3}
+.lv-pager__btn:not(:disabled):active{transform:scale(.94)}
+.lv-pager__centre{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.lv-pager__txt{font-size:14px;color:var(--c-doux)}.lv-pager__txt b{color:var(--c-texte);font-size:16px}
+.lv-pager__points{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:100%}
+.lv-pager__points i{width:7px;height:7px;border-radius:50%;background:var(--c-bordure);cursor:pointer;transition:width .2s,background .2s}
+.lv-pager__points i.on{width:20px;border-radius:4px;background:var(--c-accent)}
+.lv-stops{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -14px;padding:0 14px 6px;scroll-padding:0 14px}
+.lv-stops::-webkit-scrollbar{display:none}
+.lv-stops>.g-cmd{flex:0 0 calc(100% - 22px);margin:0;scroll-snap-align:start;scroll-snap-stop:always}
+@media (min-width:760px){.lv-stops>.g-cmd{flex-basis:calc(60% - 10px)}}
+@media (prefers-reduced-motion:reduce){.lv-stops{scroll-behavior:auto}}
+.g-cmd__actions .btn-canal{display:inline-flex;align-items:center;justify-content:center;gap:7px}.g-cmd__actions .btn-canal .stv-ico-pastille{width:22px;height:22px}.g-cmd__actions .btn-canal .stv-ico-pastille .stv-ico{width:13px;height:13px}
