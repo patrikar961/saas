@@ -22,7 +22,10 @@ Deno.serve(async (req) => {
   const token = Deno.env.get("TELEGRAM_SHARED_TOKEN") ?? "";
   const secret = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
   if (!token || secret.length < 16) return new Response("non configuré", { status: 503 });
-  if (!equal(req.headers.get("x-telegram-bot-api-secret-token") ?? "", secret)) return new Response("refusé", { status: 401 });
+  // V163 : Telegram n'accepte que [A-Za-z0-9_-] dans la clé du webhook. On lui transmet donc une empreinte
+  // (SHA-256 hexadécimal) de la clé enregistrée ; l'ancienne forme brute reste acceptée.
+  const recu = req.headers.get("x-telegram-bot-api-secret-token") ?? "";
+  if (!equal(recu, await sha256("webhook:" + secret)) && !equal(recu, secret)) return new Response("refusé", { status: 401 });
   try {
     const update = await req.json();
     const msg = update?.message;
