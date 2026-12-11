@@ -69,4 +69,10 @@ const c = await handler(new Request("https://f/x", { method: "POST", headers: { 
 const cj = await c.json();
 assert.deepEqual(cj.reglages.questions_client, { offrir: true, date: false, allergies: false, perso: false });
 ok("réglages publics : questions du client en booléens seulement, aucune clé inconnue");
+for (const [v, attendu] of [["cuisine", "cuisine"], ["auto", "auto"], ["<b>x</b>", undefined], [42, undefined]]) {
+  reglages = { vocabulaire: v };
+  const rr = await (await handler(new Request("https://f/x", { method: "POST", headers: { Origin: "https://x.io" }, body: JSON.stringify({ slug: "fleurs", action: "catalogue" }) }))).json();
+  assert.equal(rr.reglages.vocabulaire, attendu, String(v));
+}
+ok("V170 : vocabulaire public limité aux valeurs connues");
 console.log(`\nTOTAL ${n} contrôles OK`);
