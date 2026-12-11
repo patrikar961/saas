@@ -96,7 +96,7 @@
       throw new Error("Le générateur sécurisé des références est indisponible. Rechargez la boutique puis réessayez.");
     }
     var s = API.jeton(8);
-    return (prefixe || "C69") + "-" + s.toUpperCase().slice(0, 16);
+    return (prefixe || "STV") + "-" + s.toUpperCase().slice(0, 16);
   }
 
   /* =======================================================
@@ -1537,7 +1537,7 @@
      aucune base de données. */
   function creerCommandeLocale(corps) {
     var c = {
-      ref: uid("C69"),
+      ref: uid("STV"),
       jeton: (typeof API.jeton === "function") ? API.jeton(12) : "demo",
       etape: 0,
       statut: "en_cours",
@@ -2029,13 +2029,15 @@
     var auteur = (que === "moi" && utilisateurTelegram()) ? utilisateurTelegram().prenom : ETAT.profil.nom || "Client";
 
     if (!API.enLigne) {
-      ETAT.avis = [{ note: note, auteur: auteur, texte: texte, cree_le: new Date().toISOString() }].concat(ETAT.avis).slice(0, 20);
-      ecrire("corner69.avis.demo", ETAT.avis);
+      /* Comme dans le produit : l'avis attend la relecture de la boutique (onglet « Avis et parrainage » de la gestion). */
+      var attente = lire("corner69.avis.attente", []) || [];
+      attente.unshift({ note: note, auteur: auteur, texte: texte, ref: ETAT.mesRefs[0] || "", cree_le: new Date().toISOString() });
+      ecrire("corner69.avis.attente", attente.slice(0, 50));
       $("#avisTexte").value = "";
       ETAT.avisEnCours = 0;
       rendreAvis();
       majEtoiles();
-      dire("Merci pour votre avis !", "ok");
+      dire("Merci, votre avis sera publié après relecture par la boutique.", "ok");
       return;
     }
     API.laisserAvis(note, auteur, texte, ETAT.mesRefs[0] || null).then(function () {

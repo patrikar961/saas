@@ -322,7 +322,7 @@
         '</nav>' +
         '<p id="c46-message" class="c46-message" role="status" aria-live="polite"></p>' +
         '<div id="c46-content">' + content + '</div>' +
-        '<p class="c46-foot">Les données affichées sont celles de votre boutique en ligne.</p>' +
+        '<p class="c46-foot">' + (tenant.localDemo ? 'Démonstration : données d’exemple enregistrées sur cet appareil, rien n’est envoyé.' : 'Les données affichées sont celles de votre boutique en ligne.') + '</p>' +
       '</section>' + styleTag();
   }
   function styleTag() {
@@ -497,7 +497,9 @@
       '<section class="c46 c46-login">' +
         '<p class="c46-kicker">SHOPTAVITRINE · ESPACE COMMERÇANT</p>' +
         '<h1>Connexion à votre boutique</h1>' +
-        '<p class="c46-muted">Connectez-vous avec l’e-mail qui a été associé à cette boutique.</p>' +
+        (tenant.localDemo
+          ? '<p class="c46-message" data-type="info">Démonstration : e-mail au choix, mot de passe <b>shoptavitrine</b>. Tout reste sur cet appareil.</p>'
+          : '<p class="c46-muted">Connectez-vous avec l’e-mail qui a été associé à cette boutique.</p>') +
         (errorText ? '<p class="c46-message" data-type="error">' + escapeHtml(errorText) + '</p>' : '') +
         (okText ? '<p class="c46-message" data-type="success">' + escapeHtml(okText) + '</p>' : '') +
         '<form id="c46-login"><label for="c46-email">Adresse e-mail</label><input id="c46-email" type="email" autocomplete="username" required>' +
@@ -505,6 +507,7 @@
         '<div class="c46-actions"><button class="c46-primary" type="submit">Se connecter</button></div>' +
         '<p class="c46-foot"><a href="#" id="c46-forgot" style="color:var(--c-accent,#d7a86e)">Mot de passe oublié ?</a></p></form>' +
       '</section>' + styleTag();
+    if (tenant.localDemo) { var em = document.getElementById("c46-email"); if (em && !em.value) em.value = "demo@shoptavitrine.fr"; }
     document.getElementById("c46-forgot").addEventListener("click", function (event) {
       event.preventDefault();
       renderForgot("", document.getElementById("c46-email").value.trim());
@@ -1446,6 +1449,7 @@
     var opts = [["off", "Désactivées"], ["own", "Mon propre bot (je crée mon bot avec @BotFather)"]];
     if (t.partage_disponible) opts.push(["shared", "Bot de la plateforme (aucun bot à créer)"]);
     var h = '<h3>Notifications Telegram</h3><p class="c46-muted">Recevez chaque nouvelle commande et chaque paiement déclaré. Vos clients qui choisissent Telegram sont prévenus à chaque étape.</p>' +
+      (tenant.localDemo ? '<p class="c46-message" data-type="info">🧪 Démonstration : aucun message Telegram n’est envoyé depuis la démo. Les réglages s’enregistrent sur cet appareil pour vous montrer le fonctionnement ; la liaison et l’envoi réels se font depuis votre vraie boutique.</p>' : '') +
       '<label for="c46-tg-mode">Mode</label><select id="c46-tg-mode">' + optionsListe(opts, t.mode) + '</select>' +
       '<div data-tg-bloc="actif"' + (t.mode === "own" || t.mode === "shared" ? '' : ' hidden') + '>' +
       champ46("c46-tg-chat", "Identifiant de votre chat Telegram", t.chat_id, "text", "Un nombre (négatif pour un groupe).");
@@ -2239,7 +2243,7 @@
       var body = { id: c.id, nom: c.nom, vehicule: c.vehicule, mode_acces: c.mode_acces, actif: c.actif,
         voir_montants: c.voir_montants, voir_articles: c.voir_articles };
       body[vis] = t.checked;
-      courierCall("courier-save", body).then(loadCouriers).then(function () { render(); message("Visibilité enregistrée côté serveur.", "success"); })
+      courierCall("courier-save", body).then(loadCouriers).then(function () { render(); message(tenant.localDemo ? "Visibilité enregistrée (démonstration)." : "Visibilité enregistrée côté serveur.", "success"); })
         .catch(function (e) { message(e.message, "error"); loadCouriers().then(render); });
     }
   });
