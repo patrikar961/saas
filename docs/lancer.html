@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#090b12">
+<meta name="theme-color" content="#17151d">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="ShopTavitrine : votre boutique en ligne avec commandes, livraisons et rendez-vous. 14 jours d'essai gratuit.">
 <link rel="icon" type="image/png" sizes="32x32" href="logo/favicon-32.png"><link rel="apple-touch-icon" href="logo/apple-touch-icon.png">
 <title>ShopTavitrine — Votre boutique en ligne</title>
+<meta name="shoptavitrine-release" content="V182-merge-V181-PWA">
 <style>
 :root{color-scheme:dark;--bg:#090b12;--panel:#111522;--panel2:#171d2c;--line:#283044;--ink:#f4f6fb;--muted:#aeb7c9;--accent:#b8ff45;--accent-ink:#10150a;--radius:20px;
   font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -26,7 +28,7 @@ p{margin:0}
 .brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:18px;text-decoration:none}
 .brand img{border-radius:10px}
 .brand b{color:var(--accent)}
-.top-link{flex:none;font-size:14px;font-weight:700;text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+.top-link{font-size:15px;font-weight:700;text-decoration:none;padding:10px 14px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
 
 /* Boutons : texte lisible, centré, zone tactile confortable */
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:14px 20px;border-radius:14px;
@@ -86,14 +88,6 @@ p{margin:0}
 .credential{grid-column:2;font-size:14px;color:var(--ink)}
 .credential b{color:var(--glow,var(--accent))}
 
-.faq{display:grid;gap:10px}
-.faq-item{border:1px solid var(--line);border-radius:16px;background:var(--panel)}
-.faq-item summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:center;padding:16px 18px;font-size:16.5px;font-weight:700}
-.faq-item summary::-webkit-details-marker{display:none}
-.faq-item summary::after{content:"+";font-size:22px;color:var(--accent);flex:none}
-.faq-item[open] summary::after{content:"−"}
-.faq-item p{padding:0 18px 16px;color:var(--muted);font-size:15.5px}
-
 /* Pied de page */
 .footer{display:grid;gap:10px;padding-top:22px;border-top:1px solid var(--line);color:#8f99ad;font-size:14px}
 .footer a{color:var(--accent)}
@@ -117,24 +111,65 @@ p{margin:0}
   .included ul{grid-template-columns:1fr 1fr}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* PLUG APP — direction créative appliquée à ShopTaVitrine */
+:root{color-scheme:light;--bg:#faf8fb;--panel:#fff;--panel2:#fff;--line:#ebe5ed;--ink:#17151d;--muted:#777382;--accent:#ff6848;--accent-ink:#1c1518;--radius:22px}
+html{background:var(--bg)}body{color:var(--ink);background:radial-gradient(ellipse at 86% 0%,#f1e7ff 0,transparent 38%),radial-gradient(ellipse at 0% 28%,#fff0eb 0,transparent 36%),var(--bg)}
+.wrap{width:min(1200px,100% - 48px);padding-top:0}.top{height:86px;margin:0 0 24px;border-bottom:1px solid #e9e3eb}.brand{font-size:23px;letter-spacing:-1.2px}.brand img{border-radius:14px;box-shadow:0 7px 20px #ff68482c}.brand b{color:#ff6848}.top-nav{display:flex;align-items:center;gap:28px}.top-nav>a:not(.top-link){font-size:14px;font-weight:700;color:#686473;text-decoration:none}.top-link{background:#17151d;color:#fff;border:0;border-radius:12px;padding:12px 17px;box-shadow:0 8px 20px #17151d20}
+.hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1.02fr .98fr;align-items:center;gap:40px;max-width:none;min-height:620px;margin:0 0 26px;padding:68px 54px;border-radius:34px;background:radial-gradient(ellipse at 82% 18%,#6541a8 0,transparent 34%),radial-gradient(ellipse at 4% 100%,#8e2f3e 0,transparent 38%),linear-gradient(122deg,#17151d,#211c2b 56%,#2a2036);color:#fff;box-shadow:0 28px 70px #24172b24}.hero:after{content:"";position:absolute;z-index:-1;width:480px;height:480px;right:-170px;bottom:-290px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 45px #ffffff08,0 0 0 90px #ffffff05}.hero-copy{position:relative;z-index:1}.eyebrow{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid #ffffff24;border-radius:999px;background:#ffffff0d;color:#f8d9d0;font-size:10px;letter-spacing:.12em}.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:#c9ff4a;box-shadow:0 0 0 4px #c9ff4a22}.hero h1{max-width:640px;font-size:clamp(45px,5.5vw,72px);line-height:.99;letter-spacing:-.072em;font-weight:880;margin:0 0 20px}.hero h1 span{background:linear-gradient(95deg,#ff7957,#ffb15e 45%,#c9ff4a);-webkit-background-clip:text;background-clip:text;color:transparent}.lead{max-width:550px;color:#d2cbd9;font-size:17px;line-height:1.72;margin-bottom:25px}.hero-actions{display:flex;gap:12px;max-width:620px}.btn{min-height:54px;border-radius:13px;font-size:14px;font-weight:800;letter-spacing:-.01em;padding:13px 18px}.btn--primary{background:linear-gradient(105deg,#ff6848,#ff8751);color:#1c1518;box-shadow:0 12px 28px #ff68483d}.btn--primary:hover{background:linear-gradient(105deg,#ff795b,#ffa05d)}.btn--ghost{background:#ffffff0c;border-color:#ffffff35;color:#fff}.hero-note{color:#b8afc1;font-size:13px;margin-top:15px}.hero-visual{position:relative;min-height:430px;display:grid;place-items:center}.visual-glow{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#ff684855 0,#875bff40 38%,transparent 72%)}.mockup{position:relative;width:min(100%,480px);padding:18px;border:1px solid #ffffff26;border-radius:26px;background:#fff;color:#17151d;box-shadow:0 34px 90px #08050d70;transform:rotate(1deg)}.mock-head{display:flex;align-items:center;justify-content:space-between;padding:4px 3px 15px;border-bottom:1px solid #edf0f5}.mock-brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px}.mock-dot{width:25px;height:25px;border-radius:8px;background:#fff0eb;color:#f15b3e;display:grid;place-items:center;font-weight:900}.mock-status{font-size:10px;font-weight:750;color:#397a25;background:#f0ffd9;border-radius:30px;padding:6px 9px}.mock-banner{margin-top:14px;padding:20px;border-radius:15px;background:linear-gradient(120deg,#211a2a,#43315a 72%,#6b3d5b);color:#fff;position:relative;overflow:hidden}.mock-banner:after{content:"✳";position:absolute;right:17px;top:12px;color:#c9ff4a;font-size:54px}.mock-banner small{font-size:9px;letter-spacing:.14em;color:#bdc8ff}.mock-banner strong{display:block;margin-top:8px;font-size:23px;line-height:1.1}.mock-banner p{margin-top:7px;color:#c9d1e7;font-size:10px}.mock-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:13px 0}.stat{padding:12px 10px;border:1px solid #edf0f5;border-radius:12px}.stat small{display:block;color:#8992a5;font-size:9px}.stat b{display:block;margin-top:4px;font-size:17px;color:#211b2a}.mock-orders{padding:13px;border:1px solid #edf0f5;border-radius:13px}.orders-title{display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:9px}.orders-title span{color:#ef6043;font-size:9px}.order{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 0;border-top:1px solid #f0f2f7;font-size:10px}.order span{color:#788298}.order b{font-size:10px}.float-tag{position:absolute;right:-5px;bottom:25px;padding:12px 15px;border:1px solid #ece4ee;border-radius:14px;background:#fff;color:#17151d;box-shadow:0 16px 38px #10091d24;font-size:11px;font-weight:800;transform:rotate(-2deg)}.float-tag i{font-style:normal;color:#ff6848;margin-right:5px}
+.trust{border:1px solid #eee8ef;border-radius:18px;background:#fff;box-shadow:0 10px 30px #21172a06;margin:0 0 20px}.trust-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 26px;color:#707b90;font-size:13px}.trust-inner strong{color:#211b2a;font-size:14px}.trust-points{display:flex;gap:24px;flex-wrap:wrap}.trust-points span:before{content:"✓";color:#f36a4a;font-weight:900;margin-right:8px}
+.section{margin:0;padding:86px 0}.section-head{max-width:700px;margin:0 auto 36px;text-align:center}.kicker{color:#ef6043;font-size:12px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}.section-head h2,.push-copy h2{margin:10px 0 13px;font-size:clamp(32px,4vw,46px);line-height:1.08;letter-spacing:-.055em;font-weight:850}.section-head p{color:#777382;font-size:17px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.step{padding:29px;border:1px solid #ebe5ed;border-radius:22px;background:#fff;box-shadow:0 12px 32px #24172b08;transition:transform .2s,box-shadow .2s}.step:hover{transform:translateY(-5px);box-shadow:0 20px 40px #24172b12}.step-num{width:39px;height:39px;display:grid;place-items:center;margin-bottom:20px;border-radius:13px;background:#fff0eb;color:#ef6043;font-size:14px;font-weight:900}.step h3{margin:0 0 9px;font-size:19px;font-weight:820}.step p{color:#777382;font-size:14px;line-height:1.7}
+.offer-intro{margin:0;padding:0 0 86px}.offer-intro .section-head{max-width:700px;margin:0 auto 36px}.offer-intro .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.plan{padding:32px;border:1px solid #ebe5ed;border-radius:24px;background:#fff;box-shadow:0 12px 32px #24172b08;gap:14px}.plan--star{border:1px solid #ffb08f;background:linear-gradient(145deg,#fff,#fff8f3);box-shadow:0 22px 55px #09061012}.plan-name{color:#777382}.plan--star .plan-name{color:#ed6044}.plan-price{font-size:59px;letter-spacing:-.075em}.plan-price small{font-size:17px}.badge{background:#c9ff4a;color:#1b1a1c}.included{border-color:#eee8ef;border-radius:20px;background:#fff}.included h3{font-weight:850}.included li:before{color:#ef6043}.cle-en-main{border-color:#ffb49f;border-radius:20px;background:#fff;color:#777382}.cle-en-main b{color:#17151d}.cle-en-main a{color:#ef6043}
+.push-section{padding:10px 0 80px}.push-panel{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:22px;padding:30px;border:1px solid #f0e3e3;border-radius:24px;background:linear-gradient(115deg,#fff,#fff5f0 55%,#f3edff);box-shadow:0 15px 40px #28172b08}.push-icon{width:58px;height:58px;display:grid;place-items:center;border-radius:18px;background:#fff0eb;color:#ef6043;font-size:35px}.push-copy h2{font-size:27px;margin:6px 0}.push-copy p{color:#777382;font-size:14px;max-width:650px}.push-status{margin-top:8px;font-weight:700}.push-actions{display:grid;gap:10px;min-width:220px}.push-actions .btn{width:100%;color:#17151d}.push-actions .btn--ghost{color:#17151d;border-color:#ded5df;background:#fff}.push-footnote{max-width:900px;margin:12px auto 0;color:#8b8492;font-size:12px;text-align:center}
+.notice{border-color:#eee8ef;border-radius:18px;background:#fff;color:#777382}.notice strong{color:#17151d}.space{border-color:#ebe5ed;border-radius:18px;background:#fff;box-shadow:0 8px 25px #20162905;transition:border .15s,transform .15s}.space:hover{border-color:#ffb49f;box-shadow:0 12px 28px #ef604314}.space:before{background:#fff0eb;color:var(--glow,var(--accent))}.space h3{font-weight:800}.space .arrow{color:#ef6043}.credential{color:#777382}.footer{border-top-color:#e9e3eb;color:#827b8b}.footer a{color:#ef6043}
+.dialog{border:1px solid #eee5ed;border-radius:24px;background:#fff;color:#17151d;box-shadow:0 30px 100px #140d1e45}.dialog::backdrop{background:#140d1ebd;backdrop-filter:blur(4px)}.dialog-inner{padding:25px}.dialog p{color:#777382}.field input,.field select{border-color:#ded8e3;background:#fff;color:#17151d}.dialog-actions .btn--ghost{color:#17151d;border-color:#ded8e3;background:#fff}
+@media(max-width:850px){.hero{grid-template-columns:1fr;padding:54px 30px 48px;gap:22px}.hero-visual{min-height:390px}.trust-inner{align-items:flex-start;flex-direction:column}.push-panel{grid-template-columns:auto 1fr}.push-actions{grid-column:1/-1;grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.wrap{width:min(100% - 28px,1200px)}.top{height:72px;margin-bottom:12px}.brand{font-size:20px}.top-nav{gap:8px}.top-nav>a:not(.top-link){display:none}.top-link{font-size:12px;padding:10px 12px}.hero{padding:42px 22px 34px;border-radius:25px;min-height:0}.hero h1{font-size:clamp(42px,12vw,58px)}.lead{font-size:15px}.hero-actions{display:grid;grid-template-columns:1fr}.hero-visual{min-height:330px}.mockup{padding:12px;border-radius:19px}.mock-banner{padding:16px}.mock-banner strong{font-size:20px}.float-tag{right:-2px;bottom:10px}.trust{margin-top:14px}.trust-inner{padding:18px}.trust-points{gap:10px 16px}.section{padding:70px 0}.steps,.offer-intro .plans{grid-template-columns:1fr}.plan{padding:25px}.included ul{grid-template-columns:1fr}.push-section{padding:0 0 60px}.push-panel{grid-template-columns:1fr;padding:23px}.push-actions{grid-template-columns:1fr}.push-copy h2{font-size:25px}.notice{padding:16px}.spaces{grid-template-columns:1fr}.footer{gap:10px;align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* FAQ conservée depuis la version de référence */
+.faq{display:grid;gap:10px}
+.faq-item{border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.faq-item summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:center;padding:16px 18px;font-size:16.5px;font-weight:700}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"+";font-size:22px;color:var(--accent);flex:none}
+.faq-item[open] summary::after{content:"−"}
+.faq-item p{padding:0 18px 16px;color:var(--muted);font-size:15.5px}
 </style>
 </head>
 <body>
 <main class="wrap">
   <header class="top">
-    <a class="brand" href="lancer.html"><img src="logo/icon-192.png" alt="" width="40" height="40"><span>Shop<b>Tavitrine</b></span></a>
-    <a class="top-link" href="gestion.html">Espace commerçant</a>
+    <a class="brand" href="lancer.html"><img src="logo/icon-192.png" alt="" width="42" height="42"><span>Shop<b>Tavitrine</b></span></a>
+    <nav class="top-nav" aria-label="Navigation principale"><a href="#fonctionnement">Fonctionnement</a><a href="#abonnement">Tarifs</a><a href="#demo">Démonstration</a><a class="top-link" href="gestion.html">Espace commerçant ↗</a></nav>
   </header>
 
   <section class="hero" aria-labelledby="hero-title">
-    <p class="eyebrow">Boutique en ligne pour commerçants</p>
-    <h1 id="hero-title">Votre boutique en ligne, <span>prête en quelques minutes.</span></h1>
-    <p class="lead">Catalogue, commandes, livraisons, rendez-vous et suivi client : tout se gère depuis votre téléphone, avec votre propre WhatsApp et votre propre Telegram.</p>
-    <div class="hero-actions">
-      <a class="btn btn--primary" href="inscription.html" id="lien-inscription">Essai gratuit de 14 jours</a>
-      <a class="btn btn--ghost" href="#demo">Voir la démonstration</a>
+    <div class="hero-copy">
+      <p class="eyebrow">LE COMMERCE EN LIGNE, SANS LA COMPLEXITÉ</p>
+      <h1 id="hero-title">Votre commerce.<br><span>Prêt à passer en ligne.</span></h1>
+      <p class="lead">Catalogue, commandes, paiements, livraisons, rendez-vous et suivi client : tous vos outils réunis dans une seule boutique, pilotable depuis votre téléphone.</p>
+      <div class="hero-actions">
+        <a class="btn btn--primary" href="inscription.html" id="lien-inscription">Démarrer mes 14 jours gratuits <span>→</span></a>
+        <a class="btn btn--ghost" href="#demo">Voir la démonstration ↗</a>
+      </div>
+      <p class="hero-note">Sans carte bancaire · Sans engagement · Vous gardez le contrôle</p>
     </div>
-    <p class="hero-note">Sans carte bancaire · sans engagement</p>
+    <div class="hero-visual" aria-label="Aperçu de l'espace commerçant ShopTaVitrine">
+      <div class="visual-glow"></div><div class="mockup">
+        <div class="mock-head"><div class="mock-brand"><span class="mock-dot">S</span> Mon espace boutique</div><span class="mock-status">● Boutique active</span></div>
+        <div class="mock-banner"><small>VOTRE ACTIVITÉ EN UN COUP D'ŒIL</small><strong>Tout votre commerce.<br>Au même endroit.</strong><p>Catalogue · Commandes · Livraisons · Rendez-vous</p></div>
+        <div class="mock-stats"><div class="stat"><small>Commandes</small><b>24</b></div><div class="stat"><small>À préparer</small><b>08</b></div><div class="stat"><small>En livraison</small><b>05</b></div></div>
+        <div class="mock-orders"><div class="orders-title">Dernières commandes <span>Voir tout →</span></div><div class="order"><b>#1048 · Camille D.</b><span>À préparer</span><b>48,00 €</b></div><div class="order"><b>#1047 · Yanis M.</b><span>Confirmée</span><b>32,50 €</b></div><div class="order"><b>#1046 · Sarah L.</b><span>En livraison</span><b>64,00 €</b></div></div>
+      </div><div class="float-tag"><i>✓</i> Votre boutique, dans votre poche</div>
+    </div>
+  </section>
+  <div class="trust"><div class="trust-inner"><strong>Tout ce qu'il faut pour vendre. Rien pour vous compliquer la vie.</strong><div class="trust-points"><span>Votre marque, votre boutique</span><span>Commandes centralisées</span><span>Mobile et ordinateur</span></div></div></div>
+
+  <section class="section" id="fonctionnement" aria-labelledby="fonctionnement-title">
+    <div class="section-head"><span class="kicker">Simple, du début à la mise en ligne</span><h2 id="fonctionnement-title">De votre idée à votre boutique en ligne.</h2><p>Une solution complète pour présenter vos produits, recevoir vos commandes et piloter votre activité au quotidien.</p></div>
+    <div class="steps"><article class="step"><div class="step-num">01</div><h3>Créez votre boutique</h3><p>Inscrivez-vous et configurez votre identité, vos coordonnées et vos modes de réception.</p></article><article class="step"><div class="step-num">02</div><h3>Ajoutez vos produits</h3><p>Présentez votre catalogue, vos prix, vos options et vos disponibilités en quelques étapes.</p></article><article class="step"><div class="step-num">03</div><h3>Gérez et développez</h3><p>Suivez les commandes, les paiements, les livraisons et vos clients depuis votre espace.</p></article></div>
   </section>
 
   <section class="offer-intro" id="abonnement" aria-labelledby="offers-title">
@@ -173,6 +208,11 @@ p{margin:0}
       Vous préférez que nous préparions votre boutique pour vous (catalogue, identité, réglages) ? Écrivez-nous à
       <a href="mailto:contact@shoptavitrine.fr">contact@shoptavitrine.fr</a>.
     </div>
+  </section>
+
+  <section class="section push-section" id="notifications" aria-labelledby="push-title">
+    <div class="push-panel"><div class="push-icon">⌁</div><div class="push-copy"><span class="kicker">Toujours à portée de main</span><h2 id="push-title">Installez ShopTaVitrine sur votre téléphone.</h2><p>Ajoutez la boutique à votre écran d'accueil pour l'ouvrir comme une application. Sur les appareils compatibles, vous pourrez autoriser les notifications de la boutique.</p><p class="push-status" id="push-status" role="status">L'installation est disponible depuis le navigateur.</p></div><div class="push-actions"><button class="btn btn--primary" type="button" id="install-app" hidden>Installer l'application</button><button class="btn btn--ghost" type="button" id="enable-notifications">Activer les notifications</button></div></div>
+    <p class="push-footnote">Les notifications push à distance (même lorsque l'application est fermée) nécessitent encore le raccordement du service d'envoi sécurisé et de ses clés serveur. L'autorisation seule ne déclenche pas de notifications commerciales.</p>
   </section>
 
   <section class="section" id="demo" aria-labelledby="demo-title">
@@ -333,6 +373,41 @@ p{margin:0}
     window.location.href = storeUrl.pathname + storeUrl.search;
   });
   updateSpaceLinks(activeSlug);
+}());
+</script>
+<script>
+(function(){
+  "use strict";
+  var installButton=document.getElementById("install-app");
+  var notifyButton=document.getElementById("enable-notifications");
+  var status=document.getElementById("push-status");
+  var deferredPrompt=null;
+  function setStatus(message){if(status)status.textContent=message;}
+  if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")){
+    navigator.serviceWorker.register("service-worker.js").then(function(){
+      setStatus("Application installable. Les alertes de commandes ne sont pas encore activées.");
+    }).catch(function(){setStatus("L'installation nécessite un site sécurisé (HTTPS).");});
+  } else { setStatus("Pour installer l'application, ouvrez ce site depuis une adresse HTTPS."); }
+  window.addEventListener("beforeinstallprompt",function(event){event.preventDefault();deferredPrompt=event;installButton.hidden=false;});
+  installButton.addEventListener("click",async function(){
+    if(!deferredPrompt){setStatus("Sur iPhone : ouvrez le menu Partager puis « Sur l'écran d'accueil ». ");return;}
+    deferredPrompt.prompt();var choice=await deferredPrompt.userChoice;setStatus(choice&&choice.outcome==="accepted"?"Installation acceptée.":"Installation non effectuée.");deferredPrompt=null;installButton.hidden=true;
+  });
+  var standalone=window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone===true;
+  if(standalone) setStatus("ShopTaVitrine est ouvert depuis votre écran d'accueil.");
+  else if(/iphone|ipad|ipod/i.test(navigator.userAgent)) setStatus("Sur iPhone : touchez Partager dans Safari, puis « Sur l'écran d'accueil » pour créer votre raccourci.");
+  notifyButton.addEventListener("click",async function(){
+    if(!("Notification" in window)){setStatus("Ce navigateur ne prend pas en charge les notifications.");return;}
+    if(!("serviceWorker" in navigator)){setStatus("Le navigateur ne prend pas en charge le service de notifications.");return;}
+    try{
+      var permission=Notification.permission;
+      if(permission!=="granted") permission=await Notification.requestPermission();
+      if(permission!=="granted"){setStatus("Autorisation refusée. Vous pourrez la modifier dans les réglages du navigateur.");return;}
+      var registration=await navigator.serviceWorker.ready;
+      await registration.showNotification("ShopTaVitrine",{body:"Autorisation locale vérifiée. Les alertes de commandes seront disponibles après activation du service serveur.",icon:"logo/icon-192.png",badge:"logo/favicon-32.png",tag:"shoptavitrine-permission"});
+      setStatus("Autorisation accordée sur cet appareil. Les alertes de commandes à distance ne sont pas encore activées.");
+    }catch(error){setStatus("Impossible d'activer les notifications sur cet appareil.");}
+  });
 }());
 </script>
 <script src="info-cookies.js?v=183" data-lien="confidentialite.html"></script>
