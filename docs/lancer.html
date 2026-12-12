@@ -414,13 +414,154 @@ body{background:radial-gradient(ellipse at 82% 0%,#32114a 0,transparent 42%),#09
   #accueil .trust-points span{font-size:12px!important}
 }
 
+
+/* V5 — sélecteur discret et palettes extraites des deux HTML fournis */
+.theme-picker{position:relative;flex:none}
+.theme-picker summary{list-style:none;display:flex;align-items:center;gap:7px;min-height:36px;padding:7px 11px;border:1px solid #ffffff35;border-radius:999px;background:#ffffff0b;color:inherit;font-size:12px;font-weight:750;cursor:pointer;white-space:nowrap}
+.theme-picker summary::-webkit-details-marker{display:none}
+.theme-icon{font-size:17px;line-height:1}
+.theme-menu{position:absolute;z-index:100;top:calc(100% + 9px);right:0;width:min(260px,calc(100vw - 28px));padding:7px;border:1px solid #ffffff28;border-radius:16px;background:#1c1425;box-shadow:0 18px 48px #0008}
+.theme-choice{width:100%;display:grid;grid-template-columns:24px 1fr 16px;align-items:center;gap:10px;padding:10px;border:0;border-radius:11px;background:transparent;color:#fff;text-align:left;cursor:pointer}
+.theme-choice:hover,.theme-choice:focus-visible{background:#ffffff12;outline:none}
+.theme-choice b{display:block;font-size:12px}
+.theme-choice small{display:block;margin-top:2px;color:#c9bdd0;font-size:10px}
+.theme-check{opacity:0;color:#ff9b43;font-weight:900}
+.theme-choice[aria-pressed="true"] .theme-check{opacity:1}
+.swatch{width:22px;height:22px;border-radius:50%;border:1px solid #ffffff70;display:block}
+.swatch-original{background:linear-gradient(135deg,#ff8a24 0 50%,#c22cff 50%)}
+.swatch-light{background:linear-gradient(135deg,#faf8fb 0 48%,#ff6848 48% 72%,#c9ff4a 72%)}
+.swatch-lime{background:linear-gradient(135deg,#090b12 0 48%,#b8ff45 48%)}
+@media(max-width:600px){
+ .top-nav{gap:6px}
+ .theme-picker summary{min-height:33px;padding:6px 8px;gap:5px;font-size:11px}
+ .theme-label{display:none}
+ .theme-menu{right:-48px}
+}
+
+/* Palette 2 — clair corail & citron vert, issue de lancer(3).html */
+body[data-theme="light"]{background:#faf8fb;color:#17151d}
+body[data-theme="light"] .top{color:#17151d;border-bottom-color:#e9e3eb}
+body[data-theme="light"] .brand,body[data-theme="light"] .brand span{color:#17151d}
+body[data-theme="light"] .brand span b{color:#ff6848}
+body[data-theme="light"] .top-nav>a:not(.top-link){color:#686473}
+body[data-theme="light"] .top-link{background:#17151d;color:#fff}
+body[data-theme="light"] .theme-picker summary{background:#fff;border-color:#e5dce8;color:#393341}
+body[data-theme="light"] .theme-menu{background:#fff;border-color:#e9e3eb;box-shadow:0 18px 48px #24172b24}
+body[data-theme="light"] .theme-choice{color:#17151d}
+body[data-theme="light"] .theme-choice:hover,body[data-theme="light"] .theme-choice:focus-visible{background:#fff0eb}
+body[data-theme="light"] .theme-choice small{color:#777382}
+body[data-theme="light"] .theme-check{color:#ef6043}
+body[data-theme="light"] .hero{background:radial-gradient(ellipse at 82% 18%,#6541a8 0,transparent 34%),radial-gradient(ellipse at 4% 100%,#8e2f3e 0,transparent 38%),linear-gradient(122deg,#17151d,#211c2b 56%,#2a2036);color:#fff}
+body[data-theme="light"] .hero h1 span{background:linear-gradient(95deg,#ff6848,#ffb15e 48%,#c9ff4a);-webkit-background-clip:text;background-clip:text;color:transparent}
+body[data-theme="light"] .eyebrow:before{background:#c9ff4a;box-shadow:0 0 0 4px #c9ff4a22}
+body[data-theme="light"] .btn--primary{background:linear-gradient(105deg,#ff6848,#ff8751);color:#1c1518;box-shadow:0 12px 28px #ff68483d}
+body[data-theme="light"] .btn--ghost{background:#ffffff0c;border-color:#ffffff35;color:#fff}
+body[data-theme="light"] .trust{background:#fff;border-color:#eee8ef;color:#707b90}
+body[data-theme="light"] .trust-inner strong{color:#211b2a}
+body[data-theme="light"] .trust-points span{color:#707b90}
+body[data-theme="light"] .trust-points span:before{color:#ff6848}
+body[data-theme="light"] .section-head h2,body[data-theme="light"] .offer-intro h2{color:#17151d}
+body[data-theme="light"] .section-head p{color:#777382}
+body[data-theme="light"] .kicker{color:#ef6043}
+body[data-theme="light"] .step,body[data-theme="light"] .plan,body[data-theme="light"] .included,body[data-theme="light"] .cle-en-main,body[data-theme="light"] .push-panel,body[data-theme="light"] .space,body[data-theme="light"] .faq-item{background:#fff;border:1px solid #ebe5ed;color:#17151d;box-shadow:0 12px 32px #24172b08}
+body[data-theme="light"] .step-num,body[data-theme="light"] .space::before{background:#fff0eb!important;color:#ef6043!important}
+body[data-theme="light"] .step p,body[data-theme="light"] .plan-sub,body[data-theme="light"] .included li,body[data-theme="light"] .cle-en-main,body[data-theme="light"] .space p,body[data-theme="light"] .faq-item p{color:#777382}
+body[data-theme="light"] .plan--star{border-color:#ffb08f;background:linear-gradient(145deg,#fff,#fff8f3)}
+body[data-theme="light"] .plan-name{color:#777382}
+body[data-theme="light"] .plan-price,body[data-theme="light"] .plan-price small{color:#17151d}
+body[data-theme="light"] .plan-recurring{color:#4d8c12}
+body[data-theme="light"] .badge{background:#c9ff4a;color:#1b1a1c}
+body[data-theme="light"] .included h3,body[data-theme="light"] .faq-item summary{color:#17151d}
+body[data-theme="light"] .included li::before,body[data-theme="light"] .offer-features li:before{color:#ef6043}
+body[data-theme="light"] .cle-en-main{border-color:#ffb49f}
+body[data-theme="light"] .cle-en-main b{color:#17151d}
+body[data-theme="light"] .cle-en-main a,body[data-theme="light"] .footer a{color:#ef6043}
+body[data-theme="light"] .notice{background:#fff;border-color:#eee8ef;color:#777382}
+body[data-theme="light"] .notice strong{color:#17151d}
+body[data-theme="light"] .mode{color:#ef6043}
+body[data-theme="light"] .dot{background:#ff6848;box-shadow:0 0 0 4px #ff684822}
+body[data-theme="light"] .space h3{color:#17151d}
+body[data-theme="light"] .space .arrow{color:#ef6043}
+body[data-theme="light"] .credential{color:#777382}
+body[data-theme="light"] .credential b{color:#ef6043}
+body[data-theme="light"] .footer{color:#827b8b;border-color:#e9e3eb}
+body[data-theme="light"] .slide-controls{color:#17151d}
+body[data-theme="light"] .slide-arrow{background:#fff;border-color:#ded5df;color:#17151d}
+body[data-theme="light"] .slide-next{background:#ff6848;border-color:#ff6848;color:#1c1518}
+body[data-theme="light"] .slide-progress button{background:#d7cbdc}
+body[data-theme="light"] .slide-progress button[aria-current="step"]{background:#ff6848}
+body[data-theme="light"] .slide-count{color:#777382}
+body[data-theme="light"] .dialog{background:#fff;color:#17151d;border-color:#eee5ed}
+body[data-theme="light"] .dialog p{color:#777382}
+body[data-theme="light"] .field input,body[data-theme="light"] .field select{background:#fff;color:#17151d;border-color:#ded8e3}
+body[data-theme="light"] .dialog .btn--ghost{background:#fff;color:#17151d;border-color:#ded8e3}
+
+/* Palette 3 — nuit & citron vert, issue de lancer(4).html */
+body[data-theme="lime"]{background:radial-gradient(ellipse at 85% -10%,#1d2c12 0,transparent 55%),radial-gradient(ellipse at -10% 40%,#151a33 0,transparent 50%),#090b12;color:#f4f6fb}
+body[data-theme="lime"] .top{color:#f4f6fb;border-bottom-color:#ffffff18}
+body[data-theme="lime"] .brand,body[data-theme="lime"] .brand span{color:#f4f6fb}
+body[data-theme="lime"] .brand span b{color:#b8ff45}
+body[data-theme="lime"] .top-nav>a:not(.top-link){color:#d9dfeb}
+body[data-theme="lime"] .top-link{background:#b8ff45;color:#10150a}
+body[data-theme="lime"] .theme-picker summary{background:#ffffff0d;border-color:#ffffff35;color:#f4f6fb}
+body[data-theme="lime"] .theme-menu{background:#111522;border-color:#283044}
+body[data-theme="lime"] .theme-choice{color:#f4f6fb}
+body[data-theme="lime"] .theme-choice:hover,body[data-theme="lime"] .theme-choice:focus-visible{background:#ffffff12}
+body[data-theme="lime"] .theme-choice small{color:#aeb7c9}
+body[data-theme="lime"] .theme-check{color:#b8ff45}
+body[data-theme="lime"] .hero{background:radial-gradient(ellipse at 82% 18%,#334b1b 0,transparent 36%),radial-gradient(ellipse at 4% 100%,#15243b 0,transparent 38%),linear-gradient(122deg,#090b12,#111522 56%,#172019);color:#fff}
+body[data-theme="lime"] .hero h1 span{background:linear-gradient(95deg,#b8ff45,#e0ff9b 55%,#8de6bd);-webkit-background-clip:text;background-clip:text;color:transparent}
+body[data-theme="lime"] .eyebrow{color:#dfffad}
+body[data-theme="lime"] .eyebrow:before{background:#b8ff45;box-shadow:0 0 0 4px #b8ff4526}
+body[data-theme="lime"] .btn--primary{background:#b8ff45;color:#10150a;box-shadow:0 12px 28px #b8ff4533}
+body[data-theme="lime"] .btn--ghost{background:#ffffff0d;border-color:#3a455d;color:#f4f6fb}
+body[data-theme="lime"] .trust{background:#111522;border-color:#283044;color:#aeb7c9}
+body[data-theme="lime"] .trust-inner strong{color:#f4f6fb}
+body[data-theme="lime"] .trust-points span{color:#dce4ef}
+body[data-theme="lime"] .trust-points span:before{color:#b8ff45}
+body[data-theme="lime"] .section-head h2,body[data-theme="lime"] .offer-intro h2{color:#f4f6fb}
+body[data-theme="lime"] .section-head p{color:#aeb7c9}
+body[data-theme="lime"] .kicker{color:#b8ff45}
+body[data-theme="lime"] .step,body[data-theme="lime"] .plan,body[data-theme="lime"] .included,body[data-theme="lime"] .cle-en-main,body[data-theme="lime"] .push-panel,body[data-theme="lime"] .space,body[data-theme="lime"] .faq-item{background:linear-gradient(145deg,#171d2c,#111522);border:1px solid #283044;color:#f4f6fb;box-shadow:0 12px 30px #0005}
+body[data-theme="lime"] .step-num,body[data-theme="lime"] .space::before{background:#b8ff4520!important;color:#b8ff45!important}
+body[data-theme="lime"] .step p,body[data-theme="lime"] .plan-sub,body[data-theme="lime"] .included li,body[data-theme="lime"] .cle-en-main,body[data-theme="lime"] .space p,body[data-theme="lime"] .faq-item p{color:#aeb7c9}
+body[data-theme="lime"] .plan--star{border-color:#b8ff45;background:linear-gradient(145deg,#1d2c12,#111522)}
+body[data-theme="lime"] .plan-name{color:#aeb7c9}
+body[data-theme="lime"] .plan-price,body[data-theme="lime"] .plan-price small{color:#f4f6fb}
+body[data-theme="lime"] .plan-recurring{color:#b8ff45}
+body[data-theme="lime"] .badge{background:#b8ff45;color:#10150a}
+body[data-theme="lime"] .included h3,body[data-theme="lime"] .faq-item summary{color:#f4f6fb}
+body[data-theme="lime"] .included li::before,body[data-theme="lime"] .offer-features li:before{color:#b8ff45}
+body[data-theme="lime"] .cle-en-main{border-color:#435637}
+body[data-theme="lime"] .cle-en-main b{color:#f4f6fb}
+body[data-theme="lime"] .cle-en-main a,body[data-theme="lime"] .footer a{color:#b8ff45}
+body[data-theme="lime"] .notice{background:#111a12;border-color:#435637;color:#aeb7c9}
+body[data-theme="lime"] .notice strong{color:#f4f6fb}
+body[data-theme="lime"] .mode{color:#b8ff45}
+body[data-theme="lime"] .dot{background:#b8ff45;box-shadow:0 0 0 4px #b8ff4526}
+body[data-theme="lime"] .space h3{color:#f4f6fb}
+body[data-theme="lime"] .space .arrow{color:#b8ff45}
+body[data-theme="lime"] .credential{color:#dce4ef}
+body[data-theme="lime"] .credential b{color:#b8ff45}
+body[data-theme="lime"] .footer{color:#aeb7c9;border-color:#283044}
+body[data-theme="lime"] .slide-controls{color:#f4f6fb}
+body[data-theme="lime"] .slide-arrow{background:#171d2c;border-color:#3b465d;color:#f4f6fb}
+body[data-theme="lime"] .slide-next{background:#b8ff45;border-color:#b8ff45;color:#10150a}
+body[data-theme="lime"] .slide-progress button{background:#4b5669}
+body[data-theme="lime"] .slide-progress button[aria-current="step"]{background:#b8ff45}
+body[data-theme="lime"] .slide-count{color:#aeb7c9}
+body[data-theme="lime"] .dialog{background:#111522;color:#f4f6fb;border-color:#283044}
+body[data-theme="lime"] .dialog p{color:#aeb7c9}
+body[data-theme="lime"] .field input,body[data-theme="lime"] .field select{background:#090b12;color:#f4f6fb;border-color:#3a455d}
+body[data-theme="lime"] .dialog .btn--ghost{background:#ffffff0d;color:#f4f6fb;border-color:#3a455d}
+
 </style>
 </head>
 <body>
 <main class="wrap">
 <header class="top">
 <a aria-label="ShopTaVitrine, accueil" class="brand" href="#accueil"><img class="brand-logo" src="shoptavitrine-logo.webp" alt="" width="48" height="48"/><span>Shop<b>TaVitrine</b></span></a>
-<nav aria-label="Navigation principale" class="top-nav"><a href="#demo">Tester le parcours</a><a href="#fonctionnement">Fonctionnalités</a><a href="#abonnement">Offres</a><a class="top-link" href="gestion.html">Espace commerçant ↗</a></nav>
+<nav aria-label="Navigation principale" class="top-nav"><a href="#demo">Tester le parcours</a><a href="#fonctionnement">Fonctionnalités</a><a href="#abonnement">Offres</a><details class="theme-picker" id="theme-picker"><summary aria-label="Choisir le thème" title="Choisir le thème"><span class="theme-icon" aria-hidden="true">◐</span><span class="theme-label">Thème</span></summary><div class="theme-menu" role="group" aria-label="Choisir une palette de couleurs"><button type="button" class="theme-choice" data-theme-choice="original"><span class="swatch swatch-original"></span><span><b>Orange & violet</b><small>Thème actuel</small></span><span class="theme-check" aria-hidden="true">✓</span></button><button type="button" class="theme-choice" data-theme-choice="light"><span class="swatch swatch-light"></span><span><b>Clair corail & citron</b><small>Palette de lancer(3).html</small></span><span class="theme-check" aria-hidden="true">✓</span></button><button type="button" class="theme-choice" data-theme-choice="lime"><span class="swatch swatch-lime"></span><span><b>Nuit & citron vert</b><small>Palette de lancer(4).html</small></span><span class="theme-check" aria-hidden="true">✓</span></button></div></details><a class="top-link" href="gestion.html">Espace commerçant ↗</a></nav>
 </header>
 <div aria-label="Présentation ShopTaVitrine, navigation horizontale" class="slide-track" id="slide-track">
 
@@ -694,5 +835,38 @@ body{background:radial-gradient(ellipse at 82% 0%,#32114a 0,transparent 42%),#09
 })();
 </script>
 <script data-lien="confidentialite.html" src="info-cookies.js?v=183"></script>
+
+<script>
+(function(){
+  "use strict";
+  var root=document.body;
+  var picker=document.getElementById("theme-picker");
+  var choices=Array.prototype.slice.call(document.querySelectorAll("[data-theme-choice]"));
+  var valid=["original","light","lime"];
+  function applyTheme(name,save){
+    if(valid.indexOf(name)===-1) name="original";
+    if(name==="original") root.removeAttribute("data-theme");
+    else root.setAttribute("data-theme",name);
+    choices.forEach(function(button){
+      button.setAttribute("aria-pressed",button.getAttribute("data-theme-choice")===name?"true":"false");
+      var label=button.querySelector("small");
+      if(label) label.textContent=(button.getAttribute("data-theme-choice")===name?"Thème sélectionné":"Choisir ce thème");
+    });
+    if(save){try{window.localStorage.setItem("shoptavitrine.theme",name);}catch(e){}}
+  }
+  choices.forEach(function(button){
+    button.addEventListener("click",function(){
+      applyTheme(button.getAttribute("data-theme-choice"),true);
+      if(picker) picker.open=false;
+    });
+  });
+  var initial="original";
+  try{var saved=window.localStorage.getItem("shoptavitrine.theme");if(saved&&valid.indexOf(saved)!==-1)initial=saved;}catch(e){}
+  applyTheme(initial,false);
+  document.addEventListener("click",function(event){if(picker&&!picker.contains(event.target))picker.open=false;});
+  document.addEventListener("keydown",function(event){if(event.key==="Escape"&&picker)picker.open=false;});
+})();
+</script>
+
 </body>
 </html>
