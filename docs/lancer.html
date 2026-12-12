@@ -1,16 +1,17 @@
 <!DOCTYPE html>
+
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#17151d">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="description" content="ShopTavitrine : votre boutique en ligne avec commandes, livraisons et rendez-vous. 14 jours d'essai gratuit.">
-<link rel="icon" type="image/png" sizes="32x32" href="logo/favicon-32.png"><link rel="apple-touch-icon" href="logo/apple-touch-icon.png">
-<title>ShopTavitrine — Votre boutique en ligne</title>
-<meta name="shoptavitrine-release" content="V182-merge-V181-PWA">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="light" name="color-scheme"/>
+<meta content="noindex, nofollow" name="robots"/>
+<meta content="#17151d" name="theme-color"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="ShopTaVitrine : créez votre boutique en ligne, centralisez vos commandes et développez votre activité avec une solution simple et accessible." name="description"/>
+<link href="logo/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="logo/apple-touch-icon.png" rel="apple-touch-icon"/>
+<title>ShopTaVitrine — Découvrez, testez, lancez votre boutique</title>
+<meta content="V182-merge-V181-PWA" name="shoptavitrine-release"/>
 <style>
 :root{color-scheme:dark;--bg:#090b12;--panel:#111522;--panel2:#171d2c;--line:#283044;--ink:#f4f6fb;--muted:#aeb7c9;--accent:#b8ff45;--accent-ink:#10150a;--radius:20px;
   font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -136,167 +137,432 @@ html{background:var(--bg)}body{color:var(--ink);background:radial-gradient(ellip
 .faq-item summary::after{content:"+";font-size:22px;color:var(--accent);flex:none}
 .faq-item[open] summary::after{content:"−"}
 .faq-item p{padding:0 18px 16px;color:var(--muted);font-size:15.5px}
+
+
+/* PLUG APP — carrousels horizontaux et numérotation neutre */
+.step-num{
+  background:#f1edf3 !important;
+  color:#514b58 !important;
+}
+.space::before{
+  background:#f1edf3 !important;
+  color:#514b58 !important;
+}
+
+/* Les cartes se parcourent latéralement au doigt ou à la molette.
+   Le scroll-snap garde chaque carte bien alignée. */
+.steps,
+.offer-intro .plans,
+.spaces{
+  display:flex !important;
+  flex-wrap:nowrap !important;
+  overflow-x:auto;
+  overflow-y:hidden;
+  gap:18px;
+  padding:4px 3px 18px;
+  scroll-snap-type:x mandatory;
+  scroll-padding-inline:3px;
+  overscroll-behavior-inline:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:#d8cbdc transparent;
+}
+.steps > .step{
+  flex:0 0 calc((100% - 36px) / 3);
+  min-width:260px;
+  scroll-snap-align:start;
+}
+.offer-intro .plans > .plan{
+  flex:0 0 calc((100% - 18px) / 2);
+  min-width:270px;
+  scroll-snap-align:start;
+}
+.spaces > .space{
+  flex:0 0 calc((100% - 18px) / 2);
+  min-width:270px;
+  scroll-snap-align:start;
+}
+.steps:focus-visible,
+.offer-intro .plans:focus-visible,
+.spaces:focus-visible{
+  outline:3px solid #ff9a79;
+  outline-offset:4px;
+  border-radius:18px;
+}
+.steps > *,
+.offer-intro .plans > *,
+.spaces > *{
+  scroll-snap-stop:always;
+}
+@media(max-width:760px){
+  .steps,
+  .offer-intro .plans,
+  .spaces{
+    gap:13px;
+    margin-right:-14px;
+    padding-right:14px;
+  }
+  .steps > .step,
+  .offer-intro .plans > .plan,
+  .spaces > .space{
+    flex:0 0 min(86%,340px);
+    min-width:0;
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+  .steps,
+  .offer-intro .plans,
+  .spaces{
+    scroll-behavior:smooth;
+  }
+}
+
+
+/* PLUG APP — Option B : navigation par grands écrans horizontaux */
+html,body{height:100%;overflow:hidden;background:#090710}
+body{background:radial-gradient(ellipse at 82% 0%,#32114a 0,transparent 42%),#090710;color:#f8f6fb}
+.wrap{width:100%;max-width:none;height:100dvh;padding:0 0 max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:hidden}
+.top{flex:0 0 78px;width:min(1440px,100%);margin:0 auto;padding:0 28px;border-bottom:1px solid #ffffff18;color:#fff}
+.brand{color:#fff}.brand b{color:#ff7a18}.brand small{color:#c6bbd1!important}.top-nav>a:not(.top-link){color:#e5dce9}.top-link{background:#ff7900;color:#171018;border-radius:999px}
+.slide-track{display:flex;flex:1;min-height:0;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.slide-track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;width:100%;height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always;padding:30px clamp(20px,5vw,76px) 34px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.slide--hero{padding-top:22px;padding-bottom:24px}
+.hero{width:min(1440px,100%);min-height:0;flex:1;margin:0 auto 14px;padding:clamp(24px,4vw,58px);border:1px solid #ffffff18;border-radius:30px;background:radial-gradient(ellipse at 80% 25%,#4a176d 0,transparent 42%),linear-gradient(120deg,#120b1d,#1c1028 58%,#160d20);box-shadow:0 24px 80px #0008;grid-template-columns:.86fr 1.14fr;gap:24px}
+.hero h1 span{background:linear-gradient(95deg,#ff7a18,#ffb14d 52%,#c22cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-visual{min-height:0;width:100%;height:100%;max-height:590px;overflow:visible}.hero-visual img{width:100%;height:100%;max-height:590px;object-fit:contain;border-radius:22px;filter:drop-shadow(0 22px 40px #0008)}
+.eyebrow{color:#ffd2b2}.eyebrow:before{background:#ff7900;box-shadow:0 0 0 4px #ff790022}
+.btn--primary{background:linear-gradient(105deg,#ff7900,#ff9b24);color:#1b1018}.hero-note,.lead{color:#d8cbdc}
+.trust{width:min(1440px,100%);margin:0 auto;background:#170d22;border:1px solid #ffffff17;border-radius:18px;color:#fff}.trust-inner{padding:16px 24px}.trust-points span{color:#d9cbe0}
+.section,.offer-intro{width:min(1160px,100%);margin:auto}.section-head{margin-bottom:26px}.section-head h2,.offer-intro h2{color:#fff;font-size:clamp(30px,4vw,52px)}.section-head p{color:#c9bdd0}.kicker{color:#ff9b4a}.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;overflow:visible;padding:0}.step,.plan,.included,.cle-en-main,.push-panel,.space,.faq-item{background:linear-gradient(145deg,#21142d,#140e1d);border:1px solid #51345e;color:#fff;box-shadow:0 12px 30px #0003}.step{padding:28px;border-radius:22px}.step-num,.space::before{background:#f0eaf4!important;color:#4f4656!important}.step p,.plan-sub,.included li,.cle-en-main,.space p,.faq-item p{color:#c9bdd0}.offer-intro .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;overflow:visible;padding:0}.plan{min-height:245px;padding:30px;border-radius:24px}.plan--star{border-color:#ff8b25;background:linear-gradient(145deg,#2c172d,#171020)}.plan-name{color:#cfc1d8}.plan-price{color:#fff;font-size:clamp(38px,5vw,58px)}.plan-price small{color:#c9bdd0}.badge{background:#c22cff;color:#fff}.included{margin-top:18px}.included h3{color:#fff}.included li::before{color:#ff8b25}.cle-en-main{border-color:#704b79}.push-panel{padding:30px;border-radius:24px}.push-copy h2{color:#fff}.push-copy p{color:#c9bdd0}.push-status{color:#ffb36b!important}.notice{background:#21162b;border-color:#60416c;color:#d4c8db}.notice strong{color:#fff}.demo-start{max-width:520px}.spaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;overflow:visible;padding:0}.space{min-height:110px;border-radius:18px}.space h3{color:#fff}.space .arrow{color:#ff9a42}.credential b{color:#ffb36b}.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.faq-item{padding:18px 20px;border-radius:16px}.faq-item summary{color:#fff}.footer{margin:28px auto 0;width:min(1160px,100%);color:#b6a9c0;border-color:#ffffff20}.footer a{color:#ffad6b}
+.slide-controls{flex:0 0 58px;display:flex;align-items:center;justify-content:center;gap:18px;color:#fff}
+.slide-arrow{width:38px;height:38px;border-radius:50%;border:1px solid #ffffff40;background:#21132c;color:#fff;font-size:22px;cursor:pointer}.slide-arrow:disabled{opacity:.3;cursor:default}.slide-next{background:#ff7900;color:#1b1018;border-color:#ff7900}.slide-progress{display:flex;align-items:center;gap:8px}.slide-progress button{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:#65556e;cursor:pointer}.slide-progress button[aria-current="step"]{width:26px;border-radius:8px;background:#ff8a22}.slide-count{font-size:12px;color:#c9bdd0;font-variant-numeric:tabular-nums;min-width:48px}
+.btn:focus-visible,.slide-arrow:focus-visible,.slide-progress button:focus-visible{outline:3px solid #ffbd7d;outline-offset:3px}
+@media(max-width:850px){.top{flex-basis:68px;padding:0 18px}.slide{padding:22px 20px}.hero{grid-template-columns:1fr;gap:12px;padding:28px 22px}.hero-visual{height:36vh;min-height:220px}.hero-visual img{max-height:36vh}.slide--hero{justify-content:flex-start}.trust-inner{gap:10px}.steps{grid-template-columns:1fr}.steps .step{padding:20px}.slide:not(.slide--hero){justify-content:flex-start;padding-top:34px}.faq{grid-template-columns:1fr}.footer{margin-top:18px}}
+@media(max-width:600px){.top{height:64px;flex-basis:64px;margin:0}.brand{font-size:18px}.brand img{width:34px;height:34px}.top-nav{gap:6px}.top-link{font-size:11px;padding:9px 10px}.slide{padding:16px 14px 22px}.hero{margin:0 0 10px;padding:23px 18px;border-radius:22px;min-height:0}.hero h1{font-size:clamp(36px,10vw,50px)}.lead{font-size:14px;line-height:1.55;margin-bottom:16px}.hero-actions{display:grid;grid-template-columns:1fr;gap:9px}.hero-visual{height:31vh;min-height:190px}.hero-visual img{max-height:31vh}.trust-inner{padding:13px 15px}.trust-inner strong{font-size:13px}.trust-points{font-size:11px;gap:7px 12px}.slide-controls{flex-basis:52px;gap:12px}.slide-arrow{width:34px;height:34px}.slide-progress{gap:6px}.slide-progress button{width:6px;height:6px}.slide-progress button[aria-current="step"]{width:20px}.section-head h2,.offer-intro h2{font-size:30px}.section-head p{font-size:14px}.step{padding:18px}.offer-intro .plans,.spaces{grid-template-columns:1fr}.plan{min-height:0;padding:22px}.included{padding:18px}.push-panel{padding:20px}.push-actions{grid-template-columns:1fr}.space{min-height:100px}.footer{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.slide-track{scroll-behavior:auto}}
+
+
+/* ShopTaVitrine — clarté commerciale et tarifs */
+.brand{font-size:clamp(20px,2vw,27px);font-weight:850;letter-spacing:-1.1px;text-decoration:none}
+.brand b{color:#ff8a24}
+.brand:before{content:"";display:inline-block;width:10px;height:10px;margin-right:10px;border-radius:3px 8px 3px 8px;background:linear-gradient(135deg,#ff8a24,#c52cff);transform:rotate(25deg);box-shadow:0 0 18px #ff8a2460}
+.plan{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.plan-price{font-size:clamp(38px,4vw,54px);line-height:1;margin:4px 0 0;font-weight:900;letter-spacing:-.055em}
+.plan-price small{display:block;font-size:12px;line-height:1.4;letter-spacing:0;font-weight:650;color:#c9bdd0;margin-top:8px}
+.plan-recurring{font-size:clamp(24px,2.7vw,34px);line-height:1.1;font-weight:850;color:#b8ff45;margin:0}
+.plan-sub{margin:0 0 6px}
+.offer-features{list-style:none;padding:0;margin:6px 0 14px;display:grid;gap:8px}
+.offer-features li{font-size:14px;color:#eee8f2;display:flex;gap:9px;align-items:flex-start}
+.offer-features li:before{content:"✓";color:#b8ff45;font-weight:900}
+.plan .btn{margin-top:auto}
+.plan--star{border-color:#ff8a24;box-shadow:0 0 0 1px #ff8a2430,0 18px 48px #ff8a2418}
+.included{margin-top:24px}
+@media(max-width:850px){.plan-price{font-size:42px}.plan-recurring{font-size:27px}.offer-features li{font-size:13px}}
+
+/* Identité officielle ShopTaVitrine : logo fourni */
+.brand{display:flex;align-items:center;gap:12px;white-space:nowrap;font-size:clamp(20px,2vw,27px);letter-spacing:-1.1px}
+.brand:before{content:none!important;display:none!important}
+.brand .brand-logo{display:block;width:48px;height:48px;flex:0 0 48px;object-fit:contain;border-radius:12px;box-shadow:0 0 22px #ff8a2430}
+.brand span{display:inline-block;color:#fff}
+.brand span b{color:#ff8a24}
+@media(max-width:600px){.brand{gap:8px;font-size:19px}.brand .brand-logo{width:39px;height:39px;flex-basis:39px}}
+
+
+/* V2 — contraste renforcé et parcours de démonstration explicite */
+#slide-accueil .hero,
+#slide-accueil .hero-copy,
+#slide-accueil .hero-copy h1,
+#slide-accueil .hero-copy .lead,
+#slide-accueil .hero-copy .hero-note,
+#slide-accueil .hero-copy .eyebrow,
+#slide-accueil .hero-copy .hero-actions,
+#slide-accueil .hero-copy .hero-actions a {
+  color:#fff !important;
+}
+#slide-accueil .hero-copy .lead{color:#f0eaf4!important}
+#slide-accueil .hero-copy .hero-note{color:#e5dce9!important}
+#slide-accueil .hero-copy .eyebrow{color:#ffd7bd!important}
+#slide-accueil .hero-copy h1 span{
+  background:linear-gradient(95deg,#ff8a24,#ffc06c 55%,#e0a4ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent!important;
+}
+#slide-accueil .trust,
+#slide-accueil .trust strong,
+#slide-accueil .trust-points,
+#slide-accueil .trust-points span{color:#fff!important}
+#slide-accueil .trust-points span{color:#eee7f2!important}
+#slide-demo .section-head h2{color:#fff!important}
+#slide-demo .section-head p{color:#eee7f2!important}
+#slide-demo .notice{background:#21162b;border:1px solid #ff9a42;color:#f5edf8}
+#slide-demo .notice strong{color:#fff;font-size:18px}
+#slide-demo .space{grid-template-columns:1fr auto;grid-template-rows:auto auto auto;gap:7px 12px;padding:20px}
+#slide-demo .space::before{grid-column:1;grid-row:1;width:auto;height:auto;display:inline-flex;justify-self:start;padding:5px 9px;border-radius:8px;background:#ff8a24!important;color:#1b1018!important;font-size:11px;letter-spacing:.04em}
+#slide-demo .space .space-step{grid-column:1;grid-row:1;font-size:11px;font-weight:850;letter-spacing:.06em;color:#ffbd83}
+#slide-demo .space h3{grid-column:1;grid-row:2;font-size:clamp(17px,2vw,21px);line-height:1.2;color:#fff}
+#slide-demo .space p{grid-column:1;grid-row:3;color:#eee7f2;font-size:14px;line-height:1.45}
+#slide-demo .space .arrow{grid-column:2;grid-row:1/4;color:#ff9a42}
+#slide-demo .credential{grid-column:1;grid-row:4;color:#f4eefa}
+#slide-demo .credential b{color:#ffd09f}
+#slide-demo .demo-start .btn{max-width:520px}
+@media(max-width:850px){
+  #slide-accueil .hero-copy .lead{color:#fff!important}
+  #slide-accueil .hero-copy .hero-note{color:#f0eaf4!important}
+  #slide-demo .space{min-height:145px}
+}
+@media(max-width:600px){
+  #slide-demo .section-head h2{font-size:clamp(27px,7vw,34px);line-height:1.1}
+  #slide-demo .section-head p{font-size:15px;line-height:1.5}
+  #slide-demo .space{min-height:150px;padding:17px}
+  #slide-demo .space h3{font-size:18px}
+}
+
+
+/* V3 — parcours pédagogique et corrections responsive */
+#slide-demo .section{width:min(1120px,100%);margin:auto}
+#slide-demo .section-head{max-width:980px;margin:0 auto 18px}
+#slide-demo .section-head h2{color:#fff!important}
+#slide-demo .section-head p{color:#f0eaf4!important}
+#slide-demo .notice{color:#f5edf8!important}
+#slide-demo .notice strong{color:#fff!important}
+#slide-demo .spaces{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+  overflow:visible;
+  padding:0;
+  margin:16px 0 0;
+}
+#slide-demo .space{
+  min-width:0;
+  min-height:130px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto auto auto;
+  align-content:start;
+  gap:8px 12px;
+  padding:20px;
+}
+#slide-demo .space::before{content:none!important;display:none!important}
+#slide-demo .space .space-step{grid-column:1;grid-row:1;color:#ffbd83;font-size:11px;font-weight:850;letter-spacing:.07em}
+#slide-demo .space h3{grid-column:1;grid-row:2;font-size:clamp(17px,2vw,21px);line-height:1.22;color:#fff}
+#slide-demo .space p{grid-column:1;grid-row:3;color:#f0eaf4;font-size:14px;line-height:1.5}
+#slide-demo .space .arrow{grid-column:2;grid-row:1/4;align-self:center;color:#ff9a42}
+#slide-demo .credential{grid-column:1;grid-row:4;color:#f4eefa}
+#slide-demo .credential b{color:#ffd09f}
+.demo-create-after{
+  display:grid;gap:9px;justify-items:start;
+  margin:18px 0 0;padding:18px 20px;
+  border:1px solid #6b4a77;border-radius:18px;
+  background:linear-gradient(120deg,#21142c,#17101f);
+}
+.demo-create-after p{color:#eee7f2;font-size:15px}
+.demo-create-after p strong{color:#fff}
+.demo-create-after .btn{width:auto;min-width:min(100%,330px)}
+.demo-create-after small{color:#c9bdd0;font-size:12px}
+#slide-demo .demo-visual{
+  width:min(100%,920px);max-height:210px;object-fit:contain;display:block;
+  margin:0 auto 16px;border-radius:16px;filter:drop-shadow(0 12px 26px #0007)
+}
+/* Neutralise les règles de carrousel héritées qui forçaient les cartes en ligne. */
+.steps,.offer-intro .plans{display:grid!important;overflow:visible!important}
+@media(max-width:760px){
+  #slide-demo .spaces{grid-template-columns:1fr!important;gap:11px}
+  #slide-demo .space{min-height:0;padding:17px}
+  #slide-demo .section-head{margin-bottom:14px}
+  .demo-create-after{padding:16px}
+  .demo-create-after .btn{width:100%}
+}
+@media(max-width:600px){
+  #slide-demo .section-head h2{font-size:clamp(26px,7vw,33px);line-height:1.12}
+  #slide-demo .section-head p{font-size:14px;line-height:1.5}
+  #slide-demo .space h3{font-size:18px}
+  .slide{padding:15px 14px 20px}
+  .slide-controls{flex-basis:50px}
+  .top{padding:0 12px}
+  .top-nav .top-link{font-size:10px;padding:8px 9px}
+}
+
+
+/* V4 — contraste renforcé sur le bandeau de bénéfices */
+#accueil .trust{
+  background:linear-gradient(115deg,#21102f 0%,#28143a 60%,#1b1027 100%)!important;
+  border:1px solid #704b82!important;
+}
+#accueil .trust-inner strong,
+#accueil .trust strong{
+  display:block;
+  color:#fff!important;
+  font-weight:800!important;
+  opacity:1!important;
+  text-shadow:0 1px 12px #0008;
+}
+#accueil .trust-points,
+#accueil .trust-points span{
+  color:#f3edf7!important;
+  opacity:1!important;
+}
+#slide-fonctionnement .section-head h2,
+#slide-fonctionnement .section-head p,
+#slide-fonctionnement .step h3,
+#slide-fonctionnement .step p{
+  opacity:1!important;
+}
+#slide-fonctionnement .step p{color:#e4d9ea!important}
+@media(max-width:600px){
+  #accueil .trust-inner strong{font-size:15px!important;line-height:1.45}
+  #accueil .trust-points span{font-size:12px!important}
+}
+
 </style>
 </head>
 <body>
 <main class="wrap">
-  <header class="top">
-    <a class="brand" href="lancer.html"><img src="logo/icon-192.png" alt="" width="42" height="42"><span>Shop<b>Tavitrine</b></span></a>
-    <nav class="top-nav" aria-label="Navigation principale"><a href="#fonctionnement">Fonctionnement</a><a href="#abonnement">Tarifs</a><a href="#demo">Démonstration</a><a class="top-link" href="gestion.html">Espace commerçant ↗</a></nav>
-  </header>
+<header class="top">
+<a aria-label="ShopTaVitrine, accueil" class="brand" href="#accueil"><img class="brand-logo" src="shoptavitrine-logo.webp" alt="" width="48" height="48"/><span>Shop<b>TaVitrine</b></span></a>
+<nav aria-label="Navigation principale" class="top-nav"><a href="#demo">Tester le parcours</a><a href="#fonctionnement">Fonctionnalités</a><a href="#abonnement">Offres</a><a class="top-link" href="gestion.html">Espace commerçant ↗</a></nav>
+</header>
+<div aria-label="Présentation ShopTaVitrine, navigation horizontale" class="slide-track" id="slide-track">
 
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-copy">
-      <p class="eyebrow">LE COMMERCE EN LIGNE, SANS LA COMPLEXITÉ</p>
-      <h1 id="hero-title">Votre commerce.<br><span>Prêt à passer en ligne.</span></h1>
-      <p class="lead">Catalogue, commandes, paiements, livraisons, rendez-vous et suivi client : tous vos outils réunis dans une seule boutique, pilotable depuis votre téléphone.</p>
-      <div class="hero-actions">
-        <a class="btn btn--primary" href="inscription.html" id="lien-inscription">Démarrer mes 14 jours gratuits <span>→</span></a>
-        <a class="btn btn--ghost" href="#demo">Voir la démonstration ↗</a>
-      </div>
-      <p class="hero-note">Sans carte bancaire · Sans engagement · Vous gardez le contrôle</p>
-    </div>
-    <div class="hero-visual" aria-label="Aperçu de l'espace commerçant ShopTaVitrine">
-      <div class="visual-glow"></div><div class="mockup">
-        <div class="mock-head"><div class="mock-brand"><span class="mock-dot">S</span> Mon espace boutique</div><span class="mock-status">● Boutique active</span></div>
-        <div class="mock-banner"><small>VOTRE ACTIVITÉ EN UN COUP D'ŒIL</small><strong>Tout votre commerce.<br>Au même endroit.</strong><p>Catalogue · Commandes · Livraisons · Rendez-vous</p></div>
-        <div class="mock-stats"><div class="stat"><small>Commandes</small><b>24</b></div><div class="stat"><small>À préparer</small><b>08</b></div><div class="stat"><small>En livraison</small><b>05</b></div></div>
-        <div class="mock-orders"><div class="orders-title">Dernières commandes <span>Voir tout →</span></div><div class="order"><b>#1048 · Camille D.</b><span>À préparer</span><b>48,00 €</b></div><div class="order"><b>#1047 · Yanis M.</b><span>Confirmée</span><b>32,50 €</b></div><div class="order"><b>#1046 · Sarah L.</b><span>En livraison</span><b>64,00 €</b></div></div>
-      </div><div class="float-tag"><i>✓</i> Votre boutique, dans votre poche</div>
-    </div>
-  </section>
-  <div class="trust"><div class="trust-inner"><strong>Tout ce qu'il faut pour vendre. Rien pour vous compliquer la vie.</strong><div class="trust-points"><span>Votre marque, votre boutique</span><span>Commandes centralisées</span><span>Mobile et ordinateur</span></div></div></div>
 
-  <section class="section" id="fonctionnement" aria-labelledby="fonctionnement-title">
-    <div class="section-head"><span class="kicker">Simple, du début à la mise en ligne</span><h2 id="fonctionnement-title">De votre idée à votre boutique en ligne.</h2><p>Une solution complète pour présenter vos produits, recevoir vos commandes et piloter votre activité au quotidien.</p></div>
-    <div class="steps"><article class="step"><div class="step-num">01</div><h3>Créez votre boutique</h3><p>Inscrivez-vous et configurez votre identité, vos coordonnées et vos modes de réception.</p></article><article class="step"><div class="step-num">02</div><h3>Ajoutez vos produits</h3><p>Présentez votre catalogue, vos prix, vos options et vos disponibilités en quelques étapes.</p></article><article class="step"><div class="step-num">03</div><h3>Gérez et développez</h3><p>Suivez les commandes, les paiements, les livraisons et vos clients depuis votre espace.</p></article></div>
-  </section>
 
-  <section class="offer-intro" id="abonnement" aria-labelledby="offers-title">
-    <div class="section-head">
-      <h2 id="offers-title">Mon abonnement</h2>
-      <p>Une seule offre, tout compris. Commencez par 14 jours gratuits, puis choisissez votre formule.</p>
-    </div>
-    <div class="plans">
-      <article class="plan">
-        <p class="plan-name">Mensuel</p>
-        <p class="plan-price">29,90&nbsp;€ <small>/ mois</small></p>
-        <p class="plan-sub">Résiliable à tout moment.</p>
-        <a class="btn btn--ghost" href="inscription.html">Commencer l'essai gratuit</a>
-      </article>
-      <article class="plan plan--star">
-        <span class="badge">−22 %</span>
-        <p class="plan-name">Annuel</p>
-        <p class="plan-price">280&nbsp;€ <small>/ an</small></p>
-        <p class="plan-sub">Soit 23,33&nbsp;€ par mois, 78,80&nbsp;€ d'économie sur l'année.</p>
-        <a class="btn btn--primary" href="inscription.html">Commencer l'essai gratuit</a>
-      </article>
-    </div>
-    <div class="included">
-      <h3>Inclus dans les deux formules</h3>
-      <ul>
-        <li>Votre vitrine sur téléphone et ordinateur</li>
-        <li>Commandes, paiements et suivi client</li>
-        <li>Livraison, retrait et livreurs avec suivi en direct</li>
-        <li>Rendez-vous en ligne pour vos prestations</li>
-        <li>Avis clients et parrainage</li>
-        <li>Pages légales préremplies (CGV, mentions, confidentialité)</li>
-      </ul>
-    </div>
-    <div class="cle-en-main">
-      <b>La boutique clé en main</b>
-      Vous préférez que nous préparions votre boutique pour vous (catalogue, identité, réglages) ? Écrivez-nous à
-      <a href="mailto:contact@shoptavitrine.fr">contact@shoptavitrine.fr</a>.
-    </div>
-  </section>
 
-  <section class="section push-section" id="notifications" aria-labelledby="push-title">
-    <div class="push-panel"><div class="push-icon">⌁</div><div class="push-copy"><span class="kicker">Toujours à portée de main</span><h2 id="push-title">Installez ShopTaVitrine sur votre téléphone.</h2><p>Ajoutez la boutique à votre écran d'accueil pour l'ouvrir comme une application. Sur les appareils compatibles, vous pourrez autoriser les notifications de la boutique.</p><p class="push-status" id="push-status" role="status">L'installation est disponible depuis le navigateur.</p></div><div class="push-actions"><button class="btn btn--primary" type="button" id="install-app" hidden>Installer l'application</button><button class="btn btn--ghost" type="button" id="enable-notifications">Activer les notifications</button></div></div>
-    <p class="push-footnote">Les notifications push à distance (même lorsque l'application est fermée) nécessitent encore le raccordement du service d'envoi sécurisé et de ses clés serveur. L'autorisation seule ne déclenche pas de notifications commerciales.</p>
-  </section>
 
-  <section class="section" id="demo" aria-labelledby="demo-title">
-    <div class="section-head">
-      <span class="mode"><span class="dot" aria-hidden="true"></span> DÉMO LOCALE ACTIVE</span>
-      <h2 id="demo-title">Essayez la démonstration</h2>
-      <p>Créez votre boutique d'essai, ou parcourez directement la boutique d'exemple dans l'ordre : passez une commande, traitez-la, livrez-la.</p>
-    </div>
-    <aside class="notice" role="note">
-      <span class="ico" aria-hidden="true">🛡️</span>
-      <div><strong>Tout reste sur cet appareil</strong>Aucun paiement réel n'est encaissé, aucune notification externe n'est envoyée et aucun compte n'est créé. N'utilisez pas de vraies données personnelles.</div>
-    </aside>
-    <div class="demo-start">
-      <button class="btn btn--primary" type="button" id="open-create-demo">Créer ma boutique de démonstration</button>
-    </div>
-    <nav class="spaces" aria-label="Les quatre espaces de la démonstration">
-      <a class="space" href="index.html?mode=local&boutique=prospect-demo" style="--glow:#b8ff45">
-        <h3>Commander comme un client</h3><span class="arrow" aria-hidden="true">→</span>
-        <p>Catalogue, panier, commande et suivi.</p>
-      </a>
-      <a class="space" href="gestion.html?mode=local&boutique=prospect-demo" style="--glow:#8eb7ff">
-        <h3>Traiter la commande</h3><span class="arrow" aria-hidden="true">→</span>
-        <p>Espace commerçant : commandes, catalogue, livreurs.</p>
-        <span class="credential">Code démo : <b>shoptavitrine</b></span>
-      </a>
-      <a class="space" href="livreur.html?mode=local&boutique=prospect-demo" style="--glow:#ffbd70">
-        <h3>Livrer</h3><span class="arrow" aria-hidden="true">→</span>
-        <p>Espace livreur : tournée, étapes et note au client.</p>
-        <span class="credential">Code démo : <b>1234</b></span>
-      </a>
-      <a class="space" href="reglages.html?mode=local&boutique=prospect-demo" style="--glow:#c59cff">
-        <h3>Personnaliser</h3><span class="arrow" aria-hidden="true">→</span>
-        <p>Identité, couleurs, présentation du catalogue.</p>
-        <span class="credential">Code démo : <b>shoptavitrine</b></span>
-      </a>
-    </nav>
-  </section>
 
-  <section class="section" id="faq" aria-labelledby="faq-title">
-    <div class="section-head"><h2 id="faq-title">Questions fréquentes</h2><p>Une autre question ? Écrivez-nous à <a href="mailto:contact@shoptavitrine.fr" style="color:var(--accent)">contact@shoptavitrine.fr</a>.</p></div>
-    <div class="faq">
-      <details class="faq-item"><summary>Faut-il une carte bancaire pour l’essai ?</summary><p>Non. L’essai de 14 jours démarre dès la confirmation de votre e-mail, sans moyen de paiement.</p></details>
-      <details class="faq-item"><summary>Que se passe-t-il à la fin de l’essai ?</summary><p>Sans abonnement, votre vitrine est mise en pause : vos clients voient « boutique momentanément fermée ». Vos produits, commandes et réglages sont conservés, et la vitrine rouvre dès que vous vous abonnez. Si vous vous abonnez pendant l’essai, le premier paiement n’a lieu qu’à la fin de l’essai.</p></details>
-      <details class="faq-item"><summary>Puis-je résilier quand je veux ?</summary><p>Oui, depuis votre espace commerçant (« Gérer mon abonnement »). L’abonnement s’arrête à la fin de la période déjà payée, sans frais.</p></details>
-      <details class="faq-item"><summary>ShopTavitrine prend-il une commission sur mes ventes ?</summary><p>Non. Vous payez uniquement l’abonnement. Vos clients vous règlent directement, avec les moyens que vous choisissez : espèces à la remise, virement, et d’autres selon vos réglages.</p></details>
-      <details class="faq-item"><summary>Faut-il des compétences techniques ?</summary><p>Non. Vous choisissez votre activité, vous ajoutez vos produits et photos, et tout se règle depuis votre téléphone. La vitrine s’adapte toute seule au téléphone et à l’ordinateur.</p></details>
-      <details class="faq-item"><summary>Comment suis-je prévenu des commandes ?</summary><p>Sur Telegram, à chaque nouvelle commande. Vos clients choisissent comment être recontactés : WhatsApp, appel, SMS ou Telegram, avec votre propre numéro.</p></details>
-      <details class="faq-item"><summary>Puis-je gérer des livraisons et des rendez-vous ?</summary><p>Oui : livraison avec vos livreurs et suivi en direct pour le client, retrait sur place, envoi de colis, et prise de rendez-vous en ligne pour vos prestations.</p></details>
-      <details class="faq-item"><summary>Et les obligations légales ?</summary><p>Vos pages Mentions légales, CGV et Confidentialité se remplissent automatiquement à partir de vos informations légales.</p></details>
-      <details class="faq-item"><summary>Puis-je avoir mon propre nom de domaine ?</summary><p>Oui, sur demande : écrivez-nous à contact@shoptavitrine.fr.</p></details>
-    </div>
-  </section>
-
-  <footer class="footer">
-    <span>Codes affichés ici réservés à la démo. <strong>Ne pas utiliser comme identifiants de production.</strong></span>
-    <span>ShopTavitrine · 8 rue Cade, 13014 Marseille · <a href="mailto:contact@shoptavitrine.fr">contact@shoptavitrine.fr</a></span>
-    <span><a href="confidentialite.html">Confidentialité et cookies</a> · <a href="admin.html">Administration</a></span>
-  </footer>
+<section aria-label="Accueil" class="slide slide--hero" id="accueil">
+<section aria-labelledby="hero-title" class="hero">
+<div class="hero-copy">
+<p class="eyebrow">VOTRE BOUTIQUE EN LIGNE, SIMPLEMENT</p>
+<h1 id="hero-title">Vos ventes,<br/><span>enfin bien organisées.</span></h1>
+<p class="lead">Vos commandes arrivent de partout ? Vous perdez du temps entre les messages, les appels et le suivi client ? ShopTaVitrine rassemble votre boutique, vos commandes et votre gestion dans un seul espace, accessible sur téléphone et ordinateur.</p>
+<div class="hero-actions">
+<a class="btn btn--primary" href="#demo">Tester le parcours complet →</a>
+<a class="btn btn--ghost" href="#abonnement" id="lien-inscription">Voir les tarifs ↗</a>
+</div>
+<p class="hero-note">Une boutique à votre image · Une gestion centralisée · Vous gardez le contrôle</p>
+</div>
+<div aria-label="Exemples de boutiques mode, beauté et restauration pilotées depuis un tableau de bord unique" class="hero-visual">
+<img alt="Exemples de boutiques mode, beauté et restauration reliées à un tableau de bord centralisé ShopTaVitrine" loading="eager" src="shoptavitrine-hero.png"/>
+</div>
+</section>
+<div class="trust"><div class="trust-inner"><strong>Moins de messages dispersés. Moins d'oublis. Plus de temps pour vos clients.</strong><div class="trust-points"><span>Votre boutique à votre image</span><span>Toutes vos commandes au même endroit</span><span>Votre activité sur mobile et ordinateur</span></div></div></div>
+</section><section aria-label="Fonctionnement" class="slide" id="slide-fonctionnement">
+<section aria-labelledby="fonctionnement-title" class="section" id="fonctionnement">
+<div class="section-head"><span class="kicker">Après la démonstration</span><h2 id="fonctionnement-title">Tout ce que vous pourrez gérer depuis un seul espace.</h2><p>Vous avez vu le parcours d’une commande. Voici les outils qui vous permettent de piloter votre boutique au quotidien.</p></div>
+<div aria-label="Étapes du fonctionnement, faites défiler horizontalement" class="steps" role="region" tabindex="0"><article class="step"><div class="step-num">01</div><h3>Votre catalogue en ligne</h3><p>Présentez vos produits, vos tarifs, vos options et vos disponibilités dans une vitrine à votre image.</p></article><article class="step"><div class="step-num">02</div><h3>Vos commandes centralisées</h3><p>Retrouvez les demandes de vos clients au même endroit et suivez leur avancement sans vous disperser.</p></article><article class="step"><div class="step-num">03</div><h3>Votre activité sous contrôle</h3><p>Gérez votre boutique depuis votre téléphone ou votre ordinateur, avec une vue claire sur votre activité.</p></article></div>
+</section>
+</section><section aria-label="Démonstration" class="slide" id="slide-demo">
+<section aria-labelledby="demo-title" class="section" id="demo">
+<div class="section-head">
+<span class="mode"><span aria-hidden="true" class="dot"></span> DÉMO LOCALE ACTIVE</span>
+<h2 id="demo-title">Testez le parcours complet, du client au commerçant.</h2>
+<p>Commencez comme un client : choisissez un produit et passez une commande fictive. Passez ensuite côté commerçant pour la recevoir et la préparer, puis découvrez le suivi côté livreur. Vous voyez concrètement comment les espaces communiquent.</p>
+</div>
+<img class="demo-visual" src="shoptavitrine-parcours-demo.png" alt="Schéma du parcours simulé : client, commerçant puis livreur" loading="lazy"/>
+<aside class="notice" role="note">
+<span aria-hidden="true" class="ico">🛡️</span>
+<div><strong>Vous êtes en mode simulation</strong>Vous testez un exemple de boutique et un parcours fictif. Aucune vraie commande n’est envoyée, aucun paiement n’est encaissé et aucun compte client n’est créé. Utilisez uniquement des informations fictives.</div>
+</aside>
+<nav aria-label="Les étapes de la simulation : client, commerçant, livreur et personnalisation." class="spaces">
+<a class="space" href="index.html?mode=local&amp;boutique=prospect-demo" style="--glow:#b8ff45">
+<span class="space-step">ÉTAPE 1 · CÔTÉ CLIENT</span><h3>Découvrez la boutique comme un client</h3><span aria-hidden="true" class="arrow">→</span>
+<p>Parcourez les produits, ajoutez au panier et passez une commande fictive.</p>
+</a>
+<a class="space" href="gestion.html?mode=local&amp;boutique=prospect-demo" style="--glow:#8eb7ff">
+<span class="space-step">ÉTAPE 2 · CÔTÉ COMMERÇANT</span><h3>Gérez la commande comme le commerçant</h3><span aria-hidden="true" class="arrow">→</span>
+<p>Retrouvez la commande reçue, consultez-la et faites avancer sa préparation.</p>
+<span class="credential">Code démo : <b>shoptavitrine</b></span>
+</a>
+<a class="space" href="livreur.html?mode=local&amp;boutique=prospect-demo" style="--glow:#ffbd70">
+<span class="space-step">ÉTAPE 3 · CÔTÉ LIVREUR</span><h3>Suivez la livraison comme le livreur</h3><span aria-hidden="true" class="arrow">→</span>
+<p>Prenez en charge la commande et découvrez les étapes de livraison.</p>
+<span class="credential">Code démo : <b>1234</b></span>
+</a>
+<a class="space" href="reglages.html?mode=local&amp;boutique=prospect-demo" style="--glow:#c59cff">
+<span class="space-step">EN PLUS · PERSONNALISATION</span><h3>Personnalisez votre boutique</h3><span aria-hidden="true" class="arrow">→</span>
+<p>Découvrez comment adapter le nom, les couleurs et le catalogue à votre activité.</p>
+<span class="credential">Code démo : <b>shoptavitrine</b></span>
+</a>
+</nav>
+<div class="demo-create-after">
+  <p><strong>Vous avez compris le fonctionnement ?</strong> Vous pouvez maintenant créer votre propre boutique d’essai et la personnaliser.</p>
+  <button class="btn btn--primary" id="open-create-demo" type="button">Créer ma boutique de démonstration →</button>
+  <small>Facultatif · La simulation reste gratuite et sans commande réelle.</small>
+</div>
+</section>
+</section><section aria-label="Tarifs" class="slide" id="slide-abonnement">
+<section aria-labelledby="offers-title" class="offer-intro" id="abonnement">
+<div class="section-head">
+<h2 id="offers-title">Choisissez la formule adaptée à votre activité</h2>
+<p>Deux formules claires : votre boutique est créée et mise en service, puis vous profitez de votre solution avec un abonnement mensuel.</p>
+</div>
+<div aria-label="Offres, faites défiler horizontalement" class="plans" role="region" tabindex="0">
+<article class="plan"><p class="plan-name">Essentiel</p><p class="plan-price">300 €<small> à la mise en service</small></p><p class="plan-recurring">+ 30 € / mois</p><p class="plan-sub">Pour lancer votre boutique en ligne avec une présentation personnalisée.</p><ul class="offer-features"><li>Site / mini-app complet</li><li>Personnalisation à votre image</li><li>Maintenance incluse</li></ul><a class="btn btn--ghost" href="inscription.html">Choisir l’offre Essentiel →</a></article>
+<article class="plan plan--star"><span class="badge">Pack complet</span><p class="plan-name">Complet</p><p class="plan-price">450 €<small> à la mise en service</small></p><p class="plan-recurring">+ 50 € / mois</p><p class="plan-sub">Tout l’Essentiel, avec les outils de suivi et de communication inclus.</p><ul class="offer-features"><li>Tout l’Essentiel</li><li>Bot Telegram inclus</li><li>Notifications et suivi</li><li>Pack complet</li></ul><a class="btn btn--primary" href="inscription.html">Choisir l’offre Complète →</a></article>
+</div>
+<div class="included">
+<h3>Dans les deux formules</h3>
+<ul><li>Installation et mise en service incluses</li><li>Votre boutique accessible sur téléphone et ordinateur</li><li>Présentation et gestion de votre catalogue</li><li>Gestion centralisée de votre activité</li></ul>
+</div>
+<div class="cle-en-main"><b>Besoin d’un conseil avant de choisir ?</b> Nous vous aidons à identifier la formule adaptée à votre activité : <a href="mailto:contact@shoptavitrine.fr">contact@shoptavitrine.fr</a></div>
+</section>
+</section><section aria-label="Installation et notifications" class="slide" id="slide-notifications">
+<section aria-labelledby="push-title" class="section push-section" id="notifications">
+<div class="push-panel"><div class="push-icon">⌁</div><div class="push-copy"><span class="kicker">Toujours à portée de main</span><h2 id="push-title">Installez ShopTaVitrine sur votre téléphone.</h2><p>Ajoutez la boutique à votre écran d'accueil pour l'ouvrir comme une application. Sur les appareils compatibles, vous pourrez autoriser les notifications de la boutique.</p><p class="push-status" id="push-status" role="status">L'installation est disponible depuis le navigateur.</p></div><div class="push-actions"><button class="btn btn--primary" hidden="" id="install-app" type="button">Installer l'application</button><button class="btn btn--ghost" id="enable-notifications" type="button">Activer les notifications</button></div></div>
+<p class="push-footnote">Les notifications push à distance (même lorsque l'application est fermée) nécessitent encore le raccordement du service d'envoi sécurisé et de ses clés serveur. L'autorisation seule ne déclenche pas de notifications commerciales.</p>
+</section>
+</section><section aria-label="Questions fréquentes et contact" class="slide" id="slide-faq">
+<section aria-labelledby="faq-title" class="section" id="faq">
+<div class="section-head"><h2 id="faq-title">Questions fréquentes</h2><p>Une autre question ? Écrivez-nous à <a href="mailto:contact@shoptavitrine.fr" style="color:var(--accent)">contact@shoptavitrine.fr</a>.</p></div>
+<div class="faq">
+<details class="faq-item"><summary>Comment se passe la mise en service ?</summary><p>La mise en service est incluse dans le prix de création affiché pour chaque formule. L’abonnement mensuel correspondant permet ensuite de profiter de la solution.</p></details>
+<details class="faq-item"><summary>Que comprend le prix de départ ?</summary><p>Il couvre la création et la mise en service de votre boutique. Le montant mensuel est indiqué séparément sur chaque formule.</p></details>
+<details class="faq-item"><summary>Puis-je résilier quand je veux ?</summary><p>Les conditions de résiliation et de facturation vous sont précisées avant toute souscription.</p></details>
+<details class="faq-item"><summary>ShopTavitrine prend-il une commission sur mes ventes ?</summary><p>Non. Vous payez uniquement l’abonnement. Vos clients vous règlent directement, avec les moyens que vous choisissez : espèces à la remise, virement, et d’autres selon vos réglages.</p></details>
+<details class="faq-item"><summary>Faut-il des compétences techniques ?</summary><p>Non. Vous choisissez votre activité, vous ajoutez vos produits et photos, et tout se règle depuis votre téléphone. La vitrine s’adapte toute seule au téléphone et à l’ordinateur.</p></details>
+<details class="faq-item"><summary>Comment suis-je prévenu des commandes ?</summary><p>Sur Telegram, à chaque nouvelle commande. Vos clients choisissent comment être recontactés : WhatsApp, appel, SMS ou Telegram, avec votre propre numéro.</p></details>
+<details class="faq-item"><summary>Puis-je gérer des livraisons et des rendez-vous ?</summary><p>Oui : livraison avec vos livreurs et suivi en direct pour le client, retrait sur place, envoi de colis, et prise de rendez-vous en ligne pour vos prestations.</p></details>
+<details class="faq-item"><summary>Et les obligations légales ?</summary><p>Vos pages Mentions légales, CGV et Confidentialité se remplissent automatiquement à partir de vos informations légales.</p></details>
+<details class="faq-item"><summary>Puis-je avoir mon propre nom de domaine ?</summary><p>Oui, sur demande : écrivez-nous à contact@shoptavitrine.fr.</p></details>
+</div>
+</section>
+<footer class="footer">
+<span>Codes affichés ici réservés à la démo. <strong>Ne pas utiliser comme identifiants de production.</strong></span>
+<span>ShopTavitrine · 8 rue Cade, 13014 Marseille · <a href="mailto:contact@shoptavitrine.fr">contact@shoptavitrine.fr</a></span>
+<span><a href="confidentialite.html">Confidentialité et cookies</a> · <a href="admin.html">Administration</a></span>
+</footer>
+</section></div>
+<nav aria-label="Navigation entre les écrans" class="slide-controls">
+<button aria-label="Écran précédent" class="slide-arrow" id="slide-prev" type="button">←</button>
+<div aria-label="Progression" class="slide-progress" id="slide-progress"><button aria-current="step" aria-label="Accueil" data-slide="0" type="button"></button><button aria-label="Fonctionnalités et bénéfices" data-slide="1" type="button"></button><button aria-label="Simulation client, commerçant et livreur" data-slide="2" type="button"></button><button aria-label="Tarifs" data-slide="3" type="button"></button><button aria-label="Installation" data-slide="4" type="button"></button><button aria-label="FAQ et contact" data-slide="5" type="button"></button></div>
+<span class="slide-count" id="slide-count">01 / 06</span>
+<button aria-label="Écran suivant" class="slide-arrow slide-next" id="slide-next" type="button">→</button>
+</nav>
 </main>
-
-<dialog class="dialog" id="create-demo-dialog" aria-labelledby="create-demo-title">
-  <form class="dialog-inner" id="create-demo-form">
-    <h2 id="create-demo-title">Votre boutique de démonstration</h2>
-    <p>Donnez-lui un nom et choisissez votre activité : elle est créée sur cet appareil uniquement.</p>
-    <div class="field">
-      <label for="demo-store-name">Nom de la boutique</label>
-      <input id="demo-store-name" name="storeName" maxlength="48" placeholder="Ex. La boutique de Marie" required autocomplete="organization">
-    </div>
-    <div class="field">
-      <label for="demo-store-sector">Votre activité</label>
-      <select id="demo-store-sector" name="sector">
-        <option value="cafe">Restaurant, café ou snacking</option>
-        <option value="mode">Mode et accessoires</option>
-        <option value="beaute">Beauté et bien-être</option>
-        <option value="artisanat">Artisanat et création</option>
-        <option value="commerce">Commerce général</option>
-        <option value="services">Prestations de services</option>
-      </select>
-    </div>
-    <div class="dialog-actions">
-      <button class="btn btn--ghost" type="button" id="cancel-create-demo">Annuler</button>
-      <button class="btn btn--primary" type="submit">Créer</button>
-    </div>
-  </form>
+<dialog aria-labelledby="create-demo-title" class="dialog" id="create-demo-dialog">
+<form class="dialog-inner" id="create-demo-form">
+<h2 id="create-demo-title">Votre boutique de démonstration</h2>
+<p>Donnez-lui un nom et choisissez votre activité : elle est créée sur cet appareil uniquement.</p>
+<div class="field">
+<label for="demo-store-name">Nom de la boutique</label>
+<input autocomplete="organization" id="demo-store-name" maxlength="48" name="storeName" placeholder="Ex. La boutique de Marie" required=""/>
+</div>
+<div class="field">
+<label for="demo-store-sector">Votre activité</label>
+<select id="demo-store-sector" name="sector">
+<option value="cafe">Restaurant, café ou snacking</option>
+<option value="mode">Mode et accessoires</option>
+<option value="beaute">Beauté et bien-être</option>
+<option value="artisanat">Artisanat et création</option>
+<option value="commerce">Commerce général</option>
+<option value="services">Prestations de services</option>
+</select>
+</div>
+<div class="dialog-actions">
+<button class="btn btn--ghost" id="cancel-create-demo" type="button">Annuler</button>
+<button class="btn btn--primary" type="submit">Créer</button>
+</div>
+</form>
 </dialog>
 <script>
 (function () {
@@ -410,6 +676,23 @@ html{background:var(--bg)}body{color:var(--ink);background:radial-gradient(ellip
   });
 }());
 </script>
-<script src="info-cookies.js?v=183" data-lien="confidentialite.html"></script>
+<script>
+(function(){
+  const track=document.getElementById('slide-track');
+  if(!track)return;
+  const slides=Array.from(track.querySelectorAll(':scope > .slide'));
+  const dots=Array.from(document.querySelectorAll('#slide-progress button'));
+  const prev=document.getElementById('slide-prev'),next=document.getElementById('slide-next'),count=document.getElementById('slide-count');
+  let current=0;
+  function go(i){current=Math.max(0,Math.min(slides.length-1,i));slides[current].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest',inline:'start'});update();}
+  function update(){const w=track.clientWidth;current=Math.max(0,Math.min(slides.length-1,Math.round(track.scrollLeft/w)));dots.forEach((d,i)=>{if(i===current)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current');});count.textContent=String(current+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');prev.disabled=current===0;next.disabled=current===slides.length-1;}
+  prev.addEventListener('click',()=>go(current-1));next.addEventListener('click',()=>go(current+1));dots.forEach((d,i)=>d.addEventListener('click',()=>go(i)));
+  track.addEventListener('scroll',()=>requestAnimationFrame(update),{passive:true});
+  track.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(current+1);}if(e.key==='ArrowLeft'){e.preventDefault();go(current-1);}});
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const target=document.querySelector(a.getAttribute('href'));const slide=target&&target.closest('.slide');if(slide){e.preventDefault();go(slides.indexOf(slide));target.scrollIntoView({behavior:'smooth',block:'start'});}}));
+  window.addEventListener('resize',update);update();
+})();
+</script>
+<script data-lien="confidentialite.html" src="info-cookies.js?v=183"></script>
 </body>
 </html>
