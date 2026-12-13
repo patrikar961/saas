@@ -1,5 +1,5 @@
-/* Configuration publique du résolveur central ShopTavitrine.
-   La clé utilisée ici est une clé publishable publique.
+/* Configuration publique du résolveur CENTRAL CORNER69 (projet Corner69).
+   La clé est la clé publishable du projet central uniquement.
    Ne jamais y placer service_role, clé secrète, token Telegram ou secret webhook. */
 window.CORNER69_TENANT_CONFIG = {
   centralUrl: "https://wsvhjliujvgsarjcnuzt.supabase.co",
