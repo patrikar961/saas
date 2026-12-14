@@ -17,7 +17,7 @@ const ATTENDU = {
   "c69-53": { police: /STV Lora/, fond: "rgb(251, 243, 241)", grille: "grid", secteur: "fleuriste" },
   "c69-54": { police: /STV Cardo/, fond: "rgb(15, 31, 25)", grille: "flex", secteur: "restaurant" },
   "c69-56": { police: /STV Crimson/, fond: "rgb(250, 248, 244)", grille: "flex", secteur: "beaute" },
-  "c69-57": { police: /STV Archivo Black/, fond: "rgb(255, 253, 244)", grille: "grid", secteur: "alimentation" },
+  "c69-57": { police: /STV Archivo Black/, fond: "rgb(247, 244, 236)", grille: "grid", secteur: "alimentation" },
 };
 const PRODUITS = [1, 2, 3].map(i => ({ id: "p" + i, nom: "Produit " + i, rayon: "r", prix: 10 * i, stock: "disponible", contenu: { description: "Description " + i, options: [], media_gallery: [{ type: "image", url: "exemples/cafe/espresso.svg" }] } }));
 (async () => {
