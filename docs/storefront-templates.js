@@ -87,6 +87,16 @@
       TEMPLATES.push({ id: "c69-" + String(n).padStart(2, "0"), name: ARCHITECTURES[arch].name + " · " + fam[1], family: fam[0], familyName: fam[1], architecture: arch, description: fam[2], recommended: i === 0 });
     });
   });
+  /* V192 : modèles Signature — un style complet propre à l'activité (police, mise en page, couleurs),
+     dessiné dans styles-signature.css. Numéros c69-51 à c69-60 : activité = numéro - 51 (même ordre que ARCHITECTURES). */
+  [["c69-51", "fashion", "Streetwear", "Noir et jaune acide, titres massifs, grandes photos produit"],
+   ["c69-52", "cafe", "Comptoir", "Papier kraft, ardoise du jour et carte façon comptoir"],
+   ["c69-53", "florist", "Atelier floral", "Tons poudrés, titres en italique, photos en arche"],
+   ["c69-54", "restaurant", "Bistrot", "Vert profond et or, carte avec prix en pointillés"],
+   ["c69-56", "service", "Institut", "Ivoire épuré, typographie fine, lignes aérées"],
+   ["c69-57", "grocery", "Marché", "Couleurs franches, étiquettes de prix façon marché"]].forEach(function (x) {
+    TEMPLATES.push({ id: x[0], name: ARCHITECTURES[x[1]].name + " · " + x[2], family: "signature", familyName: x[2], architecture: x[1], description: x[3], recommended: false, signature: true });
+  });
   function getSector(id) { return SECTOR_ARCH[id] || "grocery"; }
   function getWorkflow(sectorOrArchitecture) {
     var arch = ARCHITECTURES[sectorOrArchitecture] ? sectorOrArchitecture : getSector(sectorOrArchitecture);

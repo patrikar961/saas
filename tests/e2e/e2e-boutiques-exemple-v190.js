@@ -29,9 +29,9 @@ const PROD = { id: "cappuccino", nom: "Cappuccino", rayon: "boissons-chaudes", p
     await p.click("#exemples"); await p.waitForTimeout(200);
     assert.equal(await p.isVisible("#ex-panneau"), true); ok("le bouton « Exemples » ouvre le panneau");
     assert.deepEqual(await p.$$eval("#ex-choix [data-ex]", x => x.map(e => e.getAttribute("data-ex"))),
-      ["exemple-cafe", "exemple-restaurant", "exemple-mode", "exemple-fleuriste", "exemple-beaute", "exemple-epicerie"]); ok("six activités proposées");
-    assert.equal(await p.getAttribute("#ex-apercu", "src"), "index.html?boutique=exemple-cafe"); ok("l'aperçu montre d'abord le café");
-    const imgs = await p.$$eval("#ex-choix img", x => x.map(i => i.naturalWidth > 0)); assert.ok(imgs.every(Boolean)); ok("les six visuels s'affichent");
+      ["exemple-streetwear", "exemple-cafe", "exemple-restaurant", "exemple-mode", "exemple-fleuriste", "exemple-beaute", "exemple-epicerie"]); ok("sept activités proposées");
+    assert.equal(await p.getAttribute("#ex-apercu", "src"), "index.html?boutique=exemple-streetwear"); ok("l'aperçu montre d'abord le streetwear");
+    const imgs = await p.$$eval("#ex-choix img", x => x.map(i => i.naturalWidth > 0)); assert.ok(imgs.every(Boolean)); ok("les visuels s'affichent");
     await p.click('[data-ex="exemple-fleuriste"]');
     assert.equal(await p.getAttribute("#ex-apercu", "src"), "index.html?boutique=exemple-fleuriste");
     assert.equal(await p.getAttribute("#ex-ouvrir", "href"), "index.html?boutique=exemple-fleuriste");
