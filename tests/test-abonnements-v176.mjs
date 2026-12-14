@@ -1,4 +1,4 @@
-/* V176 — abonnements et inscription : VRAI code de platform-signup, platform-billing, stripe-webhook et tenant-storefront-api
+/* V176 → V187 — offres (Essentielle 350 € une fois / Complète 450 € + 50 €/mois) et inscription : VRAI code de platform-signup, platform-billing, stripe-webhook et tenant-storefront-api
    (esbuild), base et Stripe simulés. La logique SQL (création atomique, essai, ouverture, synchronisation) est testée en base
    en transaction annulée (18 scénarios). */
 import { execFileSync } from "node:child_process";
@@ -60,57 +60,79 @@ user.email_confirmed_at = "2026-12-11T10:00:00Z";
 r = await appel({ action: "creer", slug: "cafe-du-port", nom: "Café", cgu: false }, "bon");
 assert.equal(r.status, 400); assert.equal(rpcs.length, 0);
 ok("création refusée sans connexion, sans e-mail confirmé ou sans acceptation des conditions");
-rpcRep.platform_signup_v176 = { ok: true, slug: "cafe-du-port", boutique_id: "b1" };
-r = await appel({ action: "creer", slug: "Cafe-du-Port", nom: "Café du Port", secteur: "piratage", cgu: true, boutique_id: "autre", user_id: "pirate" }, "bon");
-assert.equal(r.status, 200); assert.equal(r.body.slug, "cafe-du-port");
-assert.deepEqual(rpcs[0], ["platform_signup_v176", { p_user_id: "u1", p_email: "lea@x.fr", p_slug: "cafe-du-port", p_nom: "Café du Port", p_secteur: "general", p_essai_jours: 14 }]);
-ok("création : compte et e-mail pris du jeton (jamais du navigateur), métier inconnu → « general », 14 jours d'essai");
-rpcRep.platform_signup_v176 = { ok: false, reason: "already_owner" };
+rpcRep.platform_signup_v187 = { ok: true, slug: "cafe-du-port", boutique_id: "b1" };
+r = await appel({ action: "creer", slug: "Cafe-du-Port", nom: "Café du Port", secteur: "piratage", offre: "essentielle", cgu: true, boutique_id: "autre", user_id: "pirate" }, "bon");
+assert.equal(r.status, 200); assert.equal(r.body.slug, "cafe-du-port"); assert.equal(r.body.offre, "essentielle");
+assert.deepEqual(rpcs[0], ["platform_signup_v187", { p_user_id: "u1", p_email: "lea@x.fr", p_slug: "cafe-du-port", p_nom: "Café du Port", p_secteur: "general", p_offre: "essentielle" }]);
+r = await appel({ action: "creer", slug: "cafe-du-port", nom: "Café du Port", offre: "gratuite", cgu: true }, "bon");
+assert.equal(rpcs[0][1].p_offre, "complete");
+ok("création : compte et e-mail pris du jeton (jamais du navigateur), métier inconnu → « general », offre choisie (inconnue → Complète), pas d'essai");
+rpcRep.platform_signup_v187 = { ok: false, reason: "already_owner" };
 r = await appel({ action: "creer", slug: "autre", nom: "Autre", cgu: true }, "bon");
 assert.equal(r.status, 409); assert.match(r.body.error, /déjà une boutique/);
 r = await appel({ action: "supprimer" }, "bon"); assert.equal(r.status, 400);
 r = await appel({ action: "disponible", slug: "x" }, null, { Origin: "https://pirate.io" }); assert.equal(r.status, 403);
 ok("un compte = une boutique ; action inconnue et autre site refusés");
 
-/* ---------------- Facturation ---------------- */
+/* ---------------- Offres et paiements (V187) ---------------- */
 await import(pathToFileURL(compiler("platform-billing")).href + "?b");
 user = { id: "u1", email: "lea@x.fr", email_confirmed_at: "x" }; membre = null;
 r = await appel({ action: "etat" }, "bon"); assert.equal(r.status, 403);
 membre = { boutique_id: "b1", email: "lea@x.fr", statut: "active", role: "owner" };
-abo = { statut: "essai", formule: "", essai_fin: new Date(Date.now() + 10 * 86400000).toISOString(), periode_fin: null, stripe_customer_id: "" };
-rpcRep.platform_boutique_ouverte_v176 = true;
+abo = { statut: "attente", offre: "essentielle", essai_fin: null, periode_fin: null, installation_payee_le: null, stripe_customer_id: "" };
+rpcRep.platform_offre_v187 = "aucune";
 r = await appel({ action: "etat", boutique_id: "autre" }, "bon");
-assert.equal(r.body.abonnement.statut, "essai"); assert.equal(r.body.ouverte, true); assert.deepEqual(r.body.prix, { mensuel: 29.9, annuel: 280 }); assert.equal(r.body.paiement_disponible, true);
-assert.deepEqual(rpcs[0], ["platform_boutique_ouverte_v176", { p_boutique_id: "b1" }]); assert.equal("stripe_customer_id" in r.body.abonnement, false);
-ok("état : boutique retrouvée par le compte (pas par le navigateur), prix 29,90 € et 280 €, identifiant Stripe non exposé");
-r = await appel({ action: "payer", formule: "mensuel", retour: "https://pirate.io/x" }, "bon"); assert.equal(r.status, 400); assert.equal(stripeAppels.length, 0);
-r = await appel({ action: "payer", formule: "hebdo", retour: "https://x.io/saas/gestion.html?boutique=b" }, "bon"); assert.equal(r.status, 400);
-ok("paiement : adresse de retour hors du site et formule inconnue refusées");
+assert.equal(r.body.offre, "aucune"); assert.equal(r.body.ouverte, false); assert.equal(r.body.abonnement.offre_choisie, "essentielle");
+assert.deepEqual(r.body.prix, { essentielle: 350, complete_installation: 450, complete_mois: 50, passage: 100, maintenance: 50 }); assert.equal(r.body.paiement_disponible, true);
+assert.ok(rpcs.some((x) => x[0] === "platform_offre_v187" && x[1].p_boutique_id === "b1")); assert.equal("stripe_customer_id" in r.body.abonnement, false);
+ok("état : boutique retrouvée par le compte (pas par le navigateur), offre non réglée = vitrine fermée, prix 350 / 450 + 50 / 100 / 50 €, identifiant Stripe non exposé");
+r = await appel({ action: "payer", offre: "essentielle", retour: "https://pirate.io/x" }, "bon"); assert.equal(r.status, 400); assert.equal(stripeAppels.length, 0);
+r = await appel({ action: "payer", offre: "gratuite", retour: "https://x.io/saas/gestion.html?boutique=b" }, "bon"); assert.equal(r.status, 400);
+ok("paiement : adresse de retour hors du site et offre inconnue refusées");
 stripeRep = { "checkout/sessions": { url: "https://checkout.stripe.com/c/pay/cs_1" } };
-r = await appel({ action: "payer", formule: "mensuel", retour: "https://x.io/saas/gestion.html?boutique=ma-boutique" }, "bon");
+r = await appel({ action: "payer", offre: "essentielle", retour: "https://x.io/saas/gestion.html?boutique=ma-boutique" }, "bon");
 assert.equal(r.body.url, "https://checkout.stripe.com/c/pay/cs_1");
 let p = stripeAppels[0].body;
-assert.equal(stripeAppels[0].auth, "Bearer sk_test_abc"); assert.equal(p.mode, "subscription");
-assert.equal(p["line_items[0][price_data][unit_amount]"], "2990"); assert.equal(p["line_items[0][price_data][recurring][interval]"], "month");
-assert.equal(p["subscription_data[metadata][boutique_id]"], "b1"); assert.equal(p.client_reference_id, "b1"); assert.equal(p.customer_email, "lea@x.fr");
-assert.equal(Math.abs(Number(p["subscription_data[trial_end]"]) - Math.floor(Date.parse(abo.essai_fin) / 1000)) <= 1, true);
-assert.equal(p.success_url, "https://x.io/saas/gestion.html?boutique=ma-boutique&abonnement=ok");
-ok("mensuel : 29,90 € par mois, boutique liée, 1er prélèvement à la fin de l'essai, retour sur l'espace commerçant");
-abo = { ...abo, essai_fin: new Date(Date.now() + 20 * 3600000).toISOString(), stripe_customer_id: "cus_9" };
-r = await appel({ action: "payer", formule: "annuel", retour: "https://x.io/saas/gestion.html" }, "bon");
+assert.equal(stripeAppels[0].auth, "Bearer sk_test_abc"); assert.equal(p.mode, "payment");
+assert.equal(p["line_items[0][price_data][unit_amount]"], "35000"); assert.equal(p["line_items[0][price_data][recurring][interval]"], undefined);
+assert.equal(p["metadata[type]"], "essentielle"); assert.equal(p["metadata[boutique_id]"], "b1"); assert.equal(p.client_reference_id, "b1"); assert.equal(p.customer_email, "lea@x.fr");
+assert.equal(p.success_url, "https://x.io/saas/gestion.html?boutique=ma-boutique&paiement=ok");
+assert.ok(rpcs.some((x) => x[0] === "platform_offre_choisir_v187" && x[1].p_offre === "essentielle"));
+ok("Essentielle : 350 € en un seul paiement, boutique liée, retour sur l'espace commerçant");
+abo = { ...abo, stripe_customer_id: "cus_9" };
+r = await appel({ action: "payer", offre: "complete", retour: "https://x.io/saas/gestion.html" }, "bon");
 p = stripeAppels[0].body;
-assert.equal(p["line_items[0][price_data][unit_amount]"], "28000"); assert.equal(p["line_items[0][price_data][recurring][interval]"], "year");
-assert.equal(p.customer, "cus_9"); assert.equal(p.customer_email, undefined); assert.equal(p["subscription_data[trial_end]"], undefined);
-ok("annuel : 280 € par an ; client Stripe réutilisé ; essai < 48 h → paiement immédiat");
+assert.equal(p.mode, "subscription"); assert.equal(p["line_items[0][price_data][unit_amount]"], "45000"); assert.equal(p["line_items[0][price_data][recurring][interval]"], undefined);
+assert.equal(p["line_items[1][price_data][unit_amount]"], "5000"); assert.equal(p["line_items[1][price_data][recurring][interval]"], "month");
+assert.equal(p["subscription_data[metadata][formule]"], "complete"); assert.equal(p["subscription_data[trial_end]"], undefined);
+assert.equal(p.customer, "cus_9"); assert.equal(p.customer_email, undefined);
+ok("Complète : 450 € d'installation + 50 €/mois dans le même paiement, sans essai ; client Stripe réutilisé");
+rpcRep.platform_offre_v187 = "essentielle";
+r = await appel({ action: "payer", offre: "complete", retour: "https://x.io/a" }, "bon"); assert.equal(r.status, 409); assert.equal(stripeAppels.length, 0);
+r = await appel({ action: "passer", retour: "https://x.io/saas/gestion.html" }, "bon");
+p = stripeAppels[0].body;
+assert.equal(p["line_items[0][price_data][unit_amount]"], "10000"); assert.equal(p["line_items[1][price_data][unit_amount]"], "5000"); assert.equal(p["metadata[type]"], "passage");
+ok("déjà payée : pas de second paiement d'offre ; passage Essentielle → Complète = 100 € + 50 €/mois");
+r = await appel({ action: "maintenance", demande: "abc", retour: "https://x.io/a" }, "bon"); assert.equal(r.status, 400);
+r = await appel({ action: "maintenance", demande: "Changer le logo de la vitrine", retour: "https://x.io/saas/gestion.html" }, "bon");
+p = stripeAppels[0].body;
+assert.equal(p.mode, "payment"); assert.equal(p["line_items[0][price_data][unit_amount]"], "5000"); assert.equal(p["metadata[type]"], "maintenance");
+assert.equal(p["metadata[demande]"], "Changer le logo de la vitrine");
+ok("Essentielle : une intervention de maintenance est payée 50 €, avec la demande jointe");
+rpcRep.platform_offre_v187 = "complete"; rpcRep.platform_paiement_v187 = { ok: true };
 abo = { ...abo, statut: "active" };
-r = await appel({ action: "payer", formule: "mensuel", retour: "https://x.io/a" }, "bon"); assert.equal(r.status, 409); assert.equal(stripeAppels.length, 0);
+r = await appel({ action: "maintenance", demande: "Ajouter une rubrique" }, "bon");
+assert.equal(r.body.incluse, true); assert.equal(stripeAppels.length, 0);
+const rp = rpcs.find((x) => x[0] === "platform_paiement_v187"); assert.equal(rp[1].p_montant, 0); assert.match(rp[1].p_session, /^incluse:/);
+r = await appel({ action: "passer", retour: "https://x.io/a" }, "bon"); assert.equal(r.status, 409);
 stripeRep = { "billing_portal/sessions": { url: "https://billing.stripe.com/p/session/x" } };
 r = await appel({ action: "gerer", retour: "https://x.io/saas/gestion.html" }, "bon");
 assert.equal(r.body.url, "https://billing.stripe.com/p/session/x"); assert.equal(stripeAppels[0].body.customer, "cus_9");
-ok("déjà abonné : pas de second abonnement ; « Gérer » ouvre l'espace client Stripe de SA boutique");
+ok("Complète : maintenance incluse (demande enregistrée sans paiement) ; « Mes paiements » ouvre l'espace client Stripe de SA boutique");
 env.STRIPE_SECRET_KEY = "";
 r = await appel({ action: "etat" }, "bon"); assert.equal(r.body.paiement_disponible, false);
-r = await appel({ action: "payer", formule: "mensuel", retour: "https://x.io/a" }, "bon"); assert.equal(r.status, 503);
+rpcRep.platform_offre_v187 = "aucune";
+r = await appel({ action: "payer", offre: "essentielle", retour: "https://x.io/a" }, "bon"); assert.equal(r.status, 503);
 env.STRIPE_SECRET_KEY = "sk_test_abc";
 ok("sans clé Stripe : paiement annoncé comme indisponible, rien n'est appelé");
 
@@ -142,6 +164,22 @@ r = await hook({ id: "evt_3", created: 1, type: "invoice.paid", data: { object: 
 r = await hook({ id: "evt_4", created: 1, type: "customer.subscription.deleted", data: { object: { ...sub, metadata: { boutique_id: "pas-un-uuid" } } } });
 assert.equal(r.body.ignored, "no_store"); assert.equal(rpcs.length, 0);
 ok("événements sans intérêt ou sans boutique valide : acceptés mais ignorés");
+
+rpcRep.platform_paiement_v187 = { ok: true };
+const bidW = "11111111-1111-4111-8111-111111111111";
+r = await hook({ id: "evt_5", created: 1797000002, type: "checkout.session.completed", data: { object: { id: "cs_ess", mode: "payment", payment_status: "unpaid", amount_total: 35000, metadata: { boutique_id: bidW, type: "essentielle" } } } });
+assert.equal(r.body.ignored, "not_paid"); assert.equal(rpcs.length, 0);
+r = await hook({ id: "evt_6", created: 1797000003, type: "checkout.session.completed", data: { object: { id: "cs_ess", mode: "payment", payment_status: "paid", amount_total: 35000, customer: "cus_e", metadata: { boutique_id: bidW, type: "essentielle" } } } });
+assert.deepEqual(rpcs[0], ["platform_paiement_v187", { p_boutique_id: bidW, p_type: "essentielle", p_session: "cs_ess", p_montant: 35000, p_demande: "", p_customer: "cus_e" }]);
+assert.equal(rpcs.length, 1);
+r = await hook({ id: "evt_7", created: 1797000004, type: "checkout.session.completed", data: { object: { id: "cs_m", mode: "payment", payment_status: "paid", amount_total: 5000, metadata: { boutique_id: bidW, type: "maintenance", demande: "Logo" } } } });
+assert.equal(rpcs[0][1].p_type, "maintenance"); assert.equal(rpcs[0][1].p_demande, "Logo");
+ok("V187 : paiement unique enregistré seulement s'il est payé (Essentielle, maintenance avec sa demande)");
+stripeRep = { "subscriptions/sub_c": { ...sub, id: "sub_c", metadata: { boutique_id: bidW, formule: "complete" } } };
+r = await hook({ id: "evt_8", created: 1797000005, type: "checkout.session.completed", data: { object: { id: "cs_c", mode: "subscription", subscription: "sub_c", payment_status: "paid", amount_total: 50000, metadata: { boutique_id: bidW, type: "complete" } } } });
+assert.equal(rpcs[0][0], "platform_paiement_v187"); assert.equal(rpcs[0][1].p_montant, 45000);
+assert.equal(rpcs[1][0], "platform_subscription_sync_v176"); assert.equal(rpcs[1][1].p_formule, "complete");
+ok("V187 : Complète = installation enregistrée (450 €) puis mensualité synchronisée");
 
 /* ---------------- Vitrine fermée ---------------- */
 await import(pathToFileURL(compiler("tenant-storefront-api")).href + "?s");

@@ -1313,10 +1313,16 @@
   /* V115 : le client choisit son canal indépendamment des coordonnées PERSONNELLES du commerçant
      (qui ne servent qu'à l'afficher dans Infos). Le commerçant règle les canaux proposés dans
      Réglages → infos.canaux_client ; absent = les quatre. */
+  function fonctionBoutique(nom) {
+    var f = window.CORNER69_TENANT && window.CORNER69_TENANT.fonctions;
+    return f && typeof f[nom] === "boolean" ? f[nom] : undefined;
+  }
   function canauxContact() {
     var infos = (ETAT.reglages && ETAT.reglages.infos) || {};
     var voulus = Array.isArray(infos.canaux_client) ? infos.canaux_client : ["whatsapp", "phone", "telegram", "sms"];
     var ordre = ["whatsapp", "phone", "telegram", "sms"];
+    /* V187 : sans le bot (formule Essentielle), Telegram n'est pas proposé pour être prévenu. */
+    if (fonctionBoutique("bot") === false) ordre = ordre.filter(function (k) { return k !== "telegram"; });
     return ordre.filter(function (k) { return voulus.indexOf(k) !== -1; }).map(function (k) { return { cle: k, actif: true }; });
   }
 
@@ -2255,6 +2261,7 @@
      Seulement sur la boutique en ligne, pour une commande suivie avec son jeton et pas encore terminée. */
   function pushSuiviPossible(c, i, n) {
     if (!API.enLigne || !c || !c.ref || !c.jeton || !window.STVPush || !window.STVPush.enLigne) return false;
+    if (fonctionBoutique("notifications") === false) return false;
     if (["livree", "annulee", "archivee", "refusee"].indexOf(String(c.statut || "")) >= 0) return false;
     return i < n - 1;
   }

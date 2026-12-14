@@ -1,7 +1,7 @@
-/* ShopTavitrine V176 — inscription autonome d'un commerçant.
-   1. Le commerçant choisit le nom, l'adresse et le métier de sa boutique, puis crée son compte.
-   2. Il confirme son e-mail (lien reçu), revient ici : la boutique est créée avec 14 jours d'essai.
-   3. Il arrive connecté dans son espace commerçant.
+/* ShopTavitrine V176 → V187 — inscription autonome d'un commerçant.
+   1. Le commerçant choisit son offre (Essentielle ou Complète), le nom, l'adresse et le métier de sa boutique, puis crée son compte.
+   2. Il confirme son e-mail (lien reçu), revient ici : la boutique est créée, fermée jusqu'au paiement.
+   3. Il paie son offre (page sécurisée Stripe) et arrive dans son espace commerçant, vitrine ouverte.
    Le navigateur n'envoie que le jeton de connexion : le serveur retrouve le compte et vérifie l'e-mail confirmé. */
 (function () {
   "use strict";
@@ -14,8 +14,8 @@
 
   var CGU = [
     ["Objet", "ShopTavitrine fournit au commerçant un service en ligne pour présenter ses produits, recevoir et suivre ses commandes, réservations et livraisons. Le commerçant reste seul vendeur vis-à-vis de ses clients."],
-    ["Essai et abonnement", "L'inscription ouvre un essai gratuit de 14 jours, sans moyen de paiement. Le service est ensuite proposé par abonnement : 29,90 € TTC par mois ou 280 € TTC par an, payable par carte via notre prestataire de paiement. L'abonnement se renouvelle automatiquement et peut être résilié à tout moment depuis l'espace commerçant ; la résiliation prend effet à la fin de la période payée."],
-    ["Fin d'essai ou d'abonnement", "Sans abonnement actif, la vitrine est fermée aux nouvelles commandes ; les données de la boutique sont conservées et la vitrine rouvre dès le paiement."],
+    ["Offres et prix", "Offre Essentielle : 350 € TTC payés une seule fois. La mini-application (vitrine, commandes, livraisons) est livrée et reste ouverte sans abonnement. Elle n'inclut ni le bot Telegram, ni les notifications de suivi, ni la maintenance : chaque intervention de maintenance demandée est facturée 50 € TTC. Offre Complète : 450 € TTC d'installation puis 50 € TTC par mois, comprenant toutes les fonctionnalités (bot Telegram, notifications de suivi), la maintenance et les mises à jour. Le passage de l'offre Essentielle à l'offre Complète coûte 100 € TTC (la différence d'installation) puis 50 € TTC par mois. Paiement par carte via notre prestataire de paiement."],
+    ["Mensualité de l'offre Complète", "La mensualité se renouvelle automatiquement et peut être résiliée à tout moment depuis l'espace commerçant ; la résiliation prend effet à la fin du mois payé. La vitrine reste alors ouverte avec les fonctions de l'offre Essentielle. La boutique ouvre dès le paiement de l'offre choisie ; avant ce paiement, elle reste fermée et ses données sont conservées."],
     ["Obligations du commerçant", "Le commerçant renseigne des informations exactes (dont ses informations légales), vend des produits et services licites, respecte le droit de la consommation et répond à ses clients. Il est responsable du contenu publié sur sa vitrine."],
     ["Données personnelles", "Pour les données des clients de la boutique, le commerçant est responsable du traitement et ShopTavitrine agit comme sous-traitant : elle les héberge et les traite uniquement pour fournir le service, sans les utiliser pour son propre compte."],
     ["Disponibilité et responsabilité", "ShopTavitrine fait ses meilleurs efforts pour assurer la disponibilité du service, sans garantie d'absence d'interruption. Sa responsabilité est limitée aux sommes payées au titre des douze derniers mois."],
@@ -78,7 +78,7 @@
   /* ---------- Création de la boutique (compte confirmé) ---------- */
   function creer(jeton, user, infos) {
     montrer("etapeCreation");
-    return fonction("platform-signup", { action: "creer", slug: infos.slug, nom: infos.nom, secteur: infos.secteur, cgu: true }, jeton).then(function (d) {
+    return fonction("platform-signup", { action: "creer", slug: infos.slug, nom: infos.nom, secteur: infos.secteur, offre: infos.offre, cgu: true }, jeton).then(function (d) {
       if (!d.ok) {
         montrer("etapeFormulaire");
         if (d.reason === "already_owner") { erreur(d.error); return; }
@@ -91,14 +91,37 @@
       try { sessionStorage.setItem(SESSION_GESTION, JSON.stringify({ access_token: jeton, user: user })); } catch (e) {}
       var g = racine() + "gestion.html?boutique=" + encodeURIComponent(d.slug), v = racine() + "index.html?boutique=" + encodeURIComponent(d.slug);
       $("lienGestion").href = g; $("lienVitrine").href = v; $("lienVitrine").textContent = v;
+      preparerPaiement(jeton, d.offre || infos.offre, g);
       montrer("etapeOk");
     }).catch(function () { montrer("etapeFormulaire"); erreur("Connexion impossible. Vérifiez votre réseau puis réessayez."); });
   }
 
+  /* ---------- V187 : paiement de l'offre juste après la création ---------- */
+  function preparerPaiement(jeton, offre, retour) {
+    var b = $("btnPayer"), e = $("erreurPaiement");
+    b.textContent = offre === "essentielle" ? "Payer 350 € et ouvrir ma boutique" : "Payer 450 € + 50 €/mois et ouvrir ma boutique";
+    b.onclick = function () {
+      b.disabled = true; e.hidden = true;
+      fonction("platform-billing", { action: "payer", offre: offre, retour: retour }, jeton).then(function (d) {
+        if (d.ok && d.url && /^https:\/\/checkout\.stripe\.com\//.test(d.url)) { location.href = d.url; return; }
+        e.textContent = (d && d.error) || "Le paiement ne répond pas. Vous pourrez payer depuis votre espace commerçant.";
+        e.hidden = false; b.disabled = false;
+      }).catch(function () { e.textContent = "Connexion impossible. Vous pourrez payer depuis votre espace commerçant."; e.hidden = false; b.disabled = false; });
+    };
+  }
+
+  /* Offre présélectionnée depuis la page de présentation (?offre=essentielle|complete). */
+  (function () {
+    var o = new URLSearchParams(location.search).get("offre");
+    var r = o && document.querySelector('input[name="offre"][value="' + (o === "essentielle" ? "essentielle" : "complete") + '"]');
+    if (r) r.checked = true;
+  })();
+
   /* ---------- Envoi du formulaire ---------- */
   $("formInscription").addEventListener("submit", function (ev) {
     ev.preventDefault(); erreur("");
-    var infos = { nom: $("iNom").value.trim(), slug: $("iSlug").value.trim(), secteur: $("iSecteur").value };
+    var choix = document.querySelector('input[name="offre"]:checked');
+    var infos = { nom: $("iNom").value.trim(), slug: $("iSlug").value.trim(), secteur: $("iSecteur").value, offre: choix ? choix.value : "complete" };
     var email = $("iEmail").value.trim().toLowerCase(), mdp = $("iMdp").value;
     if (infos.nom.length < 2) return erreur("Indiquez le nom de votre boutique.");
     if (!slugValide(infos.slug)) return erreur("Choisissez une adresse de boutique valide.");
@@ -108,7 +131,7 @@
     if (!$("iCgu").checked) return erreur("Acceptez les conditions d'utilisation pour continuer.");
     var btn = $("btnCreer"); btn.disabled = true;
     try { localStorage.setItem(EN_ATTENTE, JSON.stringify(infos)); } catch (e) {}
-    auth("signup?redirect_to=" + encodeURIComponent(racine() + "inscription.html"), { email: email, password: mdp, data: { stv_nom: infos.nom, stv_slug: infos.slug, stv_secteur: infos.secteur } })
+    auth("signup?redirect_to=" + encodeURIComponent(racine() + "inscription.html"), { email: email, password: mdp, data: { stv_nom: infos.nom, stv_slug: infos.slug, stv_secteur: infos.secteur, stv_offre: infos.offre } })
       .then(function (r) {
         if (r.ok && r.d.access_token && r.d.user) return creer(r.d.access_token, r.d.user, infos);   /* confirmation désactivée */
         if (r.ok) { $("emailEnvoye").textContent = email; montrer("etapeEmail"); return; }
@@ -136,7 +159,8 @@
     auth("user", null, jeton).then(function (r) {
       if (!r.ok || !r.d || !r.d.id) { montrer("etapeFormulaire"); erreur("Ce lien a expiré. Connectez-vous depuis l'espace commerçant."); return; }
       var md = r.d.user_metadata || {}, local = lire(EN_ATTENTE) || {};
-      var infos = { nom: md.stv_nom || local.nom || "", slug: md.stv_slug || local.slug || "", secteur: md.stv_secteur || local.secteur || "general" };
+      var infos = { nom: md.stv_nom || local.nom || "", slug: md.stv_slug || local.slug || "", secteur: md.stv_secteur || local.secteur || "general",
+        offre: md.stv_offre || local.offre || "complete" };
       if (!infos.slug || !infos.nom) { montrer("etapeFormulaire"); erreur("Indiquez le nom et l'adresse de votre boutique, puis validez."); return; }
       creer(jeton, r.d, infos);
     }).catch(function () { montrer("etapeFormulaire"); erreur("Connexion impossible. Vérifiez votre réseau puis réessayez."); });

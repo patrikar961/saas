@@ -20,6 +20,7 @@ const q = (data, err) => { const o = { select: () => o, eq: () => o, maybeSingle
 globalThis.__db = {
   from: (t) => t === "platform_boutiques" ? q({ id: ID, slug: "gazier", nom: "Mon Haz", secteur: "cafe", template_id: "", statut: "active", central_runtime_status: "ready" })
     : t === "tenant_settings" ? q(reglages ? { donnees: reglages } : null, panne) : q(null),
+  rpc: async (n) => ({ data: n === "platform_offre_v187" ? "complete" : null, error: null }),
   storage: { from: () => ({ getPublicUrl: (p) => ({ data: { publicUrl: "https://x.supabase.co/storage/v1/object/public/corner69-tenant-media/" + p } }) }) },
 };
 await import(pathToFileURL(out).href);

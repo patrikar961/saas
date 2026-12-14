@@ -159,8 +159,13 @@ Deno.serve(async (req) => {
         bot_username: x.telegram_bot_username || "", partage_disponible: sharedAvailable && x.telegram_shared_allowed !== false,
         partage_bot: Deno.env.get("TELEGRAM_SHARED_BOT_USERNAME") ?? "",
       });
-      if (action === "get") return json({ telegram: vue(b) }, 200, origin);
+      // V187 : bot et notifications réservés à la formule Complète (la consultation reste possible).
+      const { data: offreTg } = await db.rpc("platform_offre_v187", { p_boutique_id: boutique.id });
+      const complete = offreTg === "complete";
+      if (action === "get") return json({ telegram: { ...vue(b), offre: String(offreTg ?? "") } }, 200, origin);
       const d = isObject(body.data) ? body.data : {};
+      const versOff = action === "save" && str(d.mode, 8) === "off";
+      if (!complete && !versOff) return fail("Le bot Telegram et les notifications de suivi sont inclus dans la formule Complète.", 403, origin);
       if (action === "save") {
         const mode = str(d.mode, 8);
         if (!["off", "own", "shared"].includes(mode)) return fail("Mode de notification invalide.", 400, origin);

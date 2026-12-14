@@ -92,9 +92,12 @@ Deno.serve(async (req) => {
         runtime_ready: false,
       }, 503);
     }
+    // V187 : fonctions de la formule Complète (bot Telegram de suivi, notifications sur téléphone).
+    const { data: offre } = await db.rpc("platform_offre_v187", { p_boutique_id: boutique.id });
+    const complete = offre !== "essentielle";   // en cas de doute, rien n'est retiré au client
     return json({
       boutique: { id: boutique.id, slug: boutique.slug, nom: boutique.nom, secteur: boutique.secteur, template_id: boutique.template_id,
-        prechargeur: await prechargeurPublic(db, boutique.id, boutique.nom) },
+        prechargeur: await prechargeurPublic(db, boutique.id, boutique.nom), fonctions: { bot: complete, notifications: complete } },
       runtime_ready: true,
     });
   } catch (error) {

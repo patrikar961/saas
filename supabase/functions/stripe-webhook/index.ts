@@ -1,4 +1,4 @@
-// ShopTavitrine V176 — événements Stripe (abonnements des commerçants).
+// ShopTavitrine V176 → V187 — événements Stripe : abonnements des commerçants et paiements uniques (offres, maintenance).
 // Appelé par Stripe uniquement : la signature « Stripe-Signature » est vérifiée avec STRIPE_WEBHOOK_SECRET
 // (HMAC-SHA256 de « horodatage.corps », tolérance 5 minutes). Aucun événement non signé n'est pris en compte.
 // Secrets : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_SECRET_KEY.
@@ -58,6 +58,23 @@ Deno.serve(async (req) => {
 
     let sub: Record<string, unknown> | null = null;
     if (type === "checkout.session.completed") {
+      // V187 : paiements uniques (Essentielle, différence Complète, installation Complète, maintenance).
+      const metaS = isObj(obj.metadata) ? obj.metadata : {};
+      const typeV187 = String(metaS.type ?? "");
+      if (["essentielle", "complete", "passage", "maintenance"].includes(typeV187)) {
+        if (obj.payment_status !== "paid") return reply({ received: true, ignored: "not_paid" });
+        const bidS = String(metaS.boutique_id ?? obj.client_reference_id ?? "");
+        if (!UUID.test(bidS)) return reply({ received: true, ignored: "no_store" });
+        const { error: pe } = await db.rpc("platform_paiement_v187", {
+          p_boutique_id: bidS, p_type: typeV187, p_session: String(obj.id ?? ""),
+          p_montant: typeV187 === "complete" || typeV187 === "passage"
+            ? Math.max(0, Number(obj.amount_total ?? 0) - 5000)   // la part unique (sans le 1er mois)
+            : Number(obj.amount_total ?? 0),
+          p_demande: String(metaS.demande ?? "").slice(0, 1000), p_customer: typeof obj.customer === "string" ? obj.customer : "",
+        });
+        if (pe) throw pe;
+        if (obj.mode !== "subscription") return reply({ received: true, paiement: typeV187 });
+      }
       if (obj.mode !== "subscription" || typeof obj.subscription !== "string") return reply({ received: true, ignored: "not_subscription" });
       sub = await abonnementStripe(obj.subscription);
     } else if (type === "customer.subscription.created" || type === "customer.subscription.updated" || type === "customer.subscription.deleted") {

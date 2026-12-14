@@ -82,7 +82,7 @@
       '<label for="stv-cx-mdp">Mot de passe</label><input id="stv-cx-mdp" type="password" autocomplete="current-password" required>' +
       '<button class="stv-cx-btn" type="submit">Se connecter</button></form>' +
       '<button type="button" class="stv-cx-lien" id="stv-cx-oubli">Mot de passe oublié ?</button>' +
-      '<div class="stv-cx-pied">Pas encore de boutique ? <a href="inscription.html">Essai gratuit de 14 jours</a></div>');
+      '<div class="stv-cx-pied">Pas encore de boutique ? <a href="inscription.html">Créer ma boutique</a></div>');
     document.getElementById("stv-cx-oubli").addEventListener("click", function () {
       var em = document.getElementById("stv-cx-email").value.trim();
       if (!em) { formulaire("Indiquez d’abord votre adresse e-mail, puis touchez « Mot de passe oublié ».", "", ""); return; }

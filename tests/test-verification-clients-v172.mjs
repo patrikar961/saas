@@ -24,7 +24,7 @@ globalThis.__db = {
   from: (t) => t === "platform_boutiques" ? q({ id: "b1", nom: "Boutique", statut: "active", central_runtime_status: "ready", telegram_mode: "shared", telegram_shared_allowed: true, telegram_chat_id: "777777" })
     : t === "platform_boutique_memberships" ? q({ role: "owner", statut: "active" })
     : t === "tenant_settings" ? q({ donnees: reglages }) : t === "tenant_orders" ? q(commande) : q(null),
-  rpc: async (n, a) => { rpcs.push([n, a]); const v = typeof rpcRep[n] === "function" ? rpcRep[n](a) : rpcRep[n]; return { data: v ?? null, error: null }; },
+  rpc: async (n, a) => { if (n === "platform_offre_v187") return { data: "complete", error: null }; rpcs.push([n, a]); const v = typeof rpcRep[n] === "function" ? rpcRep[n](a) : rpcRep[n]; return { data: v ?? null, error: null }; },
 };
 let n = 0; const ok = (t) => { n++; console.log("OK — " + t); };
 

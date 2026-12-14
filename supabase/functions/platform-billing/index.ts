@@ -1,16 +1,15 @@
-// ShopTavitrine V176 — abonnement du commerçant (Stripe).
+// ShopTavitrine V176 → V187 — offre et paiements du commerçant (Stripe).
 // Le commerçant connecté ne gère QUE sa boutique (retrouvée par son compte, jamais par un identifiant du navigateur).
-//   « etat »     : essai, abonnement, prochaine échéance, vitrine ouverte ou fermée.
-//   « payer »    : ouvre le paiement Stripe (mensuel 29,90 € ou annuel 280 €). Pendant l'essai, le 1er paiement a lieu à la fin de l'essai.
-//   « gerer »    : ouvre l'espace Stripe du client (carte, factures, résiliation).
+//   « etat »        : offre (Essentielle, Complète, aucune), vitrine ouverte ou fermée, prix, demandes de maintenance.
+//   « payer »       : Essentielle = 350 € une fois ; Complète = 450 € d'installation + 50 €/mois.
+//   « passer »      : Essentielle → Complète : 100 € (la différence) + 50 €/mois (50 €/mois seulement si l'installation Complète est déjà payée).
+//   « maintenance » : Essentielle = intervention payée 50 € ; Complète = incluse, la demande est simplement enregistrée.
+//   « gerer »       : espace Stripe du client (carte, factures, résiliation de l'abonnement mensuel).
 // Secrets : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_ORIGIN, STRIPE_SECRET_KEY (saisi par le propriétaire de la plateforme).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const allowedOrigin = (Deno.env.get("ADMIN_ORIGIN") ?? "").trim().replace(/\/+$/, "");
-const FORMULES: Record<string, { montant: number; intervalle: "month" | "year"; libelle: string }> = {
-  mensuel: { montant: 2990, intervalle: "month", libelle: "ShopTavitrine — abonnement mensuel" },
-  annuel: { montant: 28000, intervalle: "year", libelle: "ShopTavitrine — abonnement annuel" },
-};
+const PRIX = { essentielle: 35000, complete_installation: 45000, complete_mois: 5000, passage: 10000, maintenance: 5000 };
 const headers = (origin: string | null) => ({
   ...(origin && allowedOrigin && origin === allowedOrigin ? { "Access-Control-Allow-Origin": allowedOrigin } : {}),
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -32,6 +31,17 @@ async function stripe(chemin: string, params: Record<string, string>) {
   if (!r.ok) throw new Error("stripe " + r.status + " " + String(d?.error?.code ?? d?.error?.type ?? ""));
   return d as Record<string, unknown>;
 }
+
+const ligneUnique = (i: number, montant: number, nom: string) => ({
+  [`line_items[${i}][quantity]`]: "1",
+  [`line_items[${i}][price_data][currency]`]: "eur",
+  [`line_items[${i}][price_data][unit_amount]`]: String(montant),
+  [`line_items[${i}][price_data][product_data][name]`]: nom,
+});
+const ligneMensuelle = (i: number) => ({
+  ...ligneUnique(i, PRIX.complete_mois, "ShopTavitrine Complète — maintenance et mises à jour (mensuel)"),
+  [`line_items[${i}][price_data][recurring][interval]`]: "month",
+});
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("Origin");
@@ -58,61 +68,103 @@ Deno.serve(async (req) => {
     if (me) throw me;
     if (!m || m.role !== "owner" || m.statut !== "active") return reply({ ok: false, error: "Aucune boutique active pour ce compte." }, 403, origin);
     const bid: string = m.boutique_id;
-    const [{ data: b, error: be }, { data: s, error: se }] = await Promise.all([
+    const [{ data: b, error: be }, { data: s, error: se }, { data: offre, error: oe }] = await Promise.all([
       db.from("platform_boutiques").select("slug,nom").eq("id", bid).maybeSingle(),
-      db.from("platform_subscriptions").select("statut,formule,essai_fin,periode_fin,stripe_customer_id").eq("boutique_id", bid).maybeSingle(),
+      db.from("platform_subscriptions").select("statut,offre,formule,essai_fin,periode_fin,installation_payee_le,stripe_customer_id,stripe_subscription_id").eq("boutique_id", bid).maybeSingle(),
+      db.rpc("platform_offre_v187", { p_boutique_id: bid }),
     ]);
-    if (be) throw be; if (se) throw se;
+    if (be) throw be; if (se) throw se; if (oe) throw oe;
     const configure = (Deno.env.get("STRIPE_SECRET_KEY") ?? "").startsWith("sk_");
+    const offreEffective = String(offre ?? "aucune");
+    const abonnementEnCours = !!s && (s.statut === "active" || s.statut === "impayee");
 
     if (action === "etat") {
-      const { data: ouverte, error: oe } = await db.rpc("platform_boutique_ouverte_v176", { p_boutique_id: bid });
-      if (oe) throw oe;
+      const { data: demandes } = await db.from("platform_paiements").select("type,montant_centimes,demande,traite,paye_le")
+        .eq("boutique_id", bid).order("paye_le", { ascending: false }).limit(10);
+      const { count: installComplete } = await db.from("platform_paiements").select("id", { count: "exact", head: true })
+        .eq("boutique_id", bid).in("type", ["complete", "passage"]);
       return reply({
         ok: true,
-        abonnement: s ? { statut: s.statut, formule: s.formule, essai_fin: s.essai_fin, periode_fin: s.periode_fin, client: !!s.stripe_customer_id } : null,
-        ouverte: ouverte !== false,
-        prix: { mensuel: FORMULES.mensuel.montant / 100, annuel: FORMULES.annuel.montant / 100 },
+        offre: offreEffective,                                   // ce dont la boutique dispose maintenant
+        historique: !s,                                          // boutique créée par l'administrateur : accès libre
+        abonnement: s ? { statut: s.statut, offre_choisie: s.offre, essai_fin: s.essai_fin, periode_fin: s.periode_fin,
+          installation_payee: !!s.installation_payee_le, client: !!s.stripe_customer_id } : null,
+        reprise_sans_installation: (installComplete ?? 0) > 0,  // Complète déjà installée puis résiliée : 50 €/mois seulement
+        ouverte: offreEffective !== "aucune",
+        prix: { essentielle: PRIX.essentielle / 100, complete_installation: PRIX.complete_installation / 100, complete_mois: PRIX.complete_mois / 100,
+          passage: PRIX.passage / 100, maintenance: PRIX.maintenance / 100 },
+        demandes: (demandes ?? []).filter((d: Record<string, unknown>) => d.type === "maintenance")
+          .map((d: Record<string, unknown>) => ({ demande: d.demande, payee: Number(d.montant_centimes) > 0, traitee: d.traite, le: d.paye_le })),
         paiement_disponible: configure,
       }, 200, origin);
+    }
+
+    // Maintenance incluse (Complète ou boutique historique) : la demande est enregistrée, sans paiement.
+    if (action === "maintenance" && offreEffective === "complete") {
+      const demande = str(body.demande, 480);
+      if (demande.length < 5) return reply({ ok: false, error: "Décrivez en quelques mots ce qu'il faut faire." }, 400, origin);
+      const { data: r, error: re } = await db.rpc("platform_paiement_v187", { p_boutique_id: bid, p_type: "maintenance",
+        p_session: "incluse:" + crypto.randomUUID(), p_montant: 0, p_demande: demande, p_customer: "" });
+      if (re) throw re;
+      if (!(r as Record<string, unknown>)?.ok) throw new Error("maintenance non enregistrée");
+      return reply({ ok: true, incluse: true }, 200, origin);
     }
 
     // Adresse de retour : uniquement sur le site de la plateforme.
     const retour = str(body.retour, 500);
     if (!retour.startsWith(allowedOrigin + "/")) return reply({ ok: false, error: "Adresse de retour invalide." }, 400, origin);
     if (!configure) return reply({ ok: false, error: "Le paiement en ligne n'est pas encore ouvert. Réessayez plus tard." }, 503, origin);
+    const sep = retour.includes("?") ? "&" : "?";
+    const commun = (type: string, extra: Record<string, string> = {}): Record<string, string> => ({
+      client_reference_id: bid, locale: "fr",
+      "metadata[boutique_id]": bid, "metadata[type]": type, ...extra,
+      success_url: retour + sep + "paiement=ok", cancel_url: retour + sep + "paiement=annule",
+      ...(s?.stripe_customer_id ? { customer: s.stripe_customer_id } : { customer_email: user.email ?? m.email }),
+    });
+    const abonnement = (type: string): Record<string, string> => ({
+      mode: "subscription",
+      "subscription_data[metadata][boutique_id]": bid, "subscription_data[metadata][formule]": "complete", "subscription_data[metadata][type]": type,
+      "metadata[formule]": "complete",
+    });
 
     if (action === "payer") {
-      const formule = str(body.formule, 10);
-      const f = FORMULES[formule];
-      if (!f) return reply({ ok: false, error: "Choisissez la formule mensuelle ou annuelle." }, 400, origin);
-      if (s && (s.statut === "active" || s.statut === "impayee") && s.stripe_customer_id) {
-        return reply({ ok: false, error: "Votre abonnement est déjà en place : utilisez « Gérer mon abonnement »." }, 409, origin);
-      }
-      const p: Record<string, string> = {
-        mode: "subscription",
-        "line_items[0][quantity]": "1",
-        "line_items[0][price_data][currency]": "eur",
-        "line_items[0][price_data][unit_amount]": String(f.montant),
-        "line_items[0][price_data][recurring][interval]": f.intervalle,
-        "line_items[0][price_data][product_data][name]": f.libelle,
-        client_reference_id: bid,
-        "metadata[boutique_id]": bid, "metadata[formule]": formule,
-        "subscription_data[metadata][boutique_id]": bid, "subscription_data[metadata][formule]": formule,
-        locale: "fr",
-        success_url: retour + (retour.includes("?") ? "&" : "?") + "abonnement=ok",
-        cancel_url: retour + (retour.includes("?") ? "&" : "?") + "abonnement=annule",
-      };
-      if (s?.stripe_customer_id) p.customer = s.stripe_customer_id; else p.customer_email = user.email ?? m.email;
-      // Pendant l'essai : le premier prélèvement a lieu à la fin de l'essai (Stripe exige au moins 48 h d'écart).
-      const finEssai = s?.statut === "essai" && s.essai_fin ? Date.parse(s.essai_fin) : 0;
-      if (finEssai && finEssai - Date.now() > 49 * 3600_000) p["subscription_data[trial_end]"] = String(Math.floor(finEssai / 1000));
+      if (offreEffective !== "aucune") return reply({ ok: false, error: "Votre offre est déjà réglée." }, 409, origin);
+      const choix = str(body.offre, 12);
+      if (choix !== "essentielle" && choix !== "complete") return reply({ ok: false, error: "Choisissez l'offre Essentielle ou Complète." }, 400, origin);
+      if (s) { const { error: ce } = await db.rpc("platform_offre_choisir_v187", { p_boutique_id: bid, p_offre: choix }); if (ce) throw ce; }
+      const p = choix === "essentielle"
+        ? { mode: "payment", ...ligneUnique(0, PRIX.essentielle, "ShopTavitrine Essentielle — mini-application livrée (paiement unique)"),
+            "payment_intent_data[metadata][boutique_id]": bid, ...commun("essentielle") }
+        : { ...abonnement("complete"), ...ligneUnique(0, PRIX.complete_installation, "ShopTavitrine Complète — installation (paiement unique)"),
+            ...ligneMensuelle(1), ...commun("complete") };
+      const sess = await stripe("checkout/sessions", p);
+      return reply({ ok: true, url: sess.url }, 200, origin);
+    }
+
+    if (action === "passer") {
+      if (offreEffective === "complete" || abonnementEnCours) return reply({ ok: false, error: "Vous avez déjà la formule Complète." }, 409, origin);
+      if (offreEffective !== "essentielle") return reply({ ok: false, error: "Réglez d'abord votre offre." }, 409, origin);
+      const { count } = await db.from("platform_paiements").select("id", { count: "exact", head: true }).eq("boutique_id", bid).in("type", ["complete", "passage"]);
+      const dejaInstallee = (count ?? 0) > 0;
+      const p = { ...abonnement(dejaInstallee ? "reprise" : "passage"),
+        ...(dejaInstallee ? ligneMensuelle(0) : { ...ligneUnique(0, PRIX.passage, "ShopTavitrine — passage à la formule Complète (différence)"), ...ligneMensuelle(1) }),
+        ...commun(dejaInstallee ? "reprise" : "passage") };
+      const sess = await stripe("checkout/sessions", p);
+      return reply({ ok: true, url: sess.url }, 200, origin);
+    }
+
+    if (action === "maintenance") {
+      if (offreEffective !== "essentielle") return reply({ ok: false, error: "Réglez d'abord votre offre." }, 409, origin);
+      const demande = str(body.demande, 480);
+      if (demande.length < 5) return reply({ ok: false, error: "Décrivez en quelques mots ce qu'il faut faire." }, 400, origin);
+      const p = { mode: "payment", ...ligneUnique(0, PRIX.maintenance, "ShopTavitrine — intervention de maintenance"),
+        "payment_intent_data[metadata][boutique_id]": bid, ...commun("maintenance", { "metadata[demande]": demande }) };
       const sess = await stripe("checkout/sessions", p);
       return reply({ ok: true, url: sess.url }, 200, origin);
     }
 
     if (action === "gerer") {
-      if (!s?.stripe_customer_id) return reply({ ok: false, error: "Aucun abonnement à gérer pour l'instant." }, 409, origin);
+      if (!s?.stripe_customer_id) return reply({ ok: false, error: "Aucun paiement à gérer pour l'instant." }, 409, origin);
       const port = await stripe("billing_portal/sessions", { customer: s.stripe_customer_id, return_url: retour, locale: "fr" });
       return reply({ ok: true, url: port.url }, 200, origin);
     }

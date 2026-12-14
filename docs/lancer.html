@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ShopTavitrine — Votre boutique en ligne, prête en quelques minutes</title>
-<meta name="description" content="ShopTavitrine : catalogue, commandes, livraisons, rendez-vous et suivi client, depuis votre téléphone. Essai gratuit de 14 jours, sans carte bancaire.">
+<meta name="description" content="ShopTavitrine : catalogue, commandes, livraisons, rendez-vous et suivi client, depuis votre téléphone. Offre Essentielle 350 € une fois, ou Complète 450 € + 50 € par mois.">
 <meta name="theme-color" content="#090b12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ShopTavitrine">
@@ -14,7 +14,7 @@
 /* Thème choisi par le visiteur (sombre par défaut, couleurs de la marque). Appliqué avant l'affichage pour éviter un éclair. */
 try { var t = localStorage.getItem("stv.theme"); if (t === "clair" || t === "sombre") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
 </script>
-<script src="pwa.js?v=186"></script>
+<script src="pwa.js?v=187"></script>
 <style>
 /* ===== ShopTavitrine — page de présentation V185 (6 écrans) ===== */
 :root{
@@ -152,6 +152,12 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
 .plan-price small{font-size:17px;font-weight:650;color:var(--muted);letter-spacing:0}
 .plan-sub{margin:0 0 20px;color:var(--muted)}
 .plan .btn{margin-top:auto}
+.plan-liste{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.plan-liste li{position:relative;padding-left:26px;line-height:1.35}
+.plan-liste li::before{content:"✓";position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent-txt,var(--accent))}
+.plan-liste li.non{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
+.plan-liste li.non::before{content:"–";background:color-mix(in srgb,var(--muted) 18%,transparent);color:var(--muted)}
+.plan-note{margin:0 0 18px;font-size:13.5px;color:var(--muted)}
 .included,.cle-en-main{max-width:880px;margin:14px auto 0;border:1px solid var(--line);border-radius:22px;padding:22px 24px;background:color-mix(in srgb,var(--panel) 88%,transparent)}
 .included h3{font-size:18px;margin-bottom:12px}
 .included ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:9px 22px}
@@ -239,10 +245,10 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
         <h1 id="hero-title">Votre boutique en ligne, <span class="grad">prête en quelques minutes.</span></h1>
         <p class="lead">Catalogue, commandes, livraisons, rendez-vous et suivi client : tout se gère depuis votre téléphone, avec votre propre WhatsApp et votre propre Telegram.</p>
         <div class="actions">
-          <a class="btn btn--primary" href="inscription.html" id="lien-inscription">Essai gratuit de 14 jours</a>
+          <a class="btn btn--primary" href="#abonnement" data-aller="3" id="lien-inscription">Voir les offres</a>
           <a class="btn btn--ghost" href="#demo" data-aller="2">Voir la démonstration</a>
         </div>
-        <p class="note">Sans carte bancaire · sans engagement</p>
+        <p class="note">Dès 350&nbsp;€ payés une fois · sans commission sur vos ventes</p>
         <div class="preuves"><span>Sans commission sur vos ventes</span><span>Vos clients prévenus à chaque étape</span><span>Prêt sur téléphone et ordinateur</span></div>
       </div>
       <figure class="maquette" aria-label="Aperçu de l'espace commerçant (exemple)">
@@ -287,7 +293,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
       <div class="slide-head">
         <span class="eyebrow mode"><span class="dot" aria-hidden="true"></span> DÉMONSTRATION GRATUITE</span>
         <h2 id="demo-title">Essayez la démonstration</h2>
-        <p>Créez votre boutique d'essai, ou parcourez directement la boutique d'exemple dans l'ordre : passez une commande, traitez-la, livrez-la.</p>
+        <p>Parcourez la boutique d'exemple dans l'ordre : passez une commande, traitez-la, livrez-la. Gratuit, sans inscription.</p>
       </div>
       <aside class="notice" role="note">
         <span class="ico" aria-hidden="true">🛡️</span>
@@ -324,35 +330,42 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   <section class="offer-intro slide" id="abonnement" aria-label="Tarifs" aria-labelledby="offers-title">
     <div class="inner">
       <div class="slide-head">
-        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Une seule offre</p>
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Deux offres</p>
         <h2 id="offers-title">Mon abonnement</h2>
-        <p>Une seule offre, tout compris. Commencez par 14 jours gratuits, puis choisissez votre formule.</p>
+        <p>Votre mini-application livrée clé en main. Choisissez : payée une fois, ou tout compris avec le suivi.</p>
       </div>
       <div class="plans">
         <article class="plan">
-          <p class="plan-name">Mensuel</p>
-          <p class="plan-price">29,90&nbsp;€ <small>/ mois</small></p>
-          <p class="plan-sub">Résiliable à tout moment.</p>
-          <a class="btn btn--ghost" href="inscription.html">Commencer l'essai gratuit</a>
+          <p class="plan-name">Essentielle</p>
+          <p class="plan-price">350&nbsp;€ <small>une seule fois</small></p>
+          <p class="plan-sub">La mini-application livrée, à vous pour toujours.</p>
+          <ul class="plan-liste">
+            <li>Vitrine sur téléphone et ordinateur</li>
+            <li>Commandes, livraisons, retrait et rendez-vous</li>
+            <li>Pages légales préremplies</li>
+            <li class="non">Bot Telegram de suivi</li>
+            <li class="non">Notifications de suivi sur téléphone</li>
+            <li class="non">Maintenance et mises à jour</li>
+          </ul>
+          <p class="plan-note">Maintenance à la demande : 50&nbsp;€ l’intervention.</p>
+          <a class="btn btn--ghost" href="inscription.html?offre=essentielle">Choisir l’Essentielle</a>
         </article>
         <article class="plan plan--star">
-          <span class="badge">−22&nbsp;%</span>
-          <p class="plan-name">Annuel</p>
-          <p class="plan-price">280&nbsp;€ <small>/ an</small></p>
-          <p class="plan-sub">Soit 23,33&nbsp;€ par mois, 78,80&nbsp;€ d'économie sur l'année.</p>
-          <a class="btn btn--primary" href="inscription.html">Commencer l'essai gratuit</a>
+          <span class="badge">Tout compris</span>
+          <p class="plan-name">Complète</p>
+          <p class="plan-price">450&nbsp;€ <small>+ 50&nbsp;€/mois</small></p>
+          <p class="plan-sub">Installation, puis tout est suivi et entretenu pour vous.</p>
+          <ul class="plan-liste">
+            <li>Tout ce qui est dans l’Essentielle</li>
+            <li>Bot Telegram : vos commandes à faire avancer d’un geste</li>
+            <li>Vos clients prévenus à chaque étape</li>
+            <li>Notifications sur téléphone, même application fermée</li>
+            <li>Maintenance incluse, sans limite de demandes</li>
+            <li>Mises à jour et nouvelles fonctions incluses</li>
+          </ul>
+          <p class="plan-note">Mensualité sans engagement. Passage depuis l’Essentielle : 100&nbsp;€ seulement.</p>
+          <a class="btn btn--primary" href="inscription.html?offre=complete">Choisir la Complète</a>
         </article>
-      </div>
-      <div class="included">
-        <h3>Inclus dans les deux formules</h3>
-        <ul>
-          <li>Votre vitrine sur téléphone et ordinateur</li>
-          <li>Commandes, paiements et suivi client</li>
-          <li>Livraison, retrait et livreurs avec suivi en direct</li>
-          <li>Rendez-vous en ligne pour vos prestations</li>
-          <li>Avis clients et parrainage</li>
-          <li>Pages légales préremplies (CGV, mentions, confidentialité)</li>
-        </ul>
       </div>
       <div class="cle-en-main">
         <b>La boutique clé en main</b>
@@ -395,12 +408,14 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
     <div class="inner">
       <div class="slide-head"><h2 id="faq-title">Questions fréquentes</h2><p>Une autre question&nbsp;? Écrivez-nous à <a href="mailto:contact@shoptavitrine.fr" style="color:var(--accent-txt);font-weight:700">contact@shoptavitrine.fr</a>.</p></div>
       <div class="faq">
-        <details class="faq-item"><summary>Faut-il une carte bancaire pour l’essai&nbsp;?</summary><p>Non. L’essai de 14 jours démarre dès la confirmation de votre e-mail, sans moyen de paiement.</p></details>
-        <details class="faq-item"><summary>Que se passe-t-il à la fin de l’essai&nbsp;?</summary><p>Sans abonnement, votre vitrine est mise en pause : vos clients voient «&nbsp;boutique momentanément fermée&nbsp;». Vos produits, commandes et réglages sont conservés, et la vitrine rouvre dès que vous vous abonnez. Si vous vous abonnez pendant l’essai, le premier paiement n’a lieu qu’à la fin de l’essai.</p></details>
-        <details class="faq-item"><summary>Puis-je résilier quand je veux&nbsp;?</summary><p>Oui, depuis votre espace commerçant («&nbsp;Gérer mon abonnement&nbsp;»). L’abonnement s’arrête à la fin de la période déjà payée, sans frais.</p></details>
-        <details class="faq-item"><summary>ShopTavitrine prend-il une commission sur mes ventes&nbsp;?</summary><p>Non. Vous payez uniquement l’abonnement. Vos clients vous règlent directement, avec les moyens que vous choisissez : espèces à la remise, virement, et d’autres selon vos réglages.</p></details>
+        <details class="faq-item"><summary>Quelle différence entre l’Essentielle et la Complète&nbsp;?</summary><p>L’Essentielle (350&nbsp;€ une fois) vous livre la mini-application : vitrine, commandes, livraisons, rendez-vous. La Complète (450&nbsp;€ puis 50&nbsp;€/mois) ajoute le bot Telegram de suivi, les notifications à vos clients et sur votre téléphone, la maintenance et les mises à jour.</p></details>
+        <details class="faq-item"><summary>Et si j’ai besoin d’une modification avec l’Essentielle&nbsp;?</summary><p>Demandez une intervention depuis votre espace commerçant : 50&nbsp;€ l’intervention, réglée en ligne. Avec la Complète, la maintenance est incluse.</p></details>
+        <details class="faq-item"><summary>Puis-je passer de l’Essentielle à la Complète&nbsp;?</summary><p>Oui, à tout moment depuis votre espace commerçant : vous ne payez que la différence (100&nbsp;€), puis 50&nbsp;€ par mois.</p></details>
+        <details class="faq-item"><summary>Puis-je arrêter la mensualité de la Complète&nbsp;?</summary><p>Oui, quand vous voulez, sans frais. Votre boutique reste ouverte : elle repasse simplement en Essentielle (sans bot, notifications ni maintenance incluse).</p></details>
+        <details class="faq-item"><summary>Quand ma boutique ouvre-t-elle&nbsp;?</summary><p>Dès le paiement de votre offre. Pour découvrir le service avant, la démonstration est gratuite et sans inscription.</p></details>
+        <details class="faq-item"><summary>ShopTavitrine prend-il une commission sur mes ventes&nbsp;?</summary><p>Non. Vous payez uniquement votre offre. Vos clients vous règlent directement, avec les moyens que vous choisissez : espèces à la remise, virement, et d’autres selon vos réglages.</p></details>
         <details class="faq-item"><summary>Faut-il des compétences techniques&nbsp;?</summary><p>Non. Vous choisissez votre activité, vous ajoutez vos produits et photos, et tout se règle depuis votre téléphone. La vitrine s’adapte toute seule au téléphone et à l’ordinateur.</p></details>
-        <details class="faq-item"><summary>Comment suis-je prévenu des commandes&nbsp;?</summary><p>Sur Telegram, à chaque nouvelle commande. Vos clients choisissent comment être recontactés : WhatsApp, appel, SMS ou Telegram, avec votre propre numéro.</p></details>
+        <details class="faq-item"><summary>Comment suis-je prévenu des commandes&nbsp;?</summary><p>Avec la Complète : sur Telegram et en notification sur votre téléphone, à chaque nouvelle commande. Vos clients choisissent comment être recontactés : WhatsApp, appel, SMS ou Telegram, avec votre propre numéro.</p></details>
         <details class="faq-item"><summary>Puis-je gérer des livraisons et des rendez-vous&nbsp;?</summary><p>Oui : livraison avec vos livreurs et suivi en direct pour le client, retrait sur place, envoi de colis, et prise de rendez-vous en ligne pour vos prestations.</p></details>
         <details class="faq-item"><summary>Et les obligations légales&nbsp;?</summary><p>Vos pages Mentions légales, CGV et Confidentialité se remplissent automatiquement à partir de vos informations légales.</p></details>
         <details class="faq-item"><summary>Puis-je avoir mon propre nom de domaine&nbsp;?</summary><p>Oui, sur demande : écrivez-nous à contact@shoptavitrine.fr.</p></details>
@@ -632,6 +647,6 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   });
 }());
 </script>
-<script src="info-cookies.js?v=186" data-lien="confidentialite.html"></script>
+<script src="info-cookies.js?v=187" data-lien="confidentialite.html"></script>
 </body>
 </html>

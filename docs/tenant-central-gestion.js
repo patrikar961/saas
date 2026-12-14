@@ -389,6 +389,9 @@
       '.c46 a.c46-tg-ouvrir{display:flex;align-items:center;justify-content:center;min-height:52px;margin:8px 0;border-radius:14px;background:#229ED9;color:#fff;font-weight:800;font-size:17px;text-decoration:none}.c46-tg-ok{color:#2ecc71;font-weight:700}.c46-tg-attente{display:inline-block;animation:c46-cli 1.2s ease-in-out infinite}@keyframes c46-cli{50%{opacity:.35}}' +
       '.c46-contact{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:150px}.c46-contact select{min-height:40px;font-size:13px;padding:0 8px}.c46 a.c46-contact-go{justify-content:center}' +
       '[data-tg-bloc][hidden],[data-c46="tg-test"][hidden],[data-push-actions][hidden],[data-c46^="push-"][hidden]{display:none!important}' +
+      '.c46-verrou{border:1px dashed var(--c-accent,#e8a33d);border-radius:14px;padding:12px 14px;margin:10px 0;background:rgba(255,255,255,.03)}.c46-verrou p{margin:0 0 6px}' +
+      '.c46-demandes{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.c46-demandes li{display:grid;gap:2px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.04)}.c46-demandes small{opacity:.7}' +
+      '#c46-abonnement textarea{width:100%;box-sizing:border-box}' +
       '.c46-curseur{margin:10px 0}.c46-curseur label b{color:var(--c-accent,#e8a33d)}.c46-curseur-l{display:flex;align-items:center;gap:10px}.c46-curseur-l input[type=range]{flex:1;accent-color:var(--c-accent,#e8a33d);min-height:36px}' +
       '.c46 .c46-pas{width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:800;padding:0;display:grid;place-items:center}' +
       '.c46-pl-pastilles{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.c46 .c46-pl-past{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--c46-bord2,#665747);position:relative}' +
@@ -1022,20 +1025,67 @@
   }
   function dateFr(iso) { var d = new Date(iso); return isNaN(d.getTime()) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); }
   function prixFr(n) { return (Math.round(Number(n) * 100) / 100).toFixed(2).replace(".", ",").replace(",00", "") + " €"; }
+  /* V187 : « Mon offre ShopTavitrine » — Essentielle (350 € une fois) ou Complète (450 € + 50 €/mois).
+     Le serveur décide de tout (offre réelle, prix) ; cette carte ne fait qu'afficher et ouvrir la page de paiement sécurisée. */
+  function offreActuelle() {
+    var b = state.billing;
+    return b && b.offre ? b.offre : "complete";
+  }
+  function verrouComplete(titre) {
+    var p = (state.billing && state.billing.prix) || {};
+    return '<div class="c46-verrou"><p><b>⭐ ' + escapeHtml(titre) + ' : inclus dans la formule Complète.</b></p>' +
+      '<p class="c46-muted">Avec la Complète : bot Telegram de suivi, notifications sur téléphone, maintenance et mises à jour incluses. Passage depuis l’Essentielle : ' +
+      (state.billing && state.billing.reprise_sans_installation ? prixFr(p.complete_mois || 50) + ' par mois.' : prixFr(p.passage || 100) + ' puis ' + prixFr(p.complete_mois || 50) + ' par mois.') + '</p>' +
+      '<div class="c46-actions"><button class="c46-primary" data-c46="abo-passer">Passer à la formule Complète</button></div></div>';
+  }
+  function demandesView(b) {
+    var d = b.demandes || [];
+    if (!d.length) return "";
+    return '<ul class="c46-demandes">' + d.slice(0, 5).map(function (x) {
+      return '<li><span>' + (x.traitee ? "✅" : "🛠️") + ' ' + escapeHtml(x.demande) + '</span><small>' + escapeHtml(dateFr(x.le)) +
+        (x.traitee ? " · traitée" : " · en cours") + (x.payee ? " · payée" : " · incluse") + '</small></li>';
+    }).join("") + '</ul>';
+  }
+  function maintenanceView(b, incluse) {
+    var p = b.prix || {};
+    return '<details class="c46-acc c46-maint" data-acc="maint"' + (state.accOpen.maint ? " open" : "") + '><summary>🛠️ Demander une intervention de maintenance' + (incluse ? " (incluse)" : " — " + prixFr(p.maintenance || 50)) + '</summary>' +
+      '<div class="c46-acc-body"><label for="c46-maint">Que faut-il faire ?</label><textarea id="c46-maint" maxlength="480" rows="3" placeholder="Ex. changer le logo, corriger une page, ajouter une rubrique…"></textarea>' +
+      '<div class="c46-actions"><button class="c46-primary" data-c46="abo-maint">' + (incluse ? "Envoyer ma demande" : "Payer " + prixFr(p.maintenance || 50) + " et envoyer") + '</button></div>' +
+      demandesView(b) + '</div></details>';
+  }
   function abonnementView() {
-    var b = state.billing; if (!b || !b.abonnement) return "";
-    var a = b.abonnement, p = b.prix || { mensuel: 29.9, annuel: 280 }, txt = "", actions = "";
-    var jours = a.essai_fin ? Math.ceil((new Date(a.essai_fin).getTime() - Date.now()) / 86400000) : 0;
-    var boutonsPayer = b.paiement_disponible
-      ? '<button class="c46-primary" data-c46="abo-payer" data-formule="mensuel">S’abonner — ' + prixFr(p.mensuel) + ' / mois</button>' +
-        '<button data-c46="abo-payer" data-formule="annuel">' + prixFr(p.annuel) + ' / an</button>'
-      : '<p class="c46-muted">Le paiement en ligne ouvre bientôt : votre boutique reste ouverte en attendant.</p>';
-    if (a.statut === "essai" && b.ouverte) { txt = "🎁 Essai gratuit : " + (jours > 1 ? "encore " + jours + " jours" : "dernier jour") + " (jusqu’au " + dateFr(a.essai_fin) + "). Abonnez-vous dès maintenant : le premier paiement n’aura lieu qu’à la fin de l’essai."; actions = boutonsPayer; }
-    else if (a.statut === "essai" || a.statut === "resiliee") { txt = "🔒 Votre vitrine est fermée aux clients" + (a.statut === "essai" ? " : l’essai gratuit est terminé." : " : l’abonnement est arrêté.") + " Vos produits, commandes et réglages sont conservés : abonnez-vous pour la rouvrir tout de suite."; actions = boutonsPayer; }
-    else if (a.statut === "impayee") { txt = "⚠️ Le dernier paiement a échoué. Mettez à jour votre carte pour éviter la fermeture de la vitrine."; actions = '<button class="c46-primary" data-c46="abo-gerer">Mettre à jour mon paiement</button>'; }
-    else { txt = "✅ Abonnement " + (a.formule === "annuel" ? "annuel" : "mensuel") + " actif" + (a.periode_fin ? " — prochaine échéance le " + dateFr(a.periode_fin) : "") + "."; actions = a.client ? '<button data-c46="abo-gerer">Gérer mon abonnement (carte, factures, résiliation)</button>' : ""; }
-    return '<div class="c46-card" id="c46-abonnement" data-statut="' + escapeHtml(a.statut) + '"><h3 style="margin-top:0">Mon abonnement ShopTavitrine</h3><p>' + escapeHtml(txt) + '</p>' +
-      (actions ? '<div class="c46-actions">' + actions + '</div>' : '') + '</div>';
+    var b = state.billing; if (!b || (!b.abonnement && !b.historique)) return "";
+    var a = b.abonnement || {}, p = b.prix || {}, offre = b.offre || "complete", txt = "", actions = "", extra = "";
+    var gerer = a.client ? '<button data-c46="abo-gerer">Mes paiements et factures</button>' : "";
+    var indispo = '<p class="c46-muted">Le paiement en ligne ouvre très bientôt. Besoin d’aide ? contact@shoptavitrine.fr</p>';
+    if (b.historique) {
+      txt = "⭐ Formule Complète — accès offert par ShopTavitrine. Maintenance et mises à jour incluses.";
+      extra = maintenanceView(b, true);
+    } else if (offre === "aucune") {
+      var choisie = a.offre_choisie || "complete";
+      txt = "🔒 Votre boutique est prête mais fermée aux clients : réglez votre offre pour l’ouvrir tout de suite. Vos produits et réglages sont déjà enregistrés.";
+      actions = b.paiement_disponible
+        ? '<button class="' + (choisie === "complete" ? "c46-primary" : "") + '" data-c46="abo-payer" data-offre="complete">⭐ Complète — ' + prixFr(p.complete_installation || 450) + ' + ' + prixFr(p.complete_mois || 50) + '/mois</button>' +
+          '<button class="' + (choisie === "essentielle" ? "c46-primary" : "") + '" data-c46="abo-payer" data-offre="essentielle">Essentielle — ' + prixFr(p.essentielle || 350) + ' une fois</button>'
+        : indispo;
+      extra = '<p class="c46-muted">Essentielle : la mini-application, payée une fois, sans bot ni notifications de suivi ; maintenance à ' + prixFr(p.maintenance || 50) +
+        ' l’intervention. Complète : tout compris, maintenance et mises à jour incluses.</p>';
+    } else if (offre === "essentielle") {
+      txt = "✅ Offre Essentielle — votre mini-application est payée et ouverte à vos clients.";
+      actions = (b.paiement_disponible ? '<button class="c46-primary" data-c46="abo-passer">⭐ Passer à la Complète — ' +
+        (b.reprise_sans_installation ? prixFr(p.complete_mois || 50) + '/mois' : prixFr(p.passage || 100) + ' puis ' + prixFr(p.complete_mois || 50) + '/mois') + '</button>' : indispo) + gerer;
+      extra = '<p class="c46-muted">La Complète ajoute le bot Telegram de suivi, les notifications sur téléphone, la maintenance et les mises à jour.</p>' + maintenanceView(b, false);
+    } else if (a.statut === "impayee") {
+      txt = "⚠️ La dernière mensualité n’est pas passée. Mettez à jour votre carte pour garder le bot, les notifications et la maintenance.";
+      actions = '<button class="c46-primary" data-c46="abo-gerer">Mettre à jour mon paiement</button>';
+      extra = maintenanceView(b, true);
+    } else {
+      txt = "⭐ Formule Complète active" + (a.periode_fin ? " — prochaine mensualité le " + dateFr(a.periode_fin) : "") + ". Bot, notifications, maintenance et mises à jour inclus.";
+      actions = gerer;
+      extra = maintenanceView(b, true);
+    }
+    return '<div class="c46-card" id="c46-abonnement" data-offre="' + escapeHtml(offre) + '"><h3 style="margin-top:0">Mon offre ShopTavitrine</h3><p>' + escapeHtml(txt) + '</p>' +
+      (actions ? '<div class="c46-actions">' + actions + '</div>' : '') + extra + '</div>';
   }
   function homeView() { return abonnementView() + homeViewSansAbonnement(); }
   function homeViewSansAbonnement() {
@@ -1920,6 +1970,7 @@
   function pushView() {
     var h = '<h3>Notifications sur ce téléphone</h3><p class="c46-muted">Recevez chaque nouvelle commande directement sur ce téléphone, même quand la gestion est fermée. À activer sur chaque téléphone ou ordinateur qui doit sonner.</p>';
     if (tenant.localDemo) return h + '<p class="c46-message" data-type="info">🧪 Démonstration : aucune notification n’est envoyée depuis la démo. L’activation se fait depuis votre vraie boutique.</p>';
+    if (offreActuelle() === "essentielle") return h + verrouComplete("Les notifications sur téléphone");
     setTimeout(majPushEtat, 0);
     return h + '<p class="c46-muted" data-push-etat>Vérification…</p><div class="c46-actions" data-push-actions hidden>' +
       '<button class="c46-primary" data-c46="push-on">🔔 Recevoir les commandes sur ce téléphone</button> <button data-c46="push-off" hidden>Arrêter sur ce téléphone</button></div>';
@@ -1945,6 +1996,8 @@
     var t = state.telegram;
     if (t === undefined || t === null) return '<h3>Notifications Telegram</h3><p class="c46-muted">Chargement…</p>';
     if (t === false) return '<h3>Notifications Telegram</h3><p class="c46-muted">Indisponible pour le moment.</p>';
+    /* V187 : formule Essentielle → le bot fait partie de la Complète. */
+    if (!tenant.localDemo && (t.offre === "essentielle" || offreActuelle() === "essentielle")) return '<h3>Notifications Telegram</h3>' + verrouComplete("Le bot Telegram de suivi");
     var opts = [["off", "Désactivées"], ["own", "Mon propre bot (je crée mon bot avec @BotFather)"]];
     if (t.partage_disponible) opts.push(["shared", "Bot de la plateforme (aucun bot à créer)"]);
     var h = '<h3>Notifications Telegram</h3><p class="c46-muted">Recevez chaque nouvelle commande et chaque paiement déclaré. Vos clients qui choisissent Telegram sont prévenus à chaque étape.</p>' +
@@ -2210,8 +2263,8 @@
       state.settings = (results[3].settings && results[3].settings.donnees) || {};
       appliquerApparence(state.settings);
       render();
-      var retourAbo = new URLSearchParams(location.search).get("abonnement");
-      if (retourAbo === "ok") message("Merci ! Votre abonnement est enregistré. Son état se met à jour sous quelques instants.", "success");
+      var retourAbo = new URLSearchParams(location.search).get("paiement") || new URLSearchParams(location.search).get("abonnement");
+      if (retourAbo === "ok") message("Merci ! Votre paiement est enregistré. Votre offre se met à jour sous quelques instants.", "success");
       else if (retourAbo === "annule") message("Paiement annulé : rien n’a été prélevé.", "info");
       else message("Données à jour.", "success");
     }).catch(function (error) {
@@ -2240,15 +2293,28 @@
     var d = event.target;
     if (d && d.classList && d.classList.contains("c46-acc")) { state.accOpen[d.getAttribute("data-acc")] = d.open; if (d.open) centrerChoix(d); }
   }, true);
-  /* V176 : boutons de l'abonnement (redirection vers la page de paiement sécurisée Stripe). */
+  /* V176 → V187 : boutons de l'offre (redirection vers la page de paiement sécurisée Stripe). */
   root.addEventListener("click", function (e) {
-    var t = e.target && e.target.closest ? e.target.closest("[data-c46='abo-payer'],[data-c46='abo-gerer']") : null;
+    var t = e.target && e.target.closest ? e.target.closest("[data-c46='abo-payer'],[data-c46='abo-gerer'],[data-c46='abo-passer'],[data-c46='abo-maint']") : null;
     if (!t || !root.contains(t) || t.disabled) return;
+    if (tenant.localDemo) { message("Démonstration : aucun paiement n’est possible depuis la démo.", "info"); return; }
     var retour = location.origin + location.pathname + "?boutique=" + encodeURIComponent(tenant.slug);
-    var action = t.getAttribute("data-c46") === "abo-payer" ? "payer" : "gerer";
-    t.disabled = true; message("Ouverture du paiement sécurisé…");
-    billingCall(action, { formule: t.getAttribute("data-formule") || "", retour: retour })
-      .then(function (d) { if (d.url && /^https:\/\/(checkout|billing)\.stripe\.com\//.test(d.url)) location.href = d.url; else throw new Error("Adresse de paiement inattendue."); })
+    var action = { "abo-payer": "payer", "abo-gerer": "gerer", "abo-passer": "passer", "abo-maint": "maintenance" }[t.getAttribute("data-c46")];
+    var extra = { offre: t.getAttribute("data-offre") || "", retour: retour };
+    if (action === "maintenance") {
+      var champ = document.getElementById("c46-maint");
+      extra.demande = champ ? champ.value.trim() : "";
+      if (extra.demande.length < 5) { message("Décrivez en quelques mots ce qu’il faut faire.", "error"); if (champ) champ.focus(); return; }
+    }
+    t.disabled = true; message(action === "maintenance" && offreActuelle() === "complete" ? "Envoi de votre demande…" : "Ouverture du paiement sécurisé…");
+    billingCall(action, extra)
+      .then(function (d) {
+        if (d.incluse) {
+          message("Demande envoyée : nous revenons vers vous rapidement. Elle est incluse dans votre formule.", "success");
+          return billingCall("etat").then(function (b) { state.billing = b; render(); });
+        }
+        if (d.url && /^https:\/\/(checkout|billing)\.stripe\.com\//.test(d.url)) location.href = d.url; else throw new Error("Adresse de paiement inattendue.");
+      })
       .catch(function (err) { t.disabled = false; message(err.message, "error"); });
   });
   /* V161 : interactions du préchargeur (styles, pastilles, curseurs +/−, image, plein écran). */

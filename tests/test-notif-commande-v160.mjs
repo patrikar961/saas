@@ -20,7 +20,7 @@ const q = (data) => { const o = { select: () => o, eq: () => o, gte: () => o, ma
 const db = (mode) => ({
   from: (t) => t === "platform_boutiques" ? q({ id: "b1", nom: "G", statut: "active", central_runtime_status: "ready", telegram_mode: "shared", telegram_shared_allowed: true, telegram_chat_id: "12345" })
     : t === "tenant_orders" ? q({ lignes: [{ nom: "Café Alpha", option_nom: "250 g", prix: 12, qte: 2 }, { nom: "Thé <vert>", option_nom: "", prix: 16, qte: 1 }] }) : q(null),
-  rpc: async () => ({ data: { ok: true, ref: "REF0000001", statut: "en_cours", total: mode === "meetup" ? 40 : 44.5, frais: mode === "meetup" ? 0 : 4.5, sous_total: 40, remise: 0, remise_avoir: 0 } }),
+  rpc: async (__n) => __n === "platform_offre_v187" ? { data: "complete", error: null } : ({ data: { ok: true, ref: "REF0000001", statut: "en_cours", total: mode === "meetup" ? 40 : 44.5, frais: mode === "meetup" ? 0 : 4.5, sous_total: 40, remise: 0, remise_avoir: 0 } }),
 });
 await import(pathToFileURL(out).href);
 let n = 0; const ok = (t) => { n++; console.log("OK — " + t); };

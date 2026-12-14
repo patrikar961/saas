@@ -132,6 +132,8 @@ Deno.serve(async (req) => {
       const { data: cmd } = await db.from("tenant_orders").select("id,ref,statut,client,totaux").eq("boutique_id", bid).eq("id", oid).maybeSingle();
       const { data: b } = await db.from("platform_boutiques").select("slug,nom").eq("id", bid).maybeSingle();
       if (!cmd || !b) return json({ ok: true, envoyes: 0 }, 200, o);
+      const { data: offreE } = await db.rpc("platform_offre_v187", { p_boutique_id: bid });
+      if (offreE !== "complete") return json({ ok: true, envoyes: 0 }, 200, o);
       const site = /^https:\/\/[a-z0-9.-]+$/i.test(origine) ? origine : "";
       const cl = isObj(cmd.client) ? cmd.client : {};
       if (type === "nouvelle") {
@@ -161,6 +163,9 @@ Deno.serve(async (req) => {
     if (!/^[a-z0-9][a-z0-9-]{1,48}$/.test(slug)) return json({ ok: false, error: "Boutique invalide." }, 400, o);
     const { data: boutique } = await db.from("platform_boutiques").select("id,statut,central_runtime_status").eq("slug", slug).maybeSingle();
     if (!boutique || boutique.statut !== "active" || boutique.central_runtime_status !== "ready") return json({ ok: false, error: "Boutique indisponible." }, 404, o);
+    // V187 : notifications réservées à la formule Complète.
+    const { data: offreB } = await db.rpc("platform_offre_v187", { p_boutique_id: boutique.id });
+    if (offreB !== "complete") return json({ ok: false, error: "Les notifications sont incluses dans la formule Complète." }, 403, o);
     const abo = abonnementValide(body.abonnement);
     if (!abo) return json({ ok: false, error: "Abonnement invalide." }, 400, o);
 

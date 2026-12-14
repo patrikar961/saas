@@ -376,14 +376,14 @@
     return rep({}, 200);
   }
 
-  /* V176 : abonnement simulé — essai de 14 jours compté depuis la première visite ; aucun paiement possible en démo. */
+  /* V187 : offre simulée — la démo montre la formule Complète (toutes les fonctions) ; aucun paiement possible en démo. */
   function abonnementDemo(corps) {
-    var debut = lire("corner69.abonnement.demo", null);
-    if (!debut) { debut = maintenant(); ecrire("corner69.abonnement.demo", debut); }
     if (corps.action === "etat") {
-      var fin = new Date(new Date(debut).getTime() + 14 * 86400000).toISOString();
-      return rep({ ok: true, abonnement: { statut: "essai", formule: "", essai_fin: fin, periode_fin: null, client: false },
-        ouverte: new Date(fin).getTime() > Date.now(), prix: { mensuel: 29.9, annuel: 280 }, paiement_disponible: true });
+      var fin = new Date(Date.now() + 30 * 86400000).toISOString();
+      return rep({ ok: true, offre: "complete", historique: false,
+        abonnement: { statut: "active", offre_choisie: "complete", essai_fin: null, periode_fin: fin, installation_payee: true, client: false },
+        reprise_sans_installation: false, ouverte: true, demandes: [],
+        prix: { essentielle: 350, complete_installation: 450, complete_mois: 50, passage: 100, maintenance: 50 }, paiement_disponible: true });
     }
     return refus("Démonstration : aucun paiement n’est encaissé. Sur votre vraie boutique, ce bouton ouvre le paiement sécurisé.", 409);
   }

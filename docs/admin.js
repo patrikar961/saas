@@ -10,18 +10,25 @@
   var cache=[],abos={};
   /* V177 : abonnement de chaque boutique (essai, payé, résilié, accès libre) et prolongation d'essai. */
   function dateFr(iso){var d=new Date(iso);return isNaN(d.getTime())?"":d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});}
-  function texteAbo(a){if(!a)return "…";if(a.statut==="libre")return "accès libre (sans abonnement)";
-    var f=a.formule==="annuel"?"annuel":a.formule==="mensuel"?"mensuel":"";
-    if(a.statut==="essai")return a.ouverte?"essai gratuit jusqu'au "+esc(dateFr(a.essai_fin)):"<b>essai terminé le "+esc(dateFr(a.essai_fin))+" — vitrine fermée</b>";
-    if(a.statut==="active")return "payé"+(f?" ("+f+")":"")+(a.periode_fin?" — prochaine échéance le "+esc(dateFr(a.periode_fin)):"");
-    if(a.statut==="impayee")return "<b>paiement en retard</b>"+(f?" ("+f+")":"")+" — vitrine encore ouverte";
-    if(a.statut==="resiliee")return "<b>abonnement arrêté — vitrine fermée</b>";return esc(a.statut);}
-  function boutonsAbo(slug){var a=abos[slug];if(!a||(a.statut!=="essai"&&a.statut!=="resiliee"))return "";
-    return ' <span class="abo-prolonger"><select data-jours="'+esc(slug)+'" aria-label="Durée de la prolongation"><option value="7">7 jours</option><option value="14" selected>14 jours</option><option value="30">30 jours</option></select> <button type="button" data-prolonger="'+esc(slug)+'">Prolonger l\'essai</button></span>';}
+  /* V187 : offre (Essentielle 350 € une fois / Complète 450 € + 50 €/mois) et demandes de maintenance. */
+  function texteAbo(a){if(!a)return "…";if(a.statut==="libre")return "⭐ Complète — accès libre (sans paiement)"+demandesAbo(a);
+    var t;
+    if(a.offre==="aucune")t="<b>🔒 offre "+(a.offre_choisie==="essentielle"?"Essentielle":"Complète")+" pas encore réglée — vitrine fermée</b>";
+    else if(a.offre==="essentielle")t="✅ Essentielle (payée)"+(a.statut==="resiliee"?" — mensualité Complète arrêtée":"");
+    else if(a.statut==="essai")t="⭐ Complète offerte jusqu'au "+esc(dateFr(a.essai_fin));
+    else if(a.statut==="impayee")t="<b>⭐ Complète — mensualité en retard</b>";
+    else t="⭐ Complète"+(a.periode_fin?" — prochaine mensualité le "+esc(dateFr(a.periode_fin)):"");
+    return t+demandesAbo(a);}
+  function demandesAbo(a){var m=a&&a.maintenance||[];if(!m.length)return "";
+    return '<ul class="abo-maint">'+m.map(function(d){return '<li>🛠️ '+esc(d.demande)+' <small>('+esc(dateFr(d.le))+(d.payee?" · payée 50 €":" · incluse")+')</small> <button type="button" data-traiter="'+esc(d.id)+'">Marquer traitée</button></li>';}).join("")+'</ul>';}
+  function boutonsAbo(slug){var a=abos[slug];if(!a||a.statut==="libre"||a.offre==="complete"&&a.statut!=="essai")return "";
+    return ' <span class="abo-prolonger"><select data-jours="'+esc(slug)+'" aria-label="Durée de la prolongation"><option value="7">7 jours</option><option value="14" selected>14 jours</option><option value="30">30 jours</option></select> <button type="button" data-prolonger="'+esc(slug)+'">Offrir la Complète</button></span>';}
   function aboCall(body){return fetch(cfg.supabaseUrl+"/functions/v1/admin-abonnements",{method:body?"POST":"GET",headers:{apikey:cfg.publishableKey,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined}).then(async function(r){var d=await r.json().catch(function(){return{};});if(!r.ok){var e=new Error(d.error||"Erreur "+r.status);e.statut=r.status;throw e;}return d;});}
   function chargerAbos(){return aboCall().then(function(d){abos={};(d.abonnements||[]).forEach(function(a){abos[a.slug]=a;});afficher(cache);}).catch(function(){abos={};});}
+  stores.addEventListener("click",function(e){var tr=e.target.closest("[data-traiter]");if(!tr)return;tr.disabled=true;
+    aboCall({action:"traiter",id:tr.getAttribute("data-traiter")}).then(function(){say("Demande marquée comme traitée.",false);return chargerAbos();}).catch(function(err){tr.disabled=false;say(err.message||"Action impossible.",true);});});
   stores.addEventListener("click",function(e){var bt=e.target.closest("[data-prolonger]");if(!bt)return;var slug=bt.getAttribute("data-prolonger"),sel=stores.querySelector('[data-jours="'+slug+'"]'),jours=sel?Number(sel.value):14;
-    bt.disabled=true;say("Prolongation de l'essai…");aboCall({action:"prolonger",slug:slug,jours:jours}).then(function(d){say("Essai de "+slug+" prolongé jusqu'au "+dateFr(d.essai_fin)+".",false);return chargerAbos();}).catch(function(err){bt.disabled=false;say(err.message,true);});});
+    bt.disabled=true;say("Ouverture gratuite…");aboCall({action:"prolonger",slug:slug,jours:jours}).then(function(d){say(slug+" : formule Complète offerte jusqu'au "+dateFr(d.essai_fin)+".",false);return chargerAbos();}).catch(function(err){bt.disabled=false;say(err.message,true);});});
   function charger(){say("Chargement des boutiques…");admin().then(function(d){cache=d.boutiques||[];afficher(cache);say(cache.length+" boutique(s) chargée(s).",false);chargerAbos();}).catch(function(e){if(e.statut===401||e.statut===403){token="";app.hidden=true;login.hidden=false;reset();say("Ce compte n'est pas le compte administrateur de ShopTavitrine. Les commerçants se connectent depuis leur espace commerçant.",true);return;}say(e.message,true);});}
   function reset(){["slug","nom","slugInput","ownerEmail","secteur","template","customDomain","telegramChatId","telegramToken","notes"].forEach(function(id){$(id).value="";});$("telegramActive").checked=false;$("telegramSharedAllowed").checked=true;$("rotateWebhookSecret").checked=false;$("statut").value="brouillon";$("formTitle").textContent="Nouvelle boutique";$("slugInput").disabled=false;}
 

@@ -15,6 +15,9 @@ export async function resolveBot(db: any, boutiqueId: string): Promise<{ token: 
     .select("telegram_mode,telegram_active,telegram_chat_id,telegram_token_cipher,telegram_token_iv,telegram_shared_allowed")
     .eq("id", boutiqueId).maybeSingle();
   if (!b) return null;
+  // V187 : le bot Telegram (commerçant et suivi client) fait partie de la formule Complète.
+  const { data: offre } = await db.rpc("platform_offre_v187", { p_boutique_id: boutiqueId });
+  if (offre !== "complete") return null;
   const chat = String(b.telegram_chat_id ?? "").trim();
   if (b.telegram_mode === "own" && b.telegram_active && b.telegram_token_cipher && b.telegram_token_iv) {
     try { return { token: await decryptToken(b.telegram_token_cipher, b.telegram_token_iv), chat, mode: "own" }; } catch { return null; }

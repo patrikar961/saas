@@ -1,6 +1,8 @@
 // ShopTavitrine V177 — console d'administration : abonnements des boutiques.
 //   GET  : état de l'abonnement de chaque boutique (essai, payé, en retard, résilié, accès libre).
-//   POST { action: "prolonger", slug, jours } : prolonge l'essai d'une boutique (1 à 90 jours).
+//   POST { action: "prolonger", slug, jours } : ouvre gratuitement (formule Complète) une boutique pendant 1 à 90 jours.
+//   V187 : offre de chaque boutique (Essentielle, Complète, non réglée) et demandes de maintenance ;
+//   POST { action: "traiter", id } : marque une demande de maintenance comme traitée.
 // Réservé aux comptes listés dans ADMIN_USER_IDS (vérifié avant toute lecture).
 // Secrets : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_ORIGIN, ADMIN_USER_IDS.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -43,6 +45,13 @@ Deno.serve(async (req) => {
     if (req.method === "POST") {
       let body: Record<string, unknown> = {};
       try { const p = await req.json(); if (p && typeof p === "object" && !Array.isArray(p)) body = p; } catch { /* corps invalide */ }
+      if (body.action === "traiter") {
+        const id = String(body.id ?? "");
+        if (!/^[0-9a-f-]{36}$/i.test(id)) return reply({ error: "Demande invalide." }, 400, origin);
+        const { error } = await db.from("platform_paiements").update({ traite: true }).eq("id", id).eq("type", "maintenance");
+        if (error) throw error;
+        return reply({ ok: true }, 200, origin);
+      }
       if (body.action !== "prolonger") return reply({ error: "Action non autorisée." }, 400, origin);
       const b = parSlug.get(String(body.slug ?? "").trim().toLowerCase());
       if (!b) return reply({ error: "Boutique introuvable." }, 404, origin);
@@ -54,17 +63,21 @@ Deno.serve(async (req) => {
       return reply({ ok: true, slug: b.slug, essai_fin: r.essai_fin }, 200, origin);
     }
 
-    const { data: abos, error: ae } = await db.from("platform_subscriptions").select("boutique_id,statut,formule,essai_fin,periode_fin,stripe_customer_id");
+    const { data: abos, error: ae } = await db.from("platform_subscriptions").select("boutique_id,statut,offre,formule,essai_fin,periode_fin,installation_payee_le,stripe_customer_id");
     if (ae) throw ae;
     const parId = new Map((abos ?? []).map((a: Record<string, unknown>) => [a.boutique_id, a]));
-    const maintenant = Date.now();
-    const abonnements = (boutiques ?? []).map((b: Record<string, string>) => {
+    const { data: demandes, error: de } = await db.from("platform_paiements").select("id,boutique_id,demande,montant_centimes,paye_le")
+      .eq("type", "maintenance").eq("traite", false).order("paye_le", { ascending: true }).limit(200);
+    if (de) throw de;
+    const abonnements = await Promise.all((boutiques ?? []).map(async (b: Record<string, string>) => {
       const a = parId.get(b.id) as Record<string, unknown> | undefined;
-      if (!a) return { slug: b.slug, statut: "libre", ouverte: true };
-      const essaiFin = a.essai_fin ? Date.parse(String(a.essai_fin)) : 0;
-      const ouverte = a.statut === "active" || a.statut === "impayee" || (a.statut === "essai" && essaiFin > maintenant);
-      return { slug: b.slug, statut: a.statut, formule: a.formule || "", essai_fin: a.essai_fin, periode_fin: a.periode_fin, client_stripe: !!a.stripe_customer_id, ouverte };
-    });
+      const { data: offre } = await db.rpc("platform_offre_v187", { p_boutique_id: b.id });
+      const maintenance = (demandes ?? []).filter((d: Record<string, unknown>) => d.boutique_id === b.id)
+        .map((d: Record<string, unknown>) => ({ id: d.id, demande: d.demande, payee: Number(d.montant_centimes) > 0, le: d.paye_le }));
+      if (!a) return { slug: b.slug, statut: "libre", offre: "complete", ouverte: true, maintenance };
+      return { slug: b.slug, statut: a.statut, offre: String(offre ?? ""), offre_choisie: a.offre || "", formule: a.formule || "", essai_fin: a.essai_fin,
+        periode_fin: a.periode_fin, installation_payee: !!a.installation_payee_le, client_stripe: !!a.stripe_customer_id, ouverte: offre !== "aucune", maintenance };
+    }));
     return reply({ abonnements }, 200, origin);
   } catch (error) {
     console.error("admin-abonnements", error instanceof Error ? error.message : "erreur");

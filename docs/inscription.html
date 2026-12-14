@@ -5,22 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#090b12">
-<meta name="description" content="Créez votre boutique ShopTavitrine : 14 jours d'essai gratuit, sans carte bancaire.">
+<meta name="description" content="Créez votre boutique ShopTavitrine : offre Essentielle à 350 € payés une fois, ou offre Complète à 450 € + 50 € par mois, tout compris.">
 <link rel="icon" type="image/png" sizes="32x32" href="logo/favicon-32.png"><link rel="apple-touch-icon" href="logo/apple-touch-icon.png">
-<script src="pwa.js?v=186"></script><title>Créer ma boutique — ShopTavitrine</title>
-<link rel="stylesheet" href="inscription.css?v=186">
+<script src="pwa.js?v=187"></script><title>Créer ma boutique — ShopTavitrine</title>
+<link rel="stylesheet" href="inscription.css?v=187">
 </head>
 <body>
 <main class="ins">
   <a class="ins__marque" href="lancer.html">Shop<b>Tavitrine</b></a>
 
   <section id="etapeFormulaire">
-    <p class="ins__oeil">14 jours d'essai gratuit · sans carte bancaire</p>
+    <p class="ins__oeil">Votre mini-application livrée clé en main</p>
     <h1>Créez votre boutique en ligne</h1>
-    <p class="ins__plomb">Votre vitrine, vos commandes et vos livraisons au même endroit. Ensuite <b><span data-prix="mensuel">29,90&nbsp;€</span> par mois</b>
-      ou <b><span data-prix="annuel">280&nbsp;€</span> par an</b>, sans engagement.</p>
+    <p class="ins__plomb">Votre vitrine, vos commandes et vos livraisons au même endroit. Choisissez votre offre : vous la réglez à la fin, votre boutique ouvre aussitôt.</p>
 
     <form id="formInscription" novalidate>
+      <fieldset class="ins__offres">
+        <legend>Votre offre</legend>
+        <label class="ins__offre"><input type="radio" name="offre" value="essentielle">
+          <span class="ins__offre-tete"><b>Essentielle</b><span class="ins__offre-prix">350&nbsp;€ <small>une seule fois</small></span></span>
+          <span class="ins__offre-txt">La mini-application livrée, à vous pour toujours. Sans bot Telegram ni notifications de suivi. Maintenance à la demande : 50&nbsp;€ l’intervention.</span></label>
+        <label class="ins__offre"><input type="radio" name="offre" value="complete" checked>
+          <span class="ins__offre-tete"><b>Complète</b> <span class="ins__offre-badge">Recommandée</span><span class="ins__offre-prix">450&nbsp;€ <small>+ 50&nbsp;€/mois</small></span></span>
+          <span class="ins__offre-txt">Tout compris : bot Telegram de suivi, notifications sur téléphone, maintenance et mises à jour incluses. Sans engagement sur le mensuel.</span></label>
+      </fieldset>
+
       <label for="iNom">Nom de la boutique</label>
       <input id="iNom" autocomplete="organization" maxlength="100" placeholder="Ex. Café du Port" required>
 
@@ -70,9 +79,11 @@
 
   <section id="etapeOk" hidden>
     <p class="ins__grand">🎉</p>
-    <h1>Votre boutique est prête</h1>
-    <p class="ins__plomb">Votre essai gratuit de 14 jours commence. Ajoutez vos produits, vos informations légales et vos coordonnées depuis votre espace commerçant.</p>
-    <a class="ins__btn" id="lienGestion" href="gestion.html">Ouvrir mon espace commerçant</a>
+    <h1>Votre boutique est créée</h1>
+    <p class="ins__plomb" id="texteOk">Dernière étape : le paiement sécurisé de votre offre. Votre vitrine ouvre dès qu’il est validé.</p>
+    <button class="ins__btn" id="btnPayer" type="button">Payer et ouvrir ma boutique</button>
+    <p class="ins__erreur" id="erreurPaiement" role="alert" hidden></p>
+    <a class="ins__btn ins__btn--second" id="lienGestion" href="gestion.html">Ouvrir mon espace commerçant</a>
     <p class="ins__aide">Adresse de votre vitrine : <a id="lienVitrine" href="index.html"></a></p>
   </section>
 
@@ -81,8 +92,8 @@
     <div id="texteCgu"></div>
   </details>
 </main>
-<script src="tenant-config.js?v=186"></script>
-<script src="inscription.js?v=186"></script>
-<script src="info-cookies.js?v=186" data-lien="confidentialite.html"></script>
+<script src="tenant-config.js?v=187"></script>
+<script src="inscription.js?v=187"></script>
+<script src="info-cookies.js?v=187" data-lien="confidentialite.html"></script>
 </body>
 </html>
