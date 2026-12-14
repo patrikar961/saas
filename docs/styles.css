@@ -842,6 +842,9 @@ html:not([data-corner69-mode="local"]) .charge-ecran__logo,html:not([data-corner
 :root[data-storefront="fashion"] #grille .carte__media{aspect-ratio:3/4;border-radius:3px;overflow:hidden}
 :root[data-storefront="fashion"] #grille .carte__media img{object-fit:cover}
 :root[data-storefront="fashion"] #grille .carte__corps{padding:9px 1px}
+/* V191 : carte mise en avant (image à gauche, texte à droite) : le texte ne colle plus à l’image. */
+:root[data-storefront="fashion"][data-catalog-layout="editorial"] #grille .carte:nth-child(4n+1) .carte__corps{padding:12px 6px 12px 16px;justify-content:center}
+@media(max-width:380px){:root[data-storefront="fashion"][data-catalog-layout="editorial"] #grille .carte:nth-child(4n+1) .carte__corps{padding:9px 1px}}
 :root[data-storefront="fashion"] #grille .carte__rayon{font-size:9px;letter-spacing:1.2px}
 :root[data-storefront="fashion"] #grille .carte__nom{font-size:14px}
 :root[data-template-family="minimal"] .heros{padding-top:12px;padding-bottom:16px}

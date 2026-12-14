@@ -45,8 +45,10 @@
     if (!EXEMPLE || document.getElementById("stv-exemple")) return;
     var b = document.createElement("div");
     b.id = "stv-exemple"; b.setAttribute("role", "note");
-    b.style.cssText = "position:sticky;top:0;z-index:9999;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px 12px;background:#111;color:#fff;font:600 13px/1.3 system-ui,-apple-system,sans-serif;text-align:center";
-    b.innerHTML = '<span>👀 Boutique d’exemple : tout est cliquable, rien n’est vendu.</span><a href="lancer.html#abonnement" target="_top" style="color:#111;background:#b8ff45;border-radius:999px;padding:5px 12px;text-decoration:none;font-weight:800">Créer la mienne →</a>';
+    b.style.cssText = "position:sticky;top:0;z-index:9999;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 12px;background:#111;color:#fff;font:600 12.5px/1.25 system-ui,-apple-system,sans-serif;white-space:nowrap";
+    b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' +
+      '<span style="overflow:hidden;text-overflow:ellipsis">Boutique d’exemple</span>' +
+      '<a href="lancer.html#abonnement" title="Rien n’est vendu ici : créez votre propre boutique" target="_top" style="flex:none;color:#111;background:#b8ff45;border-radius:999px;padding:4px 11px;text-decoration:none;font-weight:800">Créer la mienne →</a>';
     document.body.insertBefore(b, document.body.firstChild);
   }
   if (EXEMPLE) { if (document.body) bandeauExemple(); else document.addEventListener("DOMContentLoaded", bandeauExemple); }
