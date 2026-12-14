@@ -1,0 +1,38 @@
+# Icônes personnelles des réglages (espace commerçant)
+
+Déposez ici vos propres icônes : elles remplacent les émojis des réglages, pour toutes les boutiques.
+Formats acceptés : `.svg` (conseillé), `.png` ou `.webp`, carré, fond transparent (256 × 256 px suffit pour un PNG).
+Un fichier absent = l'émoji d'origine reste affiché. Rien d'autre à modifier.
+
+## Familles (grandes cartes)
+| Émoji | Rubrique | Nom du fichier |
+|---|---|---|
+| 🏪 | Ma boutique | `ma-boutique.svg` |
+| 🛒 | Ventes et livraison | `ventes-et-livraison.svg` |
+| 👥 | Clients | `clients.svg` |
+| 🔔 | Alertes et suivi | `alertes-et-suivi.svg` |
+
+## Rubriques (dans chaque famille)
+| Émoji | Rubrique | Nom du fichier |
+|---|---|---|
+| 🏷️ | Identité | `identite.svg` |
+| 🖌️ | Modèle | `modele.svg` |
+| 🎨 | Apparence | `apparence.svg` |
+| ⏳ | Préchargeur | `prechargeur.svg` |
+| 📲 | Fenêtre | `fenetre.svg` |
+| 🚚 | Livraison | `livraison.svg` |
+| 🤝 | Modes de service | `modes-de-service.svg` |
+| 💳 | Règlement | `reglement.svg` |
+| 📅 | Rendez-vous | `rendez-vous.svg` |
+| 🎁 | Parrainage | `parrainage.svg` |
+| 💬 | Canaux | `canaux.svg` |
+| 📝 | Questions | `questions.svg` |
+| 🏷️ | Noms des étapes | `noms-des-etapes.svg` |
+| 📞 | Coordonnées | `coordonnees.svg` |
+| 🪪 | Vérification | `verification.svg` |
+| ⚖️ | Informations légales | `informations-legales.svg` |
+| 🔔 | Notifications | `notifications.svg` |
+| 📍 | Suivi GPS | `suivi-gps.svg` |
+| 🧩 | Variantes | `variantes.svg` |
+
+Sur GitHub : ouvrez le dossier `docs/icones`, « Add file » → « Upload files », déposez le fichier avec le nom exact, puis validez.

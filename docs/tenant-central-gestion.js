@@ -520,6 +520,7 @@
       '.c46-acc.c46-sub{margin:12px 0 4px;border-style:dashed;background:transparent}.c46-acc.c46-sub>summary{font-size:14px;padding:12px 14px}.c46-acc.c46-sub>summary::before{content:"＋";color:var(--c-accent,#e8a33d);font-weight:800}.c46-acc.c46-sub[open]>summary::before{content:"－"}.c46-acc.c46-sub>summary::after{content:none}' +
       ':root[data-dashboard-layout="minimal"] .c46-tabs button,:root[data-dashboard-layout="orders"] .c46-tabs button,:root[data-dashboard-layout="rail"] .c46-tabs button,:root[data-dashboard-layout="elegant"] .c46-tabs button,:root[data-dashboard-layout="compact"] .c46-tabs button{box-shadow:none}' +
       ':root[data-c46-clair="1"] .c46 button,:root[data-c46-clair="1"] .c46-card{box-shadow:0 2px 10px rgba(0,0,0,.06)}' +
+      '.c46-ico-perso{display:block;width:1.35em;height:1.35em;object-fit:contain}.c46-gico .c46-ico-perso{width:30px;height:30px}' +
       '.c46-acc{border:1px solid var(--c-bordure,#443a31);border-radius:14px;margin:10px 0;background:rgba(255,255,255,.02)}.c46-acc>summary{cursor:pointer;padding:15px 16px;font-weight:700;font-size:16px;list-style:none;display:flex;gap:10px;align-items:center}.c46-acc>summary::-webkit-details-marker{display:none}.c46-acc>summary::after{content:"▾";margin-left:auto;color:var(--c-accent,#e8a33d);transition:transform .15s}.c46-acc[open]>summary::after{transform:rotate(180deg)}.c46-acc[open]>summary{border-bottom:1px solid var(--c-bordure,#443a31)}.c46-acc-body{padding:4px 16px 16px}' +
       /* V179 : écrans du commerçant sur téléphone — navigation sur une ligne, cartes produits et commandes sans débordement. */
       '@media(max-width:700px){' +
@@ -2052,6 +2053,32 @@
     return "";
   }
   var ICONES_RUBRIQUES = { "Préchargeur": "⏳", "Suivi GPS": "📍", "Identité": "🏷️", "Livraison": "🚚", "Modes de service": "🤝", "Règlement": "💳", "Parrainage": "🎁", "Canaux": "💬", "Questions": "📝", "Noms des étapes": "🏷️", "Rendez-vous": "📅", "Vérification": "🪪", "Coordonnées": "📞", "Fenêtre": "📲", "Apparence": "🎨", "Modèle": "🖌️", "Notifications": "🔔", "Variantes": "🧩", "Informations légales": "⚖️" };
+  /* V203 : icônes personnelles des rubriques. Un fichier déposé dans docs/icones/ (ex. ma-boutique.svg ou identite.png)
+     remplace l'émoji de la rubrique du même nom ; sans fichier, l'émoji reste. Les essais sont gardés en mémoire le temps de la page. */
+  var ICONES_PERSO = {};
+  function nomIcone(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40); }
+  function trouverIcone(nom) {
+    if (!ICONES_PERSO[nom]) ICONES_PERSO[nom] = new Promise(function (ok) {
+      var ext = ["svg", "png", "webp"], k = 0;
+      (function essai() {
+        if (k >= ext.length) { ok(""); return; }
+        var src = "icones/" + nom + "." + ext[k++], im = new Image();
+        im.onload = function () { ok(src); }; im.onerror = essai; im.src = src;
+      })();
+    });
+    return ICONES_PERSO[nom];
+  }
+  function appliquerIcones() {
+    Array.prototype.forEach.call(root.querySelectorAll("[data-icone]:not([data-icone-ok])"), function (el) {
+      el.setAttribute("data-icone-ok", "1");
+      var nom = el.getAttribute("data-icone"); if (!nom) return;
+      trouverIcone(nom).then(function (src) {
+        if (!src) return;
+        var img = document.createElement("img"); img.src = src; img.alt = ""; img.className = "c46-ico-perso";
+        el.textContent = ""; el.appendChild(img);
+      });
+    });
+  }
   /* Découpe le contenu à chaque titre <h3> et range chaque rubrique dans un bloc repliable. */
   function accordeon(html) {
     var morceaux = html.split("<h3>").slice(1);
@@ -2059,8 +2086,8 @@
       var fin = m.indexOf("</h3>");
       var titre = m.slice(0, fin), corps = m.slice(fin + 5);
       var cle = titre.replace(/<[^>]*>/g, "").trim();
-      var icone = "•";
-      Object.keys(ICONES_RUBRIQUES).forEach(function (k) { if (cle.indexOf(k) === 0) icone = ICONES_RUBRIQUES[k]; });
+      var icone = "•", cleIcone = cle;
+      Object.keys(ICONES_RUBRIQUES).forEach(function (k) { if (cle.indexOf(k) === 0) { icone = ICONES_RUBRIQUES[k]; cleIcone = k; } });
       var ouvert = state.accOpen[cle] !== undefined ? state.accOpen[cle] : i === 0;
       var parts = corps.split("<h4>");
       corps = parts[0] + parts.slice(1).map(function (sp) {
@@ -2068,7 +2095,7 @@
         var o = state.accOpen[cs] === true;
         return '<details class="c46-acc c46-sub" data-acc="' + escapeHtml(cs) + '"' + (o ? " open" : "") + '><summary>' + st + '</summary><div class="c46-acc-body">' + sp.slice(f + 5) + '</div></details>';
       }).join("");
-      return '<details class="c46-acc" data-acc="' + escapeHtml(cle) + '"' + (ouvert ? " open" : "") + '><summary><span>' + icone + '</span> ' + titre + '</summary><div class="c46-acc-body">' + corps + '</div></details>';
+      return '<details class="c46-acc" data-acc="' + escapeHtml(cle) + '"' + (ouvert ? " open" : "") + '><summary><span data-icone="' + nomIcone(cleIcone) + '">' + icone + '</span> ' + titre + '</summary><div class="c46-acc-body">' + corps + '</div></details>';
     }).join("");
   }
   /* Les rubriques des réglages sont rangées en quatre familles repliables (au lieu d'une longue liste).
@@ -2090,7 +2117,7 @@
     return GROUPES_REGLAGES.filter(function (g) { return paquets[g[0]]; }).map(function (g) {
       var cle = "groupe:" + g[0];
       return '<details class="c46-acc c46-groupe" data-acc="' + cle + '" data-groupe="' + g[0] + '"' + (state.accOpen[cle] ? " open" : "") + '>' +
-        '<summary><span class="c46-gico">' + g[1] + '</span><span class="c46-gtxt">' + escapeHtml(g[2]) + '<small>' + escapeHtml(g[3]) + '</small></span></summary>' +
+        '<summary><span class="c46-gico" data-icone="' + nomIcone(g[2]) + '">' + g[1] + '</span><span class="c46-gtxt">' + escapeHtml(g[2]) + '<small>' + escapeHtml(g[3]) + '</small></span></summary>' +
         '<div class="c46-acc-body">' + accordeon(paquets[g[0]].join("")) + '</div></details>';
     }).join("");
   }
@@ -2424,6 +2451,7 @@
     centrerChoix();
     majApercusLive();
     majApercuStudio();
+    appliquerIcones();
     /* V179 : sur téléphone, l'onglet actif reste visible dans la barre défilante. */
     var actif = root.querySelector(".c46-tabs button.active");
     if (actif && actif.parentNode.scrollWidth > actif.parentNode.clientWidth) {
