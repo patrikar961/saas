@@ -93,8 +93,12 @@
    ["c69-52", "cafe", "Comptoir", "Papier kraft, ardoise du jour et carte façon comptoir"],
    ["c69-53", "florist", "Atelier floral", "Tons poudrés, titres en italique, photos en arche"],
    ["c69-54", "restaurant", "Bistrot", "Vert profond et or, carte avec prix en pointillés"],
+   ["c69-55", "artisan", "Atelier", "Lin naturel et terre cuite, photos encadrées comme des tirages"],
    ["c69-56", "service", "Institut", "Ivoire épuré, typographie fine, lignes aérées"],
-   ["c69-57", "grocery", "Marché", "Couleurs franches, étiquettes de prix façon marché"]].forEach(function (x) {
+   ["c69-57", "grocery", "Marché", "Couleurs franches, étiquettes de prix façon marché"],
+   ["c69-58", "tech", "Labo", "Graphite et bleu électrique, fiches produit en liste"],
+   ["c69-59", "home", "Nordique", "Blanc cassé et olive, grandes photos arrondies"],
+   ["c69-60", "sport", "Arène", "Bleu nuit et orange, titres condensés, étiquettes inclinées"]].forEach(function (x) {
     TEMPLATES.push({ id: x[0], name: ARCHITECTURES[x[1]].name + " · " + x[2], family: "signature", familyName: x[2], architecture: x[1], description: x[3], recommended: false, signature: true });
   });
   function getSector(id) { return SECTOR_ARCH[id] || "grocery"; }

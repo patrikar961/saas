@@ -17,7 +17,7 @@ vm.runInNewContext(source, sandbox, { filename: "storefront-templates.js" });
 const api = sandbox.window.Corner69Templates;
 function assert(condition, message) { if (!condition) throw new Error(message); }
 assert(api.list.filter(function (t) { return !t.signature; }).length === 50, "Le registre doit contenir 50 modèles de base");
-assert(api.list.filter(function (t) { return t.signature; }).length === 6, "V192 : six modèles Signature");
+assert(api.list.filter(function (t) { return t.signature; }).length === 10, "V192 → V202 : dix modèles Signature (un par activité)");
 assert(Object.keys(api.architectures).length === 10, "Dix architectures doivent être présentes");
 assert(api.families.length === 5, "Cinq familles visuelles doivent être présentes");
 const original = api.list[0].id;

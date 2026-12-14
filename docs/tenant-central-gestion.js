@@ -1115,18 +1115,27 @@
     return urgent ? abonnementView() + premiersPas() + homeViewSansAbonnement() : premiersPas() + homeViewSansAbonnement() + abonnementView();
   }
   /* V200 : « Premiers pas » — disparaît quand tout est fait ou quand le commerçant la masque. */
-  function cleLocale(n) { return "stv." + n + "." + (tenant.slug || ""); }
-  function lireLocal(n) { try { return localStorage.getItem(cleLocale(n)); } catch (e) { return null; } }
-  function ecrireLocal(n, v) { try { localStorage.setItem(cleLocale(n), v); } catch (e) {} }
+  /* L'état des « Premiers pas » est gardé dans les réglages de la boutique (infos.premiers_pas), pas dans le navigateur :
+     la console ne stocke rien de durable sur l'appareil (seule la session d'onglet). */
+  function drapeau(n) { var i = (state.settings && state.settings.infos) || {}; return !!(i.premiers_pas && i.premiers_pas[n]); }
+  function poserDrapeau(n) {
+    var reglages = JSON.parse(JSON.stringify(state.settings || {}));
+    reglages.infos = reglages.infos && typeof reglages.infos === "object" ? reglages.infos : {};
+    reglages.infos.premiers_pas = Object.assign({}, reglages.infos.premiers_pas || {}); reglages.infos.premiers_pas[n] = true;
+    state.settings = reglages; render();
+    return call("settings", "save", { data: reglages }).then(function (r) {
+      if (r && r.settings && r.settings.donnees) state.settings = r.settings.donnees;
+    }).catch(function (e) { message(e.message, "error"); });
+  }
   function urlVitrine() { return location.origin + location.pathname.replace(/[^/]*$/, "") + "index.html?boutique=" + encodeURIComponent(tenant.slug || ""); }
   function premiersPas() {
-    if (lireLocal("premiers-pas") === "masque") return "";
+    if (drapeau("masque")) return "";
     var infos = (state.settings && state.settings.infos) || {};
     var etapes = [
       ["Créer votre boutique", true, ""],
       ["Ajouter un premier produit", (state.products || []).length > 0, '<button type="button" data-tab="products">Ajouter</button>'],
       ["Choisir le style de votre vitrine", !!infos.template_id, '<button type="button" data-tab="settings">Choisir</button>'],
-      ["Partager votre lien à vos clients", lireLocal("lien-partage") === "1", '<button type="button" class="c46-primary" data-c46="partager-lien">Partager</button>']
+      ["Partager votre lien à vos clients", drapeau("partage"), '<button type="button" class="c46-primary" data-c46="partager-lien">Partager</button>']
     ];
     var faits = etapes.filter(function (e) { return e[1]; }).length;
     if (faits === etapes.length) return "";
@@ -2620,9 +2629,9 @@
       feuille.hidden = !ouvrir; var pb = root.querySelector('[data-c46="plus"]'); if (pb) pb.setAttribute("aria-expanded", String(ouvrir));
       return;
     }
-    if (event.target.closest('[data-c46="masquer-pas"]')) { ecrireLocal("premiers-pas", "masque"); render(); return; }
+    if (event.target.closest('[data-c46="masquer-pas"]')) { poserDrapeau("masque"); return; }
     if (event.target.closest('[data-c46="partager-lien"]')) {
-      var url = urlVitrine(), fini = function (txt) { ecrireLocal("lien-partage", "1"); render(); if (txt) message(txt, "success"); };
+      var url = urlVitrine(), fini = function (txt) { poserDrapeau("partage"); if (txt) message(txt, "success"); };
       if (navigator.share) navigator.share({ title: tenant.nom || "Ma boutique", url: url }).then(function () { fini(""); }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { fini("Lien copié : collez-le dans vos stories, votre bio ou vos messages."); }).catch(function () { window.prompt("Copiez votre lien :", url); fini(""); });
       else { window.prompt("Copiez votre lien :", url); fini(""); }

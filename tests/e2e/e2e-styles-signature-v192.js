@@ -18,6 +18,10 @@ const ATTENDU = {
   "c69-54": { police: /STV Cardo/, fond: "rgb(15, 31, 25)", grille: "flex", secteur: "restaurant" },
   "c69-56": { police: /STV Crimson/, fond: "rgb(250, 248, 244)", grille: "flex", secteur: "beaute" },
   "c69-57": { police: /STV Archivo Black/, fond: "rgb(247, 244, 236)", grille: "grid", secteur: "alimentation" },
+  "c69-55": { police: /STV Bitter/, fond: "rgb(243, 237, 228)", grille: "grid", secteur: "artisanat" },
+  "c69-58": { police: /STV Inter/, fond: "rgb(11, 15, 20)", grille: "grid", secteur: "tech" },
+  "c69-59": { police: /STV Lora/, fond: "rgb(246, 242, 236)", grille: "grid", secteur: "maison" },
+  "c69-60": { police: /STV Anton/, fond: "rgb(242, 244, 247)", grille: "grid", secteur: "sport" },
 };
 const PRODUITS = [1, 2, 3].map(i => ({ id: "p" + i, nom: "Produit " + i, rayon: "r", prix: 10 * i, stock: "disponible", contenu: { description: "Description " + i, options: [], media_gallery: [{ type: "image", url: "exemples/cafe/espresso.svg" }] } }));
 (async () => {
