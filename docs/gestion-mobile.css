@@ -1,0 +1,64 @@
+/* =====================================================
+   ShopTavitrine V200 — espace commerçant simplifié sur téléphone
+   - 4 onglets fixés en bas (Accueil, Commandes, Produits, Plus) ; les autres rubriques dans « Plus ».
+   - Chiffres du jour en grille 2 × 2, carte « Premiers pas », lien « Voir ma boutique ».
+   - Sur ordinateur : rien ne change (barre et feuille masquées).
+   ===================================================== */
+.c46-barre,.c46-plus{display:none}
+.c46-voir{align-self:center;margin-left:auto;font-size:13.5px;font-weight:700;color:var(--c-accent,#d7a86e);text-decoration:none;white-space:nowrap}
+.c46-head{flex-wrap:wrap}
+/* Liens techniques du bas de page : inutiles au commerçant */
+.page--gestion + .liens--interne{display:none}
+
+/* Premiers pas (toutes tailles d'écran) */
+.c46 .c46-debut{margin-bottom:12px}
+.c46-debut__tete{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.c46-debut__tete h3{margin:0;font-size:16px}
+.c46 .c46-debut__masquer{background:transparent!important;border:0!important;padding:4px 0!important;color:var(--c-doux,#b8aea4)!important;font-size:13px!important;text-decoration:underline;box-shadow:none!important}
+.c46-debut__barre{height:6px;border-radius:9px;background:var(--c-carte2,#28221d);margin:10px 0 4px;overflow:hidden}
+.c46-debut__barre i{display:block;height:100%;border-radius:9px;background:var(--c-accent,#d7a86e)}
+.c46-debut ul{list-style:none;margin:0;padding:0}
+.c46-debut li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--c-bordure,#443a31);font-size:14.5px}
+.c46-debut li:last-child{border-bottom:0}
+.c46-debut__rond{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--c46-bord2,#665747)}
+.c46-debut li.fait .c46-debut__rond{border-color:var(--c-accent,#d7a86e);background:var(--c-accent,#d7a86e) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4.2 4.2L18.5 7.5'/%3E%3C/svg%3E") center/14px no-repeat}
+.c46-debut li.fait .c46-debut__txt{color:var(--c-doux,#b8aea4);text-decoration:line-through}
+.c46-debut__txt{flex:1;min-width:0}
+.c46 .c46-debut li button{flex:none;padding:7px 12px;font-size:13px;border-radius:999px}
+
+@media (max-width:760px){
+  /* Barre du bas */
+  :root .c46 .c46-tabs{display:none!important}
+  :root .c46 .c46-raccourcis{display:none}
+  :root .c46{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+  .c46 .c46-barre{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;
+    padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--c-carte,#171310) 94%,transparent);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--c-bordure,#443a31)}
+  .c46 .c46-barre button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:54px;padding:6px 2px!important;
+    border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;color:var(--c-doux,#b8aea4)!important;font-size:11.5px!important;font-weight:600!important}
+  .c46 .c46-barre button.active{color:var(--c-accent,#d7a86e)!important;background:color-mix(in srgb,var(--c-accent,#d7a86e) 14%,transparent)!important}
+  .c46-barre__ico{font-size:20px;line-height:1.1}
+  .c46-barre__badge{position:absolute;top:3px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff5a5a;color:#fff;font-size:11px;font-weight:800;line-height:18px}
+  /* Feuille « Plus » */
+  .c46 .c46-plus:not([hidden]){display:block;position:fixed;inset:0;z-index:70}
+  .c46-plus__fond{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+  .c46-plus__feuille{position:absolute;left:0;right:0;bottom:0;display:grid;gap:6px;padding:14px 14px calc(18px + env(safe-area-inset-bottom,0px));
+    background:var(--c-carte,#171310);border-top:1px solid var(--c-bordure,#443a31);border-radius:20px 20px 0 0;animation:c46Monte .18s ease-out}
+  @keyframes c46Monte{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+  .c46 .c46-plus__feuille button,.c46 .c46-plus__feuille a{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 14px!important;
+    border:1px solid var(--c-bordure,#443a31)!important;border-radius:14px!important;background:var(--c-carte2,#211c18)!important;color:var(--c-texte,#fff)!important;
+    font-size:15px!important;font-weight:600!important;text-align:left;text-decoration:none;box-shadow:none!important}
+  .c46 .c46-plus__feuille .active{border-color:var(--c-accent,#d7a86e)!important;color:var(--c-accent,#d7a86e)!important}
+  .c46-plus__feuille span{width:24px;text-align:center;font-size:18px}
+  /* Boutons « Enregistrer » collés au-dessus de la barre */
+  :root .c46 .c46-sticky{bottom:calc(70px + env(safe-area-inset-bottom,0px))!important}
+  /* En-tête compact */
+  :root .c46 .c46-head .c46-kicker,:root .c46 .c46-head .c46-muted{display:none}
+  :root .c46 .c46-head h1{font-size:22px}
+  :root .c46 .c46-head [data-c46="logout"]{display:none}
+  /* Chiffres du jour en 2 × 2 */
+  .c46 .c46-kpis{grid-template-columns:1fr 1fr!important;gap:10px!important}
+  .c46 .c46-kpis .c46-card{text-align:left!important;padding:12px 14px!important}
+  .c46 .c46-kpis .c46-card div{font-size:23px!important;line-height:1.2}
+  .c46 .c46-kpis .c46-card small{color:var(--c-doux,#b8aea4);font-size:12.5px}
+}

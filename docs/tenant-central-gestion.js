@@ -310,6 +310,7 @@
         '<header class="c46-head"><div><p class="c46-kicker">SHOPTAVITRINE · ESPACE COMMERÇANT</p>' +
         '<h1>' + escapeHtml(tenant.nom || tenant.slug || "Ma boutique") + '</h1>' +
         '<p class="c46-muted">Espace sécurisé · boutique ' + escapeHtml(tenant.slug || "") + '</p></div>' +
+        '<a class="c46-voir" href="' + escapeHtml(urlVitrine()) + '" target="_blank" rel="noopener">Voir ma boutique ↗</a>' +
         '<button class="c46-button c46-secondary" data-c46="logout">Déconnexion</button></header>' +
         '<nav class="c46-tabs" aria-label="Gestion de la boutique">' +
           '<button data-tab="home" class="' + (state.tab === "home" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🏠</span><span class="c46-lab">Tableau de bord</span></button>' +
@@ -321,10 +322,28 @@
           '<button data-tab="couriers" class="' + (state.tab === "couriers" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🚚</span><span class="c46-lab">Livreurs &amp; tournées</span></button>' +
           '<button data-tab="business" class="' + (state.tab === "business" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">⭐</span><span class="c46-lab">Avis et parrainage</span></button>' +
         '</nav>' +
+        barreMobile() +
         '<p id="c46-message" class="c46-message" role="status" aria-live="polite"></p>' +
         '<div id="c46-content">' + content + '</div>' +
         '<p class="c46-foot">' + (tenant.localDemo ? 'Démonstration : données d’exemple enregistrées sur cet appareil, rien n’est envoyé.' : 'Les données affichées sont celles de votre boutique en ligne.') + '</p>' +
       '</section>' + styleTag();
+  }
+  /* V200 : sur téléphone, 4 onglets fixés en bas (Accueil, Commandes, Produits, Plus) ; le reste dans « Plus ». */
+  function barreMobile() {
+    var todo = (state.orders || []).filter(function (o) { return o.statut === "en_cours" || o.statut === "confirmee" || o.statut === "preparee"; }).length;
+    var principaux = ["home", "orders", "products"], dansPlus = principaux.indexOf(state.tab) < 0;
+    function b(tab, ico, lab, extra) {
+      return '<button type="button" data-tab="' + tab + '" class="' + (state.tab === tab ? "active" : "") + '"><span class="c46-barre__ico" aria-hidden="true">' + ico + '</span><span>' + lab + '</span>' + (extra || "") + '</button>';
+    }
+    var plus = [["categories", "🗂️", "Catégories"]].concat(rdvVisible() ? [["bookings", "📅", "Rendez-vous" + (rdvEnAttente() ? " (" + rdvEnAttente() + ")" : "")]] : [])
+      .concat([["couriers", "🚚", "Livreurs et tournées"], ["business", "⭐", "Avis et parrainage"], ["settings", "⚙️", "Réglages"]]);
+    return '<nav class="c46-barre" aria-label="Navigation principale">' + b("home", "⌂", "Accueil") +
+      b("orders", "📦", "Commandes", todo ? '<span class="c46-barre__badge">' + todo + '</span>' : "") + b("products", "🛍️", "Produits") +
+      '<button type="button" data-c46="plus" class="' + (dansPlus ? "active" : "") + '" aria-expanded="false" aria-controls="c46-plus"><span class="c46-barre__ico" aria-hidden="true">☰</span><span>Plus</span></button></nav>' +
+      '<div class="c46-plus" id="c46-plus" hidden><div class="c46-plus__fond" data-c46="plus-fermer"></div><div class="c46-plus__feuille" role="dialog" aria-label="Plus">' +
+      plus.map(function (x) { return '<button type="button" data-tab="' + x[0] + '" class="' + (state.tab === x[0] ? "active" : "") + '"><span aria-hidden="true">' + x[1] + '</span>' + escapeHtml(x[2]) + '</button>'; }).join("") +
+      '<a href="' + escapeHtml(urlVitrine()) + '" target="_blank" rel="noopener"><span aria-hidden="true">↗</span>Voir ma boutique</a>' +
+      '<button type="button" data-c46="logout"><span aria-hidden="true">⎋</span>Déconnexion</button></div></div>';
   }
   function styleTag() {
     return '<style>' +
@@ -1090,7 +1109,33 @@
     return '<div class="c46-card" id="c46-abonnement" data-offre="' + escapeHtml(offre) + '"><h3 style="margin-top:0">Mon offre ShopTavitrine</h3><p>' + escapeHtml(txt) + '</p>' +
       (actions ? '<div class="c46-actions">' + actions + '</div>' : '') + extra + '</div>';
   }
-  function homeView() { return abonnementView() + homeViewSansAbonnement(); }
+  /* V200 : l'offre reste en tête seulement si elle demande une action (boutique fermée ou paiement en échec). */
+  function homeView() {
+    var b = state.billing || {}, urgent = b.offre === "aucune" || (b.abonnement && b.abonnement.statut === "impayee");
+    return urgent ? abonnementView() + premiersPas() + homeViewSansAbonnement() : premiersPas() + homeViewSansAbonnement() + abonnementView();
+  }
+  /* V200 : « Premiers pas » — disparaît quand tout est fait ou quand le commerçant la masque. */
+  function cleLocale(n) { return "stv." + n + "." + (tenant.slug || ""); }
+  function lireLocal(n) { try { return localStorage.getItem(cleLocale(n)); } catch (e) { return null; } }
+  function ecrireLocal(n, v) { try { localStorage.setItem(cleLocale(n), v); } catch (e) {} }
+  function urlVitrine() { return location.origin + location.pathname.replace(/[^/]*$/, "") + "index.html?boutique=" + encodeURIComponent(tenant.slug || ""); }
+  function premiersPas() {
+    if (lireLocal("premiers-pas") === "masque") return "";
+    var infos = (state.settings && state.settings.infos) || {};
+    var etapes = [
+      ["Créer votre boutique", true, ""],
+      ["Ajouter un premier produit", (state.products || []).length > 0, '<button type="button" data-tab="products">Ajouter</button>'],
+      ["Choisir le style de votre vitrine", !!infos.template_id, '<button type="button" data-tab="settings">Choisir</button>'],
+      ["Partager votre lien à vos clients", lireLocal("lien-partage") === "1", '<button type="button" class="c46-primary" data-c46="partager-lien">Partager</button>']
+    ];
+    var faits = etapes.filter(function (e) { return e[1]; }).length;
+    if (faits === etapes.length) return "";
+    return '<div class="c46-card c46-debut"><div class="c46-debut__tete"><h3>Premiers pas · ' + faits + ' / ' + etapes.length + '</h3>' +
+      '<button type="button" class="c46-debut__masquer" data-c46="masquer-pas" aria-label="Masquer les premiers pas">Masquer</button></div>' +
+      '<div class="c46-debut__barre"><i style="width:' + Math.round(faits / etapes.length * 100) + '%"></i></div><ul>' + etapes.map(function (e) {
+        return '<li class="' + (e[1] ? "fait" : "") + '"><span class="c46-debut__rond" aria-hidden="true"></span><span class="c46-debut__txt">' + escapeHtml(e[0]) + '</span>' + (e[1] ? "" : e[2]) + '</li>';
+      }).join("") + '</ul></div>';
+  }
   function homeViewSansAbonnement() {
     var dispo = (state.settings && state.settings.dashboard_layout) || "classic";
     dispo = { glass: "classic", rail: "compact", tiles: "neon", elegant: "business", pro: "classic" }[dispo] || dispo;
@@ -1148,7 +1193,7 @@
         '<div class="c46-card" style="margin-top:12px">' + (todo.length ? todo.map(function (o) { return ligneCommande(o, true); }).join("") : '<p class="c46-muted">Rien à faire pour le moment. 🎉</p>') + '</div>';
     }
     /* classic : vue d'ensemble */
-    return entete + '<div class="c46-grid">' + tuile(String(c.todo), "À traiter") + tuile(String(c.jour), "Commandes du jour") + tuile(euros(c.ca), "Ventes du jour") + tuile(euros(c.panier), "Panier moyen") + '</div>' +
+    return '<div class="c46-grid c46-kpis">' + tuile(String(c.todo), "À traiter") + tuile(String(c.jour), "Commandes du jour") + tuile(euros(c.ca), "Ventes du jour") + tuile(euros(c.panier), "Panier moyen") + '</div>' +
       '<div class="c46-card" style="margin-top:12px"><h3 style="margin-top:0">À traiter maintenant</h3>' + (todo.length ? todo.slice(0, 6).map(function (o) { return ligneCommande(o, true); }).join("") : vide) + '</div>' + raccourcis();
   }
   var ICONE_MODE = { livraison: "🛵 Livraison", meetup: "🤝 Retrait", envoi: "📦 Envoi" };
@@ -2567,6 +2612,20 @@
         if (row) row.remove();
       }
       majApercusLive();
+      return;
+    }
+    var plusBtn = event.target.closest('[data-c46="plus"],[data-c46="plus-fermer"]');
+    if (plusBtn && root.contains(plusBtn)) {
+      var feuille = root.querySelector("#c46-plus"), ouvrir = plusBtn.getAttribute("data-c46") === "plus" && feuille.hidden;
+      feuille.hidden = !ouvrir; var pb = root.querySelector('[data-c46="plus"]'); if (pb) pb.setAttribute("aria-expanded", String(ouvrir));
+      return;
+    }
+    if (event.target.closest('[data-c46="masquer-pas"]')) { ecrireLocal("premiers-pas", "masque"); render(); return; }
+    if (event.target.closest('[data-c46="partager-lien"]')) {
+      var url = urlVitrine(), fini = function (txt) { ecrireLocal("lien-partage", "1"); render(); if (txt) message(txt, "success"); };
+      if (navigator.share) navigator.share({ title: tenant.nom || "Ma boutique", url: url }).then(function () { fini(""); }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { fini("Lien copié : collez-le dans vos stories, votre bio ou vos messages."); }).catch(function () { window.prompt("Copiez votre lien :", url); fini(""); });
+      else { window.prompt("Copiez votre lien :", url); fini(""); }
       return;
     }
     var tab = event.target.closest("[data-tab]");
