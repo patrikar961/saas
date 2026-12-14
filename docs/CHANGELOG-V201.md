@@ -5,3 +5,4 @@
 - La carte de la tournée et l'itinéraire complet passent sous les arrêts ; le texte du partage GPS est remis à la taille d'une note.
 - Liens techniques du bas de page retirés.
 - Mêmes actions et mêmes données qu'avant (aucun changement côté serveur). Couleurs : celles du tableau de bord de la boutique, inchangées.
+- Cache : v=198, stv-198.
