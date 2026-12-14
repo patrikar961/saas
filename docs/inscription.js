@@ -62,6 +62,7 @@
   var minuteur = null, dernier = "";
   function verifierSlug() {
     var s = $("iSlug").value.trim(), e = $("slugEtat");
+    majLien();
     if (!slugValide(s)) { e.textContent = "Lettres minuscules, chiffres et tirets (2 à 49 caractères)."; e.removeAttribute("data-etat"); return; }
     clearTimeout(minuteur);
     minuteur = setTimeout(function () {
@@ -69,7 +70,7 @@
       fonction("platform-signup", { action: "disponible", slug: s }).then(function (d) {
         if (dernier !== s) return;
         if (d.ok && d.disponible) { e.textContent = "✓ Adresse disponible"; e.setAttribute("data-etat", "ok"); }
-        else { e.textContent = "Cette adresse est déjà prise : essayez une variante."; e.setAttribute("data-etat", "ko"); }
+        else { e.textContent = "Cette adresse est déjà prise : essayez une variante."; e.setAttribute("data-etat", "ko"); montrerSlug(); }
       }).catch(function () { e.textContent = ""; e.removeAttribute("data-etat"); });
     }, 350);
   }
@@ -84,7 +85,7 @@
       if (!d.ok) {
         montrer("etapeFormulaire");
         if (d.reason === "already_owner") { erreur(d.error); return; }
-        if (d.reason === "slug_taken") { slugTouche = true; $("iNom").value = infos.nom; $("iSlug").value = infos.slug; verifierSlug(); }
+        if (d.reason === "slug_taken") { slugTouche = true; $("iNom").value = infos.nom; $("iSlug").value = infos.slug; montrerSlug(); verifierSlug(); allerPas(1); }
         erreur(d.error || "Création impossible.");
         return;
       }
@@ -119,15 +120,62 @@
     if (r) r.checked = true;
   })();
 
+
+  /* ---------- V199 : création en 3 étapes (commerce, offre, compte) ---------- */
+  var pas = 1, TITRES = { 1: "Votre commerce", 2: "Votre offre", 3: "Votre compte" };
+  function majLien() {
+    var s = $("iSlug").value.trim(), a = $("lienApercu");
+    if (!a) return;
+    a.querySelector(".ins__lien-base").textContent = racine().replace(/^https?:\/\//, "") + "?boutique=";
+    $("lienSlug").textContent = s;
+    a.hidden = !s || !$("blocSlug").hidden;
+  }
+  function montrerSlug() { $("blocSlug").hidden = false; $("lienApercu").hidden = true; }
+  function erreurPas1() {
+    var nom = $("iNom").value.trim(), slug = $("iSlug").value.trim();
+    if (nom.length < 2) return "Indiquez le nom de votre boutique.";
+    if (!slugValide(slug)) { montrerSlug(); return "Choisissez une adresse de boutique valide."; }
+    if ($("slugEtat").getAttribute("data-etat") === "ko") { montrerSlug(); return "Cette adresse de boutique est déjà prise."; }
+    return "";
+  }
+  function recap() {
+    var choix = document.querySelector('input[name="offre"]:checked'), t = document.querySelector('.ins__tuile[aria-pressed="true"] span');
+    $("recap").innerHTML = "<b>" + esc($("iNom").value.trim()) + "</b> · " + esc(t ? t.textContent : "Autre") + " · offre <b>" +
+      (choix && choix.value === "essentielle" ? "Essentielle" : "Complète") + "</b>";
+  }
+  function allerPas(n) {
+    pas = n;
+    document.querySelectorAll(".ins__pas").forEach(function (d) { d.hidden = Number(d.getAttribute("data-pas")) !== n; });
+    document.querySelectorAll(".ins__prog i").forEach(function (i, k) { i.classList.toggle("on", k < n); });
+    $("etapeNum").textContent = "Étape " + n + " sur 3 · " + TITRES[n];
+    if (n === 3) recap();
+    var f = $("formInscription"); if (f.getBoundingClientRect().top < 0) f.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  document.querySelectorAll("[data-suivant]").forEach(function (b) { b.addEventListener("click", function () {
+    erreur("");
+    if (pas === 1) { var e1 = erreurPas1(); if (e1) return erreur(e1); }
+    allerPas(Math.min(3, pas + 1));
+    var champ = pas === 3 ? $("iEmail") : null; if (champ) try { champ.focus({ preventScroll: true }); } catch (e) {}
+  }); });
+  document.querySelectorAll("[data-precedent]").forEach(function (b) { b.addEventListener("click", function () { erreur(""); allerPas(Math.max(1, pas - 1)); }); });
+  $("iNom").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); document.querySelector('[data-pas="1"] [data-suivant]').click(); } });
+  $("modifierSlug").addEventListener("click", function () { montrerSlug(); $("iSlug").focus(); });
+  /* Tuiles d'activité, synchronisées avec la liste (conservée pour l'accessibilité et la compatibilité). */
+  (function () {
+    var sel = $("iSecteur");
+    function marquer() { document.querySelectorAll(".ins__tuile").forEach(function (t) { t.setAttribute("aria-pressed", String(t.getAttribute("data-secteur") === sel.value)); }); }
+    document.querySelectorAll(".ins__tuile").forEach(function (t) { t.addEventListener("click", function () {
+      sel.value = t.getAttribute("data-secteur"); sel.dispatchEvent(new Event("change", { bubbles: true })); }); });
+    sel.addEventListener("change", marquer); marquer();
+  })();
+
   /* ---------- Envoi du formulaire ---------- */
   $("formInscription").addEventListener("submit", function (ev) {
     ev.preventDefault(); erreur("");
     var choix = document.querySelector('input[name="offre"]:checked');
     var infos = { nom: $("iNom").value.trim(), slug: $("iSlug").value.trim(), secteur: $("iSecteur").value, offre: choix ? choix.value : "complete" };
     var email = $("iEmail").value.trim().toLowerCase(), mdp = $("iMdp").value;
-    if (infos.nom.length < 2) return erreur("Indiquez le nom de votre boutique.");
-    if (!slugValide(infos.slug)) return erreur("Choisissez une adresse de boutique valide.");
-    if ($("slugEtat").getAttribute("data-etat") === "ko") return erreur("Cette adresse de boutique est déjà prise.");
+    var e1 = erreurPas1(); if (e1) { allerPas(1); return erreur(e1); }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return erreur("Indiquez une adresse e-mail valide.");
     if (mdp.length < 8 || !/[a-zA-Z]/.test(mdp) || !/\d/.test(mdp)) return erreur("Mot de passe trop faible : 8 caractères minimum, avec lettres et chiffres.");
     if (!$("iCgu").checked) return erreur("Acceptez les conditions d'utilisation pour continuer.");

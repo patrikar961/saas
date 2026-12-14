@@ -50,3 +50,24 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
 
 /* V190 : lien vers une boutique d'exemple */
 .i-exemple{margin:6px 0 2px;font-size:14px}.i-exemple a{color:inherit;font-weight:650}
+
+/* V199 : création en 3 étapes */
+.ins__prog{display:flex;gap:6px;margin:0 0 10px}.ins__prog i{flex:1;height:5px;border-radius:9px;background:#283044;transition:background .25s}.ins__prog i.on{background:var(--accent)}
+.ins__etape{margin:0 0 4px;color:var(--doux);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.ins__label{display:block;font-size:13px;font-weight:700;margin:18px 0 8px}
+.ins__lien{margin:8px 0 0;color:var(--doux);font-size:13px;overflow-wrap:anywhere}.ins__lien b{color:var(--accent)}
+.ins__mini{border:0;background:none;padding:0;color:var(--texte);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.ins__tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ins__tuile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:13px 4px 11px;border:1px solid #3a455d;border-radius:14px;background:#0c101b;color:var(--texte);font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:76px}
+.ins__tuile svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--doux)}
+.ins__tuile[aria-pressed="true"]{border-color:var(--accent);background:#17210f;box-shadow:0 0 0 1px var(--accent) inset}
+.ins__tuile[aria-pressed="true"] svg{color:var(--accent)}
+.ins__tuile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ins__cache{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;border:0!important;white-space:nowrap}
+.ins__nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}.ins__nav .ins__btn{margin-top:18px}
+.ins__btn--second{margin-top:10px}
+.ins__recap{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:#0c101b;border:1px solid var(--ligne);color:var(--doux);font-size:13px}.ins__recap b{color:var(--texte)}
+/* V199 : prix des deux offres alignés (ligne à part, même position) */
+.ins__offre-tete{display:grid;grid-template-columns:1fr;gap:4px}
+.ins__offre-nom{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ins__offre-prix{margin-left:0;font-size:20px;line-height:1.2}
