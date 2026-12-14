@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#090b12">
 <meta name="description" content="Créez votre boutique ShopTavitrine : offre Essentielle à 350 € payés une fois, ou offre Complète à 450 € + 50 € par mois, tout compris.">
 <link rel="icon" type="image/png" sizes="32x32" href="logo/favicon-32.png"><link rel="apple-touch-icon" href="logo/apple-touch-icon.png">
-<script src="pwa.js?v=195"></script><title>Créer ma boutique — ShopTavitrine</title>
-<link rel="stylesheet" href="inscription.css?v=195">
+<script src="pwa.js?v=196"></script><title>Créer ma boutique — ShopTavitrine</title>
+<link rel="stylesheet" href="inscription.css?v=196">
 </head>
 <body>
 <main class="ins">
@@ -17,28 +17,38 @@
   <section id="etapeFormulaire">
     <p class="ins__oeil">Votre mini-application livrée clé en main</p>
     <h1>Créez votre boutique en ligne</h1>
-    <p class="ins__plomb">Votre vitrine, vos commandes et vos livraisons au même endroit. Choisissez votre offre : vous la réglez à la fin, votre boutique ouvre aussitôt.</p>
+    <p class="ins__plomb">Votre vitrine, vos commandes et vos livraisons au même endroit. Trois étapes, deux minutes.</p>
 
     <form id="formInscription" novalidate>
-      <fieldset class="ins__offres">
-        <legend>Votre offre</legend>
-        <label class="ins__offre"><input type="radio" name="offre" value="essentielle">
-          <span class="ins__offre-tete"><b>Essentielle</b><span class="ins__offre-prix">350&nbsp;€ <small>une seule fois</small></span></span>
-          <span class="ins__offre-txt">Payée une seule fois, sans abonnement ; hébergement inclus tant que le service ShopTavitrine est en activité. Sans bot Telegram ni notifications de suivi. Maintenance à la demande : 50&nbsp;€ l’intervention.</span></label>
-        <label class="ins__offre"><input type="radio" name="offre" value="complete" checked>
-          <span class="ins__offre-tete"><b>Complète</b> <span class="ins__offre-badge">Recommandée</span><span class="ins__offre-prix">450&nbsp;€ <small>+ 50&nbsp;€/mois</small></span></span>
-          <span class="ins__offre-txt">Tout compris : bot Telegram de suivi, notifications sur téléphone, maintenance et mises à jour incluses. Sans engagement sur le mensuel.</span></label>
-      </fieldset>
+      <div class="ins__prog" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+      <p class="ins__etape" id="etapeNum" aria-live="polite">Étape 1 sur 3 · Votre commerce</p>
 
+      <div class="ins__pas" data-pas="1">
       <label for="iNom">Nom de la boutique</label>
       <input id="iNom" autocomplete="organization" maxlength="100" placeholder="Ex. Café du Port" required>
-
+      <p class="ins__lien" id="lienApercu" hidden>Votre lien : <span class="ins__lien-url"><span class="ins__lien-base"></span><b id="lienSlug"></b></span> · <button type="button" class="ins__mini" id="modifierSlug">Modifier</button></p>
+      <div id="blocSlug" hidden>
       <label for="iSlug">Adresse de votre boutique</label>
       <div class="ins__slug"><span class="ins__prefixe">…/index.html?boutique=</span><input id="iSlug" maxlength="49" autocapitalize="off" spellcheck="false" placeholder="cafe-du-port" required></div>
+      </div>
       <p class="ins__aide" id="slugEtat" aria-live="polite">Lettres minuscules, chiffres et tirets.</p>
 
-      <label for="iSecteur">Votre activité</label>
-      <select id="iSecteur">
+      <p class="ins__label" id="secteurTitre">Votre activité</p>
+      <div class="ins__tuiles" role="group" aria-labelledby="secteurTitre">
+        <button type="button" class="ins__tuile" data-secteur="cafe" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v2"></path><path d="M14 2v2"></path><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"></path><path d="M6 2v2"></path></svg><span>Café</span></button>
+        <button type="button" class="ins__tuile" data-secteur="restaurant" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg><span>Restaurant</span></button>
+        <button type="button" class="ins__tuile" data-secteur="alimentation" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 11-1 9"></path><path d="m19 11-4-7"></path><path d="M2 11h20"></path><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"></path><path d="M4.5 15.5h15"></path><path d="m5 11 4-7"></path><path d="m9 11 1 9"></path></svg><span>Épicerie</span></button>
+        <button type="button" class="ins__tuile" data-secteur="fleuriste" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1"></path><circle cx="12" cy="8" r="2"></circle><path d="M12 10v12"></path><path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z"></path><path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z"></path></svg><span>Fleuriste</span></button>
+        <button type="button" class="ins__tuile" data-secteur="mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"></path></svg><span>Mode</span></button>
+        <button type="button" class="ins__tuile" data-secteur="beaute" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path><path d="M20 3v4"></path><path d="M22 5h-4"></path><path d="M4 17v2"></path><path d="M5 18H3"></path></svg><span>Beauté</span></button>
+        <button type="button" class="ins__tuile" data-secteur="bijoux" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 13L2 9Z"></path><path d="M11 3 8 9l4 13 4-13-3-6"></path><path d="M2 9h20"></path></svg><span>Bijoux</span></button>
+        <button type="button" class="ins__tuile" data-secteur="artisanat" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"></path><path d="m18 15 4-4"></path><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"></path></svg><span>Artisanat</span></button>
+        <button type="button" class="ins__tuile" data-secteur="maison" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"></path><path d="M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"></path><path d="M4 18v2"></path><path d="M20 18v2"></path><path d="M12 4v9"></path></svg><span>Maison</span></button>
+        <button type="button" class="ins__tuile" data-secteur="services" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="m9 16 2 2 4-4"></path></svg><span>Services</span></button>
+        <button type="button" class="ins__tuile" data-secteur="general" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"></path><path d="M2 7h20"></path><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"></path></svg><span>Autre</span></button>
+      </div>
+      <label for="iSecteur" class="ins__cache">Votre activité (liste)</label>
+      <select id="iSecteur" class="ins__cache" tabindex="-1">
         <option value="cafe">Café, thé et boissons</option>
         <option value="restaurant">Restaurant et restauration</option>
         <option value="alimentation">Alimentation et épicerie</option>
@@ -52,15 +62,36 @@
         <option value="general" selected>Autre commerce</option>
       </select>
       <p class="i-exemple"><a id="iExemple" href="lancer.html" target="_blank" rel="noopener">Voir une boutique d’exemple ↗</a></p>
+      <p class="ins__aide">Votre boutique démarre avec le style conseillé pour votre activité ; vous pourrez le changer à tout moment.</p>
+      <button class="ins__btn" type="button" data-suivant>Continuer →</button>
+      </div>
 
+      <div class="ins__pas" data-pas="2" hidden>
+      <fieldset class="ins__offres">
+        <legend class="ins__cache">Votre offre</legend>
+        <label class="ins__offre"><input type="radio" name="offre" value="essentielle">
+          <span class="ins__offre-tete"><b>Essentielle</b><span class="ins__offre-prix">350&nbsp;€ <small>une seule fois</small></span></span>
+          <span class="ins__offre-txt">Payée une seule fois, sans abonnement ; hébergement inclus tant que le service ShopTavitrine est en activité. Sans bot Telegram ni notifications de suivi. Maintenance à la demande : 50&nbsp;€ l’intervention.</span></label>
+        <label class="ins__offre"><input type="radio" name="offre" value="complete" checked>
+          <span class="ins__offre-tete"><b>Complète</b> <span class="ins__offre-badge">Recommandée</span><span class="ins__offre-prix">450&nbsp;€ <small>+ 50&nbsp;€/mois</small></span></span>
+          <span class="ins__offre-txt">Tout compris : bot Telegram de suivi, notifications sur téléphone, maintenance et mises à jour incluses. Sans engagement sur le mensuel.</span></label>
+      </fieldset>
+      <p class="ins__aide">Vous réglez votre offre à la fin : votre boutique ouvre aussitôt.</p>
+      <div class="ins__nav"><button class="ins__btn ins__btn--second" type="button" data-precedent>← Retour</button><button class="ins__btn" type="button" data-suivant>Continuer →</button></div>
+      </div>
+
+      <div class="ins__pas" data-pas="3" hidden>
       <label for="iEmail">Votre e-mail</label>
       <input id="iEmail" type="email" autocomplete="email" maxlength="254" required>
       <label for="iMdp">Mot de passe</label>
       <input id="iMdp" type="password" autocomplete="new-password" minlength="8" required>
       <p class="ins__aide">8 caractères minimum, avec des lettres et des chiffres.</p>
-
+      <p class="ins__recap" id="recap"></p>
       <label class="ins__coche"><input id="iCgu" type="checkbox"><span>J'accepte les <a href="#cgu" id="lienCgu">conditions d'utilisation de ShopTavitrine</a>.</span></label>
       <button class="ins__btn" id="btnCreer" type="submit">Créer ma boutique</button>
+      <button class="ins__btn ins__btn--second" type="button" data-precedent>← Retour</button>
+      </div>
+
       <p class="ins__erreur" id="erreur" role="alert" hidden></p>
       <p class="ins__aide">Vous avez déjà un compte ? <a href="gestion.html">Espace commerçant</a> · <a href="confidentialite.html">Confidentialité</a></p>
     </form>
@@ -93,8 +124,8 @@
     <div id="texteCgu"></div>
   </details>
 </main>
-<script src="tenant-config.js?v=195"></script>
-<script src="inscription.js?v=195"></script>
-<script src="info-cookies.js?v=195" data-lien="confidentialite.html"></script>
+<script src="tenant-config.js?v=196"></script>
+<script src="inscription.js?v=196"></script>
+<script src="info-cookies.js?v=196" data-lien="confidentialite.html"></script>
 </body>
 </html>
