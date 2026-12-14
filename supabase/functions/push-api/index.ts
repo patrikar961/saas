@@ -144,11 +144,19 @@ Deno.serve(async (req) => {
         })) }, 200, o);
       }
       if (type === "etape") {
-        const texte = (ETAPES_MODE[String(cl.mode)] ?? {})[cmd.statut] ?? ETAPES[cmd.statut];
-        if (!texte) return json({ ok: true, envoyes: 0 }, 200, o);
+        const defaut = (ETAPES_MODE[String(cl.mode)] ?? {})[cmd.statut] ?? ETAPES[cmd.statut];
+        if (!defaut) return json({ ok: true, envoyes: 0 }, 200, o);
+        // V188 : texte, silence et signature réglés par le commerçant (sans HTML : notification en texte brut).
+        const { data: reg } = await db.from("tenant_settings").select("donnees").eq("boutique_id", bid).maybeSingle();
+        const bot = isObj(reg?.donnees) && isObj((reg!.donnees as Record<string, unknown>).bot) ? (reg!.donnees as Record<string, Record<string, unknown>>).bot : {};
+        if (Array.isArray(bot.muets) && bot.muets.includes(cmd.statut)) return json({ ok: true, envoyes: 0 }, 200, o);
+        const persoTxt = isObj(bot.messages) && typeof bot.messages[cmd.statut] === "string" ? String(bot.messages[cmd.statut]).trim().slice(0, 300) : "";
+        const vars: Record<string, string> = { client: String(cl.nom ?? "").trim().split(/\s+/)[0] ?? "", ref: String(cmd.ref ?? ""), boutique: String(b.nom ?? ""),
+          total: eur(isObj(cmd.totaux) ? cmd.totaux.total : 0) };
+        const texte = (persoTxt || defaut).replace(/\{(client|ref|boutique|total)\}/g, (_m, k) => vars[k] ?? "");
         const { data: abos } = await db.from("tenant_push_subscriptions").select("id,endpoint,p256dh,auth,fail_count").eq("boutique_id", bid).eq("audience", "client").eq("order_ref", cmd.ref).limit(10);
         const res = await diffuser(db, abos ?? [], {
-          titre: str(b.nom, 60) || "Votre commande", corps: `${texte}\nCommande ${cmd.ref}`,
+          titre: str(b.nom, 60) || "Votre commande", corps: `${texte}\nCommande ${cmd.ref}${typeof bot.signature === "string" && bot.signature.trim() ? "\n" + bot.signature.trim().slice(0, 120) : ""}`,
           url: site ? `${site}/index.html?boutique=${b.slug}&ref=${encodeURIComponent(cmd.ref)}#suivi` : "", tag: "suivi-" + cmd.ref,
         });
         // Commande terminée : plus rien à suivre, les abonnements de cette commande sont retirés.

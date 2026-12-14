@@ -389,6 +389,9 @@
       '.c46 a.c46-tg-ouvrir{display:flex;align-items:center;justify-content:center;min-height:52px;margin:8px 0;border-radius:14px;background:#229ED9;color:#fff;font-weight:800;font-size:17px;text-decoration:none}.c46-tg-ok{color:#2ecc71;font-weight:700}.c46-tg-attente{display:inline-block;animation:c46-cli 1.2s ease-in-out infinite}@keyframes c46-cli{50%{opacity:.35}}' +
       '.c46-contact{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:150px}.c46-contact select{min-height:40px;font-size:13px;padding:0 8px}.c46 a.c46-contact-go{justify-content:center}' +
       '[data-tg-bloc][hidden],[data-c46="tg-test"][hidden],[data-push-actions][hidden],[data-c46^="push-"][hidden]{display:none!important}' +
+      '.c46-tgbulle{max-width:320px;background:#effdde;color:#0b1a0b;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 1px 2px rgba(0,0,0,.15)}.c46-tgbulle code{background:rgba(0,0,0,.06);padding:0 3px;border-radius:4px}' +
+      '.c46-tgbtn{display:block;margin-top:8px;text-align:center;background:#fff;border-radius:8px;padding:6px;color:#2a7ab9;font-weight:600}' +
+      '.c46-bot-etape{margin:10px 0}.c46-bot-etape textarea,#c46-bot-accueil{width:100%;box-sizing:border-box;margin-top:4px;min-height:58px!important;height:64px}' +
       '.c46-verrou{border:1px dashed var(--c-accent,#e8a33d);border-radius:14px;padding:12px 14px;margin:10px 0;background:rgba(255,255,255,.03)}.c46-verrou p{margin:0 0 6px}' +
       '.c46-demandes{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.c46-demandes li{display:grid;gap:2px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.04)}.c46-demandes small{opacity:.7}' +
       '#c46-abonnement textarea{width:100%;box-sizing:border-box}' +
@@ -1597,7 +1600,7 @@
       '<p class="c46-muted">Le gain du parrain devient un avoir déduit de sa prochaine commande. Au-delà de cette durée, l’avoir non utilisé est perdu. Un changement ne s’applique qu’aux nouveaux gains.</p>' +
       '<h3>Canaux proposés au client à la commande</h3><div class="c46-live" data-live="canaux" aria-label="Aperçu du choix du client"></div><p class="c46-muted">Le client choisit comment être prévenu et recontacté. Cochez ce que vous assurez.</p>' +
       CANAUX_CLIENT.map(function (c) { return coche("c46-r-cc-" + c[0], c[1], actifs.indexOf(c[0]) !== -1); }).join("") +
-      questionsView(st) + vocabulaireView(st) + rendezVousView(st) + verificationView(st) +
+      questionsView(st) + vocabulaireView(st) + messagesBotView(st) + rendezVousView(st) + verificationView(st) +
       '<h3>Coordonnées affichées au client</h3><div class="c46-live" data-live="contact" aria-label="Aperçu de la page Infos"></div><p class="c46-muted">Un champ vide n’est pas affiché.</p>' +
       CANAUX_PUBLICS.map(function (c) { return champ46("c46-r-c-" + c[0], c[1], valeurCanal(st, c[0])); }).join("") +
       legalView(st) +
@@ -1884,6 +1887,7 @@
     d.parrainage = { actif: ck46("c46-r-p-actif"), type: ptype, filleul: pfil, parrain: ppar, minimum: num46("c46-r-p-minimum"), max_remise: num46("c46-r-p-max"), avoir_jours: Math.min(3650, Math.trunc(num46("c46-r-p-jours"))) };
     d.infos = collecterStudio(Object.assign({}, d.infos || {}, { canaux_client: CANAUX_CLIENT.filter(function (c) { return ck46("c46-r-cc-" + c[0]); }).map(function (c) { return c[0]; }) }));
     if (document.getElementById("c46-r-vocab")) d.vocabulaire = txt46("c46-r-vocab") || "auto";
+    collecterMessagesBot(d);
     var errRdv = collecterRendezVous(d); if (errRdv) return errRdv;
     var errVc = collecterVerification(d); if (errVc) return errVc;
     var errLg = collecterLegal(d); if (errLg) return errLg;
@@ -1992,6 +1996,38 @@
       if (off) off.hidden = e !== "actif";
     });
   }
+  /* V188 : messages envoyés aux clients par le bot (et par les notifications), réglables étape par étape.
+     Variables : {client} {ref} {boutique} {total}. Laisser vide = message par défaut. Décocher = étape en silence. */
+  var ETAPES_BOT = [
+    ["confirmee", "✅ Commande confirmée", "✅ Commande confirmée"],
+    ["preparee", "📦 Commande prête", "📦 Votre commande est prête, elle part bientôt en livraison."],
+    ["expediee", "🚚 En route", "🚚 Votre commande est en route."],
+    ["livree", "🎯 Livrée", "🎯 Commande livrée. Merci de votre confiance !"],
+    ["annulee", "❌ Annulée", "❌ Commande annulée"]
+  ];
+  function messagesBotView(st) {
+    var h = '<h3>Notifications — messages du bot</h3>';
+    if (!tenant.localDemo && offreActuelle() === "essentielle") return h + verrouComplete("Les messages de suivi envoyés à vos clients");
+    var bot = st.bot && typeof st.bot === "object" ? st.bot : {}, msgs = bot.messages || {}, muets = Array.isArray(bot.muets) ? bot.muets : [];
+    h += '<p class="c46-muted">Ce que reçoivent vos clients à chaque étape (Telegram et notification sur téléphone). Laissez vide pour garder le message par défaut. ' +
+      'Vous pouvez écrire <code>{client}</code>, <code>{ref}</code>, <code>{boutique}</code> ou <code>{total}</code> : ils seront remplacés automatiquement.</p>' +
+      '<label for="c46-bot-accueil">Message d’accueil de votre bot</label><textarea id="c46-bot-accueil" maxlength="400" rows="2" placeholder="Bonjour 👋 Bienvenue chez nous ! Vos commandes seront suivies ici.">' + escapeHtml(bot.accueil || "") + '</textarea>';
+    ETAPES_BOT.forEach(function (e) {
+      h += '<div class="c46-bot-etape">' + cochePl("c46-bot-on-" + e[0], "Prévenir le client : " + e[1], muets.indexOf(e[0]) === -1) +
+        '<textarea id="c46-bot-m-' + e[0] + '" maxlength="300" rows="2" aria-label="Message pour l’étape ' + escapeHtml(e[1]) + '" placeholder="' + escapeHtml(e[2]) + '">' + escapeHtml(msgs[e[0]] || "") + '</textarea></div>';
+    });
+    h += champ46("c46-bot-signature", "Signature (ajoutée à la fin de chaque message)", bot.signature || "", "text", "Ex. — L’équipe du Café du Port ☕");
+    return h + '<div class="c46-live" data-live="bot" aria-label="Aperçu du message"></div>';
+  }
+  function collecterMessagesBot(d) {
+    if (!document.getElementById("c46-bot-accueil")) return;
+    var messages = {}, muets = [];
+    ETAPES_BOT.forEach(function (e) {
+      var v = txt46("c46-bot-m-" + e[0]).slice(0, 300); if (v) messages[e[0]] = v;
+      if (!ck46("c46-bot-on-" + e[0])) muets.push(e[0]);
+    });
+    d.bot = { accueil: txt46("c46-bot-accueil").slice(0, 400), signature: txt46("c46-bot-signature").slice(0, 120), messages: messages, muets: muets };
+  }
   function telegramView() {
     var t = state.telegram;
     if (t === undefined || t === null) return '<h3>Notifications Telegram</h3><p class="c46-muted">Chargement…</p>';
@@ -2009,7 +2045,18 @@
     h += '<div data-tg-bloc="own"' + (t.mode === "own" ? '' : ' hidden') + '>' +
       '<label for="c46-tg-token">Token de votre bot</label><input id="c46-tg-token" type="password" autocomplete="off" placeholder="' +
       (t.token_enregistre ? 'Enregistré ✓ — laissez vide pour le conserver' : '123456789:AA…') + '">' +
-      '<p class="c46-muted">Créez votre bot avec @BotFather dans Telegram, puis collez ici le token qu’il vous donne. Il est chiffré et n’est jamais ré-affiché.</p></div>';
+      '<p class="c46-muted">Créez votre bot avec @BotFather dans Telegram, puis collez ici le token qu’il vous donne. Il est chiffré et n’est jamais ré-affiché.</p>' +
+      /* V188 : votre bot fait tout comme celui de la plateforme (menu, suivi, avancer / revenir), relié en un geste. */
+      (t.mode === "own" && t.token_enregistre && t.bot_username ? (function () {
+        var co = state.tgCode && state.tgCode.propre ? state.tgCode : null;
+        var l = co ? "https://t.me/" + encodeURIComponent(t.bot_username) + "?start=" + encodeURIComponent(co.code) : "";
+        return '<div class="c46-tg-option"><b>🤖 Votre bot @' + escapeHtml(t.bot_username) + '</b>' +
+          (t.chat_id ? '<p class="c46-tg-ok">✅ Relié : vos commandes arrivent sur votre bot, avec le menu 📋 Commandes · 🆕 Nouvelles · 📊 Aujourd’hui · 🔎 Chercher.</p>' : '') +
+          (l ? '<a class="c46-tg-ouvrir" href="' + escapeHtml(l) + '" target="_blank" rel="noopener noreferrer">✈️ Ouvrir mon bot</a>' +
+               '<p class="c46-muted">Touchez <b>« Démarrer »</b> dans Telegram. <span class="c46-tg-attente">En attente de Telegram…</span> Sinon, envoyez à votre bot : <code>/start ' + escapeHtml(co.code) + '</code></p>'
+             : '<div class="c46-actions"><button class="c46-primary" data-c46="tg-link-own">🔗 ' + (t.chat_id ? 'Relier à nouveau ce téléphone à mon bot' : 'Relier mon bot en un geste') + '</button></div>') +
+          '<p class="c46-muted">Vos clients qui écrivent à votre bot reçoivent votre message d’accueil et leur identifiant ; ils ne voient jamais vos commandes.</p></div>';
+      })() : '') + '</div>';
     if (t.partage_disponible) {
       /* V165 : liaison en un geste — Telegram s'ouvre avec le code déjà rempli ; l'identifiant revient tout seul. */
       var c = state.tgCode, lien = c && t.partage_bot ? "https://t.me/" + encodeURIComponent(t.partage_bot) + "?start=" + encodeURIComponent(c.code) : "";
@@ -2121,6 +2168,16 @@
           '<div class="c46-ph-pills">' + pills + '</div><span class="c46-ph-cta">Voir le catalogue</span></div>' +
           '<div class="c46-ph-foot" data-k="baseline">🕘 ' + vide(valChamp("c46-r-baseline"), "Vos horaires") + '</div></div>' +
           '<p class="c46-live-legend">Aperçu en direct · touchez un champ pour voir où il s’affiche</p>';
+      } else if (k === "bot") {
+        /* V188 : aperçu du message reçu par le client (étape « prête »), variables remplies avec un exemple. */
+        var nomB = valChamp("c46-r-nom") || tenant.nom || "Votre boutique";
+        var brut = valChamp("c46-bot-m-preparee") || "📦 Votre commande est prête, elle part bientôt en livraison.";
+        var rempli = escapeHtml(brut).replace(/\{client\}/g, "Léa").replace(/\{ref\}/g, "AB12CD").replace(/\{boutique\}/g, escapeHtml(nomB)).replace(/\{total\}/g, "24,50 €");
+        var sig = valChamp("c46-bot-signature");
+        var muet = document.getElementById("c46-bot-on-preparee") && !document.getElementById("c46-bot-on-preparee").checked;
+        h = '<div class="c46-tgbulle">' + (muet ? '<em>🔕 Étape « prête » en silence : le client ne reçoit rien.</em>'
+          : rempli + '<br>Commande <code>AB12CD</code>' + (sig ? '<br><br>' + escapeHtml(sig) : '') + '<span class="c46-tgbtn">📦 Suivre ma commande</span>') + '</div>' +
+          '<p class="c46-live-legend">Aperçu Telegram · exemple pour l’étape « Commande prête »</p>';
       } else if (k === "livraison") {
         var frais = euroTxt(valChamp("c46-r-frais")), seuil = euroTxt(valChamp("c46-r-seuil")), mini = euroTxt(valChamp("c46-r-minimum"));
         var creneaux = valChamp("c46-r-creneaux").split(",").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6);
@@ -2469,7 +2526,16 @@
     if (name === "tg-save") {
       var data = { mode: txt46("c46-tg-mode") || (document.getElementById("c46-tg-mode") || {}).value, chat_id: txt46("c46-tg-chat") };
       var tk = txt46("c46-tg-token"); if (tk) data.bot_token = tk;
-      call("telegram", "save", { data: data }).then(function (r) { state.telegram = r.telegram; render(); message("Notifications enregistrées.", "success"); })
+      call("telegram", "save", { data: data }).then(function (r) {
+        state.telegram = r.telegram; render();
+        message(r.bot_branche === true ? "Bot enregistré et branché ✅ Touchez « Relier mon bot en un geste »." : r.bot_branche === false
+          ? "Token enregistré, mais Telegram n’a pas accepté le branchement. Réessayez dans un instant." : "Notifications enregistrées.", r.bot_branche === false ? "error" : "success");
+      })
+        .catch(function (e) { message(e.message, "error"); });
+      return;
+    }
+    if (name === "tg-link-own") {
+      call("telegram", "link-code", { data: { bot: "own" } }).then(function (r) { r.propre = true; state.tgCode = r; render(); attendreLiaisonTelegram(); })
         .catch(function (e) { message(e.message, "error"); });
       return;
     }
@@ -2662,7 +2728,7 @@
     if (id && (id === "c46-r-tpl" || id.indexOf("c46-r-d-") === 0)) majApercuStudio();
   }
   root.addEventListener("input", surFormStudio);
-  root.addEventListener("input", function (e) { var t = e.target; if (t && (/^c46-(r-|pname|price|description)/.test(t.id || "") || (t.classList && (t.classList.contains("c46-opt-nom") || t.classList.contains("c46-opt-prix"))))) majApercusLive(); });
+  root.addEventListener("input", function (e) { var t = e.target; if (t && (/^c46-(r-|bot-|pname|price|description)/.test(t.id || "") || (t.classList && (t.classList.contains("c46-opt-nom") || t.classList.contains("c46-opt-prix"))))) majApercusLive(); });
   root.addEventListener("change", function (e) {
     if (!e.target || e.target.id !== "c46-tg-mode") return;
     var m = e.target.value;
@@ -2672,7 +2738,7 @@
     });
     var test = root.querySelector('[data-c46="tg-test"]'); if (test) test.hidden = m === "off";
   });
-  root.addEventListener("change", function (e) { if (e.target && (/^c46-r-/.test(e.target.id || "") || e.target.id === "c46-theme" || e.target.id === "c46-category")) majApercusLive(); });
+  root.addEventListener("change", function (e) { if (e.target && (/^c46-(r-|bot-)/.test(e.target.id || "") || e.target.id === "c46-theme" || e.target.id === "c46-category")) majApercusLive(); });
   root.addEventListener("focusin", function (e) { surbrillance(e.target); });
   /* V183 : numéro WhatsApp / identifiant Telegram de la vérification = mêmes champs que les coordonnées (dans les deux sens). */
   root.addEventListener("input", function (e) {
