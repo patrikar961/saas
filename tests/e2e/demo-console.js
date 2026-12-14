@@ -4,11 +4,12 @@
    Connexion de démonstration : e-mail pré-rempli, mot de passe « shoptavitrine ». */
 async function connexionDemo(p, U, Q, onglet) {
   await p.goto(U + "gestion.html" + Q + (onglet ? "#" + onglet : ""));
-  await p.waitForSelector("#c46-password, [data-tab]", { timeout: 8000 });
+  /* V200 : sur téléphone, la barre d'onglets historique est masquée (barre du bas) : on attend la présence, pas la visibilité. */
+  await p.waitForSelector("#c46-password, [data-tab]", { timeout: 8000, state: "attached" });
   if (await p.$("#c46-password")) {
     await p.fill("#c46-password", "shoptavitrine");
     await p.click("#c46-login button[type=submit]");
-    await p.waitForSelector("[data-tab]", { timeout: 8000 });
+    await p.waitForSelector("[data-tab]", { timeout: 8000, state: "attached" });
   }
   await p.waitForTimeout(400);
   await p.evaluate(() => document.querySelectorAll("details").forEach(d => { d.open = true; }));
