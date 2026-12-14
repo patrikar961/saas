@@ -14,7 +14,7 @@
 /* Thème choisi par le visiteur (sombre par défaut, couleurs de la marque). Appliqué avant l'affichage pour éviter un éclair. */
 try { var t = localStorage.getItem("stv.theme"); if (t === "clair" || t === "sombre") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
 </script>
-<script src="pwa.js?v=189"></script>
+<script src="pwa.js?v=191"></script>
 <style>
 /* ===== ShopTavitrine — page de présentation V185 (6 écrans) ===== */
 :root{
@@ -37,6 +37,25 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 a{color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:10px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ----- V190 : boutiques d'exemple (aperçu avant ouverture) ----- */
+.ico-ex{display:inline-flex}
+.ex-fond{position:fixed;inset:0;z-index:60;background:rgba(5,7,12,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}
+.ex-fond[hidden]{display:none}
+.ex-boite{width:min(900px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.ex-boite h2{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}.ex-boite p{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+.ex-choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ex-choix button{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-weight:650;font-size:14px;text-align:left;cursor:pointer}
+.ex-choix button img{width:34px;height:34px;border-radius:10px;flex:none}
+.ex-choix button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
+.ex-choix small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.ex-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.ex-ouvrir{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:800;text-decoration:none}
+.ex-fermer{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:650;cursor:pointer}
+.ex-tel{position:relative;width:300px;height:600px;border-radius:38px;border:10px solid #0b0d12;background:#0b0d12;box-shadow:0 30px 60px rgba(0,0,0,.45);overflow:hidden}
+.ex-tel iframe{width:100%;height:100%;border:0;background:#fff;border-radius:28px}
+.ex-tel .ex-charge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#aeb7c9;font-size:13px;pointer-events:none}
+@media (max-width:760px){.ex-boite{grid-template-columns:1fr}.ex-tel{width:min(300px,100%);height:520px;margin:0 auto}}
 
 /* ----- En-tête ----- */
 .top{position:fixed;inset:0 0 auto 0;height:var(--head);z-index:20;display:flex;align-items:center;gap:14px;padding:0 max(18px,env(safe-area-inset-left));
@@ -231,9 +250,22 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
     <a href="#abonnement" data-aller="3">Tarifs</a>
     <a href="#faq" data-aller="5">Questions</a>
   </nav>
+  <button class="theme" type="button" id="exemples" aria-haspopup="dialog" aria-controls="ex-panneau"><span class="ico-ex" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M9 20v-6h6v6"/></svg></span><span class="txt">Exemples</span></button>
   <button class="theme" type="button" id="theme" aria-label="Passer au thème clair"><span class="ico" aria-hidden="true"></span><span class="txt">Thème</span></button>
   <a class="cta-top" href="gestion.html"><span class="long">Espace commerçant</span><span class="court">Connexion</span> <span aria-hidden="true">↗</span></a>
 </header>
+
+<div class="ex-fond" id="ex-panneau" role="dialog" aria-modal="true" aria-labelledby="ex-titre" hidden>
+  <div class="ex-boite">
+    <div>
+      <h2 id="ex-titre">Voir une vraie boutique</h2>
+      <p>Choisissez une activité : l’aperçu montre la boutique telle que vos clients la verront. Tout est cliquable, rien n’est vendu.</p>
+      <div class="ex-choix" id="ex-choix"></div>
+      <div class="ex-actions"><a class="ex-ouvrir" id="ex-ouvrir" href="index.html?boutique=exemple-cafe" target="_blank" rel="noopener">Ouvrir en grand ↗</a><button type="button" class="ex-fermer" id="ex-fermer">Fermer</button></div>
+    </div>
+    <div class="ex-tel"><span class="ex-charge">Chargement de l’aperçu…</span><iframe id="ex-apercu" title="Aperçu de la boutique d’exemple" loading="lazy"></iframe></div>
+  </div>
+</div>
 
 <div class="track" id="track" aria-label="Présentation de ShopTavitrine en six écrans">
 
@@ -551,6 +583,38 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   });
   majTheme();
 
+  /* V190 : boutiques d'exemple — un bouton, une activité, un aperçu avant d'ouvrir. */
+  var EXEMPLES = [
+    { slug: "exemple-cafe", nom: "Café", desc: "Café Lumière", img: "exemples/cafe/cappuccino.svg" },
+    { slug: "exemple-restaurant", nom: "Restaurant", desc: "La Table d’Anna", img: "exemples/restaurant/menu-midi.svg" },
+    { slug: "exemple-mode", nom: "Mode", desc: "Maison Lin", img: "exemples/mode/tshirt-bio.svg" },
+    { slug: "exemple-fleuriste", nom: "Fleuriste", desc: "Atelier Pétales", img: "exemples/fleuriste/bouquet-saison.svg" },
+    { slug: "exemple-beaute", nom: "Beauté", desc: "Institut Douceur", img: "exemples/beaute/soin-eclat.svg" },
+    { slug: "exemple-epicerie", nom: "Épicerie", desc: "L’Épicerie du Coin", img: "exemples/epicerie/panier-legumes.svg" }
+  ];
+  var exBt = document.getElementById("exemples"), exP = document.getElementById("ex-panneau"), exChoix = document.getElementById("ex-choix"),
+      exIf = document.getElementById("ex-apercu"), exOuvrir = document.getElementById("ex-ouvrir");
+  exChoix.innerHTML = EXEMPLES.map(function (e, i) {
+    return '<button type="button" data-ex="' + e.slug + '" aria-pressed="' + (i === 0) + '"><img src="' + e.img + '" alt="" width="34" height="34"><span>' + e.nom + '<small>' + e.desc + '</small></span></button>';
+  }).join("");
+  function montrerExemple(slug) {
+    var url = "index.html?boutique=" + encodeURIComponent(slug);
+    if (exIf.getAttribute("src") !== url) exIf.setAttribute("src", url);
+    exOuvrir.href = url;
+    Array.prototype.forEach.call(exChoix.querySelectorAll("[data-ex]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-ex") === slug)); });
+  }
+  function fermerExemples() { exP.hidden = true; exBt.focus(); }
+  exBt.addEventListener("click", function () {
+    exP.hidden = false;
+    var choisi = exChoix.querySelector('[aria-pressed="true"]');
+    montrerExemple(choisi ? choisi.getAttribute("data-ex") : EXEMPLES[0].slug);
+    if (choisi) choisi.focus();
+  });
+  exChoix.addEventListener("click", function (e) { var b = e.target.closest("[data-ex]"); if (b) montrerExemple(b.getAttribute("data-ex")); });
+  document.getElementById("ex-fermer").addEventListener("click", fermerExemples);
+  exP.addEventListener("click", function (e) { if (e.target === exP) fermerExemples(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !exP.hidden) fermerExemples(); }, true);
+
   /* Installation de l'application (espace commerçant). */
   var bi = document.getElementById("btn-installer"), aide = document.getElementById("aide-install");
   function majInstall() {
@@ -647,6 +711,6 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   });
 }());
 </script>
-<script src="info-cookies.js?v=189" data-lien="confidentialite.html"></script>
+<script src="info-cookies.js?v=191" data-lien="confidentialite.html"></script>
 </body>
 </html>

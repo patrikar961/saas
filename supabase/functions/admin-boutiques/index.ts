@@ -84,11 +84,14 @@ Deno.serve(async (req) => {
 
     if (req.method === "GET") {
       const { data: boutiques, error } = await db.from("platform_boutiques").select(
-        "id,slug,nom,secteur,template_id,owner_email,telegram_bot_username,telegram_active,telegram_mode,telegram_shared_allowed,telegram_chat_id,statut,central_runtime_status,notes,cree_le,maj_le"
+        "id,slug,nom,secteur,template_id,modeles_autorises,owner_email,telegram_bot_username,telegram_active,telegram_mode,telegram_shared_allowed,telegram_chat_id,statut,central_runtime_status,notes,cree_le,maj_le"
       ).order("cree_le", { ascending: false });
       if (error) throw error;
+      // V189 : réglages de la galerie des modèles (proposé / conseillé).
+      const { data: modeles, error: modelesError } = await db.from("platform_modeles").select("template_id,propose,conseille").order("template_id");
+      if (modelesError) throw modelesError;
       const ids = (boutiques ?? []).map(b => b.id);
-      if (!ids.length) return json({ boutiques: [], platform_base_domain: baseDomain });
+      if (!ids.length) return json({ boutiques: [], modeles: modeles ?? [], platform_base_domain: baseDomain });
       const [{ data: domains, error: domainError }, { data: memberships, error: membershipError }] = await Promise.all([
         db.from("platform_boutique_domains").select("boutique_id,hostname,kind,statut,is_primary,verified_le").in("boutique_id", ids),
         db.from("platform_boutique_memberships").select("boutique_id,email,statut").in("boutique_id", ids),
@@ -100,7 +103,7 @@ Deno.serve(async (req) => {
         domains: (domains ?? []).filter(d => d.boutique_id === b.id),
         owner: (memberships ?? []).find(m => m.boutique_id === b.id) ?? null,
       }));
-      return json({ boutiques: result, platform_base_domain: baseDomain });
+      return json({ boutiques: result, modeles: modeles ?? [], platform_base_domain: baseDomain });
     }
 
     let body: Record<string, unknown>;
@@ -110,6 +113,19 @@ Deno.serve(async (req) => {
       body = parsed as Record<string, unknown>;
     } catch {
       return json({ error: "Corps JSON invalide." }, 400);
+    }
+    // V189 : galerie des modèles — retirer un modèle de la liste proposée aux commerçants ou le conseiller.
+    if (body.action === "modele") {
+      const templateId = String(body.template_id ?? "");
+      if (!/^c69-(0[1-9]|[1-4][0-9]|50)$/.test(templateId)) return json({ error: "Modèle inconnu." }, 400);
+      if (typeof body.propose !== "boolean" || typeof body.conseille !== "boolean") return json({ error: "Réglage du modèle invalide." }, 400);
+      const { error: modeleError } = await db.from("platform_modeles").upsert({
+        template_id: templateId, propose: body.propose, conseille: body.propose && body.conseille, maj_le: new Date().toISOString(),
+      }, { onConflict: "template_id" });
+      if (modeleError) throw modeleError;
+      const { data: modeles, error: listError } = await db.from("platform_modeles").select("template_id,propose,conseille").order("template_id");
+      if (listError) throw listError;
+      return json({ modeles: modeles ?? [] });
     }
     const slug = String(body.slug ?? "").trim().toLowerCase();
     const nom = String(body.nom ?? "").trim();
@@ -173,10 +189,12 @@ Deno.serve(async (req) => {
       notes: String(body.notes ?? "").slice(0, 2000), maj_le: new Date().toISOString(),
     };
     if (typeof body.telegram_active === "boolean") row.telegram_active = body.telegram_active;
+    // V189 : modèles proposés au commerçant (tous / ceux de l'activité du modèle attribué / seulement le modèle attribué).
+    if (["tous", "activite", "attribue"].includes(String(body.modeles_autorises))) row.modeles_autorises = String(body.modeles_autorises);
     // V129 : autorisation du bot partagé de la plateforme (réservée à l'administrateur, jamais au commerçant).
     if (typeof body.telegram_shared_allowed === "boolean") row.telegram_shared_allowed = body.telegram_shared_allowed;
     const { data: boutique, error: saveError } = await db.from("platform_boutiques").upsert(row, { onConflict: "slug" })
-      .select("id,slug,nom,secteur,template_id,owner_email,telegram_bot_username,telegram_active,telegram_mode,telegram_shared_allowed,telegram_chat_id,statut,central_runtime_status,notes,cree_le,maj_le").single();
+      .select("id,slug,nom,secteur,template_id,modeles_autorises,owner_email,telegram_bot_username,telegram_active,telegram_mode,telegram_shared_allowed,telegram_chat_id,statut,central_runtime_status,notes,cree_le,maj_le").single();
     if (saveError) throw saveError;
 
     let ownerInvited = false;

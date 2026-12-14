@@ -4,3 +4,9 @@
 .checkline{display:flex;align-items:center;gap:10px;font-weight:600}.checkline input{display:inline-block;width:auto;min-width:16px;margin:0;accent-color:var(--accent)}
 .abo-prolonger{display:inline-flex;gap:8px;align-items:center}.abo-prolonger select{width:auto;min-height:38px;padding:6px 10px}
 .abo-maint{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}.abo-maint button{min-height:34px;padding:4px 10px;font-size:13px}
+
+/* V189 : galerie des modèles de vitrine */
+.galerie{margin-top:18px}.g-filtres{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.g-filtres button{padding:8px 12px;font-size:13px;background:#242c3d;color:#eef2fa}.g-filtres button[aria-pressed=true]{background:var(--accent);color:#11170b}
+.g-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.g-carte{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}.g-carte.off{opacity:.55}
+.g-apercu{height:74px;border-radius:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:8px;background:linear-gradient(135deg,#1c2233,#0b0f19)}.g-apercu i{border-radius:5px;background:#ffffff1f}.g-apercu--editorial i:first-child{grid-column:span 3}.g-apercu--immersive{background:linear-gradient(170deg,#7151ff,#0b0f19)}.g-apercu--masonry i:nth-child(2){grid-row:span 2}.g-apercu--minimal{background:#0b0f19;border:1px solid var(--line)}.g-apercu--premium{background:linear-gradient(135deg,#3a3129,#14100c);border:1px solid #c9a25a}
+.g-carte b{font-size:14px}.g-carte small{font-size:12px}.g-carte .checkline{margin:0;font-size:12px}.g-usage{font-size:11px;color:var(--accent)}

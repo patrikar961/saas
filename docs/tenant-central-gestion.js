@@ -1424,11 +1424,42 @@
     else h = bloc("100%", "54px", "", "background:linear-gradient(135deg,#3a3129,#14100c);border:1px solid var(--c-accent,#e8a33d)") + bloc("40%", "3px", "a", "margin:2px auto") + '<div class="r">' + bloc("48%", "22px") + bloc("48%", "22px") + '</div>';
     return '<div class="c46-mock" style="position:relative">' + h + '<span style="position:absolute;top:5px;right:6px;font-size:15px">' + e + '</span></div>';
   }
-  function rangeeModeles(arch, courant) {
+  /* V189 : modèles proposés à cette boutique, réglés par ShopTavitrine dans l'administration
+     (modèles retirés de la galerie, modèles conseillés, choix limité à une activité ou au modèle attribué).
+     Le serveur refait la même vérification à l'enregistrement ; le modèle déjà en place reste toujours proposé. */
+  function reglesModeles() {
+    var m = tenant && tenant.modeles;
+    if (!m || typeof m !== "object") return { autorises: "tous", attribue: "", caches: [], conseilles: [] };
+    return {
+      autorises: ["tous", "activite", "attribue"].indexOf(m.autorises) >= 0 ? m.autorises : "tous",
+      attribue: typeof m.attribue === "string" ? m.attribue : "",
+      caches: Array.isArray(m.caches) ? m.caches : [],
+      conseilles: Array.isArray(m.conseilles) ? m.conseilles : []
+    };
+  }
+  function modelePropose(t, courant) {
+    if (!t || t.custom) return false;
+    if (t.id === courant) return true;
+    var R = reglesModeles(), TP = window.Corner69Templates, a = R.attribue && TP ? TP.get(R.attribue) : null;
+    if (a && t.id === a.id) return true;
+    if (R.caches.indexOf(t.id) >= 0) return false;
+    if (R.autorises === "attribue" && a) return false;
+    if (R.autorises === "activite" && a) return t.architecture === a.architecture;
+    return true;
+  }
+  function activitesProposees(courant) {
     var TP = window.Corner69Templates;
-    var liste = TP ? TP.list.filter(function (t) { return !t.custom && t.architecture === arch; }) : [];
-    var items = [{ v: "", titre: "Automatique", desc: "Le modèle conseillé pour votre activité", mock: mockModele(null) }].concat(liste.map(function (t) {
-      return { v: t.id, titre: t.familyName || t.name, desc: t.description || "", mock: mockModele(t) };
+    return TP ? Object.keys(TP.architectures).filter(function (a) {
+      return TP.list.some(function (t) { return t.architecture === a && modelePropose(t, courant); });
+    }) : [];
+  }
+  function rangeeModeles(arch, courant) {
+    var TP = window.Corner69Templates, R = reglesModeles();
+    var liste = TP ? TP.list.filter(function (t) { return t.architecture === arch && modelePropose(t, courant); }) : [];
+    liste.sort(function (x, y) { return (R.conseilles.indexOf(y.id) >= 0) - (R.conseilles.indexOf(x.id) >= 0); });
+    var attribue = R.attribue && TP ? TP.get(R.attribue) : null;
+    var items = [{ v: "", titre: "Automatique", desc: attribue ? "Le modèle préparé pour votre boutique" : "Le modèle conseillé pour votre activité", mock: mockModele(attribue) }].concat(liste.map(function (t) {
+      return { v: t.id, titre: (R.conseilles.indexOf(t.id) >= 0 ? "⭐ " : "") + (t.familyName || t.name), desc: R.conseilles.indexOf(t.id) >= 0 ? "Conseillé · " + (t.description || "") : (t.description || ""), mock: mockModele(t) };
     }));
     return items.map(function (it) {
       return '<button type="button" class="c46-pick" data-pick="' + escapeHtml(it.v) + '" data-pick-key="template" aria-pressed="' + (it.v === courant ? "true" : "false") + '">' + it.mock +
@@ -1439,14 +1470,25 @@
     var TP = window.Corner69Templates;
     if (!TP) return "";
     var actuel = tid && TP.get(tid);
-    var arch = state.tplArch || (actuel && actuel.architecture) || TP.getSector(secteur || tenant.secteur || "");
+    var activites = activitesProposees(tid || "");
+    var attribue = reglesModeles().attribue && TP.get(reglesModeles().attribue);
+    var arch = state.tplArch || (actuel && actuel.architecture) || (attribue && attribue.architecture) || TP.getSector(secteur || tenant.secteur || "");
+    if (activites.length && activites.indexOf(arch) < 0) arch = activites[0];
     state.tplArch = arch;
-    var chips = Object.keys(TP.architectures).map(function (a) {
+    var chips = activites.map(function (a) {
       return '<button type="button" class="c46-chip' + (a === arch ? " on" : "") + '" data-c46-arch="' + a + '">' + (EMOJI_ARCH[a] || "") + " " + escapeHtml(TP.architectures[a].name) + '</button>';
     }).join("");
-    return '<div class="c46-chips" role="tablist" aria-label="Activité">' + chips + '</div>' +
+    return (activites.length > 1 ? '<div class="c46-chips" role="tablist" aria-label="Activité">' + chips + '</div>' : "") +
       '<div class="c46-pickrow" data-pick-for="template" id="c46-tpl-row">' + rangeeModeles(arch, tid || "") + '</div>' +
-      '<p class="c46-muted">Faites défiler et touchez un modèle. Les pastilles au-dessus montrent les modèles d’autres activités.</p>';
+      '<p class="c46-muted">' + (activites.length > 1 ? "Faites défiler et touchez un modèle. Les pastilles au-dessus montrent les modèles d’autres activités." : "Faites défiler et touchez un modèle. Ce sont les modèles préparés pour votre boutique.") + '</p>';
+  }
+  /* V189 : retour au modèle utilisé avant le dernier changement enregistré. */
+  function retourModele(infos, tid) {
+    var TP = window.Corner69Templates, prec = typeof infos.template_precedent === "string" ? infos.template_precedent : null;
+    if (prec === null || prec === tid || !TP) return "";
+    var t = prec ? TP.get(prec) : null;
+    if (prec && !modelePropose(t, tid)) return "";
+    return '<div class="c46-actions"><button type="button" class="c46-secondary" data-c46-tpl-retour="' + escapeHtml(prec) + '">↩️ Revenir au modèle précédent : ' + escapeHtml(t ? t.name : "Automatique") + '</button></div>';
   }
   function studioView(st) {
     var TD = window.Corner69TemplateDesign, TP = window.Corner69Templates;
@@ -1457,7 +1499,7 @@
     var d = TD.normalize(enreg || null);
     return '<h3>Modèle et studio visuel</h3><p class="c46-muted">Choisissez le modèle de votre vitrine, puis personnalisez-le. Sans personnalisation cochée, la vitrine garde la palette et le style du modèle.</p>' +
       '<div id="c46-studio-preview" class="c46-studio-preview" style="margin:10px 0 14px" aria-label="Aperçu de la vitrine" role="img"></div>' +
-      '<label>Modèle de la vitrine</label><input type="hidden" id="c46-r-tpl" data-c46-apparence="template" value="' + escapeHtml(tid) + '">' + choixModeles(tid, infos.secteur) +
+      '<label>Modèle de la vitrine</label><input type="hidden" id="c46-r-tpl" data-c46-apparence="template" value="' + escapeHtml(tid) + '">' + choixModeles(tid, infos.secteur) + retourModele(infos, tid) +
       '<label class="c46-gps-optin"><input id="c46-r-d-actif" type="checkbox"' + (enreg ? " checked" : "") + '> Personnaliser le design de ce modèle</label>' +
       '<h4>Couleurs</h4>' + COULEURS_STUDIO.map(function (c) { return '<label for="c46-r-d-' + c[0] + '">' + c[1] + '</label><input id="c46-r-d-' + c[0] + '" type="color" value="' + escapeHtml(d[c[0]]) + '">'; }).join("") +
       '<h4>Police et boutons</h4><label for="c46-r-d-font">Police</label><select id="c46-r-d-font">' + optionsListe(POLICES, d.font) + '</select>' +
@@ -1503,6 +1545,8 @@
     if (document.getElementById("c46-r-hero-titre")) { infos.hero_titre = txt46("c46-r-hero-titre").slice(0, 60); infos.pastilles = [0, 1, 2].map(function (k) { return { b: txt46("c46-r-pa" + k + "-b").slice(0, 14), s: txt46("c46-r-pa" + k + "-s").slice(0, 34) }; }); infos.hero_accent = txt46("c46-r-hero-accent").slice(0, 60); }
     if (!document.getElementById("c46-r-tpl")) return infos;
     var TD = window.Corner69TemplateDesign, tid = txt46("c46-r-tpl");
+    var avant = typeof infos.template_id === "string" ? infos.template_id : "";
+    if (tid !== avant) infos.template_precedent = avant;   /* V189 : permet « Revenir au modèle précédent » */
     infos.template_id = tid;
     var designs = Object.assign({}, infos.template_designs || {});
     if (tid && TD && ck46("c46-r-d-actif")) {
@@ -2432,6 +2476,17 @@
       Array.prototype.forEach.call(chipA.parentNode.querySelectorAll("[data-c46-arch]"), function (b) { b.classList.toggle("on", b === chipA); });
       var rowT = document.getElementById("c46-tpl-row"), champT = document.getElementById("c46-r-tpl");
       if (rowT) { rowT.innerHTML = rangeeModeles(state.tplArch, champT ? champT.value : ""); rowT.scrollLeft = 0; }
+      return;
+    }
+    var retourT = event.target.closest("[data-c46-tpl-retour]");
+    if (retourT) {
+      var precT = retourT.getAttribute("data-c46-tpl-retour"), TPr = window.Corner69Templates, tPrec = precT && TPr ? TPr.get(precT) : null;
+      var champR = document.getElementById("c46-r-tpl"), rowR = document.getElementById("c46-tpl-row");
+      if (tPrec) state.tplArch = tPrec.architecture;
+      if (champR) { champR.value = precT; champR.dispatchEvent(new Event("change", { bubbles: true })); }
+      if (rowR) { rowR.innerHTML = rangeeModeles(state.tplArch, precT); }
+      Array.prototype.forEach.call(document.querySelectorAll("[data-c46-arch]"), function (b) { b.classList.toggle("on", b.getAttribute("data-c46-arch") === state.tplArch); });
+      message("Modèle précédent sélectionné. Enregistrez les réglages pour le remettre en ligne.", "success");
       return;
     }
     var pick = event.target.closest(".c46-pick");

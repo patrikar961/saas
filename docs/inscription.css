@@ -47,3 +47,6 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
 .ins__offre-prix small{font-weight:600;color:var(--doux);font-size:12px}
 .ins__offre-txt{display:block;color:var(--doux);font-size:13px;margin-top:4px}
 .ins__btn--second{background:transparent;color:var(--texte);border:1px solid var(--ligne)}
+
+/* V190 : lien vers une boutique d'exemple */
+.i-exemple{margin:6px 0 2px;font-size:14px}.i-exemple a{color:inherit;font-weight:650}

@@ -171,4 +171,13 @@
   $("lienCgu").addEventListener("click", function (e) { e.preventDefault(); $("cgu").open = true; $("cgu").scrollIntoView({ behavior: "smooth" }); });
   var pref = document.querySelector(".ins__prefixe"); if (pref) pref.textContent = racine().replace(/^https?:\/\//, "") + "?boutique=";
   if (!retourConfirmation()) montrer("etapeFormulaire");
+
+  /* V190 : lien vers la boutique d'exemple de l'activité choisie. */
+  (function () {
+    var sel = document.getElementById("iSecteur"), lien = document.getElementById("iExemple");
+    if (!sel || !lien) return;
+    var EX = { cafe: "exemple-cafe", restaurant: "exemple-restaurant", alimentation: "exemple-epicerie", fleuriste: "exemple-fleuriste", mode: "exemple-mode", beaute: "exemple-beaute", bijoux: "exemple-mode" };
+    function maj() { var s = EX[sel.value]; lien.href = s ? "index.html?boutique=" + s : "lancer.html#accueil"; lien.textContent = s ? "Voir une boutique d’exemple ↗" : "Voir les boutiques d’exemple ↗"; }
+    sel.addEventListener("change", maj); maj();
+  })();
 })();
