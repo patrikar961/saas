@@ -14,7 +14,7 @@
 /* Thème choisi par le visiteur (sombre par défaut, couleurs de la marque). Appliqué avant l'affichage pour éviter un éclair. */
 try { var t = localStorage.getItem("stv.theme"); if (t === "clair" || t === "sombre") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
 </script>
-<script src="pwa.js?v=194"></script>
+<script src="pwa.js?v=195"></script>
 <style>
 /* ===== ShopTavitrine — page de présentation V185 (6 écrans) ===== */
 :root{
@@ -329,7 +329,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
       </div>
       <aside class="notice" role="note">
         <span class="ico" aria-hidden="true">🛡️</span>
-        <div><strong>Tout reste sur cet appareil</strong>Aucun paiement réel n'est encaissé, aucune notification externe n'est envoyée et aucun compte n'est créé. N'utilisez pas de vraies données personnelles.</div>
+        <div><strong>Tout reste sur cet appareil</strong>Aucun paiement réel n'est encaissé, aucune notification externe n'est envoyée et aucun compte n'est créé. N'utilisez pas de vraies données personnelles. Pour voir de vraies boutiques en ligne, touchez « Exemples » en haut de la page.</div>
       </aside>
       <div class="demo-start">
         <button class="btn btn--primary" type="button" id="open-create-demo">Créer ma boutique de démonstration</button>
@@ -370,7 +370,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
         <article class="plan">
           <p class="plan-name">Essentielle</p>
           <p class="plan-price">350&nbsp;€ <small>une seule fois</small></p>
-          <p class="plan-sub">La mini-application livrée, à vous pour toujours.</p>
+          <p class="plan-sub">Payée une seule fois, sans abonnement. Hébergement inclus tant que le service ShopTavitrine est en activité.</p>
           <ul class="plan-liste">
             <li>Vitrine sur téléphone et ordinateur</li>
             <li>Commandes, livraisons, retrait et rendez-vous</li>
@@ -392,10 +392,10 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
             <li>Bot Telegram : vos commandes à faire avancer d’un geste</li>
             <li>Vos clients prévenus à chaque étape</li>
             <li>Notifications sur téléphone, même application fermée</li>
-            <li>Maintenance incluse, sans limite de demandes</li>
+            <li>Maintenance incluse : corrections, mises à jour et petits ajustements, réponse sous 48&nbsp;h ouvrées</li>
             <li>Mises à jour et nouvelles fonctions incluses</li>
           </ul>
-          <p class="plan-note">Mensualité sans engagement. Passage depuis l’Essentielle : 100&nbsp;€ seulement.</p>
+          <p class="plan-note">Mensualité sans engagement. Créations sur mesure sur devis. Passage depuis l’Essentielle : 100&nbsp;€ seulement.</p>
           <a class="btn btn--primary" href="inscription.html?offre=complete">Choisir la Complète</a>
         </article>
       </div>
@@ -712,6 +712,6 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   });
 }());
 </script>
-<script src="info-cookies.js?v=194" data-lien="confidentialite.html"></script>
+<script src="info-cookies.js?v=195" data-lien="confidentialite.html"></script>
 </body>
 </html>
