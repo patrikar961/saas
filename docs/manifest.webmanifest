@@ -1,0 +1,19 @@
+{
+  "id": "./gestion.html",
+  "name": "ShopTavitrine — Espace commerçant",
+  "short_name": "ShopTavitrine",
+  "description": "Gérez votre boutique en ligne : catalogue, commandes, livraisons et clients, depuis votre téléphone.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./gestion.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090b12",
+  "theme_color": "#090b12",
+  "icons": [
+    { "src": "logo/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "logo/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "logo/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

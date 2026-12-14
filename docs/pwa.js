@@ -1,0 +1,90 @@
+/* SHOPTAVITRINE V185 — application installable (PWA, étape 1).
+   - Vitrine d'une boutique (index.html?boutique=…) : manifeste propre à la boutique, pour que l'icône
+     installée rouvre CETTE boutique (nom de la boutique, adresse avec ?boutique=…).
+   - Autres pages (présentation, espace commerçant, livreur) : manifeste de la plateforme (manifest.webmanifest).
+   - Service worker prudent (sw.js) : pages toujours relues sur le réseau, seuls les fichiers versionnés
+     (?v=…) sont gardés en cache. Rien n'est mis en cache côté serveur de données.
+   Les notifications push (étape 2) demanderont une clé serveur : rien n'est activé ici. */
+(function () {
+  "use strict";
+  var params;
+  try { params = new URLSearchParams(location.search); } catch (e) { return; }
+  var slug = String(params.get("boutique") || "").trim().toLowerCase();
+  var page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+  var estVitrine = page === "index.html" || page === "";
+  var slugValide = /^[a-z0-9][a-z0-9-]{1,48}$/.test(slug);
+
+  function nomBoutique() {
+    try {
+      var mem = JSON.parse(localStorage.getItem("stv.prechargeur." + slug) || "null");
+      if (mem && mem.nom) return String(mem.nom).slice(0, 60);
+    } catch (e) {}
+    return slug ? slug.charAt(0).toUpperCase() + slug.slice(1) : "Ma boutique";
+  }
+  function poserManifeste(href) {
+    var l = document.querySelector('link[rel="manifest"]');
+    if (!l) { l = document.createElement("link"); l.rel = "manifest"; (document.head || document.documentElement).appendChild(l); }
+    l.href = href;
+  }
+  function manifesteBoutique(nom) {
+    var base = location.origin + location.pathname.replace(/[^/]*$/, "");
+    var depart = base + "index.html?boutique=" + encodeURIComponent(slug) + (params.get("mode") === "local" ? "&mode=local" : "");
+    var m = {
+      id: depart, name: nom, short_name: nom.slice(0, 12), lang: "fr", dir: "ltr",
+      start_url: depart, scope: base, display: "standalone", orientation: "portrait",
+      background_color: "#0b0908", theme_color: "#0b0908",
+      icons: [
+        { src: base + "logo/icon-192.png", sizes: "192x192", type: "image/png" },
+        { src: base + "logo/icon-512.png", sizes: "512x512", type: "image/png" },
+        { src: base + "logo/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
+      ]
+    };
+    poserManifeste("data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(m)));
+  }
+
+  if (estVitrine && slugValide) {
+    manifesteBoutique(nomBoutique());
+    /* Le nom réel arrive avec la boutique : on met le manifeste à jour (sans effet sur une icône déjà installée). */
+    document.addEventListener("corner69:boutique", function (e) {
+      var n = e && e.detail && e.detail.nom; if (n) manifesteBoutique(String(n).slice(0, 60));
+    });
+    try { localStorage.setItem("stv.derniere-boutique", slug); } catch (e) {}
+    var titre = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (titre) titre.setAttribute("content", nomBoutique());
+  } else if (!document.querySelector('link[rel="manifest"]')) {
+    poserManifeste("manifest.webmanifest");
+  }
+
+  /* Service worker : pas pendant les tests automatisés (il masquerait les requêtes simulées). */
+  if ("serviceWorker" in navigator && location.protocol === "https:" && !navigator.webdriver) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+    });
+  }
+
+  /* Bouton « Installer l'application » : disponible quand le navigateur le propose (Android, Chrome, Edge).
+     Sur iPhone, l'installation passe par Partager → Sur l'écran d'accueil (le navigateur ne propose pas de bouton). */
+  var invite = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); invite = e;
+    document.documentElement.setAttribute("data-installable", "1");
+    document.dispatchEvent(new CustomEvent("stv:installable"));
+  });
+  window.addEventListener("appinstalled", function () {
+    invite = null; document.documentElement.removeAttribute("data-installable");
+    document.documentElement.setAttribute("data-installee", "1");
+  });
+  window.STVPwa = {
+    peutInstaller: function () { return !!invite; },
+    installer: function () {
+      if (!invite) return Promise.resolve("indisponible");
+      var i = invite; invite = null;
+      i.prompt();
+      return i.userChoice.then(function (r) { return r && r.outcome === "accepted" ? "installee" : "refusee"; }).catch(function () { return "refusee"; });
+    },
+    estInstallee: function () {
+      try { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch (e) { return false; }
+    },
+    estIOS: function () { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+  };
+}());

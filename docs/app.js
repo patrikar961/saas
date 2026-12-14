@@ -2414,7 +2414,15 @@
     var inst = $("[data-installer]");
     if (inst) inst.addEventListener("click", function () {
       if (tg && tg.addToHomeScreen) { tg.addToHomeScreen(); return; }
-      dire("Partager, puis « Ajouter à l'écran d'accueil ».", "");
+      /* V185 : Android / Chrome / Edge — la vraie fenêtre d'installation quand le navigateur la propose. */
+      if (window.STVPwa && window.STVPwa.estInstallee()) { dire("La boutique est déjà installée sur cet appareil.", ""); return; }
+      if (window.STVPwa && window.STVPwa.peutInstaller()) {
+        window.STVPwa.installer().then(function (r) { if (r === "installee") dire("Boutique ajoutée à votre écran d'accueil.", ""); });
+        return;
+      }
+      dire(window.STVPwa && window.STVPwa.estIOS()
+        ? "Dans Safari : touchez Partager (carré avec une flèche), puis « Sur l'écran d'accueil »."
+        : "Ouvrez le menu de votre navigateur (⋮), puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».", "");
     });
   }
 
@@ -2938,6 +2946,9 @@
       $("#marqueNom").innerHTML = esc(nomEnTete()).replace(/(\d+)$/, "<b>$1</b>");
       $("#marqueTag").textContent = r.slogan || "";
       document.title = nomEnTete() + (r.slogan ? " — " + r.slogan : "");
+      /* V185 : nom de la boutique pour l'application installée (manifeste propre à la boutique). */
+      try { document.dispatchEvent(new CustomEvent("corner69:boutique", { detail: { nom: nomEnTete() } })); } catch (e) {}
+      try { var at = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (at) at.setAttribute("content", nomEnTete()); } catch (e) {}
       var descriptionMeta = document.querySelector('meta[name="description"]');
       var profilMeta = (r.infos && window.Corner69Theme.secteurs[r.infos.secteur || "cafe"]) || window.Corner69Theme.secteurs.cafe;
       if (descriptionMeta) descriptionMeta.setAttribute("content", (r.nom || nomEnregistre() || "La boutique") + " — " + (profilMeta.description || "Découvrez la sélection de la boutique."));
