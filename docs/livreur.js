@@ -363,13 +363,6 @@
       (API.enLigne ? '<div class="lv-maj-ligne"><span id="lvStatutMaj" class="lv-maj" role="status"></span>' +
         '<button class="btn btn--fantome btn--mini" type="button" data-rafraichir>↻ Actualiser</button></div>' : "") +
       bandeauTournee(enCours) +
-      bandeauGpsHorsCarte(enCours) +
-      (ETAT.onglet === "tournee" && enCours.length ? '<div id="lvCarteSlot"></div>' : "") +
-      (ETAT.onglet === "tournee" && enCours.length && window.Corner69Nav
-        ? window.Corner69Nav.tournee(enCours.map(function (c) {
-            return [c.adresse, c.code_postal, c.ville].filter(Boolean).join(" ");
-          }))
-        : "") +
       (liste.length
         ? (ETAT.onglet === "tournee" && liste.length > 1
             /* V182 : un arrêt par écran, on passe au suivant d'un glissement, dans l'ordre de la tournée. */
@@ -381,7 +374,15 @@
               '<div class="lv-stops" id="lvStops">' + liste.map(function (c, i) { return carte(c, i); }).join("") + '</div>'
             : liste.map(function (c, i) { return carte(c, ETAT.onglet === "tournee" ? i : undefined); }).join(""))
         : '<div class="vide"><p class="vide__ico">' + (ETAT.onglet === "tournee" ? "🛵" : "✅") + '</p>' +
-          '<p>' + (ETAT.onglet === "tournee" ? "Rien à livrer pour l'instant." : "Aucune livraison terminée.") + '</p></div>');
+          '<p>' + (ETAT.onglet === "tournee" ? "Rien à livrer pour l'instant." : "Aucune livraison terminée.") + '</p></div>') +
+      /* V201 : la carte et l'itinéraire complet passent sous les arrêts. */
+      (ETAT.onglet === "tournee" && enCours.length && window.Corner69Nav
+        ? window.Corner69Nav.tournee(enCours.map(function (c) {
+            return [c.adresse, c.code_postal, c.ville].filter(Boolean).join(" ");
+          }))
+        : "") +
+      bandeauGpsHorsCarte(enCours) +
+      (ETAT.onglet === "tournee" && enCours.length ? '<div id="lvCarteSlot"></div>' : "");
     majStatut();
     monterCarte(enCours);
     brancherArrets();
@@ -555,30 +556,31 @@
     }
   }
 
+  /* V201 : carte d'arrêt pensée pour le livreur pressé — le client et l'adresse d'abord, puis l'action
+     principale en grand (Partir / Livrée), Appeler et l'itinéraire, et seulement ensuite le message au client. */
+  function actionPrincipale(c, i) {
+    if (i < 2) return '<p class="lv-attente">⏳ En attente de préparation par la boutique</p>';
+    if (i === 2) return '<button class="btn btn--accent lv-action" type="button" data-livre="' + esc(c.ref) + '" data-etape="3">🛵 Partir vers ce client</button>';
+    if (i === 3) return '<button class="btn btn--accent lv-action" type="button" data-livre="' + esc(c.ref) + '" data-etape="4">✓ Livrée</button>';
+    return '<p class="lv-fini">✓ Livrée</p>';
+  }
   function carte(c, rang) {
     var i = Number(c.etape || 0);
     var adresse = [c.adresse, c.code_postal, c.ville].filter(Boolean).join(", ");
-    return '<article class="g-cmd' + (i >= 4 ? " g-cmd--finie" : "") + '" data-ref="' + esc(c.ref) + '">' +
-      '<div class="g-cmd__tete">' +
-        '<span>' + (typeof rang === "number" ? '<b class="g-rang">' + (rang + 1) + '</b> ' : "") +
-        '<b class="g-cmd__ref">' + esc(c.ref) + '</b>' +
-        '<span class="g-cmd__heure">' + heure(c.cree_le) + '</span></span>' +
-        (c.total !== undefined && c.total !== null && !c.montant_masque
-          ? '<b class="g-cmd__total">' + euros(c.total) + '</b>' : "") +
+    var tel = chiffres(c.client_tel).length >= 9 ? c.client_tel : "";
+    return '<article class="g-cmd lv-arret' + (i >= 4 ? " g-cmd--finie" : "") + '" data-ref="' + esc(c.ref) + '">' +
+      '<div class="lv-arret__tete">' +
+        (typeof rang === "number" ? '<b class="g-rang">' + (rang + 1) + '</b>' : "") +
+        '<b class="lv-arret__nom">' + esc(c.client_nom) + '</b>' +
+        (c.total !== undefined && c.total !== null && !c.montant_masque ? '<b class="g-cmd__total">' + euros(c.total) + '</b>' : "") +
       '</div>' +
-      '<div class="g-cmd__etat"><span class="g-cmd__puce">' + esc(pastille(i)) + '</span>' +
-        '<span class="g-cmd__puce">🛵 Livraison</span>' +
+      '<p class="lv-arret__adr">' + esc(adresse) + '</p>' +
+      (c.note ? '<p class="lv-arret__note">« ' + esc(c.note) + ' »</p>' : "") +
+      '<div class="g-cmd__etat"><b class="g-cmd__ref">' + esc(c.ref) + '</b><span class="g-cmd__heure">' + heure(c.cree_le) + '</span>' +
+        '<span class="g-cmd__puce">' + esc(pastille(i)) + '</span>' +
         /* V115 : en espèces, le livreur doit savoir qu'il encaisse à la remise (montant visible seulement si autorisé). */
-        (c.paiement === "especes" && !c.montant_masque ? '<span class="g-cmd__puce">' + (i >= 4 ? "💶 Encaissé" : "💶 À encaisser à la remise") + '</span>' : "") +
-        (c.creneau ? '<span class="g-cmd__heure">' + esc(c.creneau) + '</span>' : "") + '</div>' +
-      '<div class="g-cmd__client">' +
-        '<b>' + esc(c.client_nom) + '</b>' +
-        (chiffres(c.client_tel).length >= 9
-          ? ' · <a href="tel:' + esc(c.client_tel) + '">' + esc(c.client_tel) + '</a>'
-          : "") +
-        '<br>' + esc(adresse) +
-        (c.note ? '<br><i>« ' + esc(c.note) + ' »</i>' : "") +
-      '</div>' +
+        (c.paiement === "especes" && !c.montant_masque ? '<span class="g-cmd__puce lv-especes">' + (i >= 4 ? "💶 Encaissé" : "💶 À encaisser à la remise") + '</span>' : "") +
+        (c.creneau ? '<span class="g-cmd__puce">🕒 ' + esc(c.creneau) + '</span>' : "") + '</div>' +
       /* Parcours par métier : commande à offrir, la remise se fait au destinataire. */
       (c.destinataire
         ? '<div class="g-consigne">🎁 <b>À remettre à : ' + esc(c.destinataire) + '</b>' +
@@ -597,6 +599,12 @@
             return esc(a.qte) + " × " + esc(a.nom);
           }).join("<br>") + '</div>'
         : "") +
+      '<div class="lv-actions">' + actionPrincipale(c, i) +
+        (tel || c.adresse || c.ville ? '<div class="lv-actions__duo">' +
+          (tel ? '<a class="btn btn--fantome lv-duo" href="tel:' + esc(tel) + '">📞 Appeler</a>' : "") +
+          (c.adresse || c.ville ? '<button class="btn btn--fantome lv-duo" type="button" data-carte-ref="' + esc(c.ref) + '">🗺️ Sur la carte</button>' : "") +
+        '</div>' : "") +
+      '</div>' +
       (window.Corner69Nav ? window.Corner69Nav.boutons(c) : "") +
       '<div class="bloc-champ" style="margin-top:11px">' +
         '<label class="etiquette" for="noteClient-' + esc(c.ref) + '">Contacter le client · ' + esc(nomCanal(c)) + '</label>' +
@@ -608,18 +616,8 @@
         '<div class="g-cmd__actions">' +
           '<button class="btn btn--fantome btn--mini btn-canal" type="button" data-contact-client="' + esc(c.ref) + '">' + icoContact(c) + '<span>' + esc(actionCanal(c)) + '</span></button>' +
           ((!API.enLigne || API.livreurNote) ? '<button class="btn btn--fantome btn--mini" type="button" data-note-client="' + esc(c.ref) + '">' + (API.enLigne ? 'Envoyer au suivi client' : 'Ajouter au suivi démo') + '</button>' : '') +
-          (c.adresse || c.ville ? '<button class="btn btn--fantome btn--mini" type="button" data-carte-ref="' + esc(c.ref) + '">🗺️ Sur la carte</button>' : '') +
         '</div>' +
         '<small class="r-aide">Le canal sélectionné par le client est conservé. Le message reste à valider dans l’application de messagerie.</small>' +
-      '</div>' +
-      '<div class="g-cmd__actions">' +
-        (i < 2
-          ? '<span class="g-cmd__heure">En attente de préparation par la boutique</span>'
-          : (i === 2
-            ? '<button class="btn btn--fantome btn--mini" type="button" data-livre="' + esc(c.ref) + '" data-etape="3">Partir</button>'
-            : (i === 3
-              ? '<button class="btn btn--accent btn--mini" type="button" data-livre="' + esc(c.ref) + '" data-etape="4">Livrée ✓</button>'
-              : '<span class="g-cmd__fin">Livrée</span>'))) +
       '</div>' +
     '</article>';
   }
