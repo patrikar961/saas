@@ -8,7 +8,7 @@
 //              vient UNIQUEMENT de la session ; un identifiant fourni par le client est ignoré.
 //  - public  : lecture des notes d'une commande avec le jeton de suivi du client.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { boutonsSuivi, esc, notifyClient, notifyOwner } from "./notify.ts";
+import { boutonsSuivi, esc, messagePerso, notifyClient, notifyOwner, prenomClient, reglagesBot, signatureBot } from "./notify.ts";
 
 const configuredOrigin = (Deno.env.get("ADMIN_ORIGIN") ?? "").trim().replace(/\/$/, "");
 const pepper = Deno.env.get("COURIER_SECRET_PEPPER") ?? "";
@@ -225,9 +225,14 @@ Deno.serve(async (req) => {
         const alertes: Promise<boolean>[] = [
           notifyOwner(db, bid, `🛵 ${esc(me.nom)} : commande <code>${esc(found.o.ref)}</code> ${etape === 4 ? "livrée ✅" : "partie en livraison 🚚"}.`),
         ];
-        if (cl.contact_canal === "telegram" && /^[1-9][0-9]{4,19}$/.test(String(cl.contact_valeur ?? ""))) {
+        // V188 : texte, silence et signature réglés par le commerçant.
+        const botC = await reglagesBot(db, bid);
+        const persoC = messagePerso(botC, statut,
+          etape === 4 ? "🎯 Commande livrée. Merci de votre confiance !" : "🚚 Votre commande est en route",
+          { client: prenomClient(cl), ref: String(found.o.ref ?? ""), boutique: "", total: "" });
+        if (persoC && cl.contact_canal === "telegram" && /^[1-9][0-9]{4,19}$/.test(String(cl.contact_valeur ?? ""))) {
           alertes.push(notifyClient(db, bid, String(cl.contact_valeur),
-            `${etape === 4 ? "🎯 Commande livrée. Merci de votre confiance !" : "🚚 Votre commande est en route"}\nCommande <code>${esc(found.o.ref)}</code>`,
+            `${persoC}\nCommande <code>${esc(found.o.ref)}</code>${signatureBot(botC)}`,
             // V184 : en route, le client peut suivre le livreur en direct depuis le bouton.
             etape === 4 ? undefined : boutonsSuivi(slug, String(found.o.ref))));
         }

@@ -62,10 +62,10 @@ export function boutonsSuivi(slug: string, ref: string): Bouton[][] | undefined 
   if (!site || !/^[a-z0-9][a-z0-9-]{1,48}$/.test(slug) || !ref) return undefined;
   return [[{ text: "📦 Suivre ma commande", url: `${site}/index.html?boutique=${slug}&ref=${encodeURIComponent(ref)}#suivi` }]];
 }
-// Boutons du commerçant pour une nouvelle commande : la traiter dans le bot (bot partagé) et ouvrir le tableau de bord.
+// Boutons du commerçant pour une nouvelle commande : la traiter dans le bot (partagé ou propre, V188) et ouvrir le tableau de bord.
 function boutonsCommercant(mode: string | undefined, slug?: string, orderId?: string): Bouton[][] | undefined {
   const rows: Bouton[][] = [];
-  if (mode === "shared" && orderId && /^[0-9a-f-]{36}$/i.test(orderId)) rows.push([{ text: "📋 Voir et traiter", callback_data: `o:${orderId}` }]);
+  if ((mode === "shared" || mode === "own") && orderId && /^[0-9a-f-]{36}$/i.test(orderId)) rows.push([{ text: "📋 Voir et traiter", callback_data: `o:${orderId}` }]);
   const site = sitePublic();
   if (site && slug && /^[a-z0-9][a-z0-9-]{1,48}$/.test(slug)) rows.push([{ text: "🖥️ Ouvrir mon tableau de bord", url: `${site}/gestion.html?boutique=${slug}` }]);
   return rows.length ? rows : undefined;
@@ -83,4 +83,36 @@ export async function notifyOwner(db: any, boutiqueId: string, text: string, opt
 // deno-lint-ignore no-explicit-any
 export async function notifyClient(db: any, boutiqueId: string, clientChatId: string, text: string, boutons?: Bouton[][]): Promise<boolean> {
   try { const bot = await resolveBot(db, boutiqueId); return bot ? await sendTelegram(bot.token, clientChatId, text, boutons) : false; } catch { return false; }
+}
+
+// V188 : messages au client réglés par le commerçant (Réglages → Alertes et suivi → « Messages du bot »).
+//   bot.messages[statut] : texte personnalisé (variables {client} {ref} {boutique} {total}) ;
+//   bot.muets            : étapes où le client n'est PAS prévenu ;
+//   bot.signature        : ligne ajoutée tout à la fin de chaque message (signatureBot).
+// Le texte du commerçant est toujours échappé (jamais de HTML injecté dans Telegram).
+// deno-lint-ignore no-explicit-any
+export async function reglagesBot(db: any, boutiqueId: string): Promise<Record<string, any>> {
+  try {
+    const { data } = await db.from("tenant_settings").select("donnees").eq("boutique_id", boutiqueId).maybeSingle();
+    const d = data && typeof data.donnees === "object" && data.donnees ? data.donnees : {};
+    return d.bot && typeof d.bot === "object" && !Array.isArray(d.bot) ? d.bot : {};
+  } catch { return {}; }
+}
+export function prenomClient(client: unknown): string {
+  const c = client && typeof client === "object" ? client as Record<string, unknown> : {};
+  return String(c.nom ?? "").trim().split(/\s+/)[0]?.slice(0, 40) ?? "";
+}
+// deno-lint-ignore no-explicit-any
+export function messagePerso(bot: Record<string, any>, statut: string, defaut: string,
+  vars: Record<string, string>, html = true): string | null {
+  const e = html ? esc : (v: unknown) => String(v ?? "");
+  if (Array.isArray(bot.muets) && bot.muets.includes(statut)) return null;
+  const perso = bot.messages && typeof bot.messages[statut] === "string" ? String(bot.messages[statut]).trim().slice(0, 300) : "";
+  return (perso ? e(perso) : defaut).replace(/\{(client|ref|boutique|total)\}/g, (_m: string, k: string) => e(vars[k] ?? ""));
+}
+// Signature du commerçant, placée tout à la fin du message (après la ligne « Commande … »). Vide si aucune.
+// deno-lint-ignore no-explicit-any
+export function signatureBot(bot: Record<string, any>, html = true): string {
+  const sig = typeof bot.signature === "string" ? bot.signature.trim().slice(0, 120) : "";
+  return sig ? `\n\n${html ? esc(sig) : sig}` : "";
 }

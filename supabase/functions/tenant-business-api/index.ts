@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { boutonsSuivi, esc, notifyClient, resolveBot, sendTelegram } from "./notify.ts";
+import { boutonsSuivi, esc, messagePerso, notifyClient, prenomClient, reglagesBot, resolveBot, sendTelegram, signatureBot } from "./notify.ts";
 
 const configuredOrigin = (Deno.env.get("ADMIN_ORIGIN") ?? "").trim().replace(/\/$/, "");
 const corsHeaders = (origin: string | null) => ({
@@ -30,6 +30,21 @@ async function encryptToken(token: string) {
   const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u));
   return { cipher: b64(cipher), iv: b64(iv) };
 }
+// V188 : le bot du commerçant est branché sur ShopTavitrine (même gestion des commandes que le bot partagé).
+// Adresse dédiée à la boutique + clé propre à la boutique : un bot ne peut agir que sur SA boutique.
+async function brancherBotPropre(token: string, boutiqueId: string): Promise<boolean> {
+  const secret = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "", base = Deno.env.get("SUPABASE_URL") ?? "";
+  if (secret.length < 16 || !base) return false;
+  const appel = (m: string, corps: unknown) => fetch(`https://api.telegram.org/bot${token}/${m}`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps),
+  }).then((r) => r.json()).catch(() => ({ ok: false }));
+  const w = await appel("setWebhook", {
+    url: `${base}/functions/v1/telegram-link?b=${boutiqueId}`, secret_token: await sha256hex("own:" + boutiqueId + ":" + secret),
+    allowed_updates: ["message", "callback_query"], drop_pending_updates: true,
+  });
+  await appel("setMyCommands", { commands: [{ command: "start", description: "Démarrer" }, { command: "commandes", description: "Mes commandes (commerçant)" }] });
+  return !!w.ok;
+}
 const ETAPES_CLIENT: Record<string, string> = {
   confirmee: "✅ Commande confirmée", preparee: "📦 Votre commande est prête, elle part bientôt en livraison.", expediee: "🚚 Votre commande est en route.",
   livree: "🎯 Commande livrée. Merci de votre confiance !", annulee: "❌ Commande annulée",
@@ -55,12 +70,12 @@ function vocabulaireBoutique(donnees: unknown): string {
   return VOCABULAIRE_METIER[secteur] ?? "standard";
 }
 // deno-lint-ignore no-explicit-any
-async function prevenirClient(db: any, boutiqueId: string, item: any, titre: string, libelle = "Commande", slug = "") {
+async function prevenirClient(db: any, boutiqueId: string, item: any, titre: string, libelle = "Commande", slug = "", signature = "") {
   const cl = item && typeof item.client === "object" && item.client ? item.client : {};
   if (cl.contact_canal !== "telegram" || !/^[1-9][0-9]{4,19}$/.test(String(cl.contact_valeur ?? ""))) return;
   // V184 : bouton « Suivre ma commande » sous le message (commandes seulement, pas les rendez-vous).
   const boutons = libelle === "Commande" && slug ? boutonsSuivi(slug, String(item.ref ?? "")) : undefined;
-  await notifyClient(db, boutiqueId, String(cl.contact_valeur), `${titre}\n${libelle} <code>${esc(item.ref)}</code>`, boutons);
+  await notifyClient(db, boutiqueId, String(cl.contact_valeur), `${titre}\n${libelle} <code>${esc(item.ref)}</code>${signature}`, boutons);
 }
 const validRecordId = (v: string) => /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,119}$/.test(v);
 
@@ -134,7 +149,7 @@ Deno.serve(async (req) => {
     if (body.data !== undefined && jsonBytes(body.data) > 16000) return fail("Données trop volumineuses.", 413, origin);
 
     const { data: boutique, error: boutiqueError } = await db.from("platform_boutiques")
-      .select("id,statut,central_runtime_status").eq("slug", slug).maybeSingle();
+      .select("id,nom,statut,central_runtime_status").eq("slug", slug).maybeSingle();
     if (boutiqueError) throw boutiqueError;
     if (!boutique || boutique.statut !== "active") return fail("Boutique indisponible.", 404, origin);
 
@@ -187,17 +202,22 @@ Deno.serve(async (req) => {
         if (mode === "own") patch.telegram_active = true;
         const { data: nb, error } = await db.from("platform_boutiques").update(patch).eq("id", boutique.id).select(colonnes).single();
         if (error) throw error;
-        return json({ telegram: vue(nb) }, 200, origin);
+        // V188 : un nouveau token de bot propre → le bot est branché tout de suite (commandes, suivi, messages clients).
+        const branche = mode === "own" && token ? await brancherBotPropre(token, boutique.id) : undefined;
+        return json({ telegram: vue(nb), ...(branche === undefined ? {} : { bot_branche: branche }) }, 200, origin);
       }
       if (action === "link-code") {
-        if (!(sharedAvailable && b.telegram_shared_allowed !== false)) return fail("Le bot partagé n'est pas disponible pour cette boutique.", 409, origin);
+        // V188 : le code sert aussi à relier son PROPRE bot (« /start CODE » envoyé à ce bot).
+        const pourBotPropre = str(d.bot, 8) === "own";
+        if (pourBotPropre && !(b.telegram_mode === "own" && b.telegram_token_cipher)) return fail("Enregistrez d'abord le token de votre bot.", 409, origin);
+        if (!pourBotPropre && !(sharedAvailable && b.telegram_shared_allowed !== false)) return fail("Le bot partagé n'est pas disponible pour cette boutique.", 409, origin);
         const code = hex(crypto.getRandomValues(new Uint8Array(5))).toUpperCase();
         await db.from("platform_telegram_links").delete().eq("boutique_id", boutique.id).is("used_at", null);
         const { error } = await db.from("platform_telegram_links").insert({
           code_hash: await sha256hex(code), boutique_id: boutique.id, expires_at: new Date(Date.now() + 15 * 60_000).toISOString(),
         });
         if (error) throw error;
-        return json({ code, valable_minutes: 15, bot: Deno.env.get("TELEGRAM_SHARED_BOT_USERNAME") ?? "" }, 200, origin);
+        return json({ code, valable_minutes: 15, bot: pourBotPropre ? String(b.telegram_bot_username ?? "") : Deno.env.get("TELEGRAM_SHARED_BOT_USERNAME") ?? "" }, 200, origin);
       }
       if (action === "test") {
         const bot = await resolveBot(db, boutique.id);
@@ -512,7 +532,7 @@ Deno.serve(async (req) => {
       // V99 : la transition propriétaire partage le verrou boutique du GPS,
       // de la tournée et des lectures commerçant. Aucun statut terminal ne
       // peut donc changer en parallèle d'une validation d'affectation/position.
-      const { data: avant } = await db.from("tenant_orders").select("ref,statut,client").eq("boutique_id", boutique.id).eq("id", id).maybeSingle();
+      const { data: avant } = await db.from("tenant_orders").select("ref,statut,client,totaux").eq("boutique_id", boutique.id).eq("id", id).maybeSingle();
       // V172 : un nouveau client dont l'identité n'est pas encore vérifiée ne peut pas voir sa commande avancer (annuler reste possible).
       if (avant && isObject(avant.client) && avant.client.verification === "a_faire" && !["annulee", "archivee", "en_cours"].includes(status)) {
         return fail("Nouveau client : vérifiez d'abord son identité (pièce d'identité et selfie vidéo) avant de confirmer.", 409, origin);
@@ -545,7 +565,13 @@ Deno.serve(async (req) => {
           const { data: reg } = await db.from("tenant_settings").select("donnees").eq("boutique_id", boutique.id).maybeSingle();
           titre = (ETAPES_VOCABULAIRE[vocabulaireBoutique(reg?.donnees)] ?? {})[status] ?? titre;
         }
-        await prevenirClient(db, boutique.id, avant, titre, "Commande", slug);
+        // V188 : texte, silence et signature réglés par le commerçant.
+        const botR = await reglagesBot(db, boutique.id);
+        const perso = messagePerso(botR, status, titre, {
+          client: prenomClient(avant.client), ref: String(avant.ref ?? ""), boutique: String(boutique.nom ?? ""),
+          total: `${(Number(isObject(avant.totaux) ? avant.totaux.total : 0) || 0).toFixed(2).replace(".", ",")} €`,
+        });
+        if (perso) await prevenirClient(db, boutique.id, avant, perso, "Commande", slug, signatureBot(botR));
       }
       return json({ item: result.item }, 200, origin);
     }
