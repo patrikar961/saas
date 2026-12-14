@@ -22,7 +22,7 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
 .ins__aide[data-etat="ok"]{color:var(--accent)}
 .ins__aide[data-etat="ko"]{color:var(--erreur)}
 .ins__coche{display:flex;gap:9px;align-items:flex-start;font-weight:500;margin-top:18px}
-.ins__coche input{width:auto;margin-top:3px}
+.ins__coche input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--accent,#b8ff45)} /* V184 : case plus facile à toucher */
 .ins__btn{display:block;width:100%;margin-top:18px;padding:14px;border:0;border-radius:13px;background:var(--accent);color:var(--accent-txt);
   font:inherit;font-weight:800;text-align:center;text-decoration:none;cursor:pointer}
 .ins__btn[disabled]{opacity:.55;cursor:wait}

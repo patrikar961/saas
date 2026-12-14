@@ -1956,8 +1956,8 @@
     if (!API.central) return "";
     return '<form class="info-bloc" id="formRetrouver" style="margin-top:14px"><h3>Retrouver une commande</h3>' +
       '<p class="form__aide">Commande passée depuis un autre appareil ? Saisissez sa référence et le téléphone utilisé : vous verrez son avancement (lecture seule).</p>' +
-      '<label class="etiquette" for="rtRef">Référence</label><input class="champ" id="rtRef" autocomplete="off" style="text-transform:uppercase">' +
-      '<label class="etiquette" for="rtTel">Téléphone de la commande</label><input class="champ" id="rtTel" type="tel" autocomplete="tel">' +
+      '<label class="etiquette" for="rtRef">Référence</label><input class="champ" id="rtRef" autocomplete="off" style="text-transform:uppercase" value="' + esc(REF_LIEN) + '">' +
+      '<label class="etiquette" for="rtTel">Téléphone de la commande</label><input class="champ" id="rtTel" type="tel" autocomplete="tel" value="' + esc((ETAT.profil && ETAT.profil.telephone) || "") + '">' +
       '<p class="form__aide" id="rtMsg" role="status"></p>' +
       '<button class="btn btn--accent" type="submit">Retrouver</button></form>';
   }
@@ -1982,9 +1982,21 @@
 
   /* Chantier 1 (carte du suivi) : une seule minuterie / carte / écouteur à la fois. */
   var nettoyerSuiviPosition = null;
+  /* V184 : lien « Suivre ma commande » reçu sur Telegram (…?ref=XXX#suivi). Commande déjà connue sur cet
+     appareil : elle s'affiche en premier. Sinon, la référence est pré-remplie et seul le téléphone est demandé. */
+  var REF_LIEN = (function () {
+    try { var r = new URLSearchParams(location.search).get("ref") || ""; return /^[A-Za-z0-9-]{4,40}$/.test(r) ? r.toUpperCase() : ""; } catch (e) { return ""; }
+  }());
   function rendreSuivi() {
     if (nettoyerSuiviPosition) { try { nettoyerSuiviPosition(); } catch (e) {} nettoyerSuiviPosition = null; }
     var host = $("#suiviContenu");
+    if (REF_LIEN && ETAT.mesRefs.indexOf(REF_LIEN) > 0) ETAT.mesRefs = [REF_LIEN].concat(ETAT.mesRefs.filter(function (r) { return r !== REF_LIEN; }));
+    if (REF_LIEN && ETAT.mesRefs.indexOf(REF_LIEN) === -1 && API.central) {
+      host.innerHTML = formRetrouver();
+      brancherRetrouver();
+      var tel = $("#rtTel"); if (tel) { try { tel.focus({ preventScroll: true }); } catch (e) {} }
+      return;
+    }
     if (!ETAT.mesRefs.length) {
       host.innerHTML = '<div class="vide"><p class="vide__ico">🧾</p><p>Aucune commande pour l\'instant.</p></div>' +
         '<button class="btn btn--accent btn--large" type="button" data-aller="boutique">Commander</button>' + formRetrouver();

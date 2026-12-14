@@ -3,7 +3,7 @@
 // Aucun boutique_id n'est accepté du navigateur : le slug est résolu côté serveur.
 // Prix, frais, stock et totaux sont recalculés en SQL (tenant_storefront_order_create_v124 → v118).
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { esc, notifyClient, notifyOwner } from "./notify.ts";
+import { boutonsSuivi, esc, notifyClient, notifyOwner } from "./notify.ts";
 
 const configuredOrigin = (Deno.env.get("ADMIN_ORIGIN") ?? "").trim().replace(/\/$/, "");
 const pepper = Deno.env.get("COURIER_SECRET_PEPPER") ?? "";
@@ -373,7 +373,7 @@ Deno.serve(async (req) => {
         const eur = (v: unknown) => `${(Number(v) || 0).toFixed(2).replace(".", ",")} €`;
         const libMode = mode === "envoi" ? "Envoi de colis" : mode === "livraison" ? "Livraison" : "Retrait / meet-up";
         // V160 : le commerçant voit tous les articles et variantes ; frais de livraison ou de port seulement s'il y en a un.
-        const { data: od } = await db.from("tenant_orders").select("lignes").eq("boutique_id", bid).eq("ref", result.ref).maybeSingle();
+        const { data: od } = await db.from("tenant_orders").select("id,lignes").eq("boutique_id", bid).eq("ref", result.ref).maybeSingle();
         const lignes = Array.isArray(od?.lignes) ? (od!.lignes as Record<string, unknown>[]) : [];
         const articles = lignes.map((l) => {
           const q = Number(l.qte) || 0, opt = str(l.option_nom, 80);
@@ -409,8 +409,8 @@ Deno.serve(async (req) => {
           client.verification === "a_faire" ? "🪪 <b>Nouveau client</b> : vérification d'identité demandée (pièce d'identité + selfie vidéo). Confirmez la commande après vérification." : "",
         ].filter((x, i) => x !== "" || i === 4).join("\n");
         const attente = Promise.allSettled([
-          notifyOwner(db, bid, msg),
-          canal === "telegram" ? notifyClient(db, bid, canalValeur, `🧾 <b>Commande ${esc(result.ref)} reçue</b>\nTotal ${eur(result.total)}. Nous vous écrivons ici à chaque étape.`) : Promise.resolve(false),
+          notifyOwner(db, bid, msg, { slug, orderId: od?.id ? String(od.id) : undefined }),
+          canal === "telegram" ? notifyClient(db, bid, canalValeur, `🧾 <b>Commande ${esc(result.ref)} reçue</b>\nTotal ${eur(result.total)}. Nous vous écrivons ici à chaque étape.`, boutonsSuivi(slug, String(result.ref))) : Promise.resolve(false),
         ]);
         await Promise.race([attente, new Promise((r) => setTimeout(r, 4500))]);
       }
