@@ -347,6 +347,14 @@ Deno.serve(async (req) => {
             media.name = str(media.name, 180);
           }
         }
+        // V189 : le modèle de vitrine doit faire partie des modèles proposés à cette boutique
+        // (le modèle déjà en place et « Automatique » restent toujours acceptés).
+        if (isObject(body.data.infos) && body.data.infos.template_id !== undefined) {
+          const tpl = str(body.data.infos.template_id, 100);
+          const { data: tplOk, error: tplError } = await db.rpc("platform_modele_ok_v189", { p_boutique_id: boutique.id, p_template_id: tpl });
+          if (tplError) console.error("modele", tplError.message);
+          else if (tplOk === false) return fail("Ce modèle de vitrine n'est pas proposé pour votre boutique. Choisissez-en un autre dans la galerie.", 400, origin);
+        }
         // La sauvegarde et la purge GPS sont exécutées dans une seule
         // transaction SQL. Évite un état partiel (réglages sauvés, purge échouée).
         const { data, error } = await db.rpc("tenant_settings_save_atomic", {

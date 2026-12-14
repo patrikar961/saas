@@ -17,6 +17,11 @@
   var API = window.Corner69API || { enLigne: false };
   var CFG = window.CORNER69 || {};
   var CLE = (CFG.stockage) || {};
+  /* V189 : modèle attribué à la boutique par ShopTavitrine (vide en démo locale ou si l'identifiant est inconnu). */
+  function modeleAttribue() {
+    var t = API.central && window.CORNER69_TENANT && window.CORNER69_TENANT.template_id;
+    return typeof t === "string" && /^c69-\d{2}$/.test(t) ? t : "";
+  }
 
   var ETAT = {
     produits: [],
@@ -184,7 +189,8 @@
     /* Le profil sectoriel définit l'identité visuelle de chaque boutique. */
     var secteurBoutique = (ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.secteur) || "cafe";
     document.documentElement.setAttribute("data-sector", secteurBoutique);
-    var templateInitial = ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.template_id;
+    /* V189 : sans modèle choisi par le commerçant (« Automatique »), le modèle attribué par ShopTavitrine. */
+    var templateInitial = (ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.template_id) || modeleAttribue();
     if (window.Corner69Templates) window.Corner69Templates.apply(secteurBoutique, templateInitial);
     var th = (API.central ? null : lire("corner69.theme", null)) || (ETAT.reglages && ETAT.reglages.theme) || ((window.Corner69Theme && window.Corner69Theme.secteurs[secteurBoutique]) || {}).palette;
     if (th && window.Corner69Theme) window.Corner69Theme.appliquer(th);
@@ -445,7 +451,7 @@
     var r = ETAT.reglages || {};
     var secteurId = (r.infos && r.infos.secteur) || document.documentElement.getAttribute("data-sector") || "cafe";
     var profilSecteur = (window.Corner69Theme && window.Corner69Theme.secteurs[secteurId]) || { hero:"Découvrez", accent:"notre sélection", description:"Une sélection choisie avec soin." };
-    var templateId = r.infos && r.infos.template_id;
+    var templateId = (r.infos && r.infos.template_id) || modeleAttribue();
     if (window.Corner69Templates) window.Corner69Templates.apply(secteurId, templateId);
     /* V120 : Templates.apply remet la présentation du secteur quand aucun modèle n'est choisi ;
        la présentation choisie par le commerçant doit rester en place. */
