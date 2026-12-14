@@ -22,7 +22,7 @@ verifier(api.index("platform_modele_ok_v189") < api.index("tenant_settings_save_
 verifier("Supabase" not in re.findall(r"fail\(\"Ce modèle[^)]*\)", api)[0], "message sans jargon")
 
 res = lire("supabase/functions/boutique-resolve/index.ts")
-verifier('"platform_modeles_boutique_v189"' in res and "modeles }" in res, "la boutique publique renvoie les modèles proposés")
+verifier('"platform_modeles_boutique_v189"' in res and re.search(r"modeles\s*[,}]", res) is not None, "la boutique publique renvoie les modèles proposés")
 
 adm = lire("supabase/functions/admin-boutiques/index.ts")
 verifier('body.action === "modele"' in adm and "^c69-(0[1-9]|[1-4][0-9]|50)$" in adm, "action « modele » réservée aux 50 modèles connus")

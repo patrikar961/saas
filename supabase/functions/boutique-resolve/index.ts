@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
     }
 
     const { data: boutique, error } = await db.from("platform_boutiques")
-      .select("id,slug,nom,secteur,template_id,statut,central_runtime_status")
+      .select("id,slug,nom,secteur,template_id,statut,central_runtime_status,exemple")
       .eq("id", boutiqueId).maybeSingle();
     if (error) throw error;
     if (!boutique || boutique.statut !== "active") return json({ error: "Cette boutique n'est pas disponible." }, 404);
@@ -100,7 +100,8 @@ Deno.serve(async (req) => {
     try { const { data } = await db.rpc("platform_modeles_boutique_v189", { p_boutique_id: boutique.id }); modeles = data ?? null; } catch { modeles = null; }
     return json({
       boutique: { id: boutique.id, slug: boutique.slug, nom: boutique.nom, secteur: boutique.secteur, template_id: boutique.template_id,
-        prechargeur: await prechargeurPublic(db, boutique.id, boutique.nom), fonctions: { bot: complete, notifications: complete }, modeles },
+        prechargeur: await prechargeurPublic(db, boutique.id, boutique.nom), fonctions: { bot: complete, notifications: complete }, modeles,
+        ...(boutique.exemple === true ? { exemple: true } : {}) },
       runtime_ready: true,
     });
   } catch (error) {

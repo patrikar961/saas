@@ -37,7 +37,26 @@
     return s;
   }
 
+  /* V190 : boutique d'exemple ShopTavitrine — on peut tout parcourir, mais rien n'est commandé ni réservé.
+     Le serveur bloque aussi ces écritures (garde en base). */
+  var EXEMPLE = T.exemple === true;
+  var ACTIONS_EXEMPLE = ["create-order", "create-booking", "declare-payment", "leave-review"];
+  function bandeauExemple() {
+    if (!EXEMPLE || document.getElementById("stv-exemple")) return;
+    var b = document.createElement("div");
+    b.id = "stv-exemple"; b.setAttribute("role", "note");
+    b.style.cssText = "position:sticky;top:0;z-index:9999;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px 12px;background:#111;color:#fff;font:600 13px/1.3 system-ui,-apple-system,sans-serif;text-align:center";
+    b.innerHTML = '<span>👀 Boutique d’exemple : tout est cliquable, rien n’est vendu.</span><a href="lancer.html#abonnement" target="_top" style="color:#111;background:#b8ff45;border-radius:999px;padding:5px 12px;text-decoration:none;font-weight:800">Créer la mienne →</a>';
+    document.body.insertBefore(b, document.body.firstChild);
+  }
+  if (EXEMPLE) { if (document.body) bandeauExemple(); else document.addEventListener("DOMContentLoaded", bandeauExemple); }
+
   function appeler(action, extra, essaisMax) {
+    if (EXEMPLE && ACTIONS_EXEMPLE.indexOf(action) >= 0) {
+      var ex = new Error("👀 Boutique d’exemple : rien n’est vendu ici. Créez votre propre boutique sur ShopTavitrine pour recevoir de vraies commandes.");
+      ex.statut = 403; ex.raison = "exemple";
+      return Promise.reject(ex);
+    }
     var corps = { slug: T.slug, action: action };
     Object.keys(extra || {}).forEach(function (k) { corps[k] = extra[k]; });
     var essais = 0;
