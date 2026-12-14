@@ -33,3 +33,17 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
 .ins__cgu h3{color:var(--texte);font-size:14px;margin:16px 0 4px}
 .ins__cgu p{margin:0 0 8px}
 @media(min-width:1024px){.ins{padding-top:60px}}
+
+/* V187 — choix de l'offre */
+.ins__offres{border:0;margin:0 0 6px;padding:0;display:grid;gap:10px}
+.ins__offres legend{font-size:13px;font-weight:700;margin:0 0 8px;padding:0}
+.ins__offre{position:relative;display:block;margin:0;padding:14px 14px 14px 46px;border:1px solid #3a455d;border-radius:14px;background:#0c101b;cursor:pointer;font-weight:500}
+.ins__offre input{position:absolute;left:14px;top:16px;width:20px;height:20px;padding:0;accent-color:var(--accent)}
+.ins__offre:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.ins__offre-tete{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px}
+.ins__offre-tete b{font-size:16px}
+.ins__offre-badge{font-size:11px;font-weight:800;color:var(--accent-txt);background:var(--accent);border-radius:999px;padding:2px 8px}
+.ins__offre-prix{margin-left:auto;font-weight:850;font-size:16px;white-space:nowrap}
+.ins__offre-prix small{font-weight:600;color:var(--doux);font-size:12px}
+.ins__offre-txt{display:block;color:var(--doux);font-size:13px;margin-top:4px}
+.ins__btn--second{background:transparent;color:var(--texte);border:1px solid var(--ligne)}

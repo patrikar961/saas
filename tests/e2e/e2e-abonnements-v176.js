@@ -1,5 +1,5 @@
 "use strict";
-/* V176 — inscription autonome, vitrine fermée et bloc « Mon abonnement » (faux serveur central, aucun vrai appel). */
+/* V176 → V187 — inscription avec choix de l'offre, paiement, vitrine fermée et bloc « Mon offre » (faux serveur central, aucun vrai appel). */
 const http = require("node:http"), fs = require("node:fs"), path = require("node:path"), assert = require("node:assert/strict");
 let chromium, devices; try { ({ chromium, devices } = require("playwright")); } catch (e) { console.log("SKIP — Playwright indisponible."); process.exit(0); }
 const { connexionDemo } = require("./demo-console");
@@ -27,13 +27,15 @@ const CENTRAL = "https://wsvhjliujvgsarjcnuzt.supabase.co";
       appels.push({ u: u.slice(CENTRAL.length), corps, auth: r.request().headers().authorization || "" });
       if (u.includes("/functions/v1/platform-signup")) {
         if (corps.action === "disponible") return rep({ ok: true, disponible: corps.slug !== "gazier", raison: corps.slug === "gazier" ? "slug_taken" : undefined });
-        if (corps.action === "creer") return rep({ ok: true, slug: corps.slug, essai_jours: 14 });
+        if (corps.action === "creer") return rep({ ok: true, slug: corps.slug, offre: corps.offre });
       }
+      if (u.includes("/functions/v1/platform-billing")) return rep({ ok: true, url: "https://checkout.stripe.com/c/pay/cs_test" });
       if (u.includes("/auth/v1/signup")) return rep({ id: "u1", email: corps.email, confirmation_sent_at: "x" });
-      if (u.includes("/auth/v1/user")) return rep({ id: "u1", email: "lea@cafe.fr", email_confirmed_at: "x", user_metadata: { stv_nom: "Café du Port", stv_slug: "cafe-du-port", stv_secteur: "cafe" } });
+      if (u.includes("/auth/v1/user")) return rep({ id: "u1", email: "lea@cafe.fr", email_confirmed_at: "x", user_metadata: { stv_nom: "Café du Port", stv_slug: "cafe-du-port", stv_secteur: "cafe", stv_offre: "essentielle" } });
       return rep({}, 404);
     });
-    await p.goto(U + "inscription.html"); await p.waitForTimeout(400);
+    await p.goto(U + "inscription.html?offre=essentielle"); await p.waitForTimeout(400);
+    assert.equal(await p.isChecked('input[name="offre"][value="essentielle"]'), true); ok("offre présélectionnée depuis la page de présentation");
     await p.fill("#iNom", "Café du Port"); await p.waitForTimeout(700);
     assert.equal(await p.inputValue("#iSlug"), "cafe-du-port");
     assert.match(await p.textContent("#slugEtat"), /disponible/); ok("l'adresse de la boutique se déduit du nom et sa disponibilité est vérifiée");
@@ -46,11 +48,11 @@ const CENTRAL = "https://wsvhjliujvgsarjcnuzt.supabase.co";
     ok("sans accepter les conditions : refus clair, aucun compte créé");
     await p.click("#lienCgu"); assert.equal(await p.evaluate(() => document.getElementById("cgu").open), true);
     const cgu = await p.textContent("#texteCgu");
-    assert.ok(cgu.includes("29,90 €") && cgu.includes("280 €") && cgu.includes("14 jours") && cgu.includes("8 rue Cade") && !/supabase/i.test(cgu));
-    ok("conditions d'utilisation : prix, essai, résiliation et coordonnées de ShopTavitrine");
+    assert.ok(cgu.includes("350 €") && cgu.includes("450 €") && cgu.includes("50 €") && cgu.includes("100 €") && cgu.includes("8 rue Cade") && !/supabase/i.test(cgu));
+    ok("conditions d'utilisation : prix des deux offres, maintenance, passage, résiliation et coordonnées de ShopTavitrine");
     await p.check("#iCgu"); await p.click("#btnCreer"); await p.waitForTimeout(600);
     const inscr = appels.find(a => a.u.startsWith("/auth/v1/signup"));
-    assert.equal(inscr.corps.email, "lea@cafe.fr"); assert.deepEqual(inscr.corps.data, { stv_nom: "Café du Port", stv_slug: "cafe-du-port", stv_secteur: "cafe" });
+    assert.equal(inscr.corps.email, "lea@cafe.fr"); assert.deepEqual(inscr.corps.data, { stv_nom: "Café du Port", stv_slug: "cafe-du-port", stv_secteur: "cafe", stv_offre: "essentielle" });
     assert.ok(decodeURIComponent(inscr.u).includes("redirect_to=" + U + "inscription.html"));
     assert.equal(await p.isVisible("#etapeEmail"), true); assert.match(await p.textContent("#emailEnvoye"), /lea@cafe\.fr/);
     ok("compte créé : « Confirmez votre adresse e-mail », retour prévu sur cette page");
@@ -58,13 +60,19 @@ const CENTRAL = "https://wsvhjliujvgsarjcnuzt.supabase.co";
     appels.length = 0;
     await p.goto("about:blank"); await p.goto(U + "inscription.html#access_token=jeton-confirme&type=signup&expires_in=3600"); await p.waitForTimeout(900);
     const creer = appels.find(a => a.u.includes("platform-signup") && a.corps.action === "creer");
-    assert.equal(creer.auth, "Bearer jeton-confirme"); assert.deepEqual(creer.corps, { action: "creer", slug: "cafe-du-port", nom: "Café du Port", secteur: "cafe", cgu: true });
+    assert.equal(creer.auth, "Bearer jeton-confirme"); assert.deepEqual(creer.corps, { action: "creer", slug: "cafe-du-port", nom: "Café du Port", secteur: "cafe", offre: "essentielle", cgu: true });
     assert.equal(await p.isVisible("#etapeOk"), true);
     assert.equal(await p.getAttribute("#lienGestion", "href"), U + "gestion.html?boutique=cafe-du-port");
     assert.equal(await p.evaluate(() => location.hash), "");
     const sess = await p.evaluate(() => JSON.parse(sessionStorage.getItem("corner69.central.owner.session")));
     assert.equal(sess.access_token, "jeton-confirme"); assert.equal(sess.user.id, "u1");
     ok("lien de confirmation : boutique créée, jeton retiré de l'adresse, arrivée connectée dans l'espace commerçant");
+    assert.match(await p.textContent("#btnPayer"), /Payer 350 €/);
+    await p.click("#btnPayer"); await p.waitForTimeout(600);
+    const payer = appels.find(a => a.u.includes("platform-billing"));
+    assert.equal(payer.auth, "Bearer jeton-confirme"); assert.equal(payer.corps.action, "payer"); assert.equal(payer.corps.offre, "essentielle");
+    assert.equal(payer.corps.retour, U + "gestion.html?boutique=cafe-du-port");
+    ok("dernière étape : paiement de l'offre choisie (page sécurisée), retour dans l'espace commerçant");
     await ctx.close();
 
     /* ---------------- 2. Vitrine fermée (fin d'essai) ---------------- */
@@ -92,10 +100,11 @@ const CENTRAL = "https://wsvhjliujvgsarjcnuzt.supabase.co";
     await connexionDemo(g, U, "?mode=local&boutique=abo-v176");
     await g.evaluate(() => document.querySelector('[data-tab="home"]').click()); await g.waitForTimeout(500);
     const bloc = await g.textContent("#c46-abonnement");
-    assert.match(bloc, /Essai gratuit : encore 14 jours/); assert.match(bloc, /29,90 € \/ mois/); assert.match(bloc, /280 € \/ an/);
-    ok("tableau de bord : jours d'essai restants et les deux formules");
-    await g.click('[data-c46="abo-payer"][data-formule="annuel"]'); await g.waitForTimeout(500);
-    assert.match(await g.evaluate(() => (document.getElementById("c46-toast") || {}).textContent || ""), /aucun paiement n’est encaissé/);
+    assert.match(bloc, /Formule Complète active/); assert.match(bloc, /maintenance \(incluse\)/i);
+    ok("tableau de bord : formule Complète et demande de maintenance incluse");
+    await g.evaluate(() => { document.querySelector(".c46-maint").open = true; });
+    await g.click('[data-c46="abo-maint"]'); await g.waitForTimeout(500);
+    assert.match(await g.evaluate(() => (document.getElementById("c46-toast") || {}).textContent || ""), /aucun paiement/);
     assert.equal(g.url().includes("stripe.com"), false); ok("démo : le bouton répond sans aucun paiement");
     await c3.close();
     assert.deepEqual(erreurs, []);

@@ -25,7 +25,7 @@ const q = (data) => { const o = { select: () => o, eq: () => o, gte: () => o, ma
 const db = (modeBot) => ({
   from: (t) => t === "platform_boutiques" ? q({ id: "b1", nom: "G", statut: "active", central_runtime_status: "ready", telegram_mode: modeBot, telegram_shared_allowed: true, telegram_chat_id: "12345", telegram_active: false })
     : t === "tenant_orders" ? q({ id: ID, lignes: [{ nom: "Café", option_nom: "", prix: 12, qte: 1 }] }) : q(null),
-  rpc: async () => ({ data: { ok: true, ref: "STV-ABC123", statut: "en_cours", total: 12, frais: 0, sous_total: 12, remise: 0, remise_avoir: 0 } }),
+  rpc: async (__n) => __n === "platform_offre_v187" ? { data: "complete", error: null } : ({ data: { ok: true, ref: "STV-ABC123", statut: "en_cours", total: 12, frais: 0, sous_total: 12, remise: 0, remise_avoir: 0 } }),
 });
 await import(pathToFileURL(out).href);
 let n = 0; const ok = (t) => { n++; console.log("OK — " + t); };

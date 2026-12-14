@@ -1,11 +1,10 @@
 // ShopTavitrine V176 — inscription autonome d'un commerçant.
 // « disponible » : l'adresse de boutique est-elle libre ? (public, lecture seule)
-// « creer »      : crée la boutique du compte connecté (e-mail confirmé), avec 14 jours d'essai.
+// « creer »      : crée la boutique du compte connecté (e-mail confirmé), fermée jusqu'au paiement de l'offre choisie (V187).
 // Secrets : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_ORIGIN.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const allowedOrigin = (Deno.env.get("ADMIN_ORIGIN") ?? "").trim().replace(/\/+$/, "");
-const ESSAI_JOURS = 14;
 const SECTEURS = ["cafe", "restaurant", "fleuriste", "mode", "beaute", "bijoux", "maison", "alimentation", "tech", "sport", "animaux", "enfants",
   "livres", "artisanat", "jardin", "auto", "loisirs", "luxe", "general", "services"];
 const RESERVES = ["admin", "api", "www", "app", "demo", "gestion", "reglages", "livreur", "inscription", "lancer", "shoptavitrine", "corner69",
@@ -26,6 +25,7 @@ const MESSAGES: Record<string, [number, string]> = {
   invalid_name: [400, "Indiquez le nom de votre boutique (2 à 100 caractères)."],
   already_owner: [409, "Ce compte a déjà une boutique. Connectez-vous à votre espace commerçant."],
   invalid_user: [400, "Compte invalide."],
+  invalid_offer: [400, "Choisissez l'offre Essentielle ou Complète."],
 };
 
 Deno.serve(async (req) => {
@@ -63,8 +63,9 @@ Deno.serve(async (req) => {
       if (!user.email || !user.email_confirmed_at) return reply({ ok: false, error: "Confirmez d'abord votre adresse e-mail (lien reçu par e-mail)." }, 403, origin);
       if (body.cgu !== true) return reply({ ok: false, error: "Acceptez les conditions d'utilisation pour créer votre boutique." }, 400, origin);
       const secteur = SECTEURS.includes(str(body.secteur, 30)) ? str(body.secteur, 30) : "general";
-      const { data, error } = await db.rpc("platform_signup_v176", {
-        p_user_id: user.id, p_email: user.email, p_slug: slug, p_nom: str(body.nom, 100), p_secteur: secteur, p_essai_jours: ESSAI_JOURS,
+      const offre = str(body.offre, 12) === "essentielle" ? "essentielle" : "complete";
+      const { data, error } = await db.rpc("platform_signup_v187", {
+        p_user_id: user.id, p_email: user.email, p_slug: slug, p_nom: str(body.nom, 100), p_secteur: secteur, p_offre: offre,
       });
       if (error) throw error;
       const r = (data && typeof data === "object") ? data as Record<string, unknown> : {};
@@ -72,7 +73,7 @@ Deno.serve(async (req) => {
         const m = MESSAGES[String(r.reason)] ?? [409, "Création impossible."];
         return reply({ ok: false, error: m[1], reason: r.reason }, m[0], origin);
       }
-      return reply({ ok: true, slug: r.slug, essai_jours: ESSAI_JOURS }, 200, origin);
+      return reply({ ok: true, slug: r.slug, offre }, 200, origin);
     }
     return reply({ ok: false, error: "Action non autorisée." }, 400, origin);
   } catch (error) {

@@ -96,7 +96,13 @@ async function mesBoutiques(db: Any, chat: string): Promise<{ id: string; nom: s
     .eq("telegram_chat_id", chat).eq("telegram_mode", "shared").eq("telegram_shared_allowed", true)
     .eq("statut", "active").eq("central_runtime_status", "ready");
   if (error) throw error;
-  return data ?? [];
+  // V187 : la gestion par le bot fait partie de la formule Complète.
+  const gardees = [];
+  for (const b of data ?? []) {
+    const { data: offre } = await db.rpc("platform_offre_v187", { p_boutique_id: b.id });
+    if (offre === "complete") gardees.push(b);
+  }
+  return gardees;
 }
 
 async function liste(db: Any, token: string, chat: string) {

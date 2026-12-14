@@ -23,7 +23,7 @@ globalThis.__db = {
   from: (t) => t === "platform_boutiques" ? q({ id: "b1", statut: "active", central_runtime_status: "ready", telegram_mode: "shared", telegram_shared_allowed: true, telegram_chat_id: "777777" })
     : t === "platform_boutique_memberships" ? q({ role: "owner", statut: "active" })
     : t === "tenant_orders" ? q(commande) : t === "tenant_settings" ? q(reglages) : q(null),
-  rpc: async (_f, a) => { const prev = commande.statut; commande = { ...commande, statut: a.p_new_status }; return { data: { item: { id: "o1", ref: commande.ref, statut: a.p_new_status, previous: prev } }, error: null }; },
+  rpc: async (_f, a) => { if (_f === "platform_offre_v187") return { data: "complete", error: null }; const prev = commande.statut; commande = { ...commande, statut: a.p_new_status }; return { data: { item: { id: "o1", ref: commande.ref, statut: a.p_new_status, previous: prev } }, error: null }; },
 };
 await import(pathToFileURL(out).href);
 const changer = async (statut) => { sent.length = 0;
