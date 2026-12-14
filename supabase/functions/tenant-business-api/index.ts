@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { esc, notifyClient, resolveBot, sendTelegram } from "./notify.ts";
+import { boutonsSuivi, esc, notifyClient, resolveBot, sendTelegram } from "./notify.ts";
 
 const configuredOrigin = (Deno.env.get("ADMIN_ORIGIN") ?? "").trim().replace(/\/$/, "");
 const corsHeaders = (origin: string | null) => ({
@@ -55,10 +55,12 @@ function vocabulaireBoutique(donnees: unknown): string {
   return VOCABULAIRE_METIER[secteur] ?? "standard";
 }
 // deno-lint-ignore no-explicit-any
-async function prevenirClient(db: any, boutiqueId: string, item: any, titre: string, libelle = "Commande") {
+async function prevenirClient(db: any, boutiqueId: string, item: any, titre: string, libelle = "Commande", slug = "") {
   const cl = item && typeof item.client === "object" && item.client ? item.client : {};
   if (cl.contact_canal !== "telegram" || !/^[1-9][0-9]{4,19}$/.test(String(cl.contact_valeur ?? ""))) return;
-  await notifyClient(db, boutiqueId, String(cl.contact_valeur), `${titre}\n${libelle} <code>${esc(item.ref)}</code>`);
+  // V184 : bouton « Suivre ma commande » sous le message (commandes seulement, pas les rendez-vous).
+  const boutons = libelle === "Commande" && slug ? boutonsSuivi(slug, String(item.ref ?? "")) : undefined;
+  await notifyClient(db, boutiqueId, String(cl.contact_valeur), `${titre}\n${libelle} <code>${esc(item.ref)}</code>`, boutons);
 }
 const validRecordId = (v: string) => /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,119}$/.test(v);
 
@@ -461,7 +463,7 @@ Deno.serve(async (req) => {
       }
       if (res.paye_etat === "recu") {
         const { data: oc } = await db.from("tenant_orders").select("ref,client").eq("boutique_id", boutique.id).eq("id", id).maybeSingle();
-        if (oc) await prevenirClient(db, boutique.id, oc, "💶 Paiement confirmé : votre colis va être préparé.");
+        if (oc) await prevenirClient(db, boutique.id, oc, "💶 Paiement confirmé : votre colis va être préparé.", "Commande", slug);
       }
       return json({ paye_etat: res.paye_etat }, 200, origin);
     }
@@ -484,7 +486,7 @@ Deno.serve(async (req) => {
       const { data: oc } = await db.from("tenant_orders").select("ref,client").eq("boutique_id", boutique.id).eq("id", id).maybeSingle();
       if (oc) await prevenirClient(db, boutique.id, oc, data.verifie === true
         ? "🪪 Identité vérifiée, merci ! Votre commande va être confirmée."
-        : "❌ Vérification d'identité refusée : la commande est annulée. Contactez la boutique pour en savoir plus.");
+        : "❌ Vérification d'identité refusée : la commande est annulée. Contactez la boutique pour en savoir plus.", "Commande", data.verifie === true ? slug : "");
       return json({ verification: res.verification }, 200, origin);
     }
 
@@ -538,7 +540,7 @@ Deno.serve(async (req) => {
           const { data: reg } = await db.from("tenant_settings").select("donnees").eq("boutique_id", boutique.id).maybeSingle();
           titre = (ETAPES_VOCABULAIRE[vocabulaireBoutique(reg?.donnees)] ?? {})[status] ?? titre;
         }
-        await prevenirClient(db, boutique.id, avant, titre);
+        await prevenirClient(db, boutique.id, avant, titre, "Commande", slug);
       }
       return json({ item: result.item }, 200, origin);
     }

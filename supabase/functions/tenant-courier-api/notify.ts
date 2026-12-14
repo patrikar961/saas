@@ -1,4 +1,4 @@
-// CORNER69 V122 — envoi Telegram par boutique (bot propre ou bot de la plateforme).
+// CORNER69 V122 — envoi Telegram par boutique (bot propre ou bot de la plateforme). V184 : boutons de suivi.
 // Ne lève jamais d'exception vers l'appelant : une notification ne doit pas faire échouer une commande.
 const b64d = (v: string) => Uint8Array.from(atob(v), (c) => c.charCodeAt(0));
 
@@ -10,39 +10,74 @@ async function decryptToken(cipher: string, iv: string): Promise<string> {
 }
 
 // deno-lint-ignore no-explicit-any
-export async function resolveBot(db: any, boutiqueId: string): Promise<{ token: string; chat: string } | null> {
+export async function resolveBot(db: any, boutiqueId: string): Promise<{ token: string; chat: string; mode?: string } | null> {
   const { data: b } = await db.from("platform_boutiques")
     .select("telegram_mode,telegram_active,telegram_chat_id,telegram_token_cipher,telegram_token_iv,telegram_shared_allowed")
     .eq("id", boutiqueId).maybeSingle();
   if (!b) return null;
   const chat = String(b.telegram_chat_id ?? "").trim();
   if (b.telegram_mode === "own" && b.telegram_active && b.telegram_token_cipher && b.telegram_token_iv) {
-    try { return { token: await decryptToken(b.telegram_token_cipher, b.telegram_token_iv), chat }; } catch { return null; }
+    try { return { token: await decryptToken(b.telegram_token_cipher, b.telegram_token_iv), chat, mode: "own" }; } catch { return null; }
   }
   const shared = Deno.env.get("TELEGRAM_SHARED_TOKEN") ?? "";
-  if (b.telegram_mode === "shared" && b.telegram_shared_allowed && shared) return { token: shared, chat };
+  if (b.telegram_mode === "shared" && b.telegram_shared_allowed && shared) return { token: shared, chat, mode: "shared" };
   return null;
 }
 
-export async function sendTelegram(token: string, chatId: string, text: string): Promise<boolean> {
+// V184 : boutons facultatifs sous le message (liens ou actions du bot). Si Telegram refuse les boutons,
+// le message part quand même, sans boutons.
+// deno-lint-ignore no-explicit-any
+export type Bouton = { text: string; url?: string; callback_data?: string };
+export async function sendTelegram(token: string, chatId: string, text: string, boutons?: Bouton[][]): Promise<boolean> {
   if (!token || !/^-?\d{4,20}$/.test(chatId)) return false;
-  const stop = new AbortController(); const t = setTimeout(() => stop.abort(), 4000);
-  try {
-    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, signal: stop.signal,
-      body: JSON.stringify({ chat_id: chatId, text: text.slice(0, 3500), parse_mode: "HTML", disable_web_page_preview: true }),
-    });
-    return r.ok;
-  } catch { return false; } finally { clearTimeout(t); }
+  const envoi = async (avecBoutons: boolean) => {
+    const stop = new AbortController(); const t = setTimeout(() => stop.abort(), 4000);
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, signal: stop.signal,
+        body: JSON.stringify({
+          chat_id: chatId, text: text.slice(0, 3500), parse_mode: "HTML", disable_web_page_preview: true,
+          ...(avecBoutons && boutons?.length ? { reply_markup: { inline_keyboard: boutons } } : {}),
+        }),
+      });
+      return r.ok;
+    } catch { return false; } finally { clearTimeout(t); }
+  };
+  if (boutons?.length && await envoi(true)) return true;
+  return await envoi(false);
+}
+
+// V184 : adresse publique du site (la même que celle autorisée pour les appels du navigateur).
+function sitePublic(): string {
+  const o = (Deno.env.get("ADMIN_ORIGIN") ?? "").trim().replace(/\/+$/, "");
+  // Une adresse github.io sans chemin de projet mènerait à une page introuvable : pas de bouton dans ce cas.
+  return /^https:\/\/[a-z0-9.-]+$/i.test(o) && !/\.github\.io$/i.test(o) ? o : "";
+}
+// Bouton « Suivre ma commande » : ouvre la page de suivi de la boutique avec la référence déjà remplie.
+export function boutonsSuivi(slug: string, ref: string): Bouton[][] | undefined {
+  const site = sitePublic();
+  if (!site || !/^[a-z0-9][a-z0-9-]{1,48}$/.test(slug) || !ref) return undefined;
+  return [[{ text: "📦 Suivre ma commande", url: `${site}/index.html?boutique=${slug}&ref=${encodeURIComponent(ref)}#suivi` }]];
+}
+// Boutons du commerçant pour une nouvelle commande : la traiter dans le bot (bot partagé) et ouvrir le tableau de bord.
+function boutonsCommercant(mode: string | undefined, slug?: string, orderId?: string): Bouton[][] | undefined {
+  const rows: Bouton[][] = [];
+  if (mode === "shared" && orderId && /^[0-9a-f-]{36}$/i.test(orderId)) rows.push([{ text: "📋 Voir et traiter", callback_data: `o:${orderId}` }]);
+  const site = sitePublic();
+  if (site && slug && /^[a-z0-9][a-z0-9-]{1,48}$/.test(slug)) rows.push([{ text: "🖥️ Ouvrir mon tableau de bord", url: `${site}/gestion.html?boutique=${slug}` }]);
+  return rows.length ? rows : undefined;
 }
 
 export const esc = (v: unknown) => String(v ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!));
 
 // deno-lint-ignore no-explicit-any
-export async function notifyOwner(db: any, boutiqueId: string, text: string): Promise<boolean> {
-  try { const bot = await resolveBot(db, boutiqueId); return bot ? await sendTelegram(bot.token, bot.chat, text) : false; } catch { return false; }
+export async function notifyOwner(db: any, boutiqueId: string, text: string, opts?: { slug?: string; orderId?: string }): Promise<boolean> {
+  try {
+    const bot = await resolveBot(db, boutiqueId);
+    return bot ? await sendTelegram(bot.token, bot.chat, text, opts ? boutonsCommercant(bot.mode, opts.slug, opts.orderId) : undefined) : false;
+  } catch { return false; }
 }
 // deno-lint-ignore no-explicit-any
-export async function notifyClient(db: any, boutiqueId: string, clientChatId: string, text: string): Promise<boolean> {
-  try { const bot = await resolveBot(db, boutiqueId); return bot ? await sendTelegram(bot.token, clientChatId, text) : false; } catch { return false; }
+export async function notifyClient(db: any, boutiqueId: string, clientChatId: string, text: string, boutons?: Bouton[][]): Promise<boolean> {
+  try { const bot = await resolveBot(db, boutiqueId); return bot ? await sendTelegram(bot.token, clientChatId, text, boutons) : false; } catch { return false; }
 }

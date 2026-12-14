@@ -934,3 +934,6 @@ body{font-size:calc(15px * var(--c-texte-echelle,1))}
 .verif-canal--wa{border-color:color-mix(in srgb,#25D366 45%,var(--c-bordure,#3a3129))}
 .verif-canal--tg{border-color:color-mix(in srgb,#229ED9 45%,var(--c-bordure,#3a3129))}
 .verif-canal:active{transform:scale(.98)}
+
+/* V184 : accessibilité — les liens du pied de vitrine offrent une zone tactile d'au moins 44 px de haut. */
+main > p.liens a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}

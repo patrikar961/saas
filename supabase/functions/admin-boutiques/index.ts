@@ -1,7 +1,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+// Correctif V48.2 : l'origine est normalisée (espaces et "/" final retirés), comme dans les
+// autres fonctions. Sans cela, "https://site.github.io/" ne correspond jamais à l'en-tête
+// Origin du navigateur et la requête est bloquée par CORS ("Load failed").
+const rawAdminOrigin = (Deno.env.get("ADMIN_ORIGIN") ?? "").trim().replace(/\/+$/, "");
+const adminOrigin = rawAdminOrigin === "*" ? "" : rawAdminOrigin;
 const cors = {
-  "Access-Control-Allow-Origin": Deno.env.get("ADMIN_ORIGIN") ?? "",
+  "Access-Control-Allow-Origin": adminOrigin,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Vary": "Origin",
