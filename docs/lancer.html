@@ -174,10 +174,11 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
 .aa{border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;background:color-mix(in srgb,var(--panel) 88%,transparent)}
 .aa ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}
 .aa li{position:relative;padding-left:40px;min-height:28px;font-size:15px;line-height:1.45}
-.aa li::before{position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:900;line-height:1}
-.aa--avant li::before{content:"✕";background:#ff5a5a;color:#fff}
+.aa li::before{content:"";position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;background-repeat:no-repeat;background-position:center;background-size:17px 17px}
+.aa--avant li::before{background-color:#ff5a5a;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E")}
 .aa--apres{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
-.aa--apres li::before{content:"✓";background:var(--accent);color:var(--accent-ink)}
+.aa--apres li::before{background-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310150a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4.2 4.2L18.5 7.5'/%3E%3C/svg%3E")}
+.insecable{white-space:nowrap}
 .aa__titre{margin:0 0 12px;font-weight:850;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .aa--apres .aa__titre{color:var(--accent-txt)}
 @media (max-width:760px){.avant-apres{grid-template-columns:1fr}}
@@ -202,9 +203,9 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
 .space .etape{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;font-weight:900;color:#10150a;background:var(--accent)}
 .space h3{font-size:18px;margin-top:6px;letter-spacing:-.02em}
 .space p{margin:0;color:var(--muted);font-size:14.5px}
-.space .arrow{position:absolute;right:18px;top:20px;font-size:22px;color:var(--glow)}
+.space .arrow{position:absolute;right:18px;top:20px;font-size:22px;color:var(--accent-txt)}
 .credential{margin-top:auto;padding-top:8px;font-size:13.5px;color:var(--muted)}
-.credential b{color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--glow) 18%,transparent);padding:2px 7px;border-radius:7px}
+.credential b{color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--accent) 16%,transparent);padding:2px 7px;border-radius:7px}
 @media (max-width:980px){.spaces{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.spaces{grid-template-columns:1fr}.space{min-height:0}}
 
@@ -375,7 +376,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
         <div class="aa aa--apres">
           <p class="aa__titre">Avec ShopTavitrine</p>
           <ul>
-            <li>Un seul lien : le client choisit, commande et laisse son adresse lui-même</li>
+            <li>Un seul lien : le client choisit, commande et laisse son adresse <span class="insecable">lui-même</span></li>
             <li>Toutes les commandes au même endroit, de « reçue » à « livrée »</li>
             <li>Le client est prévenu à chaque étape, sans que tu lui écrives</li>
             <li>Tu gardes tes réseaux pour discuter et vendre, pas pour faire le secrétariat</li>
