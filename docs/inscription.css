@@ -67,3 +67,7 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
 .ins__nav{display:grid;grid-template-columns:1fr 2fr;gap:10px}.ins__nav .ins__btn{margin-top:18px}
 .ins__btn--second{margin-top:10px}
 .ins__recap{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:#0c101b;border:1px solid var(--ligne);color:var(--doux);font-size:13px}.ins__recap b{color:var(--texte)}
+/* V199 : prix des deux offres alignés (ligne à part, même position) */
+.ins__offre-tete{display:grid;grid-template-columns:1fr;gap:4px}
+.ins__offre-nom{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ins__offre-prix{margin-left:0;font-size:20px;line-height:1.2}
