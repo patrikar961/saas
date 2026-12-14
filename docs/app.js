@@ -2064,6 +2064,7 @@
             (k === i ? '<p class="etape__heure">mise à jour ' + heure(c.maj_le || c.cree_le) + '</p>' : '') +
             '</span></li>';
         }).join("") + '</ol>' +
+        (pushSuiviPossible(c, i, et.length) ? '<div id="pushSuivi" class="push-suivi" aria-live="polite"></div>' : '') +
         '<div class="info-bloc" style="margin-top:6px"><h3>Articles</h3>' +
           (c.articles || []).map(function (a) {
             return '<p>' + a.qte + ' × ' + esc(a.nom) + (a.option ? " (" + esc(a.option) + ")" : "") + ' — ' + euros(a.prix * a.qte) + '</p>';
@@ -2083,6 +2084,7 @@
         (c.ref && c.jeton
           ? '<button class="btn btn--fantome" type="button" data-ajouter-panier>Commander à nouveau</button>'
           : "");
+      remplirPushSuivi(c);
       /* V172 : nouveau client → instructions de vérification d'identité en tête du suivi. */
       var blocV = blocVerificationClient(c);
       if (blocV) host.insertAdjacentHTML("afterbegin", blocV);
@@ -2245,6 +2247,41 @@
       if (b2) b2.addEventListener("click", function () {
         (c.articles || []).forEach(function (a) { ajouter(a.id, null, a.qte); });
         aller("panier");
+      });
+    });
+  }
+
+  /* V186 — « Me prévenir sur ce téléphone » : notification à chaque étape, même application fermée.
+     Seulement sur la boutique en ligne, pour une commande suivie avec son jeton et pas encore terminée. */
+  function pushSuiviPossible(c, i, n) {
+    if (!API.enLigne || !c || !c.ref || !c.jeton || !window.STVPush || !window.STVPush.enLigne) return false;
+    if (["livree", "annulee", "archivee", "refusee"].indexOf(String(c.statut || "")) >= 0) return false;
+    return i < n - 1;
+  }
+  function refsPush() { var l = lire("stv.push.refs", []); return Array.isArray(l) ? l : []; }
+  function remplirPushSuivi(c) {
+    var z = $("#pushSuivi");
+    if (!z) return;
+    var slug = (window.CORNER69_TENANT && window.CORNER69_TENANT.slug) || "";
+    window.STVPush.etat().then(function (etat) {
+      if (!z.isConnected) return;
+      if (etat === "indisponible") { z.remove(); return; }
+      if (etat === "ios-installer") {
+        z.innerHTML = '<p class="push-suivi__aide">🔔 Pour être prévenu à chaque étape : <b>Partager → Sur l’écran d’accueil</b>, puis ouvrez la boutique depuis son icône.</p>';
+        return;
+      }
+      if (etat === "refuse") { z.innerHTML = '<p class="push-suivi__aide">🔕 Notifications bloquées : autorisez-les dans les réglages du téléphone pour être prévenu.</p>'; return; }
+      if (etat === "actif" && refsPush().indexOf(c.ref) >= 0) { z.innerHTML = '<p class="push-suivi__ok">🔔 Vous serez prévenu sur ce téléphone à chaque étape.</p>'; return; }
+      z.innerHTML = '<button class="btn btn--fantome btn--mini push-suivi__btn" type="button">🔔 Me prévenir sur ce téléphone</button>';
+      z.querySelector("button").addEventListener("click", function (ev) {
+        var b = ev.currentTarget; b.disabled = true; b.textContent = "Activation…";
+        window.STVPush.activerClient(slug, c.ref, c.jeton).then(function () {
+          var l = refsPush().filter(function (r) { return r !== c.ref; }); l.unshift(c.ref);
+          ecrire("stv.push.refs", l.slice(0, 20));
+          z.innerHTML = '<p class="push-suivi__ok">🔔 C’est activé : vous serez prévenu sur ce téléphone à chaque étape.</p>';
+        }).catch(function (e) {
+          z.innerHTML = '<p class="push-suivi__aide">' + esc((e && e.message) || "Activation impossible pour l’instant.") + '</p>';
+        });
       });
     });
   }
