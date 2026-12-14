@@ -937,3 +937,9 @@ body{font-size:calc(15px * var(--c-texte-echelle,1))}
 
 /* V184 : accessibilité — les liens du pied de vitrine offrent une zone tactile d'au moins 44 px de haut. */
 main > p.liens a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+
+/* V186 — « Me prévenir sur ce téléphone » dans le suivi de commande : discret, sous la frise. */
+.push-suivi{margin:4px 0 12px;display:flex;justify-content:center}
+.push-suivi__btn{min-height:44px}
+.push-suivi__ok,.push-suivi__aide{margin:0;font-size:13px;line-height:1.45;text-align:center;opacity:.85}
+.push-suivi__ok{font-weight:600}

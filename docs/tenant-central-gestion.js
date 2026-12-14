@@ -388,7 +388,7 @@
       '.c46-tg-option{margin:12px 0;padding:12px;border:1px solid var(--c46-bord2,#665747);border-radius:14px}.c46-tg-option>b{display:block;margin-bottom:4px}.c46 a.c46-tg-trouver{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;border:1px solid var(--c46-bord2,#665747);color:var(--c-texte,#fff);font-weight:700;text-decoration:none}' +
       '.c46 a.c46-tg-ouvrir{display:flex;align-items:center;justify-content:center;min-height:52px;margin:8px 0;border-radius:14px;background:#229ED9;color:#fff;font-weight:800;font-size:17px;text-decoration:none}.c46-tg-ok{color:#2ecc71;font-weight:700}.c46-tg-attente{display:inline-block;animation:c46-cli 1.2s ease-in-out infinite}@keyframes c46-cli{50%{opacity:.35}}' +
       '.c46-contact{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:150px}.c46-contact select{min-height:40px;font-size:13px;padding:0 8px}.c46 a.c46-contact-go{justify-content:center}' +
-      '[data-tg-bloc][hidden],[data-c46="tg-test"][hidden]{display:none!important}' +
+      '[data-tg-bloc][hidden],[data-c46="tg-test"][hidden],[data-push-actions][hidden],[data-c46^="push-"][hidden]{display:none!important}' +
       '.c46-curseur{margin:10px 0}.c46-curseur label b{color:var(--c-accent,#e8a33d)}.c46-curseur-l{display:flex;align-items:center;gap:10px}.c46-curseur-l input[type=range]{flex:1;accent-color:var(--c-accent,#e8a33d);min-height:36px}' +
       '.c46 .c46-pas{width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:800;padding:0;display:grid;place-items:center}' +
       '.c46-pl-pastilles{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.c46 .c46-pl-past{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--c46-bord2,#665747);position:relative}' +
@@ -1889,7 +1889,7 @@
     ["boutique", "🏪", "Ma boutique", "Nom, présentation, couleurs, écran de chargement", ["Identité", "Modèle", "Apparence", "Préchargeur", "Fenêtre"]],
     ["ventes", "🛒", "Ventes et livraison", "Livraison, retrait, paiements, rendez-vous, parrainage", ["Livraison", "Modes de service", "Règlement", "Rendez-vous", "Parrainage"]],
     ["clients", "👥", "Clients", "Contact, questions, vérification, informations légales", ["Canaux", "Questions", "Noms des étapes", "Coordonnées", "Vérification", "Informations légales"]],
-    ["alertes", "🔔", "Alertes et suivi", "Notifications Telegram, suivi GPS du livreur", ["Notifications", "Suivi GPS"]]
+    ["alertes", "🔔", "Alertes et suivi", "Notifications Telegram et téléphone, suivi GPS du livreur", ["Notifications", "Suivi GPS"]]
   ];
   function reglagesGroupes(html) {
     var sections = html.split("<h3>").slice(1).map(function (m) { return "<h3>" + m; });
@@ -1911,10 +1911,36 @@
       '<label class="c46-gps-optin"><input id="c46-gps-optin" type="checkbox"' + (state.settings && state.settings.suivi_gps_client === true ? ' checked' : '') + '> Autoriser le suivi GPS du livreur pour mes clients</label>' +
       '<p class="c46-muted">Désactivé par défaut. Quand cette option est coupée, la position du livreur n’est pas accessible au client. Le livreur doit aussi accepter le partage depuis son téléphone.</p>';
     return '<div class="c46-card"><h2>Réglages de la boutique</h2><p class="c46-muted">Choisissez une famille, puis la rubrique à modifier. Touchez « Enregistrer les réglages » pour tout enregistrer.</p>' +
-      reglagesGroupes(boutiqueView() + gps + apparenceView() + telegramView()) +
+      reglagesGroupes(boutiqueView() + gps + apparenceView() + telegramView() + pushView()) +
       '<div class="c46-actions c46-sticky"><button class="c46-primary" data-c46="save-settings">Enregistrer les réglages</button></div></div>';
   }
   /* V122 : notifications Telegram de la boutique, deux modes au choix. */
+  /* V186 — notifications sur ce téléphone (même application fermée), en plus ou à la place de Telegram.
+     L'état réel (activé, bloqué, iPhone à installer…) est lu après l'affichage. */
+  function pushView() {
+    var h = '<h3>Notifications sur ce téléphone</h3><p class="c46-muted">Recevez chaque nouvelle commande directement sur ce téléphone, même quand la gestion est fermée. À activer sur chaque téléphone ou ordinateur qui doit sonner.</p>';
+    if (tenant.localDemo) return h + '<p class="c46-message" data-type="info">🧪 Démonstration : aucune notification n’est envoyée depuis la démo. L’activation se fait depuis votre vraie boutique.</p>';
+    setTimeout(majPushEtat, 0);
+    return h + '<p class="c46-muted" data-push-etat>Vérification…</p><div class="c46-actions" data-push-actions hidden>' +
+      '<button class="c46-primary" data-c46="push-on">🔔 Recevoir les commandes sur ce téléphone</button> <button data-c46="push-off" hidden>Arrêter sur ce téléphone</button></div>';
+  }
+  function majPushEtat() {
+    var zone = document.querySelector("[data-push-etat]"), act = document.querySelector("[data-push-actions]");
+    if (!zone || !act) return;
+    if (!window.STVPush) { zone.textContent = "Indisponible sur ce navigateur."; return; }
+    window.STVPush.etat().then(function (e) {
+      var on = act.querySelector('[data-c46="push-on"]'), off = act.querySelector('[data-c46="push-off"]');
+      var txt = { indisponible: "Ce navigateur ne permet pas les notifications. Essayez avec Chrome, Edge, Firefox ou Safari à jour.",
+        "ios-installer": "Sur iPhone : touchez Partager → « Sur l’écran d’accueil », ouvrez la gestion depuis cette icône, puis revenez ici.",
+        refuse: "🔕 Notifications bloquées pour ce site : autorisez-les dans les réglages du téléphone ou du navigateur.",
+        actif: "✅ Notifications activées sur ce téléphone.", inactif: "Pas encore activé sur ce téléphone." }[e] || "";
+      zone.textContent = txt;
+      var visible = e === "actif" || e === "inactif";
+      act.hidden = !visible;
+      if (on) { on.disabled = false; on.textContent = e === "actif" ? "🔔 Vérifier l’abonnement de ce téléphone" : "🔔 Recevoir les commandes sur ce téléphone"; }
+      if (off) off.hidden = e !== "actif";
+    });
+  }
   function telegramView() {
     var t = state.telegram;
     if (t === undefined || t === null) return '<h3>Notifications Telegram</h3><p class="c46-muted">Chargement…</p>';
@@ -2383,6 +2409,19 @@
     }
     if (name === "tg-link") {
       call("telegram", "link-code").then(function (r) { state.tgCode = r; render(); attendreLiaisonTelegram(); }).catch(function (e) { message(e.message, "error"); });
+      return;
+    }
+    if (name === "push-on") {
+      action.disabled = true;
+      window.STVPush.activerCommercant(tenant.slug, state.token).then(function () {
+        message("C’est activé : ce téléphone recevra les nouvelles commandes.", "success"); majPushEtat();
+      }).catch(function (e) { action.disabled = false; message(e.message, "error"); majPushEtat(); });
+      return;
+    }
+    if (name === "push-off") {
+      window.STVPush.desactiver().then(function () {
+        message("Ce téléphone ne recevra plus de notifications.", "success"); majPushEtat();
+      });
       return;
     }
     if (name === "tg-test") {
