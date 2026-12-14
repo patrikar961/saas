@@ -1418,6 +1418,13 @@
     var f = t ? t.family : "", e = t ? (EMOJI_ARCH[t.architecture] || "🛍️") : "✨", h;
     if (!t) h = '<div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:34px">✨</div>' + bloc("70%", "5px", "a", "margin:0 auto");
     else if (f === "editorial") h = bloc("100%", "44px", "", "background:linear-gradient(135deg,#5b5046,#2a221b)") + '<div class="r">' + bloc("38%", "30px") + '<div class="g" style="display:flex;flex-direction:column;gap:3px">' + bloc("90%", "5px", "a") + bloc("100%", "4px") + bloc("70%", "4px") + '</div></div>';
+    else if (f === "signature") {
+      var SIGM = { fashion: ["#0a0a0f", "#d4f24a", "#ececef"], cafe: ["#2f2722", "#e7b77d", "#f2e9dc"], florist: ["#fbf3f1", "#b9506f", "#f6e4e3"],
+        restaurant: ["#0f1f19", "#c9a45c", "#1b3329"], service: ["#faf8f4", "#1d1b19", "#f1ece4"], grocery: ["#ffd84d", "#1f7a3a", "#ffffff"] }[t.architecture] || ["#111", "#e8a33d", "#333"];
+      h = '<div style="flex:1;border-radius:6px;background:' + SIGM[0] + ';padding:6px;display:flex;flex-direction:column;gap:4px;border:1px solid rgba(0,0,0,.15)">' +
+        '<div style="height:9px;width:70%;background:' + SIGM[1] + ';border-radius:2px"></div><div style="height:5px;width:45%;background:' + SIGM[1] + ';opacity:.55;border-radius:2px"></div>' +
+        '<div style="display:flex;gap:4px;margin-top:auto"><div style="flex:1;height:26px;background:' + SIGM[2] + ';border-radius:4px"></div><div style="flex:1;height:26px;background:' + SIGM[2] + ';border-radius:4px"></div></div></div>';
+    }
     else if (f === "minimal") h = '<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 8px">' + bloc("50%", "5px", "a") + bloc("80%", "3px") + bloc("100%", "1px") + bloc("80%", "3px") + bloc("100%", "1px") + '</div>';
     else if (f === "immersive") h = '<div style="flex:1;border-radius:6px;background:linear-gradient(170deg,color-mix(in srgb,var(--c-accent,#e8a33d) 70%,#000),#1b1612);display:flex;flex-direction:column;justify-content:flex-end;padding:6px;gap:3px">' + bloc("60%", "6px", "", "background:#fff") + bloc("34%", "10px", "a", "border-radius:6px") + '</div>';
     else if (f === "masonry") h = '<div class="r" style="align-items:stretch;flex:1"><div class="g" style="display:flex;flex-direction:column;gap:4px">' + bloc("100%", "52px") + bloc("100%", "30px", "a", "opacity:.7") + '</div><div class="g" style="display:flex;flex-direction:column;gap:4px">' + bloc("100%", "28px", "a", "opacity:.5") + bloc("100%", "54px") + '</div></div>';
@@ -1459,7 +1466,7 @@
     liste.sort(function (x, y) { return (R.conseilles.indexOf(y.id) >= 0) - (R.conseilles.indexOf(x.id) >= 0); });
     var attribue = R.attribue && TP ? TP.get(R.attribue) : null;
     var items = [{ v: "", titre: "Automatique", desc: attribue ? "Le modèle préparé pour votre boutique" : "Le modèle conseillé pour votre activité", mock: mockModele(attribue) }].concat(liste.map(function (t) {
-      return { v: t.id, titre: (R.conseilles.indexOf(t.id) >= 0 ? "⭐ " : "") + (t.familyName || t.name), desc: R.conseilles.indexOf(t.id) >= 0 ? "Conseillé · " + (t.description || "") : (t.description || ""), mock: mockModele(t) };
+      return { v: t.id, titre: (R.conseilles.indexOf(t.id) >= 0 ? "⭐ " : "") + (t.signature ? "Signature · " : "") + (t.familyName || t.name), desc: R.conseilles.indexOf(t.id) >= 0 ? "Conseillé · " + (t.description || "") : (t.description || ""), mock: mockModele(t) };
     }));
     return items.map(function (it) {
       return '<button type="button" class="c46-pick" data-pick="' + escapeHtml(it.v) + '" data-pick-key="template" aria-pressed="' + (it.v === courant ? "true" : "false") + '">' + it.mock +
@@ -1500,6 +1507,7 @@
     return '<h3>Modèle et studio visuel</h3><p class="c46-muted">Choisissez le modèle de votre vitrine, puis personnalisez-le. Sans personnalisation cochée, la vitrine garde la palette et le style du modèle.</p>' +
       '<div id="c46-studio-preview" class="c46-studio-preview" style="margin:10px 0 14px" aria-label="Aperçu de la vitrine" role="img"></div>' +
       '<label>Modèle de la vitrine</label><input type="hidden" id="c46-r-tpl" data-c46-apparence="template" value="' + escapeHtml(tid) + '">' + choixModeles(tid, infos.secteur) + retourModele(infos, tid) +
+      '<p class="c46-muted">Les modèles « Signature » ont leur propre style complet (police, mise en page, couleurs) : la personnalisation ci-dessous ne s’applique pas à eux.</p>' +
       '<label class="c46-gps-optin"><input id="c46-r-d-actif" type="checkbox"' + (enreg ? " checked" : "") + '> Personnaliser le design de ce modèle</label>' +
       '<h4>Couleurs</h4>' + COULEURS_STUDIO.map(function (c) { return '<label for="c46-r-d-' + c[0] + '">' + c[1] + '</label><input id="c46-r-d-' + c[0] + '" type="color" value="' + escapeHtml(d[c[0]]) + '">'; }).join("") +
       '<h4>Police et boutons</h4><label for="c46-r-d-font">Police</label><select id="c46-r-d-font">' + optionsListe(POLICES, d.font) + '</select>' +

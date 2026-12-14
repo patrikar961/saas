@@ -25,5 +25,5 @@ verifier('T.exemple === true' in sf and '"create-order", "create-booking", "decl
 res = lire("supabase/functions/boutique-resolve/index.ts")
 verifier("exemple: true" in res and ",exemple\")" in res, "résolution : indicateur d'exemple renvoyé")
 l = lire("docs/lancer.html")
-verifier('id="exemples"' in l and 'id="ex-apercu"' in l and l.count('slug: "exemple-') == 6, "présentation : bouton Exemples, aperçu, six activités")
+verifier('id="exemples"' in l and 'id="ex-apercu"' in l and l.count('slug: "exemple-') == 7, "présentation : bouton Exemples, aperçu, sept activités")
 print(f"\n{ok} contrôles V190 réussis.")
