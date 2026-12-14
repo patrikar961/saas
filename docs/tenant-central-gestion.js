@@ -1419,8 +1419,8 @@
     if (!t) h = '<div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:34px">✨</div>' + bloc("70%", "5px", "a", "margin:0 auto");
     else if (f === "editorial") h = bloc("100%", "44px", "", "background:linear-gradient(135deg,#5b5046,#2a221b)") + '<div class="r">' + bloc("38%", "30px") + '<div class="g" style="display:flex;flex-direction:column;gap:3px">' + bloc("90%", "5px", "a") + bloc("100%", "4px") + bloc("70%", "4px") + '</div></div>';
     else if (f === "signature") {
-      var SIGM = { fashion: ["#0a0a0f", "#d4f24a", "#ececef"], cafe: ["#2f2722", "#e7b77d", "#f2e9dc"], florist: ["#fbf3f1", "#b9506f", "#f6e4e3"],
-        restaurant: ["#0f1f19", "#c9a45c", "#1b3329"], service: ["#faf8f4", "#1d1b19", "#f1ece4"], grocery: ["#ffd84d", "#1f7a3a", "#ffffff"] }[t.architecture] || ["#111", "#e8a33d", "#333"];
+      var SIGM = { fashion: ["#0a0a0f", "#d4f24a", "#ececef"], cafe: ["#2b211b", "#e7b77d", "#fbf6ee"], florist: ["#fbf3f1", "#b9506f", "#f6e4e3"],
+        restaurant: ["#0f1f19", "#c9a45c", "#1b3329"], service: ["#faf8f4", "#1d1b19", "#f1ece4"], grocery: ["#14532d", "#d9f99d", "#ffffff"] }[t.architecture] || ["#111", "#e8a33d", "#333"];
       h = '<div style="flex:1;border-radius:6px;background:' + SIGM[0] + ';padding:6px;display:flex;flex-direction:column;gap:4px;border:1px solid rgba(0,0,0,.15)">' +
         '<div style="height:9px;width:70%;background:' + SIGM[1] + ';border-radius:2px"></div><div style="height:5px;width:45%;background:' + SIGM[1] + ';opacity:.55;border-radius:2px"></div>' +
         '<div style="display:flex;gap:4px;margin-top:auto"><div style="flex:1;height:26px;background:' + SIGM[2] + ';border-radius:4px"></div><div style="flex:1;height:26px;background:' + SIGM[2] + ';border-radius:4px"></div></div></div>';
@@ -1489,6 +1489,30 @@
       '<div class="c46-pickrow" data-pick-for="template" id="c46-tpl-row">' + rangeeModeles(arch, tid || "") + '</div>' +
       '<p class="c46-muted">' + (activites.length > 1 ? "Faites défiler et touchez un modèle. Les pastilles au-dessus montrent les modèles d’autres activités." : "Faites défiler et touchez un modèle. Ce sont les modèles préparés pour votre boutique.") + '</p>';
   }
+  /* V193 : variantes du bouton d'ajout du catalogue (le « + » des cartes produit). */
+  var BOUTONS_AJOUT = [["", "Selon le modèle", ""], ["rond", "Rond", "+"], ["carre", "Carré", "+"], ["contour", "Contour", "+"],
+    ["pilule", "Pilule", "+ Ajouter"], ["panier", "Panier", ""], ["plein", "Pleine largeur", "Ajouter au panier"], ["texte", "Lien", "+ Ajouter"]];
+  function apercuBouton(v, lib) {
+    var acc = "var(--c46-accent,#b8ff45)", txt = "#10150a", st;
+    if (v === "rond") st = "width:26px;height:26px;border-radius:50%;background:" + acc + ";color:" + txt;
+    else if (v === "carre") st = "width:26px;height:26px;border-radius:8px;background:" + acc + ";color:" + txt;
+    else if (v === "contour") st = "width:26px;height:26px;border-radius:50%;border:1.5px solid " + acc + ";color:" + acc;
+    else if (v === "pilule") st = "padding:0 10px;height:24px;border-radius:999px;background:" + acc + ";color:" + txt + ";font-size:10.5px";
+    else if (v === "panier") st = "width:28px;height:28px;border-radius:50%;background:" + acc + ";color:" + txt;
+    else if (v === "plein") st = "width:100%;height:24px;border-radius:8px;background:" + acc + ";color:" + txt + ";font-size:10.5px";
+    else if (v === "texte") st = "color:" + acc + ";text-decoration:underline;font-size:11px";
+    else st = "width:26px;height:26px;border-radius:9px;background:rgba(255,255,255,.18);color:inherit";
+    var bouton = v === "panier" ? '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.3 12H6.3z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>' : escapeHtml(lib || "+");
+    return '<div class="c46-mock" style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px;padding:10px">' +
+      '<b style="font-size:13px">12,90 €</b><span style="display:inline-grid;place-items:center;font-weight:800;' + st + '">' + bouton + '</span></div>';
+  }
+  function choixBoutonAjout(courant) {
+    return '<label>Bouton d’ajout au panier (catalogue)</label><input type="hidden" id="c46-r-bouton" data-c46-apparence="bouton" value="' + escapeHtml(courant) + '">' +
+      '<div class="c46-pickrow" data-pick-for="bouton">' + BOUTONS_AJOUT.map(function (b) {
+        return '<button type="button" class="c46-pick" data-pick="' + b[0] + '" data-pick-key="bouton" aria-pressed="' + (b[0] === courant ? "true" : "false") + '">' + apercuBouton(b[0], b[2]) +
+          '<b>' + escapeHtml(b[1]) + '</b><small>' + (b[0] ? "Sur toutes les cartes produit" : "Le bouton prévu par le modèle") + '</small></button>';
+      }).join("") + '</div>';
+  }
   /* V189 : retour au modèle utilisé avant le dernier changement enregistré. */
   function retourModele(infos, tid) {
     var TP = window.Corner69Templates, prec = typeof infos.template_precedent === "string" ? infos.template_precedent : null;
@@ -1506,7 +1530,7 @@
     var d = TD.normalize(enreg || null);
     return '<h3>Modèle et studio visuel</h3><p class="c46-muted">Choisissez le modèle de votre vitrine, puis personnalisez-le. Sans personnalisation cochée, la vitrine garde la palette et le style du modèle.</p>' +
       '<div id="c46-studio-preview" class="c46-studio-preview" style="margin:10px 0 14px" aria-label="Aperçu de la vitrine" role="img"></div>' +
-      '<label>Modèle de la vitrine</label><input type="hidden" id="c46-r-tpl" data-c46-apparence="template" value="' + escapeHtml(tid) + '">' + choixModeles(tid, infos.secteur) + retourModele(infos, tid) +
+      '<label>Modèle de la vitrine</label><input type="hidden" id="c46-r-tpl" data-c46-apparence="template" value="' + escapeHtml(tid) + '">' + choixModeles(tid, infos.secteur) + retourModele(infos, tid) + choixBoutonAjout(typeof infos.bouton_ajout === "string" ? infos.bouton_ajout : "") +
       '<p class="c46-muted">Les modèles « Signature » ont leur propre style complet (police, mise en page, couleurs) : la personnalisation ci-dessous ne s’applique pas à eux.</p>' +
       '<label class="c46-gps-optin"><input id="c46-r-d-actif" type="checkbox"' + (enreg ? " checked" : "") + '> Personnaliser le design de ce modèle</label>' +
       '<h4>Couleurs</h4>' + COULEURS_STUDIO.map(function (c) { return '<label for="c46-r-d-' + c[0] + '">' + c[1] + '</label><input id="c46-r-d-' + c[0] + '" type="color" value="' + escapeHtml(d[c[0]]) + '">'; }).join("") +
@@ -1556,6 +1580,10 @@
     var avant = typeof infos.template_id === "string" ? infos.template_id : "";
     if (tid !== avant) infos.template_precedent = avant;   /* V189 : permet « Revenir au modèle précédent » */
     infos.template_id = tid;
+    if (document.getElementById("c46-r-bouton")) {
+      var bt = txt46("c46-r-bouton");
+      if (BOUTONS_AJOUT.some(function (b) { return b[0] === bt; })) infos.bouton_ajout = bt;
+    }
     var designs = Object.assign({}, infos.template_designs || {});
     if (tid && TD && ck46("c46-r-d-actif")) {
       var v = {};

@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
 
     if (req.method === "GET") {
       const { data: boutiques, error } = await db.from("platform_boutiques").select(
-        "id,slug,nom,secteur,template_id,modeles_autorises,owner_email,telegram_bot_username,telegram_active,telegram_mode,telegram_shared_allowed,telegram_chat_id,statut,central_runtime_status,notes,cree_le,maj_le"
+        "id,slug,nom,secteur,template_id,modeles_autorises,bouton_ajout,owner_email,telegram_bot_username,telegram_active,telegram_mode,telegram_shared_allowed,telegram_chat_id,statut,central_runtime_status,notes,cree_le,maj_le"
       ).order("cree_le", { ascending: false });
       if (error) throw error;
       // V189 : réglages de la galerie des modèles (proposé / conseillé).
@@ -191,10 +191,12 @@ Deno.serve(async (req) => {
     if (typeof body.telegram_active === "boolean") row.telegram_active = body.telegram_active;
     // V189 : modèles proposés au commerçant (tous / ceux de l'activité du modèle attribué / seulement le modèle attribué).
     if (["tous", "activite", "attribue"].includes(String(body.modeles_autorises))) row.modeles_autorises = String(body.modeles_autorises);
+    // V193 : variante du bouton « + » du catalogue proposée par défaut (le commerçant peut en choisir une autre).
+    if (typeof body.bouton_ajout === "string" && ["", "rond", "carre", "contour", "pilule", "panier", "plein", "texte"].includes(body.bouton_ajout)) row.bouton_ajout = body.bouton_ajout;
     // V129 : autorisation du bot partagé de la plateforme (réservée à l'administrateur, jamais au commerçant).
     if (typeof body.telegram_shared_allowed === "boolean") row.telegram_shared_allowed = body.telegram_shared_allowed;
     const { data: boutique, error: saveError } = await db.from("platform_boutiques").upsert(row, { onConflict: "slug" })
-      .select("id,slug,nom,secteur,template_id,modeles_autorises,owner_email,telegram_bot_username,telegram_active,telegram_mode,telegram_shared_allowed,telegram_chat_id,statut,central_runtime_status,notes,cree_le,maj_le").single();
+      .select("id,slug,nom,secteur,template_id,modeles_autorises,bouton_ajout,owner_email,telegram_bot_username,telegram_active,telegram_mode,telegram_shared_allowed,telegram_chat_id,statut,central_runtime_status,notes,cree_le,maj_le").single();
     if (saveError) throw saveError;
 
     let ownerInvited = false;

@@ -17,6 +17,14 @@
   var API = window.Corner69API || { enLigne: false };
   var CFG = window.CORNER69 || {};
   var CLE = (CFG.stockage) || {};
+  /* V193 : variante du bouton d'ajout du catalogue — choix du commerçant, sinon celui de l'administrateur. */
+  var BOUTONS_AJOUT = ["rond", "carre", "contour", "pilule", "panier", "plein", "texte"];
+  function appliquerBoutonAjout(infos) {
+    var choix = infos && typeof infos.bouton_ajout === "string" ? infos.bouton_ajout : "";
+    if (!choix && API.central && window.CORNER69_TENANT && typeof window.CORNER69_TENANT.bouton_ajout === "string") choix = window.CORNER69_TENANT.bouton_ajout;
+    if (BOUTONS_AJOUT.indexOf(choix) >= 0) document.documentElement.setAttribute("data-bouton-ajout", choix);
+    else document.documentElement.removeAttribute("data-bouton-ajout");
+  }
   /* V189 : modèle attribué à la boutique par ShopTavitrine (vide en démo locale ou si l'identifiant est inconnu). */
   function modeleAttribue() {
     var t = API.central && window.CORNER69_TENANT && window.CORNER69_TENANT.template_id;
@@ -192,6 +200,7 @@
     /* V189 : sans modèle choisi par le commerçant (« Automatique »), le modèle attribué par ShopTavitrine. */
     var templateInitial = (ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.template_id) || modeleAttribue();
     if (window.Corner69Templates) window.Corner69Templates.apply(secteurBoutique, templateInitial);
+    appliquerBoutonAjout(ETAT.reglages && ETAT.reglages.infos);
     var th = (API.central ? null : lire("corner69.theme", null)) || (ETAT.reglages && ETAT.reglages.theme) || ((window.Corner69Theme && window.Corner69Theme.secteurs[secteurBoutique]) || {}).palette;
     if (th && window.Corner69Theme) window.Corner69Theme.appliquer(th);
     var layoutCatalogue = (API.central ? (ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.catalogue_layout) || null : null) || lire("corner69.catalogue.layout", (ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.catalogue_layout) || ((window.Corner69Theme && window.Corner69Theme.secteurs[secteurBoutique]) || {}).layout || "grid");
@@ -453,6 +462,7 @@
     var profilSecteur = (window.Corner69Theme && window.Corner69Theme.secteurs[secteurId]) || { hero:"Découvrez", accent:"notre sélection", description:"Une sélection choisie avec soin." };
     var templateId = (r.infos && r.infos.template_id) || modeleAttribue();
     if (window.Corner69Templates) window.Corner69Templates.apply(secteurId, templateId);
+    appliquerBoutonAjout(r.infos);
     /* V120 : Templates.apply remet la présentation du secteur quand aucun modèle n'est choisi ;
        la présentation choisie par le commerçant doit rester en place. */
     var layoutChoisi = (r.infos && r.infos.catalogue_layout) || (API.central ? null : lire("corner69.catalogue.layout", null));

@@ -23,7 +23,7 @@ verifier(all(c["emoji"] == " " for d in data for c in d["categories"]), "catég
 sf = lire("docs/tenant-central-storefront.js")
 verifier('T.exemple === true' in sf and '"create-order", "create-booking", "declare-payment", "leave-review"' in sf, "vitrine : écritures bloquées pour une boutique d'exemple")
 res = lire("supabase/functions/boutique-resolve/index.ts")
-verifier("exemple: true" in res and ",exemple\")" in res, "résolution : indicateur d'exemple renvoyé")
+verifier("exemple: true" in res and re.search(r",exemple[,\"]", res) is not None, "résolution : indicateur d'exemple renvoyé")
 l = lire("docs/lancer.html")
 verifier('id="exemples"' in l and 'id="ex-apercu"' in l and l.count('slug: "exemple-') == 7, "présentation : bouton Exemples, aperçu, sept activités")
 print(f"\n{ok} contrôles V190 réussis.")
