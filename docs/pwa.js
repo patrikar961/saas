@@ -13,6 +13,11 @@
   var page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
   var estVitrine = page === "index.html" || page === "";
   var slugValide = /^[a-z0-9][a-z0-9-]{1,48}$/.test(slug);
+  var estGestion = page === "gestion.html";
+  /* V187.1 : sur iPhone / iPad, AUCUN manifeste. Safari installe alors exactement la page ouverte
+     (avec ?boutique=…), son titre (apple-mobile-web-app-title) et son icône (apple-touch-icon).
+     Un manifeste généré à la volée faisait échouer « Sur l'écran d'accueil » sur certains iPhone. */
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
   function nomBoutique() {
     try {
@@ -21,16 +26,22 @@
     } catch (e) {}
     return slug ? slug.charAt(0).toUpperCase() + slug.slice(1) : "Ma boutique";
   }
+  function retirerManifeste() {
+    var l = document.querySelectorAll('link[rel="manifest"]');
+    for (var i = 0; i < l.length; i++) l[i].parentNode.removeChild(l[i]);
+  }
   function poserManifeste(href) {
     var l = document.querySelector('link[rel="manifest"]');
     if (!l) { l = document.createElement("link"); l.rel = "manifest"; (document.head || document.documentElement).appendChild(l); }
     l.href = href;
   }
   function manifesteBoutique(nom) {
+    if (ios) return;
     var base = location.origin + location.pathname.replace(/[^/]*$/, "");
-    var depart = base + "index.html?boutique=" + encodeURIComponent(slug) + (params.get("mode") === "local" ? "&mode=local" : "");
+    var depart = base + (estGestion ? "gestion.html" : "index.html") + "?boutique=" + encodeURIComponent(slug) + (params.get("mode") === "local" ? "&mode=local" : "");
+    if (estGestion) nom = (nom + " — gestion").slice(0, 60);
     var m = {
-      id: depart, name: nom, short_name: nom.slice(0, 12), lang: "fr", dir: "ltr",
+      id: depart, name: nom, short_name: (estGestion ? "Gestion" : nom).slice(0, 12), lang: "fr", dir: "ltr",
       start_url: depart, scope: base, display: "standalone", orientation: "portrait",
       background_color: "#0b0908", theme_color: "#0b0908",
       icons: [
@@ -42,7 +53,19 @@
     poserManifeste("data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(m)));
   }
 
-  if (estVitrine && slugValide) {
+  if (ios) {
+    retirerManifeste();
+    if (estVitrine && slugValide) {
+      try { localStorage.setItem("stv.derniere-boutique", slug); } catch (e) {}
+      var t = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+      if (t) t.setAttribute("content", nomBoutique());
+      document.addEventListener("corner69:boutique", function (e) {
+        var n = e && e.detail && e.detail.nom; if (n && t) t.setAttribute("content", String(n).slice(0, 60));
+      });
+    }
+  } else if (estGestion && slugValide) {
+    manifesteBoutique(nomBoutique());
+  } else if (estVitrine && slugValide) {
     manifesteBoutique(nomBoutique());
     /* Le nom réel arrive avec la boutique : on met le manifeste à jour (sans effet sur une icône déjà installée). */
     document.addEventListener("corner69:boutique", function (e) {
