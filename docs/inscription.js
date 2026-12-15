@@ -226,7 +226,7 @@
   (function () {
     var sel = document.getElementById("iSecteur"), lien = document.getElementById("iExemple");
     if (!sel || !lien) return;
-    var EX = { cafe: "exemple-cafe", restaurant: "exemple-restaurant", alimentation: "exemple-epicerie", fleuriste: "exemple-fleuriste", mode: "exemple-streetwear", beaute: "exemple-beaute", bijoux: "exemple-mode" };
+    var EX = { cafe: "exemple-cafe", restaurant: "exemple-restaurant", alimentation: "exemple-epicerie", fleuriste: "exemple-fleuriste", mode: "exemple-streetwear", beaute: "exemple-beaute", bijoux: "exemple-mode", artisanat: "exemple-artisan", maison: "exemple-maison", tech: "exemple-tech", sport: "exemple-sport" };
     function maj() { var s = EX[sel.value]; lien.href = s ? "index.html?boutique=" + s : "lancer.html#accueil"; lien.textContent = s ? "Voir une boutique d’exemple ↗" : "Voir les boutiques d’exemple ↗"; }
     sel.addEventListener("change", maj); maj();
   })();

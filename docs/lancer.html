@@ -14,7 +14,7 @@
 /* Thème choisi par le visiteur (sombre par défaut, couleurs de la marque). Appliqué avant l'affichage pour éviter un éclair. */
 try { var t = localStorage.getItem("stv.theme"); if (t === "clair" || t === "sombre") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
 </script>
-<script src="pwa.js?v=200"></script>
+<script src="pwa.js?v=202"></script>
 <style>
 /* ===== ShopTavitrine — page de présentation V185 (6 écrans) ===== */
 :root{
@@ -678,7 +678,11 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
     { slug: "exemple-mode", nom: "Mode", desc: "Maison Lin", img: "exemples/mode/tshirt-bio.svg" },
     { slug: "exemple-fleuriste", nom: "Fleuriste", desc: "Atelier Pétales", img: "exemples/fleuriste/bouquet-saison.svg" },
     { slug: "exemple-beaute", nom: "Beauté", desc: "Institut Douceur", img: "exemples/beaute/soin-eclat.svg" },
-    { slug: "exemple-epicerie", nom: "Épicerie", desc: "L’Épicerie du Coin", img: "exemples/epicerie/panier-legumes.svg" }
+    { slug: "exemple-epicerie", nom: "Épicerie", desc: "L’Épicerie du Coin", img: "exemples/epicerie/panier-legumes.svg" },
+    { slug: "exemple-artisan", nom: "Artisan", desc: "Atelier Brun", img: "exemples/artisan/vase.svg" },
+    { slug: "exemple-tech", nom: "High-tech", desc: "Volt Store", img: "exemples/tech/casque.svg" },
+    { slug: "exemple-maison", nom: "Maison", desc: "Maison Sève", img: "exemples/maison/lampe.svg" },
+    { slug: "exemple-sport", nom: "Sport", desc: "Arena Sport", img: "exemples/sport/chaussures.svg" }
   ];
   var exBt = document.getElementById("exemples"), exP = document.getElementById("ex-panneau"), exChoix = document.getElementById("ex-choix"),
       exIf = document.getElementById("ex-apercu"), exOuvrir = document.getElementById("ex-ouvrir");
@@ -829,7 +833,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   });
 }());
 </script>
-<script src="info-cookies.js?v=200" data-lien="confidentialite.html"></script>
-<script src="installer-guide.js?v=200"></script>
+<script src="info-cookies.js?v=202" data-lien="confidentialite.html"></script>
+<script src="installer-guide.js?v=202"></script>
 </body>
 </html>

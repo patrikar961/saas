@@ -1,7 +1,7 @@
 # Icônes personnelles des réglages (espace commerçant)
 
 Déposez ici vos propres icônes : elles remplacent les émojis des réglages, pour toutes les boutiques.
-Formats acceptés : `.svg` (conseillé), `.png` ou `.webp`, carré, fond transparent (256 × 256 px suffit pour un PNG).
+Formats acceptés : `.svg` (conseillé), `.png`, `.webp` ou `.jpg`, carré, fond transparent (256 × 256 px suffit pour un PNG).
 Un fichier absent = l'émoji d'origine reste affiché. Rien d'autre à modifier.
 
 ## Familles (grandes cartes)
@@ -34,5 +34,7 @@ Un fichier absent = l'émoji d'origine reste affiché. Rien d'autre à modifier.
 | 🔔 | Notifications | `notifications.svg` |
 | 📍 | Suivi GPS | `suivi-gps.svg` |
 | 🧩 | Variantes | `variantes.svg` |
+
+Attention : le dossier est `docs/icones` (pas `docs/logos`, réservé aux logos Snapchat / WhatsApp / Telegram de la page d’accueil).
 
 Sur GitHub : ouvrez le dossier `docs/icones`, « Add file » → « Upload files », déposez le fichier avec le nom exact, puis validez.

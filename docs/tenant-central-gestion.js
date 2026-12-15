@@ -520,7 +520,7 @@
       '.c46-acc.c46-sub{margin:12px 0 4px;border-style:dashed;background:transparent}.c46-acc.c46-sub>summary{font-size:14px;padding:12px 14px}.c46-acc.c46-sub>summary::before{content:"＋";color:var(--c-accent,#e8a33d);font-weight:800}.c46-acc.c46-sub[open]>summary::before{content:"－"}.c46-acc.c46-sub>summary::after{content:none}' +
       ':root[data-dashboard-layout="minimal"] .c46-tabs button,:root[data-dashboard-layout="orders"] .c46-tabs button,:root[data-dashboard-layout="rail"] .c46-tabs button,:root[data-dashboard-layout="elegant"] .c46-tabs button,:root[data-dashboard-layout="compact"] .c46-tabs button{box-shadow:none}' +
       ':root[data-c46-clair="1"] .c46 button,:root[data-c46-clair="1"] .c46-card{box-shadow:0 2px 10px rgba(0,0,0,.06)}' +
-      '.c46-ico-perso{display:block;width:1.35em;height:1.35em;object-fit:contain}.c46-gico .c46-ico-perso{width:30px;height:30px}' +
+      '.c46-ico-perso{display:block;width:1.35em;height:1.35em;object-fit:contain;border-radius:22%}.c46 .c46-gico .c46-ico-perso{width:38px;height:38px}' +
       '.c46-acc{border:1px solid var(--c-bordure,#443a31);border-radius:14px;margin:10px 0;background:rgba(255,255,255,.02)}.c46-acc>summary{cursor:pointer;padding:15px 16px;font-weight:700;font-size:16px;list-style:none;display:flex;gap:10px;align-items:center}.c46-acc>summary::-webkit-details-marker{display:none}.c46-acc>summary::after{content:"▾";margin-left:auto;color:var(--c-accent,#e8a33d);transition:transform .15s}.c46-acc[open]>summary::after{transform:rotate(180deg)}.c46-acc[open]>summary{border-bottom:1px solid var(--c-bordure,#443a31)}.c46-acc-body{padding:4px 16px 16px}' +
       /* V179 : écrans du commerçant sur téléphone — navigation sur une ligne, cartes produits et commandes sans débordement. */
       '@media(max-width:700px){' +
@@ -2059,7 +2059,7 @@
   function nomIcone(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40); }
   function trouverIcone(nom) {
     if (!ICONES_PERSO[nom]) ICONES_PERSO[nom] = new Promise(function (ok) {
-      var ext = ["svg", "png", "webp"], k = 0;
+      var ext = ["svg", "png", "webp", "jpg"], k = 0;
       (function essai() {
         if (k >= ext.length) { ok(""); return; }
         var src = "icones/" + nom + "." + ext[k++], im = new Image();
