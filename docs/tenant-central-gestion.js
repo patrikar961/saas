@@ -2214,13 +2214,13 @@
       '<select class="c46-bm-type" aria-label="Type de bouton">' + TYPES_MENU_BOT.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === type ? " selected" : "") + '>' + escapeHtml(x[1]) + '</option>'; }).join("") + '</select>' +
       '<input class="c46-bm-lib" maxlength="40" aria-label="Texte du bouton" placeholder="Texte du bouton (facultatif)" value="' + escapeHtml(m.libelle || "") + '">' +
       '<button type="button" class="c46-bm-x" data-c46="bm-retirer" aria-label="Retirer ce bouton">✕</button>' +
-      '<textarea class="c46-bm-texte" maxlength="1000" rows="3" aria-label="Texte affiché" placeholder="Ex. Ouvert du mardi au samedi, 10 h – 19 h. Livraison à Marseille et alentours."' + (type === "texte" ? "" : " hidden") + '>' + escapeHtml(m.texte || "") + '</textarea>' +
+      '<textarea class="c46-bm-texte" maxlength="500" rows="3" aria-label="Texte affiché" placeholder="Ex. Ouvert du mardi au samedi, 10 h – 19 h. Livraison à Marseille et alentours."' + (type === "texte" ? "" : " hidden") + '>' + escapeHtml(m.texte || "") + '</textarea>' +
       '<small class="c46-muted c46-bm-aide">' + escapeHtml((TYPES_MENU_BOT.filter(function (x) { return x[0] === type; })[0] || [])[2] || "") + '</small></div>';
   }
   function menuBotForm() {
     return Array.prototype.slice.call(root.querySelectorAll("[data-bm]"), 0, 6).map(function (r) {
       var o = { type: r.querySelector(".c46-bm-type").value, libelle: String(r.querySelector(".c46-bm-lib").value || "").trim().slice(0, 40) };
-      if (o.type === "texte") o.texte = String(r.querySelector(".c46-bm-texte").value || "").trim().slice(0, 1000);
+      if (o.type === "texte") o.texte = String(r.querySelector(".c46-bm-texte").value || "").trim().slice(0, 500);
       return o;
     }).filter(function (o) { return o.type !== "texte" || (o.libelle && o.texte); });
   }
