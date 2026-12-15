@@ -1390,7 +1390,9 @@
           '<label class="etiquette" for="cTelegram">Votre identifiant Telegram numérique</label>' +
           '<input class="champ" id="cTelegram" inputmode="numeric" autocomplete="off" value="' + esc(ETAT.idTelegram || "") + '" placeholder="Ex. 123456789">' +
           '<button class="btn btn--fantome" style="margin-top:8px" type="button" data-telegram-find>Trouver mon ID</button>' +
-          '<p class="r-aide">Dans un navigateur classique, ouvrez le lien Telegram pour récupérer votre ID numérique, puis revenez le saisir. Un @pseudo ne suffit pas pour recevoir un message du bot.</p>' +
+          '<p class="r-aide">' + (lienBotBoutique()
+            ? 'Touchez « Trouver mon ID » : le bot de la boutique s’ouvre dans Telegram et vous envoie votre identifiant. Copiez-le et revenez le coller ici. Vous recevrez ensuite les étapes de votre commande dans Telegram.'
+            : 'Dans un navigateur classique, ouvrez le lien Telegram pour récupérer votre ID numérique, puis revenez le saisir. Un @pseudo ne suffit pas pour recevoir un message du bot.') + '</p>' +
         '</div>';
       }
     }
@@ -2064,6 +2066,8 @@
         if (e1) et[1] = Object.assign({}, et[1], e1);
       }
       var i = Math.max(0, Math.min(et.length - 1, Number(c.etape || 0)));
+      /* V210 : commande annulée (bot, tableau de bord ou vérification refusée) : plus de frise « Commande reçue ». */
+      var annulee = ["annulee", "refusee"].indexOf(String(c.statut || "")) >= 0;
       var paiement = window.Corner69Paiement;
       if (paiement && paiement.texteReception) et[0] = Object.assign({}, et[0], { texte: paiement.texteReception(c) });
       var etatPaiement = paiement ? paiement.etatDe(c) : "attendu";
@@ -2071,13 +2075,16 @@
       var classePaiement = paiement && paiement.etats[etatPaiement] ? paiement.etats[etatPaiement].classe : "att";
       host.innerHTML =
         '<div class="suivi-tete">' +
-          '<span class="anneau" style="--pct:' + Math.round(((i + 1) / et.length) * 100) + '"><span>' + (i + 1) + '/' + et.length + '</span></span>' +
+          (annulee ? '<span class="anneau anneau--annulee" style="--pct:100"><span>✕</span></span>'
+            : '<span class="anneau" style="--pct:' + Math.round(((i + 1) / et.length) * 100) + '"><span>' + (i + 1) + '/' + et.length + '</span></span>') +
           '<span><span class="suivi-tete__ref">' + esc(c.ref) + '</span>' +
-          '<p class="suivi-tete__etat">' + esc(et[i].label) + '</p>' +
+          '<p class="suivi-tete__etat"' + (annulee ? ' data-suivi-annulee' : '') + '>' + (annulee ? "❌ Commande annulée" : esc(et[i].label)) + '</p>' +
           '<span class="suivi-tete__ref">' + esc(dateCourte(c.cree_le)) + ' · ' + euros(c.total) + '</span>' +
           '<span class="etat-paie etat-paie--' + esc(classePaiement) + '">💳 ' + esc(libellePaiement) + '</span></span>' +
         '</div>' +
-        '<ol class="frise">' + et.map(function (e, k) {
+        (annulee ? '<div class="bandeau bandeau--alerte suivi-annulee" role="status">❌ Cette commande a été annulée par la boutique' +
+            (c.maj_le ? ' (' + esc(dateCourte(c.maj_le)) + ' à ' + heure(c.maj_le) + ')' : '') +
+            '. Pour toute question, contactez-la directement.</div>' : '<ol class="frise">' + et.map(function (e, k) {
           var classe = k < i ? "etape etape--faite" : (k === i ? "etape etape--faite etape--courante" : "etape etape--avenir");
           return '<li class="' + classe + '">' +
             '<span class="etape__point">' + esc(e.emoji) + '</span>' +
@@ -2085,14 +2092,14 @@
             '<p class="etape__txt">' + esc(k <= i ? e.texte : "À venir") + '</p>' +
             (k === i ? '<p class="etape__heure">mise à jour ' + heure(c.maj_le || c.cree_le) + '</p>' : '') +
             '</span></li>';
-        }).join("") + '</ol>' +
-        (pushSuiviPossible(c, i, et.length) ? '<div id="pushSuivi" class="push-suivi" aria-live="polite"></div>' : '') +
+        }).join("") + '</ol>') +
+        (!annulee && pushSuiviPossible(c, i, et.length) ? '<div id="pushSuivi" class="push-suivi" aria-live="polite"></div>' : '') +
         '<div class="info-bloc" style="margin-top:6px"><h3>Articles</h3>' +
           (c.articles || []).map(function (a) {
             return '<p>' + a.qte + ' × ' + esc(a.nom) + (a.option ? " (" + esc(a.option) + ")" : "") + ' — ' + euros(a.prix * a.qte) + '</p>';
           }).join("") +
           '<p style="margin-top:8px">' + (c.mode === "meetup" ? "Remise : retrait en main propre" : "Adresse : " + esc(c.adresse)) + '</p></div>' +
-        zonePositionHtml(c) +
+        (annulee ? "" : zonePositionHtml(c)) +
         (!API.enLigne ? (function () {
           var messages = notesLivreurClient(c.ref);
           return messages.length
@@ -2526,6 +2533,13 @@
   /* =======================================================
      COMPTE
      ======================================================= */
+  /* V210 : lien vers le bot Telegram de la boutique (nom public fourni par le serveur), avec « id_<boutique> »
+     pour que le bot réponde par l'identifiant et un bouton de retour à la commande. */
+  function lienBotBoutique() {
+    var T = window.CORNER69_TENANT || {}, bot = String(T.telegram_bot || "").replace(/^@/, ""), slug = String(T.slug || "");
+    if (!/^[A-Za-z0-9_]{5,64}$/.test(bot)) return "";
+    return "https://t.me/" + bot + "?start=id" + (/^[a-z0-9][a-z0-9-]{1,48}$/.test(slug) ? "_" + slug : "");
+  }
   function utilisateurTelegram() {
     if (!tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user) return null;
     var u = tg.initDataUnsafe.user;
@@ -2775,16 +2789,22 @@
       var trouverTelegram = t.closest("[data-telegram-find]");
       if (trouverTelegram) {
         var compteTelegram = utilisateurTelegram();
+        /* V210 : le bouton ouvre le bot de CETTE boutique (bot propre du commerçant ou bot de la plateforme).
+           Le bot répond avec l'identifiant et un bouton « Copier » ; surtout, le client a démarré le bot,
+           donc le bot a le droit de lui écrire : il recevra bien les étapes de sa commande. */
+        var botBoutique = lienBotBoutique();
         if (compteTelegram && compteTelegram.id) {
           ETAT.idTelegram = String(compteTelegram.id);
           capturerSaisie();
           rendreCommander();
-          dire("Votre ID Telegram a été détecté automatiquement.", "ok");
+          if (botBoutique && tg && typeof tg.openTelegramLink === "function") tg.openTelegramLink(botBoutique);
+          dire(botBoutique ? "ID détecté. Touchez « Démarrer » dans le bot pour recevoir les étapes de votre commande." : "Votre ID Telegram a été détecté automatiquement.", "ok");
         } else {
-          var aideTelegram = "https://t.me/userinfobot";
+          var aideTelegram = botBoutique || "https://t.me/userinfobot";
           if (tg && typeof tg.openTelegramLink === "function") tg.openTelegramLink(aideTelegram);
           else window.open(aideTelegram, "_blank", "noopener");
-          dire("Récupérez votre ID numérique dans Telegram, puis revenez le saisir ici.", "");
+          dire(botBoutique ? "Dans Telegram, touchez « Démarrer » : le bot vous envoie votre ID. Copiez-le et revenez le coller ici."
+            : "Récupérez votre ID numérique dans Telegram, puis revenez le saisir ici.", "");
         }
         return;
       }

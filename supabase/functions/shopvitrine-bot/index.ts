@@ -395,6 +395,8 @@ async function pourGestion(update: Any): Promise<boolean> {
   else if (update.message) {
     const texte = String(update.message.text ?? "").trim(), chat = String(update.message.chat?.id ?? "");
     if (/^\/start(?:@\w+)?\s+[A-Fa-f0-9]{10}$/.test(texte)) viser = true;
+    // V210 : client venu du bouton « Trouver mon ID » d'une boutique : le bot de gestion lui donne son identifiant.
+    else if (/^\/start(?:@\w+)?\s+id(?:_[a-z0-9][a-z0-9-]{1,48})?$/.test(texte)) viser = true;
     else if (/^-?\d{4,20}$/.test(chat)) {
       const { data } = await db.from("platform_boutiques").select("id").eq("telegram_chat_id", chat).eq("telegram_mode", "shared").limit(1);
       viser = !!(data && data.length);

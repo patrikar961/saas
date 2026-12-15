@@ -47,6 +47,8 @@ async function envoyer(token: string, chat: string, text: string, rows?: Any[]) 
   let j = await tg(token, "sendMessage", corps(rows));
   // Si cette version de Telegram refuse les couleurs, on renvoie les mêmes boutons sans couleur.
   if (!j.ok && rows) j = await tg(token, "sendMessage", corps(rows.map((l: Any[]) => l.map(({ style: _s, ...b }) => b))));
+  // V210 : bouton non pris en charge (ex. « copier ») : le message part quand même, sans boutons.
+  if (!j.ok && rows && !/chat not found|blocked|deactivated/i.test(String(j.description ?? ""))) j = await tg(token, "sendMessage", corps());
   return j;
 }
 const dire = (c: Ctx, text: string, rows?: Any[]) => envoyer(c.token, c.chat, text, rows);
@@ -419,7 +421,30 @@ async function tokenPropre(db: Any, boutiqueId: string): Promise<string> {
 }
 
 // Accueil d'un client (ou d'un inconnu) : message de la boutique + son identifiant Telegram, utile au formulaire.
+// V210 : venu du bouton « Trouver mon ID » (/start id_<boutique>) : identifiant en grand, bouton « Copier » et retour à la commande.
 async function accueilClient(c: Ctx, msg: Any) {
+  const depuis = /^\/start(?:@\w+)?\s+id(?:_([a-z0-9][a-z0-9-]{1,48}))?$/.exec(String(msg?.text ?? "").trim());
+  if (depuis) {
+    const id = String(msg?.from?.id ?? c.chat);
+    let nom = "", slug = depuis[1] ?? "";
+    if (slug) {
+      const { data: b } = await c.db.from("platform_boutiques").select("id,nom,slug").eq("slug", slug).eq("statut", "active").maybeSingle();
+      if (b && (!c.propre || b.id === c.propre)) nom = court(b.nom, 60); else slug = "";
+    }
+    const site = (Deno.env.get("ADMIN_ORIGIN") ?? "").trim().replace(/\/+$/, "");
+    const retour = slug && /^https:\/\/[a-z0-9.-]+$/i.test(site) && !/\.github\.io$/i.test(site) ? `${site}/index.html?boutique=${slug}#/commander` : "";
+    const lignes = [
+      `🪪 Votre identifiant Telegram : <code>${esc(id)}</code>`,
+      "",
+      "1. Touchez « 📋 Copier mon identifiant » (ou appuyez sur le numéro).",
+      `2. Revenez sur ${nom ? `<b>${esc(nom)}</b>` : "la boutique"} et collez-le dans le formulaire.`,
+      "",
+      "🔔 C'est ici que vous recevrez les étapes de votre commande.",
+    ];
+    const rows: Any[] = [[{ text: "📋 Copier mon identifiant", copy_text: { text: id } }]];
+    if (retour) rows.push([{ text: "⬅️ Revenir à ma commande", url: retour }]);
+    return await dire(c, lignes.join("\n"), rows);
+  }
   let accueil = "";
   let nom = "";
   if (c.propre) {
@@ -515,6 +540,8 @@ Deno.serve(async (req) => {
       return ok();
     }
 
+    // V210 : « Trouver mon ID » depuis une boutique : on donne l'identifiant, même à un commerçant qui teste comme client.
+    if (prive && /^\/start(?:@\w+)?\s+id(?:_[a-z0-9][a-z0-9-]{1,48})?$/.test(texte)) { await accueilClient(c, msg); return ok(); }
     const estCommande = (t: string) => new RegExp(`^/${t}(@\\w+)?$`).test(texte);
     const demande = texte === MENU.commandes || texte === ANCIEN_BOUTON || estCommande("commandes") ? "tableau"
       : texte === MENU.nouvelles ? "nouvelles"
