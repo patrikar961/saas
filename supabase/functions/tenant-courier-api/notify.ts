@@ -30,7 +30,7 @@ export async function resolveBot(db: any, boutiqueId: string): Promise<{ token: 
 // V184 : boutons facultatifs sous le message (liens ou actions du bot). Si Telegram refuse les boutons,
 // le message part quand même, sans boutons.
 // deno-lint-ignore no-explicit-any
-export type Bouton = { text: string; url?: string; callback_data?: string };
+export type Bouton = { text: string; url?: string; callback_data?: string; web_app?: { url: string } };
 export async function sendTelegram(token: string, chatId: string, text: string, boutons?: Bouton[][]): Promise<boolean> {
   if (!token || !/^-?\d{4,20}$/.test(chatId)) return false;
   const envoi = async (avecBoutons: boolean) => {
@@ -63,11 +63,16 @@ export function boutonsSuivi(slug: string, ref: string): Bouton[][] | undefined 
   return [[{ text: "📦 Suivre ma commande", url: `${site}/index.html?boutique=${slug}&ref=${encodeURIComponent(ref)}#suivi` }]];
 }
 // Boutons du commerçant pour une nouvelle commande : la traiter dans le bot (partagé ou propre, V188) et ouvrir le tableau de bord.
-function boutonsCommercant(mode: string | undefined, slug?: string, orderId?: string): Bouton[][] | undefined {
+// V209 : en conversation privée (identifiant positif), le tableau de bord s'ouvre en mini app Telegram (web_app) ;
+// dans un groupe, Telegram refuse ce type de bouton : on garde un lien classique.
+function boutonsCommercant(mode: string | undefined, slug?: string, orderId?: string, chat?: string): Bouton[][] | undefined {
   const rows: Bouton[][] = [];
   if ((mode === "shared" || mode === "own") && orderId && /^[0-9a-f-]{36}$/i.test(orderId)) rows.push([{ text: "📋 Voir et traiter", callback_data: `o:${orderId}` }]);
   const site = sitePublic();
-  if (site && slug && /^[a-z0-9][a-z0-9-]{1,48}$/.test(slug)) rows.push([{ text: "🖥️ Ouvrir mon tableau de bord", url: `${site}/gestion.html?boutique=${slug}` }]);
+  if (site && slug && /^[a-z0-9][a-z0-9-]{1,48}$/.test(slug)) {
+    const u = `${site}/gestion.html?boutique=${slug}`;
+    rows.push([/^\d{4,20}$/.test(chat ?? "") ? { text: "🖥️ Ouvrir mon tableau de bord", web_app: { url: u } } : { text: "🖥️ Ouvrir mon tableau de bord", url: u }]);
+  }
   return rows.length ? rows : undefined;
 }
 
@@ -77,7 +82,7 @@ export const esc = (v: unknown) => String(v ?? "").replace(/[&<>]/g, (c) => ({ "
 export async function notifyOwner(db: any, boutiqueId: string, text: string, opts?: { slug?: string; orderId?: string }): Promise<boolean> {
   try {
     const bot = await resolveBot(db, boutiqueId);
-    return bot ? await sendTelegram(bot.token, bot.chat, text, opts ? boutonsCommercant(bot.mode, opts.slug, opts.orderId) : undefined) : false;
+    return bot ? await sendTelegram(bot.token, bot.chat, text, opts ? boutonsCommercant(bot.mode, opts.slug, opts.orderId, bot.chat) : undefined) : false;
   } catch { return false; }
 }
 // deno-lint-ignore no-explicit-any

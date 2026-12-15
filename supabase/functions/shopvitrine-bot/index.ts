@@ -382,6 +382,35 @@ async function onCallback(cq: Any) {
   }
 }
 
+/* V209 : le bot partagé des alertes commerçants peut être CE bot (même jeton). Telegram n'envoie les messages qu'à une
+   seule adresse : on transmet à telegram-link (gestion des commandes) ce qui le concerne — boutons des alertes
+   (« Voir et traiter », filtres, étapes), code de liaison /start, et tout message d'un commerçant déjà lié.
+   La transmission est signée avec la même empreinte que celle attendue par telegram-link. */
+const GESTION_BOUTON = /^(?:[osxb]:[0-9a-f-]{36}(?::[cpelan])?|f:[tncpe]:\d{1,3}|[lhjr])$/i;
+async function pourGestion(update: Any): Promise<boolean> {
+  const partage = Deno.env.get("TELEGRAM_SHARED_TOKEN") ?? "", cle = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
+  if (!partage || partage !== TOKEN || cle.length < 16) return false;
+  let viser = false;
+  if (update.callback_query) viser = GESTION_BOUTON.test(String(update.callback_query.data ?? ""));
+  else if (update.message) {
+    const texte = String(update.message.text ?? "").trim(), chat = String(update.message.chat?.id ?? "");
+    if (/^\/start(?:@\w+)?\s+[A-Fa-f0-9]{10}$/.test(texte)) viser = true;
+    else if (/^-?\d{4,20}$/.test(chat)) {
+      const { data } = await db.from("platform_boutiques").select("id").eq("telegram_chat_id", chat).eq("telegram_mode", "shared").limit(1);
+      viser = !!(data && data.length);
+    }
+  }
+  if (!viser) return false;
+  try {
+    const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/telegram-link`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Telegram-Bot-Api-Secret-Token": await sha256("webhook:" + cle) },
+      body: JSON.stringify(update),
+    });
+    return r.ok;
+  } catch { return false; }
+}
+
 async function setup(key: string) {
   if (!SECRET || !equal(key, SECRET)) return new Response("refusé", { status: 401 });
   const url = `${Deno.env.get("SUPABASE_URL")}/functions/v1/shopvitrine-bot`;
@@ -412,6 +441,7 @@ Deno.serve(async (req) => {
 
   try {
     const update = await req.json();
+    if (await pourGestion(update)) return new Response("ok");
     if (update.message) await onMessage(update.message);
     else if (update.callback_query) await onCallback(update.callback_query);
   } catch (e) {
