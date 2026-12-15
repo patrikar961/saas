@@ -14,7 +14,7 @@
 /* Thème choisi par le visiteur (sombre par défaut, couleurs de la marque). Appliqué avant l'affichage pour éviter un éclair. */
 try { var t = localStorage.getItem("stv.theme"); if (t === "clair" || t === "sombre") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
 </script>
-<script src="pwa.js?v=203"></script>
+<script src="pwa.js?v=204"></script>
 <style>
 /* ===== ShopTavitrine — page de présentation V185 (6 écrans) ===== */
 :root{
@@ -144,7 +144,9 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
 @keyframes stvNotif{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.scene__notif{animation:none}}
 @media (max-width:900px){.scene{height:440px;margin:22px auto 4px}}
-@media (max-width:520px){.scene{height:420px;width:100%}.scene__dash{display:none}.scene__tel{left:50%;margin-left:-100px;width:200px;height:400px}.scene__notif{left:auto;right:0;top:268px}.scene__bulle--snap{left:0}.scene__bulle--wa{right:2%}.scene__bulle--tg{right:4%;bottom:20px}}
+/* V207 : les trois canaux tiennent sur une ligne sur téléphone */
+@media (max-width:520px){.canaux{flex-wrap:nowrap;gap:6px}.canal{flex:0 1 auto;min-width:0;gap:5px;padding:4px 10px 4px 4px;font-size:clamp(11.5px,3.3vw,13px)}.canal img.logo-officiel{width:24px;height:24px;padding:3px}}
+@media (max-width:520px){.scene{height:420px;width:100%}.scene__dash{display:none}.scene__tel{left:50%;margin-left:-100px;width:200px;height:400px}.scene__notif{left:auto;right:0;top:268px}.scene__bulle--snap{left:0}.scene__bulle--wa{right:2%}.scene__bulle--tg{right:0;bottom:-6px}}
 .maquette{position:relative;justify-self:center;width:min(440px,100%);transform:rotate(-1.6deg)}
 .ecran{background:#fff;color:#151821;border-radius:26px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.06)}
 .ecran-top{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #eef0f3}
@@ -336,7 +338,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
       <div>
         <p class="canaux" aria-label="Pour les vendeurs Snapchat, WhatsApp et Telegram"><span class="canal canal--snap" data-logo="snapchat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 6l1.4-2h4.2l1.4 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Snapchat</span><span class="canal canal--wa" data-logo="whatsapp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.9 3 3 6.6 3 11.1c0 2.3 1 4.4 2.7 5.9L5 21l4.2-2c.9.2 1.8.3 2.8.3 5.1 0 9-3.6 9-8.2S17.1 3 12 3z"/></svg>WhatsApp</span><span class="canal canal--tg" data-logo="telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6l.01 6.5L15 12 3.41 13.9z"/></svg>Telegram</span></p>
         <h1 id="hero-title">Fini les commandes en DM. <span class="grad">Un lien, toutes tes ventes.</span></h1>
-        <p class="lead">Tes clients commandent seuls, tu suis tout au même endroit.</p>
+        <p class="lead">Poste ton lien en story et automatise tes ventes. Tes clients commandent seuls, tu suis tout au même endroit.</p>
         <div class="actions">
           <a class="btn btn--primary" href="#abonnement" data-aller="3" id="lien-inscription">Voir les offres</a>
           <a class="btn btn--ghost" href="#demo" data-aller="2">Voir la démonstration</a>
@@ -834,7 +836,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   });
 }());
 </script>
-<script src="info-cookies.js?v=203" data-lien="confidentialite.html"></script>
-<script src="installer-guide.js?v=203"></script>
+<script src="info-cookies.js?v=204" data-lien="confidentialite.html"></script>
+<script src="installer-guide.js?v=204"></script>
 </body>
 </html>
