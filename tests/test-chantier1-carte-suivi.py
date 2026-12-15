@@ -4,7 +4,7 @@ a = open("docs/app.js", encoding="utf-8").read()
 css = open("docs/styles.css", encoding="utf-8").read()
 c = [
  ("la zone est créée hors mode connecté (démo)", "function zonePositionHtml" in a and 'return API.enLigne ? "indisponible" : "demo"' in a),
- ("création de la zone séparée de la lecture de position", "zonePositionHtml(c) +" in a and "function modeCartePosition" in a),
+ ("création de la zone séparée de la lecture de position", ("zonePositionHtml(c) +" in a or "zonePositionHtml(c)) +" in a) and "function modeCartePosition" in a),
  ("suivi connecté conservé (mêmes conditions + lecture serveur)",
   'if (API.enLigne && c.ref && c.jeton && window.Corner69CourierAPI && window.Corner69CourierAPI.central) return "reel"' in a
   and "Corner69CourierAPI.positionSuivi(c.ref, c.jeton)" in a),
