@@ -182,7 +182,8 @@ async function tableau(c: Ctx) {
     [{ text: `📦 Prêtes (${n("preparee")})`, callback_data: "f:p:0" }, { text: `🚚 En route (${n("expediee")})`, callback_data: "f:e:0" }],
     [{ text: "📋 Tout voir", callback_data: "f:t:0" }, { text: "📊 Aujourd'hui", callback_data: "j" }],
     [{ text: "🔎 Chercher", callback_data: "r" }, { text: "🔄 Actualiser", callback_data: "h" }],
-    ...(g ? [[{ text: "🖥️ Ouvrir mon tableau de bord", url: g }]] : []),
+    // V209 : mini app Telegram en conversation privée, lien classique dans un groupe.
+    ...(g ? [[/^\d{4,20}$/.test(c.chat) ? { text: "🖥️ Ouvrir mon tableau de bord", web_app: { url: g } } : { text: "🖥️ Ouvrir mon tableau de bord", url: g }]] : []),
   ].map((l) => l.map((b: Any) => (b.style === undefined ? (({ style: _s, ...x }) => x)(b) : b))));
 }
 
@@ -533,7 +534,10 @@ Deno.serve(async (req) => {
       if (demande === "start" || demande === "tableau") await accueilClient(c, msg);
       return ok();
     }
-    if (!propre && demande === "tableau" && texte !== MENU.commandes) {
+    // V209 : si le bot partagé est aussi le bot de présentation ShopTavitrine, ses messages arrivent par shopvitrine-bot,
+    // qui transmet ici ceux des commerçants : ne pas reprendre le webhook (la présentation cesserait de répondre).
+    const memeBot = (Deno.env.get("SHOPVITRINE_BOT_TOKEN") ?? "") === token;
+    if (!propre && !memeBot && demande === "tableau" && texte !== MENU.commandes) {
       // Demande à Telegram d'envoyer aussi les appuis sur les boutons (sans effet si déjà réglé).
       const w = await tg(token, "setWebhook", {
         url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/telegram-link`,
