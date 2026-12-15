@@ -313,7 +313,9 @@ Deno.serve(async (req) => {
         if (!CANAUX.includes(canal)) return fail("Canal de contact invalide.", 400, origin);
         if (canal === "telegram") {
           canalValeur = str(body.contactValeur, 20);
-          if (!/^[1-9][0-9]{4,19}$/.test(canalValeur)) return fail("Indiquez votre ID Telegram numérique (pas votre @pseudo).", 400, origin);
+          // V213 : identifiant facultatif. Vide = le client relie sa commande en un geste après coup
+          // (bouton « Activer le suivi Telegram » → le bot de la boutique relie la commande à son compte).
+          if (canalValeur && !/^[1-9][0-9]{4,19}$/.test(canalValeur)) return fail("Indiquez votre ID Telegram numérique (pas votre @pseudo).", 400, origin);
         } else canalValeur = tel;
       }
       const codeParrain = str(body.codeParrain, 12).toUpperCase();

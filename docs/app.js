@@ -1391,6 +1391,16 @@
           '<p class="r-aide" role="status">Identifiant détecté automatiquement depuis Telegram.</p>' +
           '<button class="btn btn--fantome" type="button" data-telegram-find>Trouver mon ID</button>' +
         '</div>';
+      } else if (lienBotBoutique()) {
+        /* V213 : rien à recopier. Après la commande, « Activer le suivi Telegram » relie la commande au compte du client. */
+        bloc += '<div class="bloc-champ" style="margin-top:11px" data-tg-sans-id>' +
+          '<p class="bandeau" style="margin:0">📲 <b>Rien à recopier.</b> Juste après votre commande, touchez « Activer le suivi Telegram » : ' +
+          'le bot de la boutique s’ouvre et relie votre commande à votre Telegram en un geste.</p>' +
+          '<details style="margin-top:8px"><summary class="r-aide" style="cursor:pointer">J’ai déjà mon identifiant Telegram</summary>' +
+          '<input class="champ" id="cTelegram" inputmode="numeric" autocomplete="off" value="' + esc(ETAT.idTelegram || "") + '" placeholder="Ex. 123456789" style="margin-top:6px">' +
+          '<div><button class="btn btn--fantome" style="margin-top:8px" type="button" data-telegram-find>Trouver mon ID</button>' +
+          '<p class="r-aide">Touchez « Trouver mon ID » : le bot de la boutique s’ouvre dans Telegram et vous envoie votre identifiant. Copiez-le et revenez le coller ici.</p></div></details>' +
+        '</div>';
       } else {
         bloc += '<div class="bloc-champ" style="margin-top:11px">' +
           '<label class="etiquette" for="cTelegram">Votre identifiant Telegram numérique</label>' +
@@ -1746,7 +1756,9 @@
         var bc = document.getElementById("blocContact"); if (bc && bc.scrollIntoView) bc.scrollIntoView({ block: "center" });
         return;
       }
-      if (canal === "telegram" && !utilisateurTelegram() && !/^[1-9][0-9]{4,19}$/.test(ETAT.idTelegram || "")) {
+      /* V213 : avec le bot de la boutique, l'identifiant est facultatif (relié après la commande). */
+      if (canal === "telegram" && !utilisateurTelegram() && !/^[1-9][0-9]{4,19}$/.test(ETAT.idTelegram || "") &&
+          !(lienBotBoutique() && !ETAT.idTelegram)) {
         dire("Indiquez votre ID Telegram numérique (pas votre @pseudo).", "ko");
         return;
       }
@@ -2117,9 +2129,14 @@
             : '';
         })() : '<div id="notesLivreurLigne"></div>') +
         (c.ref && c.jeton
-          ? '<button class="btn btn--fantome" type="button" data-ajouter-panier>Commander à nouveau</button>'
+          ? '<button class="btn btn--accent" type="button" data-ajouter-panier style="width:100%;margin-top:12px">🔁 Recommander la même chose</button>'
           : "");
       remplirPushSuivi(c);
+      /* V213 : suivi Telegram à activer (identifiant laissé vide à la commande) : un bouton, et c'est relié. */
+      var lienAct = lienActivationTelegram(c);
+      if (lienAct && !annulee) host.insertAdjacentHTML("afterbegin", '<div class="info-bloc suivi-tg" style="border:2px solid var(--c-accent);margin-bottom:14px">' +
+        '<h3>📲 Recevez chaque étape sur Telegram</h3><p class="plomb">Un geste : le bot de la boutique s’ouvre et relie cette commande à votre Telegram. Rien à recopier.</p>' +
+        '<a class="btn btn--accent btn--large" target="_blank" rel="noopener noreferrer" data-activer-tg href="' + esc(lienAct) + '">Activer le suivi Telegram</a></div>');
       /* V172 : nouveau client → instructions de vérification d'identité en tête du suivi. */
       var blocV = blocVerificationClient(c);
       if (blocV) host.insertAdjacentHTML("afterbegin", blocV);
@@ -2280,8 +2297,16 @@
       }
       var b2 = $("[data-ajouter-panier]");
       if (b2) b2.addEventListener("click", function () {
-        (c.articles || []).forEach(function (a) { ajouter(a.id, null, a.qte); });
-        aller("panier");
+        /* V213 : même produit ET même variante ; un article qui n'est plus en vente est signalé, pas ajouté en silence. */
+        var faits = 0, absents = 0;
+        (c.articles || []).forEach(function (a) {
+          var p = articleDe(a.id);
+          if (!p || enRupture(p)) { absents++; return; }
+          ajouter(a.id, a.option_id || null, a.qte); faits++;
+        });
+        if (!faits) { dire("Ces articles ne sont plus disponibles.", "ko"); return; }
+        aller(absents ? "panier" : "commander");
+        if (absents) dire(absents + " article" + (absents > 1 ? "s ne sont" : " n’est") + " plus disponible" + (absents > 1 ? "s" : "") + " : le reste est dans votre panier.", "ko");
       });
     });
   }
@@ -2541,6 +2566,12 @@
      ======================================================= */
   /* V210 : lien vers le bot Telegram de la boutique (nom public fourni par le serveur), avec « id_<boutique> »
      pour que le bot réponde par l'identifiant et un bouton de retour à la commande. */
+  /* V213 : lien « Activer le suivi Telegram » d'une commande dont le client a choisi Telegram sans donner d'identifiant. */
+  function lienActivationTelegram(c) {
+    var T = window.CORNER69_TENANT || {}, bot = String(T.telegram_bot || "").replace(/^@/, ""), slug = String(T.slug || "");
+    if (!c || c.contact_canal !== "telegram" || c.contact_valeur || !/^[A-Z0-9]{6,12}$/.test(String(c.ref || ""))) return "";
+    return /^[A-Za-z0-9_]{5,64}$/.test(bot) && /^[a-z0-9][a-z0-9-]{1,48}$/.test(slug) ? "https://t.me/" + bot + "?start=s_" + c.ref + "_" + slug : "";
+  }
   function lienBotBoutique() {
     var T = window.CORNER69_TENANT || {}, bot = String(T.telegram_bot || "").replace(/^@/, ""), slug = String(T.slug || "");
     if (!/^[A-Za-z0-9_]{5,64}$/.test(bot)) return "";

@@ -12,7 +12,7 @@ type Any = any;
 export type VCtx = { db: Any; token: string; chat: string; botKey: string };
 
 export const START_VITRINE = /^\/start(?:@\w+)?\s+b_([a-z0-9][a-z0-9-]{1,48})$/;
-export const BOUTON_VITRINE = /^(?:v[tp]:[0-9a-f-]{36}(?::\d)?|vl|kx|vb:[a-z0-9][a-z0-9-]{1,48})$/;
+export const BOUTON_VITRINE = /^(?:v[tp]:[0-9a-f-]{36}(?::\d)?|vl|vm|kx|vb:[a-z0-9][a-z0-9-]{1,48})$/;
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!));
 const court = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
 const isObj = (v: unknown): v is Record<string, Any> => !!v && typeof v === "object" && !Array.isArray(v);
@@ -135,7 +135,10 @@ export async function vitrine(v: VCtx, cle: { slug?: string; id?: string }, user
   const rows = menu(d, b, /^\d+$/.test(v.chat));
   const { count } = await v.db.from("platform_bot_clients").select("boutique_id", { count: "exact", head: true })
     .eq("bot_key", v.botKey).eq("telegram_user_id", userId);
-  if (v.botKey === "shared" && (count ?? 0) > 1) rows.push([{ text: "🔁 Mes boutiques", callback_data: "vl" }]);
+  // V213 : « Mes commandes » toujours à portée, et « Mes boutiques » s'il en suit plusieurs.
+  rows.push(v.botKey === "shared" && (count ?? 0) > 1
+    ? [{ text: "🧾 Mes commandes", callback_data: "vm" }, { text: "🔁 Mes boutiques", callback_data: "vl" }]
+    : [{ text: "🧾 Mes commandes", callback_data: "vm" }]);
   const caption = lignes.join("\n").trim();
   const img = isObj(bot.image) ? court(bot.image.url, 500) : "";
   if (/^https:\/\/[a-z0-9.-]+\/[^\s"<>]+$/i.test(img) && caption.length <= 1000) {
@@ -149,6 +152,7 @@ export async function vitrine(v: VCtx, cle: { slug?: string; id?: string }, user
 // Boutons de la vitrine (vt / vp / vl / vb).
 export async function bouton(v: VCtx, data: string, userId: string) {
   if (data === "kx") return await annulerVerif(v, userId);
+  if (data === "vm") return await mesCommandesClient(v, userId);
   if (data === "vl") {
     const { data: l } = await v.db.from("platform_bot_clients").select("boutique_id,vu_le").eq("bot_key", v.botKey)
       .eq("telegram_user_id", userId).order("vu_le", { ascending: false }).limit(12);
@@ -362,5 +366,76 @@ export async function etapeVerif(v: VCtx, msg: Any): Promise<boolean> {
   await relayer([h.ok ? h.result.message_id : 0, c.result.message_id]);
   await sessionVerif(v, userId, { etape: null, commande_id: null });
   await texte(v, v.chat, `✅ Merci ! Vos documents sont transmis à <b>${esc(b.nom)}</b>.\nVous serez prévenu ici dès que votre identité est vérifiée.`);
+  return true;
+}
+
+// ---------------------------------------------------------------------------------------------
+// V213 : suivi Telegram SANS identifiant à recopier, et « 📦 Mes commandes » du client.
+//   Après sa commande (canal Telegram, identifiant laissé vide), le client touche « Activer le suivi Telegram » :
+//   t.me/<bot>?start=s_<REF>_<boutique>. Le bot relie SA commande à SON compte Telegram, une seule fois
+//   (une commande déjà reliée à un autre compte n'est jamais reprise).
+export const START_SUIVI = /^\/start(?:@\w+)?\s+s_([A-Z0-9]{6,12})_([a-z0-9][a-z0-9-]{1,48})$/;
+const ETAT_CLIENT: Record<string, string> = {
+  en_cours: "🆕 Reçue", confirmee: "✅ Confirmée", preparee: "📦 Prête", expediee: "🚚 En route", livree: "🎯 Livrée", annulee: "❌ Annulée",
+};
+function lienSuiviCommande(slug: string, ref: string) {
+  const s = site();
+  return s && SLUG_OK.test(slug) ? `${s}/index.html?boutique=${slug}&ref=${encodeURIComponent(ref)}#suivi` : "";
+}
+const SLUG_OK = /^[a-z0-9][a-z0-9-]{1,48}$/;
+
+export async function lierSuivi(v: VCtx, ref: string, slug: string, userId: string) {
+  const b = await boutique(v, { slug });
+  if (!b) return await texte(v, v.chat, "Cette boutique n'est pas disponible dans ce bot pour le moment.");
+  const { data: o } = await v.db.from("tenant_orders").select("id,ref,statut,client").eq("boutique_id", b.id).eq("ref", ref).maybeSingle();
+  if (!o || !isObj(o.client)) return await texte(v, v.chat, `Commande <code>${esc(ref)}</code> introuvable chez <b>${esc(b.nom)}</b>.`);
+  const cl = o.client as Record<string, Any>, deja = String(cl.contact_valeur ?? "");
+  if (cl.contact_canal !== "telegram") {
+    return await texte(v, v.chat, `Pour la commande <code>${esc(o.ref)}</code>, vous avez choisi d'être contacté autrement que par Telegram. <b>${esc(b.nom)}</b> vous préviendra par ce moyen.`);
+  }
+  if (deja && deja !== userId) return await texte(v, v.chat, `La commande <code>${esc(o.ref)}</code> est déjà suivie sur un autre compte Telegram.`);
+  if (!deja) {
+    // Condition sur « pas encore relié » : deux appuis simultanés ne peuvent pas relier deux comptes.
+    const { data: maj } = await v.db.from("tenant_orders").update({ client: { ...cl, contact_valeur: userId } })
+      .eq("id", o.id).eq("boutique_id", b.id).eq("client->>contact_valeur", "").select("id").maybeSingle();
+    if (!maj) return await texte(v, v.chat, `La commande <code>${esc(o.ref)}</code> est déjà suivie sur un autre compte Telegram.`);
+  }
+  await activer(v.db, v.botKey, userId, b.id, true);
+  const suivi = lienSuiviCommande(b.slug, o.ref);
+  const rows: Any[] = [];
+  if (suivi) rows.push([{ text: "📦 Suivre ma commande", url: suivi }]);
+  rows.push([{ text: "🧾 Mes commandes", callback_data: "vm" }, { text: `🏪 ${court(b.nom, 24)}`, callback_data: `vb:${b.slug}` }]);
+  return await texte(v, v.chat, [
+    `✅ <b>C'est fait !</b> Votre commande <code>${esc(o.ref)}</code> chez <b>${esc(b.nom)}</b> est reliée à ce Telegram.`,
+    "",
+    `Étape actuelle : <b>${ETAT_CLIENT[o.statut] ?? esc(o.statut)}</b>`,
+    "🔔 Vous recevrez ici chaque nouvelle étape, sans rien faire.",
+  ].join("\n"), rows);
+}
+
+// « 🧾 Mes commandes » : les commandes suivies sur CE compte Telegram (60 derniers jours, 10 au plus).
+// Renvoie false (sans rien envoyer) si aucune commande et silencieux=true : le bot propre affiche alors sa vitrine.
+export async function mesCommandesClient(v: VCtx, userId: string, silencieux = false): Promise<boolean> {
+  if (!/^\d{4,20}$/.test(userId)) return false;
+  let q = v.db.from("tenant_orders").select("ref,statut,boutique_id,cree_le").eq("client->>contact_valeur", userId)
+    .eq("client->>contact_canal", "telegram").gte("cree_le", new Date(Date.now() - 60 * 864e5).toISOString())
+    .order("cree_le", { ascending: false }).limit(10);
+  if (v.botKey !== "shared") q = q.eq("boutique_id", v.botKey);
+  const { data: l } = await q;
+  const cmds = (l ?? []).filter((o: Any) => o.statut !== "archivee");
+  if (!cmds.length) {
+    if (silencieux) return false;
+    await texte(v, v.chat, "🧾 Aucune commande suivie sur ce Telegram pour le moment.");
+    return true;
+  }
+  const ids = [...new Set(cmds.map((o: Any) => o.boutique_id))];
+  const { data: bs } = await v.db.from("platform_boutiques").select("id,nom,slug").in("id", ids);
+  const nomDe = (id: string) => (bs ?? []).find((b: Any) => b.id === id) ?? { nom: "Boutique", slug: "" };
+  const lignes = cmds.map((o: Any) => `${ETAT_CLIENT[o.statut] ?? esc(o.statut)} · <code>${esc(o.ref)}</code> · ${esc(court(nomDe(o.boutique_id).nom, 30))}`);
+  const rows = cmds.slice(0, 6).map((o: Any) => {
+    const b = nomDe(o.boutique_id), u = lienSuiviCommande(String(b.slug ?? ""), o.ref);
+    return u ? [{ text: `📦 ${o.ref} · ${court(b.nom, 20)}`, url: u }] : null;
+  }).filter(Boolean);
+  await texte(v, v.chat, `🧾 <b>Mes commandes</b>\n\n${lignes.join("\n")}\n\nTouchez une commande pour voir son suivi.`, rows.length ? rows : undefined);
   return true;
 }

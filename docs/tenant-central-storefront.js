@@ -152,7 +152,7 @@
       sous_total: Number(tot.sous_total || 0), frais: Number(tot.frais || 0), total: Number(tot.total || 0),
       remise_parrainage: Number(tot.remise_parrainage || 0), remise_avoir: Number(tot.remise_avoir || 0),
       articles: (o.lignes || []).map(function (l) {
-        return { id: l.id, nom: l.nom, option: l.option_nom || "", prix: Number(l.prix) || 0, qte: Number(l.qte) || 0 };
+        return { id: l.id, nom: l.nom, option: l.option_nom || "", option_id: l.option || "", prix: Number(l.prix) || 0, qte: Number(l.qte) || 0 };
       }),
       cree_le: o.cree_le, maj_le: o.maj_le
     };

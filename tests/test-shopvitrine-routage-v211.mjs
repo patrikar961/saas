@@ -59,6 +59,8 @@ assert.equal(await appel(cb(9002, "vb:cafe")), true); assert.equal(await appel(c
 ok("boutons de la vitrine → vitrine de la boutique");
 assert.equal(await appel(msg(9002, "/start v_K7P2Q9XW3M_cafe")), true); assert.equal(await appel(cb(9002, "kx")), true);
 assert.equal(await appel(cb(5001, `kv:${B1}:1`)), true); ok("vérification d'identité (lien, Annuler, décision du commerçant) → bot de la boutique");
+assert.equal(await appel(msg(9002, "/start s_K7P2Q9XW3M_cafe")), true); assert.equal(await appel(cb(9002, "vm")), true);
+ok("V213 : « Activer le suivi Telegram » et « Mes commandes » → bot de la boutique");
 assert.equal(await appel(cb(9002, "devis")), false); ok("boutons de la présentation ShopTavitrine : restent à la présentation");
 assert.equal(await appel(msg(9001, "Bonjour")), true); ok("message libre d'un client avec une boutique active → relayé à la boutique");
 assert.equal(await appel(msg(9002, "Bonjour")), false); ok("sans boutique active → présentation ShopTavitrine");

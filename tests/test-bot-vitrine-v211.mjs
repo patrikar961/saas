@@ -58,7 +58,7 @@ function requete(table) {
   const filtres = []; let ordre = null, lim = null, patch = null, compter = false, tete = false;
   const o = {
     select: (_c, opts) => { if (opts?.count) compter = true; if (opts?.head) tete = true; return o; },
-    eq: (k, v) => { filtres.push((r) => String(r[k]) === String(v)); return o; },
+    eq: (k, v) => { filtres.push((r) => { const [c, j] = k.split("->>"); return String(j ? (r[c]?.[j] ?? "") : r[k]) === String(v); }); return o; },
     in: (k, vs) => { filtres.push((r) => vs.map(String).includes(String(r[k]))); return o; },
     gte: (k, v) => { filtres.push((r) => String(r[k]) >= String(v)); return o; },
     gt: (k, v) => { filtres.push((r) => String(r[k]) > String(v)); return o; },
@@ -252,5 +252,31 @@ assert.equal(T.platform_bot_sessions.find((x) => x.telegram_user_id === String(C
 ok("« Annuler la vérification » : le client sort de la vérification");
 await appel(msg(CV, "/start v_K7P2Q9XW3M_cafe")); await appel(msg(CV, "/start b_cafe"));
 assert.equal(T.platform_bot_sessions.find((x) => x.telegram_user_id === String(CV)).etape, null); ok("ouvrir une boutique fait aussi sortir de la vérification (jamais bloqué)");
+
+/* 13. V213 : suivi Telegram sans identifiant à recopier, « Mes commandes » */
+const OS = "cccccccc-0000-4000-8000-000000000001";
+T.tenant_orders.push({ id: OS, boutique_id: B1, ref: "S2T7K9QW4M", statut: "confirmee", cree_le: new Date().toISOString(), client: { nom: "Noé", contact_canal: "telegram", contact_valeur: "" }, lignes: [], totaux: { total: 9 } });
+T.tenant_orders.push({ id: "cccccccc-0000-4000-8000-000000000002", boutique_id: B4, ref: "S2T7K9QW4M", statut: "en_cours", cree_le: new Date().toISOString(), client: { nom: "Autre", contact_canal: "telegram", contact_valeur: "" }, lignes: [], totaux: { total: 4 } });
+const CS = 9011, CS2 = 9012;
+await appel(msg(CS, "/start s_S2T7K9QW4M_cafe"));
+e = vers(CS).at(-1);
+assert.equal(T.tenant_orders.find((x) => x.id === OS).client.contact_valeur, "9011");
+assert.equal(T.tenant_orders.find((x) => x.ref === "S2T7K9QW4M" && x.boutique_id === B4).client.contact_valeur, "", "la commande homonyme d'une autre boutique n'est pas touchée");
+assert.match(corps(e), /C'est fait/); assert.match(corps(e), /<code>S2T7K9QW4M<\/code> chez <b>Café du Port<\/b>/); assert.match(corps(e), /✅ Confirmée/);
+assert.equal(boutons(e)[0].url, "https://shoptavitrine.com/index.html?boutique=cafe&ref=S2T7K9QW4M#suivi");
+assert.equal(T.platform_bot_sessions.find((x) => x.telegram_user_id === String(CS)).boutique_id, B1);
+ok("« Activer le suivi Telegram » : la commande de LA boutique est reliée à ce compte, étape actuelle et bouton de suivi");
+await appel(msg(CS2, "/start s_S2T7K9QW4M_cafe"));
+assert.match(corps(vers(CS2).at(-1)), /déjà suivie sur un autre compte/); assert.equal(T.tenant_orders.find((x) => x.id === OS).client.contact_valeur, "9011");
+ok("une commande déjà reliée n'est jamais reprise par un autre compte");
+await appel(msg(CS, "/start s_S2T7K9QW4M_cafe")); assert.match(corps(vers(CS).at(-1)), /C'est fait/); ok("rouvrir le lien sur le même compte : sans effet de bord");
+T.tenant_orders.find((x) => x.boutique_id === B1 && x.ref === "K7P2Q9XW3M").client.contact_canal = "whatsapp";
+await appel(msg(CS2, "/start s_K7P2Q9XW3M_cafe")); assert.match(corps(vers(CS2).at(-1)), /autrement que par Telegram/); ok("commande passée avec un autre canal : rien n'est relié");
+await appel(bouton(CS, "vm"));
+e = vers(CS).at(-1); assert.match(corps(e), /Mes commandes/); assert.match(corps(e), /✅ Confirmée · <code>S2T7K9QW4M<\/code> · Café du Port/);
+assert.doesNotMatch(corps(e), /Pizza Nona/); assert.equal(boutons(e)[0].url, "https://shoptavitrine.com/index.html?boutique=cafe&ref=S2T7K9QW4M#suivi");
+ok("« Mes commandes » : seulement les commandes de ce compte, avec leur étape et leur suivi");
+await appel(bouton(CS2, "vm")); assert.match(corps(vers(CS2).at(-1)), /Aucune commande suivie/); ok("« Mes commandes » d'un autre compte : vide");
+await appel(msg(CS, "/start b_cafe")); assert.ok(boutons(vers(CS).at(-1)).some((x) => x.callback_data === "vm")); ok("la vitrine propose « 🧾 Mes commandes »");
 
 console.log(`\n${n} vérifications V211 réussies.`);
