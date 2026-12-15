@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ShopTavitrine — Votre boutique en ligne, prête en quelques minutes</title>
-<meta name="description" content="Fini les commandes en DM : un lien, toutes tes ventes au même endroit. Catalogue, commandes, livraisons, rendez-vous et suivi client, depuis votre téléphone. Offre Essentielle 350 € une fois, ou Complète 450 € + 50 € par mois.">
+<title>ShopTavitrine — Ta boutique en ligne, prête en quelques minutes</title>
+<meta name="description" content="Fini les commandes en DM : un lien, toutes tes ventes au même endroit. Catalogue, commandes, livraisons, rendez-vous et suivi client, depuis ton téléphone. Offre Essentielle 350 € une fois, ou Complète 450 € + 50 € par mois.">
 <meta name="theme-color" content="#090b12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ShopTavitrine">
@@ -14,7 +14,7 @@
 /* Thème choisi par le visiteur (sombre par défaut, couleurs de la marque). Appliqué avant l'affichage pour éviter un éclair. */
 try { var t = localStorage.getItem("stv.theme"); if (t === "clair" || t === "sombre") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
 </script>
-<script src="pwa.js?v=210"></script>
+<script src="pwa.js?v=211"></script>
 <style>
 /* ===== ShopTavitrine — page de présentation V185 (6 écrans) ===== */
 :root{
@@ -244,6 +244,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
 @media (max-width:560px){.spaces{grid-template-columns:1fr}.space{min-height:0}}
 
 /* ----- Écran 4 : abonnement ----- */
+.plan-liste li.plan-sep{display:block;margin-top:6px;padding:10px 0 0;border-top:1px dashed var(--line);font-size:.8em;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.plan-liste li.plan-sep::before{content:none;display:none}
 .plans{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:880px;margin:0 auto}
 .plan{position:relative;border:1px solid var(--line);border-radius:24px;padding:26px;background:color-mix(in srgb,var(--panel) 92%,transparent);display:flex;flex-direction:column}
 .plan--star{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent),0 20px 60px color-mix(in srgb,var(--accent) 12%,transparent)}
@@ -256,7 +257,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
 .plan-liste{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
 .plan-liste li{position:relative;padding-left:26px;line-height:1.35}
 .plan-liste li::before{content:"✓";position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent-txt,var(--accent))}
-.plan-liste li.non{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
+.plan-liste li.non{color:var(--muted)}
 .plan-liste li.non::before{content:"–";background:color-mix(in srgb,var(--muted) 18%,transparent);color:var(--muted)}
 .plan-note{margin:0 0 18px;font-size:13.5px;color:var(--muted)}
 .included,.cle-en-main{max-width:880px;margin:14px auto 0;border:1px solid var(--line);border-radius:22px;padding:22px 24px;background:color-mix(in srgb,var(--panel) 88%,transparent)}
@@ -421,7 +422,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="lancer.html" aria-label="ShopTavitrine, accueil"><img src="logo/icon-192.png" alt="" width="38" height="38"><span>Shop<b>Tavitrine</b><small class="brand__slogan">Votre vitrine, enfin à la hauteur.</small></span></a>
+  <a class="brand" href="lancer.html" aria-label="ShopTavitrine, accueil"><img src="logo/icon-192.png" alt="" width="38" height="38"><span>Shop<b>Tavitrine</b><small class="brand__slogan">Ta vitrine, enfin à la hauteur.</small></span></a>
   <nav class="nav" aria-label="Écrans de la présentation">
     <a href="#fonctionnalites" data-aller="1">Fonctionnalités</a>
     <a href="#demo" data-aller="2">Démonstration</a>
@@ -437,7 +438,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   <div class="ex-boite">
     <div>
       <h2 id="ex-titre">Voir une vraie boutique</h2>
-      <p>Chaque activité a son propre style : police, mise en page et couleurs. Choisissez-en une : l’aperçu montre la boutique telle que vos clients la verront. Tout est cliquable, rien n’est vendu.</p>
+      <p>Chaque activité a son propre style : police, mise en page et couleurs. Choisis-en une : l’aperçu montre la boutique telle que tes clients la verront. Tout est cliquable, rien n’est vendu.</p>
       <div class="ex-choix" id="ex-choix"></div>
       <div class="ex-actions"><a class="ex-ouvrir" id="ex-ouvrir" href="index.html?boutique=exemple-cafe" target="_blank" rel="noopener">Ouvrir en grand ↗</a><button type="button" class="ex-fermer" id="ex-fermer">Fermer</button></div>
     </div>
@@ -458,7 +459,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
           <a class="btn btn--primary" href="#abonnement" data-aller="3" id="lien-inscription"><svg class="btn__ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.6 3.1c2.6-.9 5.2-.6 6.3-.4.2 1.1.5 3.7-.4 6.3-.7 2-2.3 3.9-4.6 5.6l.3 3.3c0 .3-.1.6-.3.8l-2.8 2.4c-.4.3-1 .1-1.1-.4l-.6-3.1-2.6-2.6-3.1-.6c-.5-.1-.7-.7-.4-1.1l2.4-2.8c.2-.2.5-.3.8-.3l3.3.3c1.7-2.3 3.6-3.9 5.6-4.6zM16 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM5.3 15.6c.8-.1 1.6.2 2.2.8s.9 1.4.8 2.2c-.2 1.6-2.4 2.6-5.3 2.9.3-2.9 1.3-5.1 2.9-5.3z"/></svg>Découvrir les offres <span aria-hidden="true">→</span></a>
           <a class="btn btn--ghost" href="#demo" data-aller="2">Voir la démonstration</a>
         </div>
-        <p class="note">Dès 350&nbsp;€ payés une fois · sans commission sur vos ventes</p>
+        <p class="note">Dès 350&nbsp;€ payés une fois · sans commission sur tes ventes</p>
         <div class="preuves"><span>Un lien unique pour commander</span><span>Toutes les commandes centralisées</span><span>Les clients informés de chaque étape</span><span>Une gestion simplifiée des livraisons</span><span>Moins de messages à traiter</span></div>
       </div>
       <figure class="scene" aria-label="Aperçu : une boutique ShopTavitrine sur téléphone et son tableau de bord (exemple)">
@@ -491,7 +492,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
       <div class="slide-head">
         <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Tout compris</p>
         <h2>Tout se gère depuis <span class="grad">un seul espace.</span></h2>
-        <p>Les outils dont vous avez besoin chaque jour, pensés d'abord pour le téléphone.</p>
+        <p>Les outils dont tu as besoin chaque jour, pensés d'abord pour le téléphone.</p>
       </div>
       <div class="avant-apres" aria-label="Avant et après ShopTavitrine">
         <div class="aa aa--avant">
@@ -514,12 +515,12 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
         </div>
       </div>
       <div class="cartes">
-        <article class="carte" style="--c:var(--accent)"><span class="num" aria-hidden="true">🛍️</span><h3>Votre catalogue en ligne</h3><p>Produits, photos et vidéos, variantes, stock et catégories. Votre vitrine à votre image, en quelques minutes.</p></article>
-        <article class="carte" style="--c:var(--blue)"><span class="num" aria-hidden="true">🧾</span><h3>Vos commandes centralisées</h3><p>Chaque commande arrive au même endroit, vous la faites avancer étape par étape, et le client suit son avancement.</p></article>
-        <article class="carte" style="--c:var(--orange)"><span class="num" aria-hidden="true">🛵</span><h3>Livraison et livreurs</h3><p>Tournées dans l'ordre que vous choisissez, itinéraire en un geste, suivi du livreur en direct pour le client.</p></article>
-        <article class="carte" style="--c:var(--violet)"><span class="num" aria-hidden="true">📅</span><h3>Rendez-vous en ligne</h3><p>Vos prestations réservables sur vos horaires, avec confirmation automatique ou à valider.</p></article>
-        <article class="carte" style="--c:var(--cyan)"><span class="num" aria-hidden="true">💬</span><h3>Clients prévenus</h3><p>WhatsApp, appel, SMS ou Telegram : le client choisit, vous le prévenez en un geste. Les nouvelles commandes vous arrivent sur Telegram.</p></article>
-        <article class="carte" style="--c:var(--accent)"><span class="num" aria-hidden="true">⭐</span><h3>Avis, parrainage et pages légales</h3><p>Avis clients, codes de parrainage, et vos mentions, CGV et confidentialité remplies automatiquement.</p></article>
+        <article class="carte" style="--c:var(--accent)"><span class="num" aria-hidden="true">🛍️</span><h3>Ton catalogue en ligne</h3><p>Produits, photos et vidéos, variantes, stock et catégories. Ta vitrine à ton image, en quelques minutes.</p></article>
+        <article class="carte" style="--c:var(--blue)"><span class="num" aria-hidden="true">🧾</span><h3>Tes commandes centralisées</h3><p>Chaque commande arrive au même endroit, tu la fais avancer étape par étape, et le client suit son avancement.</p></article>
+        <article class="carte" style="--c:var(--orange)"><span class="num" aria-hidden="true">🛵</span><h3>Livraison et livreurs</h3><p>Tournées dans l'ordre que tu choisis, itinéraire en un geste, suivi du livreur en direct pour le client.</p></article>
+        <article class="carte" style="--c:var(--violet)"><span class="num" aria-hidden="true">📅</span><h3>Rendez-vous en ligne</h3><p>Tes prestations réservables sur tes horaires, avec confirmation automatique ou à valider.</p></article>
+        <article class="carte" style="--c:var(--cyan)"><span class="num" aria-hidden="true">💬</span><h3>Clients prévenus</h3><p>WhatsApp, appel, SMS ou Telegram : le client choisit, tu le préviens en un geste. Les nouvelles commandes t’arrivent sur Telegram.</p></article>
+        <article class="carte" style="--c:var(--accent)"><span class="num" aria-hidden="true">⭐</span><h3>Avis, parrainage et pages légales</h3><p>Avis clients, codes de parrainage, et tes mentions, CGV et confidentialité remplies automatiquement.</p></article>
       </div>
     </div>
   </section>
@@ -529,12 +530,12 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
     <div class="inner">
       <div class="slide-head">
         <span class="eyebrow mode"><span class="dot" aria-hidden="true"></span> DÉMONSTRATION GRATUITE</span>
-        <h2 id="demo-title">Essayez la démonstration</h2>
-        <p>Parcourez la boutique d'exemple dans l'ordre : passez une commande, traitez-la, livrez-la. Gratuit, sans inscription.</p>
+        <h2 id="demo-title">Essaie la démonstration</h2>
+        <p>Parcours la boutique d'exemple dans l'ordre : passe une commande, traite-la, livre-la. Gratuit, sans inscription.</p>
       </div>
       <aside class="notice" role="note">
         <span class="ico" aria-hidden="true">🛡️</span>
-        <div><strong>Tout reste sur cet appareil</strong>Aucun paiement réel n'est encaissé, aucune notification externe n'est envoyée et aucun compte n'est créé. N'utilisez pas de vraies données personnelles. Pour voir de vraies boutiques en ligne, touchez « Exemples » en haut de la page.</div>
+        <div><strong>Tout reste sur cet appareil</strong>Aucun paiement réel n'est encaissé, aucune notification externe n'est envoyée et aucun compte n'est créé. N'utilise pas de vraies données personnelles. Pour voir de vraies boutiques en ligne, touchez « Exemples » en haut de la page.</div>
       </aside>
       <div class="demo-start">
         <button class="btn btn--primary" type="button" id="open-create-demo">Créer ma boutique de démonstration</button>
@@ -568,21 +569,22 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
     <div class="inner">
       <div class="slide-head">
         <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Deux offres</p>
-        <h2 id="offers-title">Mon abonnement</h2>
-        <p>Votre mini-application livrée clé en main. Choisissez : payée une fois, ou tout compris avec le suivi.</p>
+        <h2 id="offers-title">Choisis ton offre</h2>
+        <p>Ta mini-application livrée clé en main. Deux formules : payée une seule fois, ou tout compris avec le suivi.</p>
       </div>
       <div class="plans">
         <article class="plan">
           <p class="plan-name">Essentielle</p>
           <p class="plan-price">350&nbsp;€ <small>une seule fois</small></p>
-          <p class="plan-sub">Payée une seule fois, sans abonnement. Hébergement inclus tant que le service ShopTavitrine est en activité.</p>
+          <p class="plan-sub">Payée une seule fois, sans mensualité. Hébergement inclus tant que le service ShopTavitrine est en activité.</p>
           <ul class="plan-liste">
             <li>Vitrine sur téléphone et ordinateur</li>
             <li>Commandes, livraisons, retrait et rendez-vous</li>
             <li>Pages légales préremplies</li>
+            <li class="plan-sep">Seulement avec la Complète :</li>
             <li class="non">Bot Telegram de suivi</li>
-            <li class="non">Notifications de suivi sur téléphone</li>
-            <li class="non">Maintenance et mises à jour</li>
+            <li class="non">Notifications sur téléphone</li>
+            <li class="non">Maintenance et mises à jour incluses</li>
           </ul>
           <p class="plan-note">Maintenance à la demande : 50&nbsp;€ l’intervention.</p>
           <a class="btn btn--ghost" href="inscription.html?offre=essentielle">Choisir l’Essentielle</a>
@@ -591,11 +593,11 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
           <span class="badge">Tout compris</span>
           <p class="plan-name">Complète</p>
           <p class="plan-price">450&nbsp;€ <small>+ 50&nbsp;€/mois</small></p>
-          <p class="plan-sub">Installation, puis tout est suivi et entretenu pour vous.</p>
+          <p class="plan-sub">Installation, puis tout est suivi et entretenu pour toi.</p>
           <ul class="plan-liste">
             <li>Tout ce qui est dans l’Essentielle</li>
-            <li>Bot Telegram : vos commandes à faire avancer d’un geste</li>
-            <li>Vos clients prévenus à chaque étape</li>
+            <li>Bot Telegram : tes commandes à faire avancer d’un geste</li>
+            <li>Tes clients prévenus à chaque étape</li>
             <li>Notifications sur téléphone, même application fermée</li>
             <li>Maintenance incluse : corrections, mises à jour et petits ajustements, réponse sous 48&nbsp;h ouvrées</li>
             <li>Mises à jour et nouvelles fonctions incluses</li>
@@ -606,7 +608,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
       </div>
       <div class="cle-en-main">
         <b>La boutique clé en main</b>
-        Vous préférez que nous préparions votre boutique pour vous (catalogue, identité, réglages)&nbsp;? Écrivez-nous à
+        Tu préfères qu’on prépare ta boutique pour toi (catalogue, identité, réglages)&nbsp;? Écris-nous à
         <a href="mailto:contact@shoptavitrine.fr">contact@shoptavitrine.fr</a>.
       </div>
     </div>
@@ -617,14 +619,14 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
     <div class="inner">
       <div class="slide-head">
         <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Toujours à portée de main</p>
-        <h2>ShopTavitrine sur <span class="grad">votre téléphone.</span></h2>
-        <p>Ajoutez votre espace commerçant à l'écran d'accueil : il s'ouvre comme une application, en plein écran.</p>
+        <h2>ShopTavitrine sur <span class="grad">ton téléphone.</span></h2>
+        <p>Ajoute ton espace commerçant à l'écran d'accueil : il s'ouvre comme une application, en plein écran.</p>
       </div>
       <div class="installer">
         <img class="icone" src="logo/icon-192.png" alt="" width="84" height="84">
         <div>
           <h3>Installer l'application</h3>
-          <p>Gratuit, en 10 secondes, sans boutique d'applications. Vos clients peuvent faire de même avec votre vitrine.</p>
+          <p>Gratuit, en 10 secondes, sans boutique d'applications. Tes clients peuvent faire de même avec ta vitrine.</p>
           <p class="aide" id="aide-install" aria-live="polite"></p>
         </div>
         <div class="boutons">
@@ -634,8 +636,8 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
       </div>
       <div class="atouts">
         <div><b>Plein écran</b>Sans barre d'adresse, comme une application.</div>
-        <div><b>Une icône à votre nom</b>Vos clients installent votre vitrine, pas la nôtre.</div>
-        <div><b>Commandes sur Telegram</b>Chaque nouvelle commande vous est envoyée sur Telegram.</div>
+        <div><b>Une icône à ton nom</b>Tes clients installent ta vitrine, pas la nôtre.</div>
+        <div><b>Commandes sur Telegram</b>Avec la Complète, chaque nouvelle commande t’est envoyée sur Telegram.</div>
       </div>
     </div>
   </section>
@@ -643,20 +645,20 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   <!-- 6. Questions fréquentes -->
   <section class="slide section" id="faq" aria-label="Questions fréquentes et contact" aria-labelledby="faq-title">
     <div class="inner">
-      <div class="slide-head"><h2 id="faq-title">Questions fréquentes</h2><p>Une autre question&nbsp;? Écrivez-nous à <a href="mailto:contact@shoptavitrine.fr" style="color:var(--accent-txt);font-weight:700">contact@shoptavitrine.fr</a>.</p></div>
+      <div class="slide-head"><h2 id="faq-title">Questions fréquentes</h2><p>Une autre question&nbsp;? Écris-nous à <a href="mailto:contact@shoptavitrine.fr" style="color:var(--accent-txt);font-weight:700">contact@shoptavitrine.fr</a>.</p></div>
       <div class="faq">
-        <details class="faq-item"><summary>Quelle différence entre l’Essentielle et la Complète&nbsp;?</summary><p>L’Essentielle (350&nbsp;€ une fois) vous livre la mini-application : vitrine, commandes, livraisons, rendez-vous. La Complète (450&nbsp;€ puis 50&nbsp;€/mois) ajoute le bot Telegram de suivi, les notifications à vos clients et sur votre téléphone, la maintenance et les mises à jour.</p></details>
-        <details class="faq-item"><summary>Et si j’ai besoin d’une modification avec l’Essentielle&nbsp;?</summary><p>Demandez une intervention depuis votre espace commerçant : 50&nbsp;€ l’intervention, réglée en ligne. Avec la Complète, la maintenance est incluse.</p></details>
-        <details class="faq-item"><summary>Puis-je passer de l’Essentielle à la Complète&nbsp;?</summary><p>Oui, à tout moment depuis votre espace commerçant : vous ne payez que la différence (100&nbsp;€), puis 50&nbsp;€ par mois.</p></details>
-        <details class="faq-item"><summary>Puis-je arrêter la mensualité de la Complète&nbsp;?</summary><p>Oui, quand vous voulez, sans frais. Votre boutique reste ouverte : elle repasse simplement en Essentielle (sans bot, notifications ni maintenance incluse).</p></details>
-        <details class="faq-item"><summary>Quand ma boutique ouvre-t-elle&nbsp;?</summary><p>Dès le paiement de votre offre. Pour découvrir le service avant, la démonstration est gratuite et sans inscription.</p></details>
-        <details class="faq-item"><summary>ShopTavitrine prend-il une commission sur mes ventes&nbsp;?</summary><p>Non. Vous payez uniquement votre offre. Vos clients vous règlent directement, avec les moyens que vous choisissez : espèces à la remise, virement, et d’autres selon vos réglages.</p></details>
-        <details class="faq-item"><summary>Faut-il des compétences techniques&nbsp;?</summary><p>Non. Vous choisissez votre activité, vous ajoutez vos produits et photos, et tout se règle depuis votre téléphone. La vitrine s’adapte toute seule au téléphone et à l’ordinateur.</p></details>
-        <details class="faq-item"><summary>Comment suis-je prévenu des commandes&nbsp;?</summary><p>Avec la Complète : sur Telegram et en notification sur votre téléphone, à chaque nouvelle commande. Vos clients choisissent comment être recontactés : WhatsApp, appel, SMS ou Telegram, avec votre propre numéro.</p></details>
-        <details class="faq-item"><summary>Puis-je gérer des livraisons et des rendez-vous&nbsp;?</summary><p>Oui : livraison avec vos livreurs et suivi en direct pour le client, retrait sur place, envoi de colis, et prise de rendez-vous en ligne pour vos prestations.</p></details>
-        <details class="faq-item"><summary>Et les obligations légales&nbsp;?</summary><p>Vos pages Mentions légales, CGV et Confidentialité se remplissent automatiquement à partir de vos informations légales.</p></details>
-        <details class="faq-item"><summary>Puis-je avoir mon propre nom de domaine&nbsp;?</summary><p>Oui, sur demande : écrivez-nous à contact@shoptavitrine.fr.</p></details>
-        <details class="faq-item"><summary>Puis-je installer ma boutique comme une application&nbsp;?</summary><p>Oui. Vous et vos clients pouvez ajouter la vitrine ou l’espace commerçant à l’écran d’accueil du téléphone : elle s’ouvre alors en plein écran, comme une application.</p></details>
+        <details class="faq-item"><summary>Quelle différence entre l’Essentielle et la Complète&nbsp;?</summary><p>L’Essentielle (350&nbsp;€ une fois) te livre la mini-application : vitrine, commandes, livraisons, rendez-vous. La Complète (450&nbsp;€ puis 50&nbsp;€/mois) ajoute le bot Telegram de suivi, les notifications à tes clients et sur ton téléphone, la maintenance et les mises à jour.</p></details>
+        <details class="faq-item"><summary>Et si j’ai besoin d’une modification avec l’Essentielle&nbsp;?</summary><p>Demande une intervention depuis ton espace commerçant : 50&nbsp;€ l’intervention, réglée en ligne. Avec la Complète, la maintenance est incluse.</p></details>
+        <details class="faq-item"><summary>Puis-je passer de l’Essentielle à la Complète&nbsp;?</summary><p>Oui, à tout moment depuis ton espace commerçant : tu ne paies que la différence (100&nbsp;€), puis 50&nbsp;€ par mois.</p></details>
+        <details class="faq-item"><summary>Puis-je arrêter la mensualité de la Complète&nbsp;?</summary><p>Oui, quand tu veux, sans frais. Ta boutique reste ouverte : elle repasse simplement en Essentielle (sans bot, notifications ni maintenance incluse).</p></details>
+        <details class="faq-item"><summary>Quand ma boutique ouvre-t-elle&nbsp;?</summary><p>Dès le paiement de ton offre. Pour découvrir le service avant, la démonstration est gratuite et sans inscription.</p></details>
+        <details class="faq-item"><summary>ShopTavitrine prend-il une commission sur mes ventes&nbsp;?</summary><p>Non. Tu paies uniquement ton offre. Tes clients te règlent directement, sans passer par nous : en espèces à la remise pour le retrait et la livraison ; pour l’envoi de colis, par virement, crypto ou coupons PCS, selon ce que tu acceptes dans tes réglages.</p></details>
+        <details class="faq-item"><summary>Faut-il des compétences techniques&nbsp;?</summary><p>Non. Tu choisis ton activité, tu ajoutes tes produits et photos, et tout se règle depuis ton téléphone. La vitrine s’adapte toute seule au téléphone et à l’ordinateur.</p></details>
+        <details class="faq-item"><summary>Comment suis-je prévenu des commandes&nbsp;?</summary><p>Avec la Complète : sur Telegram et en notification sur ton téléphone, à chaque nouvelle commande. Tes clients choisissent comment être recontactés : WhatsApp, appel, SMS ou Telegram, avec ton propre numéro.</p></details>
+        <details class="faq-item"><summary>Puis-je gérer des livraisons et des rendez-vous&nbsp;?</summary><p>Oui : livraison avec tes livreurs et suivi en direct pour le client, retrait sur place, envoi de colis, et prise de rendez-vous en ligne pour tes prestations.</p></details>
+        <details class="faq-item"><summary>Et les obligations légales&nbsp;?</summary><p>Tes pages Mentions légales, CGV et Confidentialité se remplissent automatiquement à partir de tes informations légales.</p></details>
+        <details class="faq-item"><summary>Puis-je avoir mon propre nom de domaine&nbsp;?</summary><p>Oui, sur demande : écris-nous à contact@shoptavitrine.fr.</p></details>
+        <details class="faq-item"><summary>Puis-je installer ma boutique comme une application&nbsp;?</summary><p>Oui. Toi et tes clients pouvez ajouter la vitrine ou l’espace commerçant à l’écran d’accueil du téléphone : elle s’ouvre alors en plein écran, comme une application.</p></details>
       </div>
       <footer class="footer">
         <span>Les codes affichés ici servent uniquement à la démonstration.</span>
@@ -678,14 +680,14 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
 
 <dialog class="dialog" id="create-demo-dialog" aria-labelledby="create-demo-title">
   <form class="dialog-inner" id="create-demo-form">
-    <h2 id="create-demo-title">Votre boutique de démonstration</h2>
-    <p>Donnez-lui un nom et choisissez votre activité : elle est créée sur cet appareil uniquement.</p>
+    <h2 id="create-demo-title">Ta boutique de démonstration</h2>
+    <p>Donne-lui un nom et choisis ton activité : elle est créée sur cet appareil uniquement.</p>
     <div class="field">
       <label for="demo-store-name">Nom de la boutique</label>
       <input id="demo-store-name" name="storeName" maxlength="48" placeholder="Ex. La boutique de Marie" required autocomplete="organization">
     </div>
     <div class="field">
-      <label for="demo-store-sector">Votre activité</label>
+      <label for="demo-store-sector">Ton activité</label>
       <select id="demo-store-sector" name="sector">
         <option value="cafe">Restaurant, café ou snacking</option>
         <option value="mode">Mode et accessoires</option>
@@ -937,7 +939,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   openButton.addEventListener("click", function () {
     if (typeof dialog.showModal === "function") dialog.showModal();
     else {
-      var name = window.prompt("Nom de votre boutique de démonstration");
+      var name = window.prompt("Nom de ta boutique de démonstration");
       if (name && name.trim()) {
         nameInput.value = name.trim();
         form.requestSubmit();
@@ -975,7 +977,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   });
 }());
 </script>
-<script src="info-cookies.js?v=210" data-lien="confidentialite.html"></script>
-<script src="installer-guide.js?v=210"></script>
+<script src="info-cookies.js?v=211" data-lien="confidentialite.html"></script>
+<script src="installer-guide.js?v=211"></script>
 </body>
 </html>
