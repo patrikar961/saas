@@ -33,3 +33,14 @@ alter table public.platform_bot_clients enable row level security;
 alter table public.platform_bot_relais enable row level security;
 revoke all on public.platform_bot_sessions, public.platform_bot_clients, public.platform_bot_relais from anon, authenticated;
 revoke all on sequence public.platform_bot_relais_id_seq from anon, authenticated;
+
+-- V211 (suite) : vérification d'identité guidée par le bot (vidéo puis pièce d'identité).
+-- etape = ce que le bot attend de ce client ; commande_id = la commande à vérifier. Rien n'est stocké d'autre :
+-- la vidéo et la photo sont copiées directement au commerçant dans Telegram.
+alter table public.platform_bot_sessions add column if not exists etape text;
+alter table public.platform_bot_sessions add column if not exists commande_id uuid;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'platform_bot_sessions_etape_chk') then
+    alter table public.platform_bot_sessions add constraint platform_bot_sessions_etape_chk check (etape is null or etape in ('verif_video','verif_piece'));
+  end if;
+end $$;

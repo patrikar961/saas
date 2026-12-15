@@ -1847,13 +1847,15 @@
       '<label for="c46-r-vc-texte">Texte à dire dans le selfie vidéo</label><textarea id="c46-r-vc-texte" class="c46-texte" rows="2" maxlength="200">' + escapeHtml(v.texte || TEXTE_VERIF_DEFAUT) + '</textarea>' +
       '<p class="c46-muted">Vous pouvez écrire {nom} (nom du client), {ref} (référence de la commande) et {boutique} (nom de votre boutique) : ils seront remplacés pour chaque client.</p>' +
       '<label>Le client vous les envoie sur</label>' +
+      /* V211 : vérification guidée par le bot de la boutique (vidéo puis pièce d'identité, boutons Vérifiée / Refuser). */
+      cochePl("c46-r-vc-bot", "🤖 Votre bot Telegram : vidéo guidée puis pièce d’identité, vous validez d’un bouton (recommandé)", canaux.indexOf("bot") !== -1) +
       cochePl("c46-r-vc-whatsapp", "WhatsApp", canaux.indexOf("whatsapp") !== -1) +
       /* V183 : le numéro et l'identifiant se saisissent ici ; ils restent les mêmes que dans « Coordonnées affichées au client ». */
       '<div class="c46-vc-lien" data-vc-pour="whatsapp"><label for="c46-r-vc-wa">Votre numéro WhatsApp</label><input id="c46-r-vc-wa" type="tel" inputmode="tel" placeholder="ex. 06 12 34 56 78" data-vc-miroir="c46-r-c-whatsapp" value="' + escapeHtml(valeurCanal(st, "whatsapp") || "") + '"></div>' +
       cochePl("c46-r-vc-telegram", "Telegram", canaux.indexOf("telegram") !== -1) +
       '<div class="c46-vc-lien" data-vc-pour="telegram"><label for="c46-r-vc-tg">Votre identifiant Telegram</label><input id="c46-r-vc-tg" type="text" autocomplete="off" placeholder="ex. @maboutique" data-vc-miroir="c46-r-c-telegram" value="' + escapeHtml(valeurCanal(st, "telegram") || "") + '"></div>' +
       '<p class="c46-muted">Le client verra un bouton « Envoyer sur WhatsApp » et/ou « Envoyer sur Telegram » qui ouvre directement votre conversation.</p>' +
-      '<p class="c46-muted">Tant que vous n’avez pas touché « Identité vérifiée » sur la commande, elle ne peut pas être confirmée.</p>';
+      '<p class="c46-muted">Tant que vous n’avez pas touché « Identité vérifiée » sur la commande (ici ou dans le bot), elle ne peut pas être confirmée. La vérification n’est demandée qu’à la première commande d’un client sur votre boutique.</p>';
   }
   /* V175 : informations légales du vendeur (mentions légales, CGV et confidentialité de la vitrine). */
   function legalView(st) {
@@ -1891,9 +1893,9 @@
   }
   function collecterVerification(d) {
     if (!document.getElementById("c46-r-vc-actif")) return "";
-    var canaux = []; if (ck46("c46-r-vc-whatsapp")) canaux.push("whatsapp"); if (ck46("c46-r-vc-telegram")) canaux.push("telegram");
+    var canaux = []; if (ck46("c46-r-vc-bot")) canaux.push("bot"); if (ck46("c46-r-vc-whatsapp")) canaux.push("whatsapp"); if (ck46("c46-r-vc-telegram")) canaux.push("telegram");
     var actif = ck46("c46-r-vc-actif");
-    if (actif && !canaux.length) return "Vérification des nouveaux clients : choisissez WhatsApp et/ou Telegram.";
+    if (actif && !canaux.length) return "Vérification des nouveaux clients : choisissez votre bot, WhatsApp et/ou Telegram.";
     var texte = txt46("c46-r-vc-texte").slice(0, 200);
     if (actif && texte.length < 5) return "Vérification des nouveaux clients : écrivez le texte à dire dans le selfie vidéo.";
     d.verification_clients = { actif: actif, texte: texte || TEXTE_VERIF_DEFAUT, canaux: canaux.length ? canaux : ["whatsapp"] };

@@ -25,7 +25,7 @@ const sha = (v) => createHash("sha256").update(v).digest("hex");
 const B1 = "11111111-1111-4111-8111-111111111111";
 const T = {
   platform_boutiques: [{ id: B1, slug: "cafe", telegram_chat_id: "5001", telegram_mode: "shared" }],
-  platform_bot_sessions: [{ bot_key: "shared", telegram_user_id: 9001, boutique_id: B1, maj_le: new Date().toISOString() },
+  platform_bot_sessions: [{ bot_key: "shared", telegram_user_id: 9001, boutique_id: B1, etape: "verif_video", commande_id: B1, maj_le: new Date().toISOString() },
     { bot_key: "shared", telegram_user_id: 9003, boutique_id: B1, maj_le: new Date(Date.now() - 40 * 864e5).toISOString() }],
   platform_bot_relais: [{ id: 1, bot_key: "shared", marchand_chat: "7777", marchand_message_id: 55, client_chat: "9001", boutique_id: B1 }],
   shopvitrine_bot_users: [],
@@ -57,6 +57,8 @@ let n = 0; const ok = (m) => { n++; console.log("OK —", m); };
 assert.equal(await appel(msg(9002, "/start b_cafe")), true); ok("lien d'une boutique (/start b_cafe) → vitrine de la boutique");
 assert.equal(await appel(cb(9002, "vb:cafe")), true); assert.equal(await appel(cb(9002, `vt:${B1}:2`)), true); assert.equal(await appel(cb(9002, "vl")), true);
 ok("boutons de la vitrine → vitrine de la boutique");
+assert.equal(await appel(msg(9002, "/start v_K7P2Q9XW3M_cafe")), true); assert.equal(await appel(cb(9002, "kx")), true);
+assert.equal(await appel(cb(5001, `kv:${B1}:1`)), true); ok("vérification d'identité (lien, Annuler, décision du commerçant) → bot de la boutique");
 assert.equal(await appel(cb(9002, "devis")), false); ok("boutons de la présentation ShopTavitrine : restent à la présentation");
 assert.equal(await appel(msg(9001, "Bonjour")), true); ok("message libre d'un client avec une boutique active → relayé à la boutique");
 assert.equal(await appel(msg(9002, "Bonjour")), false); ok("sans boutique active → présentation ShopTavitrine");
@@ -66,6 +68,7 @@ assert.equal(await appel(msg(7777, "Réponse", { reply_to_message: { message_id:
 assert.equal(await appel(msg(7777, "Autre", { reply_to_message: { message_id: 56 } })), false); ok("citation d'un autre message : présentation");
 await appel(msg(9001, "/start"));
 assert.equal(T.platform_bot_sessions.find((s) => s.telegram_user_id === 9001).boutique_id, null);
+assert.equal(T.platform_bot_sessions.find((s) => s.telegram_user_id === 9001).etape, null);
 assert.equal(await appel(msg(9001, "Je veux un devis")), false); ok("« /start » seul : retour à la présentation, la boutique n'est plus active");
 assert.equal(await appel(msg(5001, "/start")), true); ok("« /start » d'un commerçant lié : toujours envoyé à sa gestion");
 console.log(`\n${n} vérifications V211 (routage) réussies.`);

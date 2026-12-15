@@ -86,7 +86,16 @@ function requete(table) {
   };
   return o;
 }
-globalThis.__db = { from: requete, rpc: async (f, a) => ({ data: f === "platform_offre_v187" ? offres[a.p_boutique_id] ?? "aucune" : null, error: null }) };
+globalThis.__db = { from: requete, rpc: async (f, a) => {
+  if (f === "platform_offre_v187") return { data: offres[a.p_boutique_id] ?? "aucune", error: null };
+  if (f === "tenant_order_verify_client_v172") {
+    const o = T.tenant_orders.find((x) => x.id === a.p_order_id && x.boutique_id === a.p_boutique_id);
+    if (!o || o.client.verification !== "a_faire") return { data: { ok: false, reason: "not_pending" }, error: null };
+    o.client.verification = a.p_verifie ? "verifiee" : "refusee"; return { data: { ok: true, verification: o.client.verification }, error: null };
+  }
+  if (f === "tenant_business_order_set_status_atomic_v99") { const o = T.tenant_orders.find((x) => x.id === a.p_order_id); o.statut = a.p_new_status; return { data: { item: o }, error: null }; }
+  return { data: null, error: null };
+} };
 
 let envois = [], mid = 1000;
 globalThis.fetch = async (u, o = {}) => {
@@ -200,5 +209,48 @@ assert.ok(vers(5001).some((x) => x.methode === "copyMessage" && String(x.from_ch
 /* 11. Commerçant : ses messages ne sont jamais relayés comme ceux d'un client */
 await appel(msg(5001, "/start b_pizza")); await appel(msg(5001, "test interne"));
 assert.equal(vers(5004).length, 0); ok("le commerçant lié n'est pas traité comme un client (aucun relais)");
+
+/* 12. Vérification d'identité guidée par le bot */
+T.tenant_settings[0].donnees.verification_clients = { actif: true, texte: "Je suis {nom}, commande {ref} chez {boutique}", canaux: ["bot"] };
+const OV = "bbbbbbbb-0000-4000-8000-000000000001";
+T.tenant_orders.push({ id: OV, boutique_id: B1, ref: "K7P2Q9XW3M", statut: "en_cours", client: { nom: "Léa Martin", verification: "a_faire", contact_canal: "whatsapp" }, lignes: [], totaux: { total: 20 } });
+T.tenant_orders.push({ id: "bbbbbbbb-0000-4000-8000-000000000002", boutique_id: B4, ref: "K7P2Q9XW3M", statut: "en_cours", client: { nom: "Autre", verification: "a_faire" }, lignes: [], totaux: { total: 5 } });
+const CV = 9007;
+await appel(msg(CV, "/start v_K7P2Q9XW3M_cafe"));
+e = vers(CV).at(-1);
+assert.match(corps(e), /Vérification d'identité<\/b> · <b>Café du Port/); assert.match(corps(e), /Je suis Léa Martin, commande K7P2Q9XW3M chez Café du Port/);
+assert.match(corps(e), /la date et l'heure exactes/); assert.equal(boutons(e)[0].callback_data, "kx");
+let sv = T.platform_bot_sessions.find((x) => x.telegram_user_id === String(CV));
+assert.equal(sv.etape, "verif_video"); assert.equal(sv.commande_id, OV); ok("lien de vérification : la bonne commande de la bonne boutique, phrase du commerçant + date et heure, bouton Annuler");
+await appel(msg(CV, "coucou"));
+assert.match(corps(vers(CV).at(-1)), /Merci d'envoyer une <b>vidéo<\/b>/); assert.equal(vers(5001).length, 0); ok("un texte au lieu de la vidéo : redemandé, rien n'est transmis");
+await appel({ message: { message_id: ++mid, chat: { id: CV, type: "private" }, from: { id: CV, first_name: "Léa" }, video: { file_id: "v" } } });
+const vm = vers(5001);
+assert.match(corps(vm[0]), /Vérification d'identité<\/b> · Café du Port\nCommande <code>K7P2Q9XW3M<\/code> · client : <b>Léa Martin<\/b>/);
+assert.deepEqual(boutons(vm[0]).map((b) => b.callback_data), [`kv:${OV}:1`, `kv:${OV}:0`]);
+assert.ok(vm.some((x) => x.methode === "copyMessage")); assert.equal(vers(5004).length, 0);
+assert.equal(T.platform_bot_sessions.find((x) => x.telegram_user_id === String(CV)).etape, "verif_piece");
+assert.match(corps(vers(CV).at(-1)), /Étape 2\/2/); ok("vidéo : copiée au Café seulement, avec les boutons Vérifiée / Refuser ; étape 2 demandée");
+await appel({ message: { message_id: ++mid, chat: { id: CV, type: "private" }, from: { id: CV, first_name: "Léa" }, photo: [{ file_id: "p" }] } });
+assert.ok(vers(5001).some((x) => x.methode === "copyMessage" && boutons(x).some((b) => b.callback_data === `kv:${OV}:1`)));
+assert.equal(T.platform_bot_sessions.find((x) => x.telegram_user_id === String(CV)).etape, null);
+assert.match(corps(vers(CV).at(-1)), /documents sont transmis/); ok("pièce d'identité : copiée au commerçant, vérification terminée côté client");
+await appel(msg(CV, "Merci")); assert.equal(vers(5001).at(-1) && /Merci/.test(corps(vers(5001).at(-1))), true); ok("après la vérification, les messages du client repartent en relais normal");
+await appel({ callback_query: { id: "q", from: { id: 5004 }, data: `kv:${OV}:1`, message: { message_id: 1, chat: { id: 5004, type: "private" } } } });
+assert.equal(T.tenant_orders.find((x) => x.id === OV).client.verification, "a_faire"); ok("une autre boutique ne peut pas valider cette vérification");
+const relVid = T.platform_bot_relais.filter((r) => r.client_chat === String(CV)).at(-1);
+await appel({ callback_query: { id: "q", from: { id: 5001 }, data: `kv:${OV}:1`, message: { message_id: relVid.marchand_message_id, chat: { id: 5001, type: "private" } } } });
+assert.equal(T.tenant_orders.find((x) => x.id === OV).client.verification, "verifiee");
+assert.match(corps(vers(CV).at(-1)), /🏪 <b>Café du Port<\/b>\n🪪 Identité vérifiée/); assert.match(corps(vers(5001).at(-1)), /Identité vérifiée · client prévenu/);
+ok("« Identité vérifiée » : commande débloquée, le client est prévenu là où il s'est vérifié");
+await appel({ callback_query: { id: "q", from: { id: 5001 }, data: `kv:${OV}:0`, message: { message_id: 1, chat: { id: 5001, type: "private" } } } });
+assert.equal(T.tenant_orders.find((x) => x.id === OV).statut, "en_cours"); ok("double appui / décision déjà prise : rien ne change");
+await appel(msg(CV, "/start v_K7P2Q9XW3M_cafe")); assert.match(corps(vers(CV).at(-1)), /Aucune vérification en attente/); ok("lien réutilisé après vérification : rien à refaire");
+T.tenant_orders.find((x) => x.id === OV).client.verification = "a_faire";
+await appel(msg(CV, "/start v_K7P2Q9XW3M_cafe")); await appel(bouton(CV, "kx"));
+assert.equal(T.platform_bot_sessions.find((x) => x.telegram_user_id === String(CV)).etape, null); assert.match(corps(vers(CV).at(-1)), /Vérification annulée/);
+ok("« Annuler la vérification » : le client sort de la vérification");
+await appel(msg(CV, "/start v_K7P2Q9XW3M_cafe")); await appel(msg(CV, "/start b_cafe"));
+assert.equal(T.platform_bot_sessions.find((x) => x.telegram_user_id === String(CV)).etape, null); ok("ouvrir une boutique fait aussi sortir de la vérification (jamais bloqué)");
 
 console.log(`\n${n} vérifications V211 réussies.`);
