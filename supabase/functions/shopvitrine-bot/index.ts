@@ -388,7 +388,7 @@ async function onCallback(cq: Any) {
    La transmission est signée avec la même empreinte que celle attendue par telegram-link. */
 const GESTION_BOUTON = /^(?:[osxb]:[0-9a-f-]{36}(?::[cpelan])?|f:[tncpe]:\d{1,3}|[lhjr])$/i;
 // V211 : boutons de la vitrine d'une boutique (même motif que telegram-link/vitrine.ts).
-const BOUTON_VITRINE = /^(?:v[tp]:[0-9a-f-]{36}(?::\d)?|vl|kx|kv:[0-9a-f-]{36}:[01]|vb:[a-z0-9][a-z0-9-]{1,48})$/;
+const BOUTON_VITRINE = /^(?:v[tp]:[0-9a-f-]{36}(?::\d)?|vl|vm|kx|kv:[0-9a-f-]{36}:[01]|vb:[a-z0-9][a-z0-9-]{1,48})$/;
 async function relaisExiste(chat: string, id: number) {
   const { data } = await db.from("platform_bot_relais").select("id").eq("bot_key", "shared").eq("marchand_chat", chat).eq("marchand_message_id", id).limit(1);
   return !!(data && data.length);
@@ -410,6 +410,8 @@ async function pourGestion(update: Any): Promise<boolean> {
     else if (/^\/start(?:@\w+)?\s+b_[a-z0-9][a-z0-9-]{1,48}$/.test(texte)) viser = true;
     // V211 : vérification d'identité guidée (lien « Vérifier dans le bot » de la page de commande).
     else if (/^\/start(?:@\w+)?\s+v_[A-Z0-9]{6,12}_[a-z0-9][a-z0-9-]{1,48}$/.test(texte)) viser = true;
+    // V213 : « Activer le suivi Telegram » après une commande (relie la commande à ce compte).
+    else if (/^\/start(?:@\w+)?\s+s_[A-Z0-9]{6,12}_[a-z0-9][a-z0-9-]{1,48}$/.test(texte)) viser = true;
     // V211 : réponse d'un commerçant à un message de client relayé.
     else if (prive && m.reply_to_message?.message_id && await relaisExiste(chat, m.reply_to_message.message_id)) viser = true;
     // V210 : client venu du bouton « Trouver mon ID » d'une boutique : le bot de gestion lui donne son identifiant.

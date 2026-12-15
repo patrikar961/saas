@@ -155,8 +155,10 @@ ok("isolation : commande d'une autre boutique introuvable, non modifiable, absen
 
 /* 5. Formule Essentielle : pas de gestion par le bot */
 await appel(texte(5002, "/commandes")); m = dernier();
-assert.ok(!/Nouvelles/.test(m.text)); assert.match(m.text, /Votre identifiant Telegram : <code>5002<\/code>/);
-ok("formule Essentielle : le bot ne gère pas les commandes (simple accueil)");
+// V213 : « /commandes » d'un non-commerçant montre SES commandes de client (aucune gestion de boutique).
+assert.ok(!/Nouvelles/.test(m.text)); assert.match(m.text, /Aucune commande suivie sur ce Telegram/);
+await appel(texte(5002, "/start")); assert.match(dernier().text, /Votre identifiant Telegram : <code>5002<\/code>/);
+ok("formule Essentielle : le bot ne gère pas les commandes (accueil, et ses commandes de client)");
 
 /* 6. Fiche, avancer avec message réglé, revenir */
 await appel(texte(5001, oP.ref.toLowerCase())); m = dernier();

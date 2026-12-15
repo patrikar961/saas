@@ -11,7 +11,7 @@
 // Secrets : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TELEGRAM_SHARED_TOKEN, TELEGRAM_WEBHOOK_SECRET,
 //           ADMIN_ORIGIN, PLATFORM_ENCRYPTION_KEY (bots propres).
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { activer, bouton as boutonVitrine, BOUTON_VITRINE, demarrerVerif, etapeVerif, relaisClient, reponseMarchand, START_VERIF, START_VITRINE, vitrine, type VCtx } from "./vitrine.ts";
+import { activer, bouton as boutonVitrine, BOUTON_VITRINE, demarrerVerif, etapeVerif, lierSuivi, mesCommandesClient, relaisClient, reponseMarchand, START_SUIVI, START_VERIF, START_VITRINE, vitrine, type VCtx } from "./vitrine.ts";
 
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -580,6 +580,9 @@ Deno.serve(async (req) => {
 
     // V211 : le commerçant répond en citant un message de client relayé.
     if (prive && msg.reply_to_message && await reponseMarchand(vc(c), msg)) return ok();
+    // V213 : « Activer le suivi Telegram » après une commande : relie la commande à ce compte, sans identifiant à recopier.
+    const lienSuivi213 = START_SUIVI.exec(texte);
+    if (prive && lienSuivi213) { await lierSuivi(vc(c), lienSuivi213[1], lienSuivi213[2], String(msg.from?.id ?? chat)); return ok(); }
     // V211 : vérification d'identité guidée (lien « Vérifier dans le bot » de la page de commande).
     const lienVerif = START_VERIF.exec(texte);
     if (prive && lienVerif) { await demarrerVerif(vc(c), lienVerif[1], lienVerif[2], String(msg.from?.id ?? chat)); return ok(); }
@@ -610,7 +613,10 @@ Deno.serve(async (req) => {
     if (!commercant) {
       // Client ou inconnu : jamais de commande, seulement l'accueil et son identifiant.
       // V211 : sur le bot propre d'une boutique, l'accueil est la vitrine de cette boutique.
-      if (propre && (demande === "start" || demande === "tableau")) await vitrine(vc(c), { id: propre }, String(msg.from?.id ?? chat));
+      // V213 : « /commandes » d'un client : ses commandes suivies sur ce Telegram.
+      // Bot propre sans commande suivie : on garde la vitrine (avec son bouton « Mes commandes »).
+      if (demande === "tableau" && estCommande("commandes") && await mesCommandesClient(vc(c), String(msg.from?.id ?? chat), !!propre)) { /* fait */ }
+      else if (propre && (demande === "start" || demande === "tableau")) await vitrine(vc(c), { id: propre }, String(msg.from?.id ?? chat));
       else if (demande === "start" || demande === "tableau") await accueilClient(c, msg);
       return ok();
     }

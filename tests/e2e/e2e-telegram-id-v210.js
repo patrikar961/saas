@@ -17,6 +17,7 @@ async function essai(b,U,bot){
   await p.evaluate(()=>document.querySelector("[data-ajout]").click());await p.waitForTimeout(200);
   await p.evaluate(()=>{location.hash="#/commander";});await p.waitForTimeout(1000);
   await p.evaluate(()=>{const c=document.querySelector('#blocContact [data-contact="telegram"]');if(c)c.click();});await p.waitForTimeout(400);
+  await p.evaluate(()=>{const d=document.querySelector("[data-tg-sans-id] details");if(d)d.open=true;}); /* V213 : avec le bot, l'identifiant est facultatif (replié) */
   const aide=await p.evaluate(()=>{const e=document.querySelector("[data-telegram-find]");return e?e.parentElement.innerText:"";});
   await p.evaluate(()=>document.querySelector("[data-telegram-find]").click());await p.waitForTimeout(300);
   const ouvert=await p.evaluate(()=>window.__ouvert);await ctx.close();return {aide,ouvert,errs};
