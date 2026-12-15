@@ -168,7 +168,7 @@ assert.equal(oP.statut, "confirmee");
 await appel(bouton(5001, `s:${oP.id}:p`));
 assert.equal(oP.statut, "preparee");
 const client = messages().find((x) => x.chat_id === "90001");
-assert.equal(client.text, "Coucou Léa, ta commande " + oP.ref + " t'attend &lt;b&gt;!&lt;/b&gt;\nCommande <code>" + oP.ref + "</code>\n\n— Le Café");
+assert.equal(client.text, "🏪 <b>Café du Port</b>\nCoucou Léa, ta commande " + oP.ref + " t'attend &lt;b&gt;!&lt;/b&gt;\nCommande <code>" + oP.ref + "</code>\n\n— Le Café"); // V211 : nom de la boutique en tête sur le bot partagé
 assert.match(dernier().text, /Client prévenu sur Telegram/);
 ok("fiche : avancer ⏩ / revenir ↩️, itinéraire, retour à la liste ; message réglé par le commerçant (variables, signature, HTML neutralisé)");
 

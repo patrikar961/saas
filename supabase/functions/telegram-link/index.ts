@@ -11,6 +11,7 @@
 // Secrets : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TELEGRAM_SHARED_TOKEN, TELEGRAM_WEBHOOK_SECRET,
 //           ADMIN_ORIGIN, PLATFORM_ENCRYPTION_KEY (bots propres).
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { activer, bouton as boutonVitrine, BOUTON_VITRINE, demarrerVerif, etapeVerif, relaisClient, reponseMarchand, START_VERIF, START_VITRINE, vitrine, type VCtx } from "./vitrine.ts";
 
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -52,6 +53,8 @@ async function envoyer(token: string, chat: string, text: string, rows?: Any[]) 
   return j;
 }
 const dire = (c: Ctx, text: string, rows?: Any[]) => envoyer(c.token, c.chat, text, rows);
+// V211 : contexte de la vitrine ; « shared » pour le bot partagé, l'identifiant de la boutique pour un bot propre.
+const vc = (c: Ctx): VCtx => ({ db: c.db, token: c.token, chat: c.chat, botKey: c.propre ?? "shared" });
 
 const LIBELLE: Record<string, string> = {
   en_cours: "🆕 Nouvelle", confirmee: "✅ Confirmée", preparee: "📦 Préparée", expediee: "🚚 Expédiée",
@@ -394,16 +397,46 @@ async function prevenir(c: Ctx, commande: Any, statut: string, titre: string | n
     // Une notification refusée ne doit pas faire échouer le changement déjà enregistré.
     // V184 : bouton « Suivre ma commande » sous le message du client (sauf commande livrée ou annulée).
     const suivi = ["livree", "annulee"].includes(statut) ? null : lienSuivi(commande.slug, commande.ref);
-    const complet = `${titre}\nCommande <code>${esc(commande.ref)}</code>${await signatureClient(c.db, commande.boutique_id)}`;
+    // V211 : sur le bot partagé, le nom de la boutique en tête (un client peut suivre plusieurs boutiques).
+    const complet = `${c.propre ? "" : `🏪 <b>${esc(commande.boutique)}</b>\n`}${titre}\nCommande <code>${esc(commande.ref)}</code>${await signatureClient(c.db, commande.boutique_id)}`;
     const r = await envoyer(c.token, String(cl.contact_valeur), complet, suivi ? [[{ text: "📦 Suivre ma commande", url: suivi }]] : undefined);
     // Si le bouton est refusé, le message part quand même, sans bouton.
     parti = !!r.ok || (!!suivi && !!(await envoyer(c.token, String(cl.contact_valeur), complet)).ok);
+    // V211 : si le client répond, son message ira à cette boutique.
+    if (parti) await activer(c.db, c.propre ?? "shared", String(cl.contact_valeur), commande.boutique_id);
   }
   const whatsapp = !parti && cl.contact_canal === "whatsapp" ? lienWhatsApp(cl.tel, texte) : null;
   const info = parti ? "📨 Client prévenu sur Telegram."
     : whatsapp ? "⚠️ Client pas encore prévenu : touchez le bouton WhatsApp puis Envoyer."
     : "⚠️ Client non prévenu automatiquement : contactez-le au numéro ci-dessus.";
   return await fiche(c, commande.id, info, whatsapp);
+}
+
+// V211 : le commerçant valide ou refuse l'identité depuis le bot (mêmes règles que le tableau de bord).
+async function decisionVerif(c: Ctx, id: string, verifie: boolean, messageId: number) {
+  const o = await trouver(c, id);
+  if (!o) return await dire(c, "Commande introuvable.");
+  const { data: r, error } = await c.db.rpc("tenant_order_verify_client_v172", { p_boutique_id: o.boutique_id, p_order_id: id, p_verifie: verifie });
+  if (error) throw error;
+  if (!isObj(r) || r.ok !== true) return await fiche(c, id, "Cette commande n'attend plus de vérification.");
+  if (!verifie) {
+    // Refus : la commande est annulée par la transition habituelle (mêmes verrous que « Annuler »).
+    const { error: ae } = await c.db.rpc("tenant_business_order_set_status_atomic_v99", { p_boutique_id: o.boutique_id, p_order_id: id, p_new_status: "annulee" });
+    if (ae && !["22023", "P0001"].includes(String(ae.code))) throw ae;
+  }
+  // Le client est prévenu là où il a fait sa vérification (et sur son Telegram de commande s'il est différent).
+  const cibles = new Set<string>();
+  const cl = isObj(o.client) ? o.client : {};
+  if (cl.contact_canal === "telegram" && /^[1-9][0-9]{4,19}$/.test(String(cl.contact_valeur ?? ""))) cibles.add(String(cl.contact_valeur));
+  if (messageId) {
+    const { data: rel } = await c.db.from("platform_bot_relais").select("client_chat").eq("bot_key", c.propre ?? "shared")
+      .eq("marchand_chat", c.chat).eq("marchand_message_id", messageId).limit(1).maybeSingle();
+    if (rel?.client_chat) cibles.add(String(rel.client_chat));
+  }
+  const tete = c.propre ? "" : `🏪 <b>${esc(o.boutique)}</b>\n`;
+  const t = verifie ? "🪪 Identité vérifiée, merci ! Votre commande va être confirmée." : "❌ Vérification d'identité refusée : la commande est annulée. Contactez la boutique pour en savoir plus.";
+  for (const ch of cibles) await envoyer(c.token, ch, `${tete}${t}\nCommande <code>${esc(o.ref)}</code>`);
+  return await fiche(c, id, verifie ? `🪪 Identité vérifiée${cibles.size ? " · client prévenu" : ""}. Vous pouvez confirmer la commande.` : `❌ Identité refusée : commande annulée${cibles.size ? " · client prévenu" : ""}.`);
 }
 
 // Bot propre : token relu chiffré en base (jamais transmis par Telegram ni par le navigateur).
@@ -496,6 +529,11 @@ Deno.serve(async (req) => {
       if (cq.message?.chat?.type !== "private" || String(cq.from?.id) !== chat) return ok();
       const c: Ctx = { db: base(), token, chat, propre: propre || null };
       const data = String(cq.data ?? "");
+      // V211 : boutons de la vitrine d'une boutique (clients).
+      if (BOUTON_VITRINE.test(data)) { await boutonVitrine(vc(c), data, String(cq.from?.id ?? "")); return ok(); }
+      // V211 : décision du commerçant sur une vérification d'identité reçue dans le bot.
+      const kv = /^kv:([0-9a-f-]{36}):([01])$/.exec(data);
+      if (kv) { await decisionVerif(c, kv[1], kv[2] === "1", Number(cq.message?.message_id ?? 0)); return ok(); }
       const m = /^([osxb]):([0-9a-f-]{36})(?::([cpelan]))?$/i.exec(data);
       const f = /^f:([tncpe]):(\d{1,3})$/.exec(data);
       if (data === "l" || data === "h") await tableau(c);
@@ -540,6 +578,14 @@ Deno.serve(async (req) => {
       return ok();
     }
 
+    // V211 : le commerçant répond en citant un message de client relayé.
+    if (prive && msg.reply_to_message && await reponseMarchand(vc(c), msg)) return ok();
+    // V211 : vérification d'identité guidée (lien « Vérifier dans le bot » de la page de commande).
+    const lienVerif = START_VERIF.exec(texte);
+    if (prive && lienVerif) { await demarrerVerif(vc(c), lienVerif[1], lienVerif[2], String(msg.from?.id ?? chat)); return ok(); }
+    // V211 : lien de la boutique (t.me/<bot>?start=b_<boutique>) : sa vitrine (accueil, image, menu).
+    const lienVitrine = START_VITRINE.exec(texte);
+    if (prive && lienVitrine) { await vitrine(vc(c), { slug: lienVitrine[1] }, String(msg.from?.id ?? chat)); return ok(); }
     // V210 : « Trouver mon ID » depuis une boutique : on donne l'identifiant, même à un commerçant qui teste comme client.
     if (prive && /^\/start(?:@\w+)?\s+id(?:_[a-z0-9][a-z0-9-]{1,48})?$/.test(texte)) { await accueilClient(c, msg); return ok(); }
     const estCommande = (t: string) => new RegExp(`^/${t}(@\\w+)?$`).test(texte);
@@ -550,6 +596,11 @@ Deno.serve(async (req) => {
       : /^\/ref(@\w+)?\s+[A-Za-z0-9-]{4,20}$/.test(texte) ? "ref"
       : /^[A-Za-z0-9]{6,12}$/.test(texte) && /\d/.test(texte) ? "ref-seule"
       : texte.startsWith("/start") ? "start" : "";
+    // V211 : message libre d'un client : transmis à la boutique qu'il a ouverte dans ce bot.
+    if (prive && !texte.startsWith("/") && (demande === "" || demande === "ref-seule") && !(await mesBoutiques(c)).length) {
+      if (await etapeVerif(vc(c), msg)) return ok();
+      if (await relaisClient(vc(c), msg)) return ok();
+    }
     if (!demande) return ok();
     if (!prive) {
       if (demande !== "ref-seule") await dire(c, "La gestion des commandes se fait en conversation privée avec le bot.");
@@ -558,7 +609,9 @@ Deno.serve(async (req) => {
     const commercant = (await mesBoutiques(c)).length > 0;
     if (!commercant) {
       // Client ou inconnu : jamais de commande, seulement l'accueil et son identifiant.
-      if (demande === "start" || demande === "tableau") await accueilClient(c, msg);
+      // V211 : sur le bot propre d'une boutique, l'accueil est la vitrine de cette boutique.
+      if (propre && (demande === "start" || demande === "tableau")) await vitrine(vc(c), { id: propre }, String(msg.from?.id ?? chat));
+      else if (demande === "start" || demande === "tableau") await accueilClient(c, msg);
       return ok();
     }
     // V209 : si le bot partagé est aussi le bot de présentation ShopTavitrine, ses messages arrivent par shopvitrine-bot,

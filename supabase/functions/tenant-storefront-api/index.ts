@@ -166,7 +166,7 @@ function mentionsPubliques(v: unknown) {
 }
 function verificationPublique(v: unknown) {
   if (!isObj(v) || v.actif !== true) return undefined;
-  const canaux = (Array.isArray(v.canaux) ? v.canaux : []).filter((c) => c === "whatsapp" || c === "telegram");
+  const canaux = (Array.isArray(v.canaux) ? v.canaux : []).filter((c) => c === "whatsapp" || c === "telegram" || c === "bot");
   return { actif: true, texte: str(v.texte, 200), canaux: canaux.length ? canaux : ["whatsapp"] };
 }
 function rendezVousPublic(v: unknown) {

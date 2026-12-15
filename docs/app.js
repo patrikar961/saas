@@ -1131,7 +1131,7 @@
   function noticeVerification() {
     if (!verifReglage()) return "";
     return '<div class="bandeau" style="margin-bottom:13px">🪪 <b>Première commande dans cette boutique ?</b> Elle vous demandera une photo de votre pièce d’identité et un court selfie vidéo, ' +
-      'à lui envoyer sur ' + (verifReglage().canaux || ["whatsapp"]).map(function (c) { return c === "telegram" ? "Telegram" : "WhatsApp"; }).join(" ou ") + '. Les clients déjà vérifiés n’ont rien à refaire.</div>';
+      'à lui envoyer sur ' + (verifReglage().canaux || ["whatsapp"]).map(function (c) { return c === "bot" ? "son bot Telegram" : c === "telegram" ? "Telegram" : "WhatsApp"; }).join(" ou ") + '. Les clients déjà vérifiés n’ont rien à refaire.</div>';
   }
   function blocVerificationClient(c) {
     if (!c || !c.verification) return "";
@@ -1145,6 +1145,12 @@
     /* V183 : un bouton par canal choisi par le commerçant, avec le bon lien (numéro français → international). */
     var ico = function (n) { return window.STVIcones ? window.STVIcones.pastille(n) : ""; };
     var boutons = (v.canaux || ["whatsapp"]).map(function (canal) {
+      /* V211 : vérification guidée dans le bot de la boutique (il demande la vidéo puis la pièce d'identité). */
+      if (canal === "bot") {
+        var T = window.CORNER69_TENANT || {}, bot = String(T.telegram_bot || "").replace(/^@/, ""), slug = String(T.slug || "");
+        return /^[A-Za-z0-9_]{5,64}$/.test(bot) && /^[A-Z0-9]{6,12}$/.test(String(c.ref || "")) && /^[a-z0-9][a-z0-9-]{1,48}$/.test(slug)
+          ? '<a class="btn verif-canal verif-canal--tg" target="_blank" rel="noopener noreferrer" data-verif-canal="bot" href="https://t.me/' + esc(bot) + '?start=v_' + esc(c.ref) + '_' + esc(slug) + '">' + ico("telegram") + '<span>Vérifier dans le bot Telegram</span></a>' : "";
+      }
       if (canal === "whatsapp") {
         var num = contactBoutique("whatsapp").replace(/\D/g, "");
         if (/^0[1-9]\d{8}$/.test(num)) num = "33" + num.slice(1);

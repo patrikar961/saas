@@ -44,7 +44,7 @@ const serveur = http.createServer((q, r) => {
     assert.equal(await p.isChecked("#c46-r-vc-actif"), false); ok("désactivée par défaut");
     await p.fill("#c46-r-c-whatsapp", "+33 6 12 34 56 78"); await p.fill("#c46-r-c-telegram", "@boutiquedemo");
     await p.check("#c46-r-vc-actif"); await p.uncheck("#c46-r-vc-whatsapp"); await enregistrerReglages(p);
-    assert.match(await toast(), /choisissez WhatsApp et\/ou Telegram/); ok("activée sans canal : refus clair, rien d'enregistré");
+    assert.match(await toast(), /choisissez votre bot, WhatsApp et\/ou Telegram/); ok("activée sans canal : refus clair, rien d'enregistré");
     await p.check("#c46-r-vc-whatsapp"); await p.check("#c46-r-vc-telegram");
     await p.fill("#c46-r-vc-texte", "Je m'appelle {nom}, commande {ref} chez {boutique}");
     await enregistrerReglages(p);

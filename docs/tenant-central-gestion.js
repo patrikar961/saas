@@ -409,6 +409,10 @@
       '.c46-contact{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:150px}.c46-contact select{min-height:40px;font-size:13px;padding:0 8px}.c46 a.c46-contact-go{justify-content:center}' +
       '[data-tg-bloc][hidden],[data-c46="tg-test"][hidden],[data-push-actions][hidden],[data-c46^="push-"][hidden]{display:none!important}' +
       '.c46-tgbulle{max-width:320px;background:#effdde;color:#0b1a0b;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:14px;line-height:1.4;box-shadow:0 1px 2px rgba(0,0,0,.15)}.c46-tgbulle code{background:rgba(0,0,0,.06);padding:0 3px;border-radius:4px}' +
+      '.c46-tgvitrine img{display:block;max-width:none;width:calc(100% + 24px);margin:-10px -12px 8px;border-radius:14px 14px 0 0;max-height:180px;object-fit:cover}.c46-tgclavier{max-width:320px;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}.c46-tgclavier span{background:rgba(255,255,255,.92);color:#2a7ab9;border-radius:8px;padding:7px 6px;text-align:center;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c46-tgclavier span:first-child{grid-column:1/-1}' +
+      '.c46-botlien .c46-actions{display:flex;flex-wrap:wrap;gap:8px}.c46-botlien .c46-actions>*{flex:1 1 30%;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;margin:0;border:1px solid var(--c-bordure,#55483c);border-radius:10px;color:inherit;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap;background:transparent}.c46-botlien code{display:block;overflow-wrap:anywhere;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.25);margin:6px 0}' +
+      '.c46-bm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px solid var(--c-bordure,#443a31);border-radius:10px}.c46-bm .c46-bm-lib,.c46-bm textarea,.c46-bm small{grid-column:1/-1}.c46 .c46-bm textarea{min-height:76px}.c46-bm textarea[hidden]{display:none}.c46 .c46-bm .c46-bm-x{padding:6px 12px;width:auto!important;min-height:44px;margin:0;grid-column:2;grid-row:1}.c46 .c46-bm select{grid-column:1;grid-row:1}.c46-bm select,.c46-bm input{margin:0;min-width:0;width:100%}' +
+      '[data-c46="bot-img-retirer"][hidden]{display:none!important}' +
       '.c46-tgbtn{display:block;margin-top:8px;text-align:center;background:#fff;border-radius:8px;padding:6px;color:#2a7ab9;font-weight:600}' +
       '.c46-bot-etape{margin:10px 0}.c46-bot-etape textarea,#c46-bot-accueil{width:100%;box-sizing:border-box;margin-top:4px;min-height:58px!important;height:64px}' +
       '.c46-verrou{border:1px dashed var(--c-accent,#e8a33d);border-radius:14px;padding:12px 14px;margin:10px 0;background:rgba(255,255,255,.03)}.c46-verrou p{margin:0 0 6px}' +
@@ -1843,13 +1847,15 @@
       '<label for="c46-r-vc-texte">Texte à dire dans le selfie vidéo</label><textarea id="c46-r-vc-texte" class="c46-texte" rows="2" maxlength="200">' + escapeHtml(v.texte || TEXTE_VERIF_DEFAUT) + '</textarea>' +
       '<p class="c46-muted">Vous pouvez écrire {nom} (nom du client), {ref} (référence de la commande) et {boutique} (nom de votre boutique) : ils seront remplacés pour chaque client.</p>' +
       '<label>Le client vous les envoie sur</label>' +
+      /* V211 : vérification guidée par le bot de la boutique (vidéo puis pièce d'identité, boutons Vérifiée / Refuser). */
+      cochePl("c46-r-vc-bot", "🤖 Votre bot Telegram : vidéo guidée puis pièce d’identité, vous validez d’un bouton (recommandé)", canaux.indexOf("bot") !== -1) +
       cochePl("c46-r-vc-whatsapp", "WhatsApp", canaux.indexOf("whatsapp") !== -1) +
       /* V183 : le numéro et l'identifiant se saisissent ici ; ils restent les mêmes que dans « Coordonnées affichées au client ». */
       '<div class="c46-vc-lien" data-vc-pour="whatsapp"><label for="c46-r-vc-wa">Votre numéro WhatsApp</label><input id="c46-r-vc-wa" type="tel" inputmode="tel" placeholder="ex. 06 12 34 56 78" data-vc-miroir="c46-r-c-whatsapp" value="' + escapeHtml(valeurCanal(st, "whatsapp") || "") + '"></div>' +
       cochePl("c46-r-vc-telegram", "Telegram", canaux.indexOf("telegram") !== -1) +
       '<div class="c46-vc-lien" data-vc-pour="telegram"><label for="c46-r-vc-tg">Votre identifiant Telegram</label><input id="c46-r-vc-tg" type="text" autocomplete="off" placeholder="ex. @maboutique" data-vc-miroir="c46-r-c-telegram" value="' + escapeHtml(valeurCanal(st, "telegram") || "") + '"></div>' +
       '<p class="c46-muted">Le client verra un bouton « Envoyer sur WhatsApp » et/ou « Envoyer sur Telegram » qui ouvre directement votre conversation.</p>' +
-      '<p class="c46-muted">Tant que vous n’avez pas touché « Identité vérifiée » sur la commande, elle ne peut pas être confirmée.</p>';
+      '<p class="c46-muted">Tant que vous n’avez pas touché « Identité vérifiée » sur la commande (ici ou dans le bot), elle ne peut pas être confirmée. La vérification n’est demandée qu’à la première commande d’un client sur votre boutique.</p>';
   }
   /* V175 : informations légales du vendeur (mentions légales, CGV et confidentialité de la vitrine). */
   function legalView(st) {
@@ -1887,9 +1893,9 @@
   }
   function collecterVerification(d) {
     if (!document.getElementById("c46-r-vc-actif")) return "";
-    var canaux = []; if (ck46("c46-r-vc-whatsapp")) canaux.push("whatsapp"); if (ck46("c46-r-vc-telegram")) canaux.push("telegram");
+    var canaux = []; if (ck46("c46-r-vc-bot")) canaux.push("bot"); if (ck46("c46-r-vc-whatsapp")) canaux.push("whatsapp"); if (ck46("c46-r-vc-telegram")) canaux.push("telegram");
     var actif = ck46("c46-r-vc-actif");
-    if (actif && !canaux.length) return "Vérification des nouveaux clients : choisissez WhatsApp et/ou Telegram.";
+    if (actif && !canaux.length) return "Vérification des nouveaux clients : choisissez votre bot, WhatsApp et/ou Telegram.";
     var texte = txt46("c46-r-vc-texte").slice(0, 200);
     if (actif && texte.length < 5) return "Vérification des nouveaux clients : écrivez le texte à dire dans le selfie vidéo.";
     d.verification_clients = { actif: actif, texte: texte || TEXTE_VERIF_DEFAUT, canaux: canaux.length ? canaux : ["whatsapp"] };
@@ -2170,9 +2176,9 @@
     var h = '<h3>Notifications — messages du bot</h3>';
     if (!tenant.localDemo && offreActuelle() === "essentielle") return h + verrouComplete("Les messages de suivi envoyés à vos clients");
     var bot = st.bot && typeof st.bot === "object" ? st.bot : {}, msgs = bot.messages || {}, muets = Array.isArray(bot.muets) ? bot.muets : [];
+    h = botVitrineView(bot) + h;
     h += '<p class="c46-muted">Ce que reçoivent vos clients à chaque étape (Telegram et notification sur téléphone). Laissez vide pour garder le message par défaut. ' +
-      'Vous pouvez écrire <code>{client}</code>, <code>{ref}</code>, <code>{boutique}</code> ou <code>{total}</code> : ils seront remplacés automatiquement.</p>' +
-      '<label for="c46-bot-accueil">Message d’accueil de votre bot</label><textarea id="c46-bot-accueil" maxlength="400" rows="2" placeholder="Bonjour 👋 Bienvenue chez nous ! Vos commandes seront suivies ici.">' + escapeHtml(bot.accueil || "") + '</textarea>';
+      'Vous pouvez écrire <code>{client}</code>, <code>{ref}</code>, <code>{boutique}</code> ou <code>{total}</code> : ils seront remplacés automatiquement.</p>';
     ETAPES_BOT.forEach(function (e) {
       h += '<div class="c46-bot-etape">' + cochePl("c46-bot-on-" + e[0], "Prévenir le client : " + e[1], muets.indexOf(e[0]) === -1) +
         '<textarea id="c46-bot-m-' + e[0] + '" maxlength="300" rows="2" aria-label="Message pour l’étape ' + escapeHtml(e[1]) + '" placeholder="' + escapeHtml(e[2]) + '">' + escapeHtml(msgs[e[0]] || "") + '</textarea></div>';
@@ -2187,7 +2193,70 @@
       var v = txt46("c46-bot-m-" + e[0]).slice(0, 300); if (v) messages[e[0]] = v;
       if (!ck46("c46-bot-on-" + e[0])) muets.push(e[0]);
     });
-    d.bot = { accueil: txt46("c46-bot-accueil").slice(0, 400), signature: txt46("c46-bot-signature").slice(0, 120), messages: messages, muets: muets };
+    var img = null; try { img = JSON.parse(txt46("c46-bot-image") || "null"); } catch (e) { img = null; }
+    d.bot = { accueil: txt46("c46-bot-accueil").slice(0, 400), signature: txt46("c46-bot-signature").slice(0, 120), messages: messages, muets: muets,
+      image: img && img.path ? { path: String(img.path).slice(0, 300), url: String(img.url || "").slice(0, 500) } : null,
+      menu: menuBotForm(), relais: ck46("c46-bot-relais"), annuaire: ck46("c46-bot-annuaire") };
+  }
+  /* V211 : vitrine de la boutique dans le bot Telegram (accueil, image, menu, messages des clients).
+     Le lien t.me/<bot>?start=b_<boutique> ouvre directement CETTE boutique, même sur le bot partagé. */
+  var TYPES_MENU_BOT = [["boutique", "🛍️ Voir la boutique", "Ouvre votre boutique dans Telegram"], ["suivi", "📦 Suivre ma commande", "Ouvre la page de suivi"],
+    ["texte", "ℹ️ Infos", "Affiche votre texte (horaires, zone, FAQ…)"], ["whatsapp", "💬 WhatsApp", "Votre numéro WhatsApp des coordonnées"], ["telephone", "📞 Appeler", "Affiche votre numéro de téléphone"]];
+  function lienBotVitrine() {
+    var T = window.CORNER69_TENANT || {}, t = state.telegram || {};
+    var bot = String(T.telegram_bot || (t.mode === "own" ? t.bot_username : t.mode === "shared" ? t.partage_bot : "") || "").replace(/^@/, "");
+    return /^[A-Za-z0-9_]{5,64}$/.test(bot) && /^[a-z0-9][a-z0-9-]{1,48}$/.test(tenant.slug || "") ? "https://t.me/" + bot + "?start=b_" + tenant.slug : "";
+  }
+  function ligneMenuBot(m) {
+    m = m || { type: "boutique" };
+    var type = TYPES_MENU_BOT.some(function (x) { return x[0] === m.type; }) ? m.type : "boutique";
+    return '<div class="c46-bm" data-bm>' +
+      '<select class="c46-bm-type" aria-label="Type de bouton">' + TYPES_MENU_BOT.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === type ? " selected" : "") + '>' + escapeHtml(x[1]) + '</option>'; }).join("") + '</select>' +
+      '<input class="c46-bm-lib" maxlength="40" aria-label="Texte du bouton" placeholder="Texte du bouton (facultatif)" value="' + escapeHtml(m.libelle || "") + '">' +
+      '<button type="button" class="c46-bm-x" data-c46="bm-retirer" aria-label="Retirer ce bouton">✕</button>' +
+      '<textarea class="c46-bm-texte" maxlength="500" rows="3" aria-label="Texte affiché" placeholder="Ex. Ouvert du mardi au samedi, 10 h – 19 h. Livraison à Marseille et alentours."' + (type === "texte" ? "" : " hidden") + '>' + escapeHtml(m.texte || "") + '</textarea>' +
+      '<small class="c46-muted c46-bm-aide">' + escapeHtml((TYPES_MENU_BOT.filter(function (x) { return x[0] === type; })[0] || [])[2] || "") + '</small></div>';
+  }
+  function menuBotForm() {
+    return Array.prototype.slice.call(root.querySelectorAll("[data-bm]"), 0, 6).map(function (r) {
+      var o = { type: r.querySelector(".c46-bm-type").value, libelle: String(r.querySelector(".c46-bm-lib").value || "").trim().slice(0, 40) };
+      if (o.type === "texte") o.texte = String(r.querySelector(".c46-bm-texte").value || "").trim().slice(0, 500);
+      return o;
+    }).filter(function (o) { return o.type !== "texte" || (o.libelle && o.texte); });
+  }
+  function botVitrineView(bot) {
+    var lien = lienBotVitrine(), img = bot.image && bot.image.path ? bot.image : null;
+    var menu = Array.isArray(bot.menu) ? bot.menu : [{ type: "boutique" }, { type: "suivi" }];
+    return '<h3>Mon bot Telegram : accueil et menu</h3>' +
+      '<p class="c46-muted">Ce que voit un client qui ouvre votre bot : votre image, votre message d’accueil et vos boutons. Chaque client reste rattaché à votre boutique : ses commandes et ses messages ne se mélangent jamais avec ceux d’une autre boutique.</p>' +
+      (lien ? '<div class="c46-botlien"><code data-bot-lien>' + escapeHtml(lien) + '</code><div class="c46-actions"><button type="button" data-c46="bot-copier">📋 Copier le lien</button>' +
+        '<a target="_blank" rel="noopener" href="https://t.me/share/url?url=' + encodeURIComponent(lien) + '">📤 Partager</a><a target="_blank" rel="noopener" href="' + escapeHtml(lien) + '">▶ Essayer</a></div>' +
+        '<p class="c46-muted">Mettez ce lien en story, en bio ou sur vos flyers : le client arrive directement chez vous dans le bot.</p></div>'
+        : '<p class="c46-muted">🔗 Votre lien de bot apparaîtra ici dès que Telegram sera activé (Réglages → Alertes et suivi).</p>') +
+      '<div class="c46-live" data-live="botvitrine" aria-label="Aperçu de votre bot"></div>' +
+      '<input type="hidden" id="c46-bot-image" value="' + escapeHtml(img ? JSON.stringify({ path: img.path, url: img.url }) : "") + '">' +
+      '<div class="c46-upload"><label class="c46-upload-btn" for="c46-bot-file">🖼️ Image d’accueil</label>' +
+      '<input id="c46-bot-file" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif">' +
+      '<button type="button" class="c46-upload-btn" data-c46="bot-img-retirer"' + (img ? '' : ' hidden') + '>🗑️ Retirer l’image</button></div>' +
+      '<label for="c46-bot-accueil">Message d’accueil</label><textarea id="c46-bot-accueil" maxlength="400" rows="3" placeholder="Bonjour 👋 Bienvenue chez nous ! Commandez en un geste et suivez votre commande ici.">' + escapeHtml(bot.accueil || "") + '</textarea>' +
+      '<h4>Boutons du menu</h4><div id="c46-bot-menu">' + menu.slice(0, 6).map(ligneMenuBot).join("") + '</div>' +
+      '<div class="c46-actions"><button type="button" data-c46="bm-ajouter">➕ Ajouter un bouton</button></div>' +
+      '<p class="c46-muted">Jusqu’à 6 boutons. Le bouton WhatsApp utilise le numéro de vos coordonnées.</p>' +
+      cochePl("c46-bot-relais", "Recevoir dans Telegram les messages de mes clients (je réponds en citant leur message)", bot.relais !== false) +
+      cochePl("c46-bot-annuaire", "Apparaître dans la liste « Nos boutiques » du bot ShopTavitrine", bot.annuaire === true) +
+      '<h4>Messages de suivi</h4>';
+  }
+  function apercuBotVitrine() {
+    var nomB = valChamp("c46-r-nom") || tenant.nom || "Votre boutique", img = null;
+    try { img = JSON.parse(valChamp("c46-bot-image") || "null"); } catch (e) { img = null; }
+    var acc = valChamp("c46-bot-accueil") || "Bonjour 👋 Bienvenue !", relais = valChamp("c46-bot-relais") === true;
+    var bts = menuBotForm().map(function (m) { return escapeHtml(m.libelle || ((TYPES_MENU_BOT.filter(function (x) { return x[0] === m.type; })[0] || [])[1] || "")); });
+    return '<div class="c46-tgbulle c46-tgvitrine">' + (img && img.url ? '<img src="' + escapeHtml(img.url) + '" alt="">' : '') +
+      '<b>🏪 ' + escapeHtml(nomB) + '</b><br><br>' + escapeHtml(acc).replace(/\n/g, "<br>") +
+      (relais ? '<br><br>💬 Écrivez votre message ici : il est transmis directement à la boutique.' : '') +
+      '<br>🪪 Votre identifiant Telegram : <code>123456789</code></div>' +
+      '<div class="c46-tgclavier">' + bts.map(function (b) { return '<span>' + b + '</span>'; }).join("") + '</div>' +
+      '<p class="c46-live-legend">Aperçu Telegram · ce que voit un client qui ouvre votre lien</p>';
   }
   function telegramView() {
     var t = state.telegram;
@@ -2329,6 +2398,8 @@
           '<div class="c46-ph-pills">' + pills + '</div><span class="c46-ph-cta">Voir le catalogue</span></div>' +
           '<div class="c46-ph-foot" data-k="baseline">🕘 ' + vide(valChamp("c46-r-baseline"), "Vos horaires") + '</div></div>' +
           '<p class="c46-live-legend">Aperçu en direct · touchez un champ pour voir où il s’affiche</p>';
+      } else if (k === "botvitrine") {
+        h = apercuBotVitrine();
       } else if (k === "bot") {
         /* V188 : aperçu du message reçu par le client (étape « prête »), variables remplies avec un exemple. */
         var nomB = valChamp("c46-r-nom") || tenant.nom || "Votre boutique";
@@ -2574,6 +2645,45 @@
       Array.prototype.forEach.call(t.closest(".c46-pl-pastilles").querySelectorAll("[data-pl-val]"), function (x) { x.setAttribute("aria-pressed", "false"); });
       majPl();
     }
+  });
+  /* V211 : image d'accueil du bot, boutons du menu, copie du lien. */
+  root.addEventListener("change", function (e) {
+    var t = e.target; if (!t) return;
+    if (t.classList && t.classList.contains("c46-bm-type")) {
+      var ligne = t.closest("[data-bm]"), zt = ligne.querySelector(".c46-bm-texte"), aide = ligne.querySelector(".c46-bm-aide");
+      zt.hidden = t.value !== "texte"; if (aide) aide.textContent = (TYPES_MENU_BOT.filter(function (x) { return x[0] === t.value; })[0] || [])[2] || "";
+      majApercusLive(); return;
+    }
+    if (t.id !== "c46-bot-file") return;
+    var f = t.files && t.files[0]; if (!f) return;
+    t.disabled = true; message("Envoi de l’image…");
+    envoyerMedia({ scope: "catalog" }, f).then(function (r) {
+      var m = r && r.media; if (!m || !m.path || m.type !== "image") throw new Error("Choisissez une photo (JPEG ou PNG).");
+      document.getElementById("c46-bot-image").value = JSON.stringify({ path: m.path, url: m.url });
+      var bt = root.querySelector('[data-c46="bot-img-retirer"]'); if (bt) bt.hidden = false;
+      majApercusLive(); message("Image ajoutée. Enregistrez les réglages pour la publier.", "success");
+    }).catch(function (err) { message(err.message, "error"); }).finally(function () { t.disabled = false; t.value = ""; });
+  });
+  root.addEventListener("input", function (e) { var t = e.target; if (t && t.closest && t.closest("[data-bm]")) majApercusLive(); });
+  root.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-c46="bm-ajouter"],[data-c46="bm-retirer"],[data-c46="bot-img-retirer"],[data-c46="bot-copier"]') : null;
+    if (!t) return;
+    var k = t.getAttribute("data-c46");
+    if (k === "bm-ajouter") {
+      var liste = document.getElementById("c46-bot-menu");
+      if (liste.querySelectorAll("[data-bm]").length >= 6) { message("6 boutons au maximum.", "error"); return; }
+      liste.insertAdjacentHTML("beforeend", ligneMenuBot({ type: "texte" }));
+      var champ = liste.querySelector("[data-bm]:last-child .c46-bm-lib"); if (champ) champ.focus();
+    } else if (k === "bm-retirer") t.closest("[data-bm]").remove();
+    else if (k === "bot-img-retirer") { document.getElementById("c46-bot-image").value = ""; t.hidden = true; }
+    else if (k === "bot-copier") {
+      var l = (root.querySelector("[data-bot-lien]") || {}).textContent || "";
+      var fini = function () { message("Lien copié. Collez-le dans votre story ou votre bio.", "success"); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(l).then(fini, function () { message(l); });
+      else message(l);
+      return;
+    }
+    majApercusLive();
   });
   root.addEventListener("change", function (e) {
     var t = e.target; if (!t || t.id !== "c46-pl-file") return;
