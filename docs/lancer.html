@@ -14,7 +14,7 @@
 /* Thème choisi par le visiteur (sombre par défaut, couleurs de la marque). Appliqué avant l'affichage pour éviter un éclair. */
 try { var t = localStorage.getItem("stv.theme"); if (t === "clair" || t === "sombre") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
 </script>
-<script src="pwa.js?v=203"></script>
+<script src="pwa.js?v=204"></script>
 <style>
 /* ===== ShopTavitrine — page de présentation V185 (6 écrans) ===== */
 :root{
@@ -144,7 +144,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
 @keyframes stvNotif{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.scene__notif{animation:none}}
 @media (max-width:900px){.scene{height:440px;margin:22px auto 4px}}
-@media (max-width:520px){.scene{height:420px;width:100%}.scene__dash{display:none}.scene__tel{left:50%;margin-left:-100px;width:200px;height:400px}.scene__notif{left:auto;right:0;top:268px}.scene__bulle--snap{left:0}.scene__bulle--wa{right:2%}.scene__bulle--tg{right:4%;bottom:20px}}
+@media (max-width:520px){.scene{height:420px;width:100%}.scene__dash{display:none}.scene__tel{left:50%;margin-left:-100px;width:200px;height:400px}.scene__notif{left:auto;right:0;top:268px}.scene__bulle--snap{left:0}.scene__bulle--wa{right:2%}.scene__bulle--tg{left:0;right:auto;bottom:64px}}
 .maquette{position:relative;justify-self:center;width:min(440px,100%);transform:rotate(-1.6deg)}
 .ecran{background:#fff;color:#151821;border-radius:26px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.06)}
 .ecran-top{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #eef0f3}
@@ -834,7 +834,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   });
 }());
 </script>
-<script src="info-cookies.js?v=203" data-lien="confidentialite.html"></script>
-<script src="installer-guide.js?v=203"></script>
+<script src="info-cookies.js?v=204" data-lien="confidentialite.html"></script>
+<script src="installer-guide.js?v=204"></script>
 </body>
 </html>
