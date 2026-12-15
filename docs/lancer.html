@@ -14,7 +14,7 @@
 /* Thème choisi par le visiteur (sombre par défaut, couleurs de la marque). Appliqué avant l'affichage pour éviter un éclair. */
 try { var t = localStorage.getItem("stv.theme"); if (t === "clair" || t === "sombre") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
 </script>
-<script src="pwa.js?v=209"></script>
+<script src="pwa.js?v=210"></script>
 <style>
 /* ===== ShopTavitrine — page de présentation V185 (6 écrans) ===== */
 :root{
@@ -141,8 +141,19 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
 /* V206 : logos officiels posés sur une pastille blanche, pour qu'ils ressortent tous pareil sur fond sombre. */
 .scene__bulle.a-logo{background:#fff !important;width:58px;height:58px;padding:11px;border-radius:18px;box-shadow:0 14px 30px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.6) inset}
 .scene__bulle img.logo-officiel{width:100%;height:100%;object-fit:contain}
+/* V214 : téléphone plus réaliste (cadre métal, îlot, barre d'état, boutons, reflet). */
+.scene__tel{background:#07080c;border-color:#2a2e38;box-shadow:0 40px 80px rgba(0,0,0,.55),0 0 0 1px #4a505e,0 0 0 2px #15171d,inset 0 0 0 1px rgba(255,255,255,.05)}
+.scene__tel::before{content:"";position:absolute;inset:-7px;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 70%,rgba(255,255,255,.05) 100%);z-index:2}
+.scene__tel::after{content:"";position:absolute;right:-10px;top:24%;width:3px;height:18%;border-radius:0 3px 3px 0;background:linear-gradient(#3a3f4b,#23262e)}
+.scene__tel{padding-top:38px}
+.st__encoche{top:9px;width:72px;height:20px;border-radius:999px;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+.st__encoche::after{content:"";position:absolute;right:10px;top:6px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2b3a55,#05070b 70%)}
+.st__statut{position:absolute;top:11px;left:18px;right:16px;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700;color:#f4f6fb;pointer-events:none}
+.st__statut span:first-child{padding-left:4px}
+.st__icones{display:flex;gap:4px;align-items:center}.st__icones svg{fill:currentColor;height:8px;width:auto}
+@keyframes stvNotifM{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(-2deg)}}
 @keyframes stvNotif{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@media (prefers-reduced-motion:reduce){.scene__notif{animation:none}}
+@media (prefers-reduced-motion:reduce){.scene__notif,.scene__notif:is(*){animation:none}}
 @media (max-width:900px){.scene{height:440px;margin:22px auto 4px}}
 /* V207 : les trois canaux tiennent sur une ligne sur téléphone */
 @media (max-width:520px){.canaux{flex-wrap:wrap;gap:5px;min-width:0;max-width:100%}.canal{flex:0 0 auto;gap:4px;padding:3px 8px 3px 3px;font-size:clamp(10.5px,2.85vw,12.5px);letter-spacing:-.01em}.canal img.logo-officiel{width:21px;height:21px;padding:3px}}
@@ -351,17 +362,22 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   .hero .actions .btn--ghost{min-height:44px;background:none;border:0;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:4px;color:var(--muted)}
   .hero .note{grid-area:note;text-align:center}
   /* Téléphone à droite du texte, comme sur la maquette. */
-  .scene,.scene:is(*){grid-area:tel;width:128px;height:330px;margin:14px 0 0;align-self:start}
-  .scene__tel{left:0;top:6px;margin:0;width:128px;height:262px;border-width:5px;border-radius:24px;padding:20px 8px 8px;gap:3px;transform:rotate(3deg)}
-  .st__encoche{width:40px;height:11px;top:5px}
+  .scene,.scene:is(*){grid-area:tel;width:128px;height:352px;margin:14px 0 0;align-self:start}
+  .scene__tel{left:0;top:6px;margin:0;width:128px;height:272px;border-width:4px;border-radius:26px;padding:24px 8px 9px;gap:3px;transform:rotate(3deg)}
+  .scene__tel::before{inset:-4px}
+  .scene__tel::after{right:-7px;width:2.5px}
+  .st__encoche{width:38px;height:11px;top:6px}.st__encoche::after{right:5px;top:3px;width:5px;height:5px}
+  .st__statut{top:6px;left:9px;right:8px;font-size:6.5px}.st__statut span:first-child{padding-left:2px}.st__icones{gap:2px}.st__icones svg{height:5px}
   .st__marque{font-size:12px;margin:0}.st__photo{border-radius:10px}.st__nom{font-size:9px;margin-top:3px}.st__prix{font-size:14px}
   .st__btn{font-size:9px;padding:6px}.st__ok{font-size:7.5px}
-  .scene__notif{left:auto;right:-4px;top:250px;bottom:auto;transform:none;padding:7px 9px 7px 7px;gap:7px;border-radius:12px;white-space:normal;width:136px}
+  /* La notification flotte sous l'écran : elle ne cache plus le téléphone. */
+  .scene__notif{left:-6px;right:auto;top:290px;bottom:auto;padding:7px 9px 7px 7px;gap:7px;border-radius:12px;white-space:normal;width:138px;
+    animation:stvNotifM 3.2s ease-in-out infinite;box-shadow:0 14px 30px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.7) inset}
   .scene__notif i{width:24px;height:24px;border-radius:8px}.scene__notif i svg{width:14px;height:14px}
   .scene__notif span{font-size:10px}.scene__notif b{font-size:12.5px}
   .scene__bulle,.scene__bulle.a-logo{width:36px;height:36px;border-radius:11px;padding:6px}
   .scene__bulle svg{width:19px;height:19px}
-  .scene__bulle--snap{left:-26px;top:207px}.scene__bulle--wa{right:-8px;left:auto;top:-8px}.scene__bulle--tg{left:-28px;right:auto;top:92px;bottom:auto}
+  .scene__bulle--snap{left:-26px;top:226px}.scene__bulle--wa{right:-12px;left:auto;top:-26px}.scene__bulle--tg{left:-28px;right:auto;top:92px;bottom:auto}
   /* Avant / avec ShopTavitrine côte à côte, cartes compactes. */
   .avant-apres{grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:var(--radius);background:color-mix(in srgb,var(--panel) 88%,transparent);overflow:hidden}
   .aa{border:0;border-radius:0;padding:14px 10px;background:none}
@@ -373,7 +389,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   .carte .num{width:40px;height:40px;font-size:19px}
   .carte h3{font-size:15px;margin:10px 0 6px}.carte p{font-size:12.5px;line-height:1.4}
 }
-@media (max-width:360px){.hero{grid-template-columns:minmax(0,1fr) 112px}.scene,.scene:is(*){width:112px}.scene__tel{width:112px;height:232px}.scene__notif{width:120px;top:222px}.hero .preuves{font-size:12.5px}}
+@media (max-width:360px){.hero{grid-template-columns:minmax(0,1fr) 112px}.scene,.scene:is(*){width:112px}.scene__tel{width:112px;height:232px}.scene__tel{height:244px}.scene__notif{width:120px;top:262px}.scene,.scene:is(*){height:322px}.hero .preuves{font-size:12.5px}}
 @media (max-width:340px){.brand span{display:none}}
 @media (max-width:480px){.brand span{white-space:nowrap}.theme,.cta-top{flex:none}.brand__slogan{font-size:9.5px;margin-top:2px;letter-spacing:-.01em}}
 /* Le slogan sous le nom n'a la place qu'à partir de 410 px (sinon les boutons seraient écrasés). */
@@ -452,7 +468,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
           <div class="sd__courbe"><svg viewBox="0 0 200 60" preserveAspectRatio="none"><defs><linearGradient id="sdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8ff45" stop-opacity=".45"/><stop offset="1" stop-color="#b8ff45" stop-opacity="0"/></linearGradient></defs><path d="M0 52 L25 46 L50 48 L75 36 L100 38 L125 26 L150 28 L175 14 L200 8 L200 60 L0 60Z" fill="url(#sdg)"/><path d="M0 52 L25 46 L50 48 L75 36 L100 38 L125 26 L150 28 L175 14 L200 8" fill="none" stroke="#b8ff45" stroke-width="2.5" stroke-linejoin="round"/></svg></div>
         </div>
         <div class="scene__tel" aria-hidden="true">
-          <div class="st__encoche"></div>
+          <div class="st__encoche"></div><div class="st__statut"><span>9:41</span><span class="st__icones"><svg viewBox="0 0 18 10"><rect x="0" y="6" width="3" height="4" rx=".8"/><rect x="5" y="4" width="3" height="6" rx=".8"/><rect x="10" y="2" width="3" height="8" rx=".8"/><rect x="15" y="0" width="3" height="10" rx=".8"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".45"/><rect x="2.2" y="2.2" width="16" height="7.6" rx="1.8"/><rect x="23.6" y="4" width="1.8" height="4" rx=".9" opacity=".45"/></svg></span></div>
           <p class="st__marque">AVENUE<b>69</b></p>
           <div class="st__photo"><img src="exemples/streetwear/salomon-1.jpg" alt="" loading="lazy"></div>
           <p class="st__nom">XT-6 · Salomon</p>
@@ -959,7 +975,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   });
 }());
 </script>
-<script src="info-cookies.js?v=209" data-lien="confidentialite.html"></script>
-<script src="installer-guide.js?v=209"></script>
+<script src="info-cookies.js?v=210" data-lien="confidentialite.html"></script>
+<script src="installer-guide.js?v=210"></script>
 </body>
 </html>

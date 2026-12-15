@@ -38,6 +38,7 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
           inert: sl.filter(s => s.hasAttribute("inert")).length, debordeX: document.documentElement.scrollWidth > innerWidth + 1,
           ctaCoupe: R(cta).right > innerWidth + 0.5, nom: getComputedStyle(document.querySelector(".brand span")).display !== "none",
           notifPrix: ov(notif, R(document.querySelector(".st__prix"))) || ov(notif, R(document.querySelector(".st__nom"))),
+          notifEcran: innerWidth <= 720 && ov(notif, R(document.querySelector(".st__btn"))),
           bulles: [...document.querySelectorAll(".scene__bulle")].some(x => ov(R(x), photo) || ov(R(x), R(document.querySelector(".st__prix")))),
           points: [...document.querySelectorAll("#points button")].map(x => Math.round(R(x).height)) };
       });
@@ -46,7 +47,7 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
       assert.equal(r.apres.compte, "02 / 06", lib); assert.ok(Math.abs(r.apres.haut - 68) <= 2, lib + " haut=" + r.apres.haut);
       assert.equal(r.fin, "06 / 06", lib); assert.equal(r.finCache, false, lib); assert.equal(r.inert, 0, lib);
       assert.equal(r.debordeX, false, lib); assert.equal(r.ctaCoupe, false, lib); assert.equal(r.nom, w > 340, lib);
-      assert.equal(r.notifPrix, false, lib); assert.equal(r.bulles, false, lib); assert.ok(r.points.every(x => x <= 12), lib + " points " + r.points);
+      assert.equal(r.notifPrix, false, lib); assert.equal(r.notifEcran, false, lib + " : la notification cache l'écran du téléphone"); assert.equal(r.bulles, false, lib); assert.ok(r.points.every(x => x <= 12), lib + " points " + r.points);
       assert.equal(erreurs.length, 0, erreurs.join("|"));
       ok(lib + " : page qui défile, compteur juste (01→06), « Suivant » descend, rien de masqué, pas de débordement, visuel lisible, en-tête complet");
       await ctx.close();
