@@ -10,9 +10,9 @@ async function decryptToken(cipher: string, iv: string): Promise<string> {
 }
 
 // deno-lint-ignore no-explicit-any
-export async function resolveBot(db: any, boutiqueId: string): Promise<{ token: string; chat: string; mode?: string } | null> {
+export async function resolveBot(db: any, boutiqueId: string): Promise<{ token: string; chat: string; mode?: string; nom?: string } | null> {
   const { data: b } = await db.from("platform_boutiques")
-    .select("telegram_mode,telegram_active,telegram_chat_id,telegram_token_cipher,telegram_token_iv,telegram_shared_allowed")
+    .select("nom,telegram_mode,telegram_active,telegram_chat_id,telegram_token_cipher,telegram_token_iv,telegram_shared_allowed")
     .eq("id", boutiqueId).maybeSingle();
   if (!b) return null;
   // V187 : le bot Telegram (commerçant et suivi client) fait partie de la formule Complète.
@@ -20,10 +20,10 @@ export async function resolveBot(db: any, boutiqueId: string): Promise<{ token: 
   if (offre !== "complete") return null;
   const chat = String(b.telegram_chat_id ?? "").trim();
   if (b.telegram_mode === "own" && b.telegram_active && b.telegram_token_cipher && b.telegram_token_iv) {
-    try { return { token: await decryptToken(b.telegram_token_cipher, b.telegram_token_iv), chat, mode: "own" }; } catch { return null; }
+    try { return { token: await decryptToken(b.telegram_token_cipher, b.telegram_token_iv), chat, mode: "own", nom: String(b.nom ?? "") }; } catch { return null; }
   }
   const shared = Deno.env.get("TELEGRAM_SHARED_TOKEN") ?? "";
-  if (b.telegram_mode === "shared" && b.telegram_shared_allowed && shared) return { token: shared, chat, mode: "shared" };
+  if (b.telegram_mode === "shared" && b.telegram_shared_allowed && shared) return { token: shared, chat, mode: "shared", nom: String(b.nom ?? "") };
   return null;
 }
 
@@ -86,8 +86,23 @@ export async function notifyOwner(db: any, boutiqueId: string, text: string, opt
   } catch { return false; }
 }
 // deno-lint-ignore no-explicit-any
+// V211 : sur le bot partagé, le nom de la boutique est en tête du message (un client peut suivre plusieurs
+// boutiques dans le même bot) ; et la boutique devient « active » pour ce client : s'il répond, son message
+// part chez ELLE (relais du bot, telegram-link/vitrine.ts).
 export async function notifyClient(db: any, boutiqueId: string, clientChatId: string, text: string, boutons?: Bouton[][]): Promise<boolean> {
-  try { const bot = await resolveBot(db, boutiqueId); return bot ? await sendTelegram(bot.token, clientChatId, text, boutons) : false; } catch { return false; }
+  try {
+    const bot = await resolveBot(db, boutiqueId);
+    if (!bot) return false;
+    const envoye = await sendTelegram(bot.token, clientChatId, bot.mode === "shared" && bot.nom ? `🏪 <b>${esc(bot.nom)}</b>\n${text}` : text, boutons);
+    if (envoye && /^\d{4,20}$/.test(clientChatId)) {
+      const t = new Date().toISOString(), cle = bot.mode === "shared" ? "shared" : boutiqueId;
+      try {
+        await db.from("platform_bot_sessions").upsert({ bot_key: cle, telegram_user_id: clientChatId, boutique_id: boutiqueId, maj_le: t });
+        await db.from("platform_bot_clients").upsert({ bot_key: cle, telegram_user_id: clientChatId, boutique_id: boutiqueId, vu_le: t });
+      } catch { /* la session n'empêche jamais l'envoi */ }
+    }
+    return envoye;
+  } catch { return false; }
 }
 
 // V188 : messages au client réglés par le commerçant (Réglages → Alertes et suivi → « Messages du bot »).
