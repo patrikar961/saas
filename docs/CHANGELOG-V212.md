@@ -18,7 +18,8 @@ Mesuré sur 320, 375, 393, 430 px (téléphones), 768 px (tablette), 1366 px (or
 - **Visuel du téléphone** : presque droit, notification sous le téléphone, logos plus petits et répartis ; version plus étroite sur iPhone SE.
 - **En-tête** : nom visible de 341 à 480 px, boutons 40 px, « Connexion » jamais coupé.
 - **Message cookies** : posé au-dessus de la barre du bas (visible et fermable).
-- **Textes** (fonctions réelles uniquement) : « Un lien pour recevoir et gérer toutes tes commandes. », sous-titre et 5 avantages de la note.
+- **Mise en page inspirée de la maquette (téléphone)** : slogan sous le nom (dès 410 px), accueil sans carte sur fond nuit et halo vert, titre en grand, téléphone à droite du texte avec logos et notification autour, liste de 5 avantages à pastilles vertes, bouton « Découvrir les offres » avec fusée ; « Avant / Avec ShopTavitrine » côte à côte avec pastilles ; fonctionnalités en grille de 2.
+- **Textes** (fonctions réelles uniquement) : « Un lien pour recevoir et gérer toutes tes commandes. », sous-titre de la maquette, 5 avantages, avant / avec raccourcis. Pas de « WhatsApp » pour les alertes automatiques (Telegram et téléphone uniquement).
 - Identité conservée : couleurs, polices, logo, animations de l'ordinateur.
 
 ## Tests
