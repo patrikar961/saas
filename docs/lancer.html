@@ -14,7 +14,7 @@
 /* Thème choisi par le visiteur (sombre par défaut, couleurs de la marque). Appliqué avant l'affichage pour éviter un éclair. */
 try { var t = localStorage.getItem("stv.theme"); if (t === "clair" || t === "sombre") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
 </script>
-<script src="pwa.js?v=207"></script>
+<script src="pwa.js?v=208"></script>
 <style>
 /* ===== ShopTavitrine — page de présentation V185 (6 écrans) ===== */
 :root{
@@ -149,6 +149,24 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
 /* V208 : la carte d'accueil ne peut jamais s'élargir au-delà de l'écran (Safari élargissait la colonne). */
 @media (max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.hero>*{min-width:0;max-width:100%}}
 @media (max-width:520px){.scene{height:420px;width:100%}.scene__dash{display:none}.scene__tel{left:50%;margin-left:-100px;width:200px;height:400px}.scene__notif{left:auto;right:0;top:268px}.scene__bulle--snap{left:0}.scene__bulle--wa{right:2%}.scene__bulle--tg{right:0;bottom:-6px}}
+/* V212 : téléphone presque droit, notification posée SOUS le téléphone (elle ne cache plus le nom ni le prix),
+   logos un peu plus petits et bien répartis autour. */
+@media (max-width:520px){
+  .scene{height:470px;margin:14px auto 0}
+  .scene__tel{top:0;transform:rotate(-1.5deg)}
+  .scene__notif{left:50%;right:auto;top:auto;bottom:0;transform:translateX(-50%);animation:none;white-space:nowrap}
+  .scene__bulle,.scene__bulle.a-logo{width:46px;height:46px;border-radius:14px;padding:9px}
+  .scene__bulle svg{width:24px;height:24px}
+  .scene__bulle--snap{left:2%;top:96px}.scene__bulle--wa{right:2%;top:24px}.scene__bulle--tg{right:2%;top:250px;bottom:auto}
+}
+/* Petits iPhone (SE) : téléphone un peu plus étroit et logos plus petits pour qu'ils ne mordent pas sur la photo. */
+@media (max-width:360px){
+  .scene{height:440px}
+  .scene__tel{width:176px;height:372px;margin-left:-88px;padding:26px 11px 12px}
+  .scene__bulle,.scene__bulle.a-logo{width:38px;height:38px;border-radius:12px;padding:7px}
+  .scene__bulle svg{width:20px;height:20px}
+  .scene__bulle--snap{left:-2px;top:88px}.scene__bulle--wa{right:-2px;top:20px}.scene__bulle--tg{right:-2px;top:232px}
+}
 .maquette{position:relative;justify-self:center;width:min(440px,100%);transform:rotate(-1.6deg)}
 .ecran{background:#fff;color:#151821;border-radius:26px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.06)}
 .ecran-top{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #eef0f3}
@@ -291,6 +309,31 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
 .points button[aria-current="true"]{width:26px;background:var(--accent)!important}
 .compte{font-size:12.5px;font-weight:700;letter-spacing:.1em;color:var(--muted);font-variant-numeric:tabular-nums}
 @media (max-width:520px){.ctrl .lib{display:none}.prog{min-width:0}}
+/* V212 : la zone du bas de l'iPhone (appli installée) s'ajoute à la hauteur de la barre au lieu de l'écraser. */
+.ctrl{height:calc(var(--ctrl) + env(safe-area-inset-bottom,0px))}
+.track{bottom:calc(var(--ctrl) + env(safe-area-inset-bottom,0px))}
+/* V212 : sur téléphone, les six parties forment UNE page qui défile de haut en bas (plus d'écrans qui défilent
+   à l'intérieur d'autres écrans) ; les points et le compteur suivent la partie affichée. Tablette et ordinateur : inchangés. */
+@media (max-width:720px){
+  :root{--ctrl:54px}
+  html,body{height:auto;overflow-x:hidden;overflow-y:visible}
+  .track{position:static;display:block;overflow:visible;scroll-snap-type:none;padding:var(--head) 0 calc(var(--ctrl) + env(safe-area-inset-bottom,0px))}
+  .slide{height:auto;overflow:visible;scroll-margin-top:var(--head);padding:26px max(14px,env(safe-area-inset-left)) 14px}
+  .slide + .slide{padding-top:34px}
+  .ctrl{gap:6px}.ctrl #prec,.ctrl #suiv{min-height:44px;padding:0 12px}.prog{gap:4px}.compte{font-size:12px}
+  .hero{padding:22px 16px;border-radius:24px}
+  .slide-head{margin-bottom:20px}
+}
+/* V212 : le message sur les cookies s'affichait sous l'en-tête fixe (invisible) : il se pose au-dessus de la barre du bas. */
+#stvInfoCookies{position:fixed;left:0;right:0;bottom:calc(var(--ctrl) + env(safe-area-inset-bottom,0px));z-index:21}
+/* V212 : en-tête des téléphones (341 à 480 px) : le nom ShopTavitrine reste visible et « Connexion » n'est jamais coupé. */
+@media (max-width:480px){
+  .top{gap:8px;padding:0 max(12px,env(safe-area-inset-left))}
+  .brand{gap:7px;font-size:15.5px}.brand img{width:32px;height:32px}
+  .theme{width:40px;min-height:40px;height:40px;padding:0;justify-content:center}
+  .cta-top{min-height:40px;padding:0 12px;font-size:13px}
+}
+@media (max-width:480px) and (min-width:341px){.brand span{display:inline}}
 @media (prefers-reduced-motion:reduce){.track{scroll-behavior:auto}.btn,.space,.faq-item summary::after{transition:none}.maquette{transform:none}}
 
 /* Fenêtre « boutique de démonstration » */
@@ -339,14 +382,14 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
     <div class="inner hero" aria-labelledby="hero-title">
       <div>
         <p class="canaux" aria-label="Pour les vendeurs Snapchat, WhatsApp et Telegram"><span class="canal canal--snap" data-logo="snapchat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 6l1.4-2h4.2l1.4 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Snapchat</span><span class="canal canal--wa" data-logo="whatsapp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.9 3 3 6.6 3 11.1c0 2.3 1 4.4 2.7 5.9L5 21l4.2-2c.9.2 1.8.3 2.8.3 5.1 0 9-3.6 9-8.2S17.1 3 12 3z"/></svg>WhatsApp</span><span class="canal canal--tg" data-logo="telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6l.01 6.5L15 12 3.41 13.9z"/></svg>Telegram</span></p>
-        <h1 id="hero-title">Fini les commandes en DM. <span class="grad">Un lien, toutes tes ventes.</span></h1>
-        <p class="lead">Poste ton lien en story et automatise tes ventes. Tes clients commandent seuls, tu suis tout au même endroit.</p>
+        <h1 id="hero-title">Un lien pour recevoir et gérer <span class="grad">toutes tes commandes.</span></h1>
+        <p class="lead">Partage ta boutique sur tes réseaux. Tes clients choisissent leurs produits, commandent et laissent leurs coordonnées eux-mêmes. Tu retrouves toutes tes commandes au même endroit.</p>
         <div class="actions">
           <a class="btn btn--primary" href="#abonnement" data-aller="3" id="lien-inscription">Voir les offres</a>
           <a class="btn btn--ghost" href="#demo" data-aller="2">Voir la démonstration</a>
         </div>
         <p class="note">Dès 350&nbsp;€ payés une fois · sans commission sur vos ventes</p>
-        <div class="preuves"><span>Sans commission sur vos ventes</span><span>Vos clients prévenus à chaque étape</span><span>Prêt sur téléphone et ordinateur</span></div>
+        <div class="preuves"><span>Un lien unique pour commander</span><span>Toutes les commandes centralisées</span><span>Les clients informés de chaque étape</span><span>Une gestion simplifiée des livraisons</span><span>Moins de messages à traiter</span></div>
       </div>
       <figure class="scene" aria-label="Aperçu : une boutique ShopTavitrine sur téléphone et son tableau de bord (exemple)">
         <div class="scene__dash" aria-hidden="true">
@@ -601,6 +644,10 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   var noms = slides.map(function (s) { return s.getAttribute("aria-label"); });
   var courant = 0, minuterie = null, cible = null, cibleDepuis = 0;
   var reduit = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* V212 : sur téléphone, une seule page qui défile de haut en bas (voir le CSS « max-width:720px »). */
+  var mqPage = window.matchMedia ? window.matchMedia("(max-width: 720px)") : null;
+  function enPage() { return !!(mqPage && mqPage.matches); }
+  function hauteurTete() { var t = document.querySelector(".top"); return t ? t.offsetHeight : 68; }
 
   slides.forEach(function (s, i) {
     var b = document.createElement("button");
@@ -619,7 +666,8 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
     pts.forEach(function (p, k) { p.setAttribute("aria-current", k === i ? "true" : "false"); });
     navLiens.forEach(function (a) { a.setAttribute("aria-current", Number(a.getAttribute("data-aller")) === i ? "true" : "false"); });
     /* Seul l'écran affiché est utilisable au clavier et par les lecteurs d'écran. */
-    slides.forEach(function (s, k) { if (k === i) s.removeAttribute("inert"); else s.setAttribute("inert", ""); });
+    /* En page qui défile (téléphone), toutes les parties restent utilisables. */
+    slides.forEach(function (s, k) { if (k === i || enPage()) s.removeAttribute("inert"); else s.setAttribute("inert", ""); });
     var id = slides[i].id;
     try { history.replaceState(null, "", i === 0 ? location.pathname + location.search : "#" + id); } catch (e) {}
   }
@@ -627,7 +675,9 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
     i = Math.max(0, Math.min(slides.length - 1, i));
     /* Pendant un défilement demandé (bouton, point, clavier), le compteur suit la destination, pas les écrans traversés. */
     cible = i; cibleDepuis = Date.now();
-    track.scrollTo({ left: slides[i].offsetLeft, behavior: sansAnim || reduit ? "auto" : "smooth" });
+    var comportement = sansAnim || reduit ? "auto" : "smooth";
+    if (enPage()) window.scrollTo({ top: i === 0 ? 0 : slides[i].getBoundingClientRect().top + window.pageYOffset - hauteurTete(), behavior: comportement });
+    else track.scrollTo({ left: slides[i].offsetLeft, behavior: comportement });
     marquer(i);
   }
   track.addEventListener("scroll", function () {
@@ -638,6 +688,22 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
       if (i !== courant) marquer(i);
     }, 80);
   }, { passive: true });
+  /* V212 : page qui défile : la partie affichée est celle qui occupe le haut de l'écran. */
+  window.addEventListener("scroll", function () {
+    if (!enPage()) return;
+    clearTimeout(minuterie);
+    minuterie = setTimeout(function () {
+      var repere = hauteurTete() + window.innerHeight * 0.3, i = 0;
+      slides.forEach(function (s, k) { if (s.getBoundingClientRect().top <= repere) i = k; });
+      if ((window.innerHeight + window.pageYOffset) >= document.documentElement.scrollHeight - 4) i = slides.length - 1;
+      if (cible !== null) { if (i === cible || Date.now() - cibleDepuis > 1500) cible = null; else return; }
+      if (i !== courant) marquer(i);
+    }, 80);
+  }, { passive: true });
+  if (mqPage) {
+    var changeMode = function () { marquer(courant); aller(courant, true); };
+    if (mqPage.addEventListener) mqPage.addEventListener("change", changeMode); else if (mqPage.addListener) mqPage.addListener(changeMode);
+  }
   prec.addEventListener("click", function () { aller(courant - 1); });
   suiv.addEventListener("click", function () { aller(courant + 1); });
   document.addEventListener("click", function (e) {
@@ -653,7 +719,8 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
     else if (e.key === "Home") { e.preventDefault(); aller(0); }
     else if (e.key === "End") { e.preventDefault(); aller(slides.length - 1); }
   });
-  window.addEventListener("resize", function () { aller(courant, true); });
+  /* Sur téléphone, la barre d'adresse qui se replie redimensionne la page : on ne recale pas la page dans ce cas. */
+  window.addEventListener("resize", function () { if (!enPage()) aller(courant, true); });
   /* Lien direct vers un écran : lancer.html#abonnement, #demo, #faq… */
   var depart = 0, h = (location.hash || "").slice(1);
   slides.forEach(function (s, i) { if (s.id === h) depart = i; });
@@ -838,7 +905,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   });
 }());
 </script>
-<script src="info-cookies.js?v=207" data-lien="confidentialite.html"></script>
-<script src="installer-guide.js?v=207"></script>
+<script src="info-cookies.js?v=208" data-lien="confidentialite.html"></script>
+<script src="installer-guide.js?v=208"></script>
 </body>
 </html>
