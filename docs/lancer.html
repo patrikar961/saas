@@ -14,7 +14,7 @@
 /* Thème choisi par le visiteur (sombre par défaut, couleurs de la marque). Appliqué avant l'affichage pour éviter un éclair. */
 try { var t = localStorage.getItem("stv.theme"); if (t === "clair" || t === "sombre") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
 </script>
-<script src="pwa.js?v=202"></script>
+<script src="pwa.js?v=203"></script>
 <style>
 /* ===== ShopTavitrine — page de présentation V185 (6 écrans) ===== */
 :root{
@@ -137,9 +137,10 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
 .scene__bulle--snap{left:-2%;top:70px;background:#FFFC00;color:#111;transform:rotate(-10deg)}
 .scene__bulle--wa{right:4%;top:-4px;background:#25D366;color:#fff;transform:rotate(8deg)}
 .scene__bulle--tg{right:10%;bottom:26px;background:#229ED9;color:#fff;transform:rotate(-6deg)}
-.canal img.logo-officiel{width:24px;height:24px;object-fit:contain;border-radius:6px}
-.scene__bulle.a-logo{background:transparent !important;box-shadow:none;width:56px;height:56px}
-.scene__bulle img.logo-officiel{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 22px rgba(0,0,0,.45))}
+.canal img.logo-officiel{width:28px;height:28px;object-fit:contain;padding:4px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+/* V206 : logos officiels posés sur une pastille blanche, pour qu'ils ressortent tous pareil sur fond sombre. */
+.scene__bulle.a-logo{background:#fff !important;width:58px;height:58px;padding:11px;border-radius:18px;box-shadow:0 14px 30px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.6) inset}
+.scene__bulle img.logo-officiel{width:100%;height:100%;object-fit:contain}
 @keyframes stvNotif{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.scene__notif{animation:none}}
 @media (max-width:900px){.scene{height:440px;margin:22px auto 4px}}
@@ -833,7 +834,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   });
 }());
 </script>
-<script src="info-cookies.js?v=202" data-lien="confidentialite.html"></script>
-<script src="installer-guide.js?v=202"></script>
+<script src="info-cookies.js?v=203" data-lien="confidentialite.html"></script>
+<script src="installer-guide.js?v=203"></script>
 </body>
 </html>
