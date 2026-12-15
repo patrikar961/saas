@@ -19,7 +19,7 @@ new Function("self", "caches", "fetch", "Response", src)(self, caches, fetch, fu
   appels.length = 0; redirige = true; await ecouteurs.fetch(ev("https://shoptavitrine.com/")); await rep;
   assert.equal(appels.length, 2); assert.equal(appels[1].r, "REQ"); console.log("OK — réponse redirigée : on repasse par la requête d'origine (Safari)");
   const pwa = fs.readFileSync(path.join(__dirname, "..", "docs", "pwa.js"), "utf8");
-  assert.ok(/updateViaCache: "none"/.test(pwa) && /visibilitychange/.test(pwa) && /controllerchange/.test(pwa) && /Nouvelle version disponible/.test(pwa));
-  console.log("OK — pwa.js : sw.js relu sur le réseau, vérification au retour sur l'application, bandeau « Actualiser »");
+  assert.ok(/updateViaCache: "none"/.test(pwa) && /visibilitychange/.test(pwa) && /controllerchange/.test(pwa) && !/Nouvelle version disponible/.test(pwa));
+  console.log("OK — pwa.js : sw.js relu sur le réseau, vérification au retour sur l'application, sans bandeau (V218)");
   console.log("\nTOTAL 5 contrôles OK");
 })().catch((e) => { console.error("ECHEC", e.message); process.exit(1); });

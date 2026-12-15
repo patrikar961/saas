@@ -25,20 +25,29 @@ function scenario({ installee, visible, recent }) {
     if (!recent) t += 60000;
     if (recent && ec.doc.visibilitychange) ec.doc.visibilitychange();
     ec.sw.controllerchange();
+    const avantRetour = recharge;
+    // L'utilisateur quitte puis revient sur l'application.
+    document.visibilityState = "hidden"; ec.doc.visibilitychange && ec.doc.visibilitychange();
+    document.visibilityState = "visible"; ec.doc.visibilitychange && ec.doc.visibilitychange();
     Date.now = now;
-    return { recharge, bandeau, majs };
+    return { recharge: avantRetour, apresRetour: recharge, bandeau, majs };
   })();
 }
 (async () => {
   let r = await scenario({ installee: false, visible: false, recent: true });
-  assert.equal(r.recharge, 0); assert.equal(r.bandeau, 1); console.log("OK — onglet Safari en arrière-plan (ex. « Sur l'écran d'accueil ») : aucun rechargement, simple bandeau");
+  assert.equal(r.recharge, 0); assert.equal(r.apresRetour, 0); assert.equal(r.bandeau, 0);
+  console.log("OK — onglet Safari en arrière-plan (ex. « Sur l'écran d'accueil ») : aucun rechargement, aucun bandeau");
   r = await scenario({ installee: false, visible: true, recent: true });
-  assert.equal(r.recharge, 0); console.log("OK — onglet Safari visible : jamais de rechargement automatique");
+  assert.equal(r.recharge, 0); assert.equal(r.apresRetour, 0); assert.equal(r.bandeau, 0);
+  console.log("OK — onglet Safari : jamais de rechargement (la page suivante est déjà à jour)");
   r = await scenario({ installee: true, visible: false, recent: true });
-  assert.equal(r.recharge, 0); console.log("OK — application installée en arrière-plan : pas de rechargement");
+  assert.equal(r.recharge, 0); assert.equal(r.apresRetour, 1); assert.equal(r.bandeau, 0);
+  console.log("OK — application installée en arrière-plan : pas de rechargement, mise à jour au retour");
   r = await scenario({ installee: true, visible: true, recent: true });
-  assert.equal(r.recharge, 1); console.log("OK — application installée rouverte et visible : passe à la nouvelle version tout de suite");
+  assert.equal(r.recharge, 1); assert.equal(r.bandeau, 0);
+  console.log("OK — application installée rouverte : passe à la nouvelle version tout de suite");
   r = await scenario({ installee: true, visible: true, recent: false });
-  assert.equal(r.recharge, 0); assert.equal(r.bandeau, 1); console.log("OK — application utilisée depuis un moment : bandeau « Actualiser » (aucune saisie effacée)");
+  assert.equal(r.recharge, 0); assert.equal(r.apresRetour, 1); assert.equal(r.bandeau, 0);
+  console.log("OK — application en cours d'utilisation : rien n'est effacé, mise à jour automatique au prochain retour, sans bandeau");
   console.log("\nTOTAL 5 contrôles OK");
 })().catch((e) => { console.error("ECHEC", e.message); process.exit(1); });
