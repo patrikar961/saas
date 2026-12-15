@@ -84,23 +84,12 @@
        - sw.js est toujours relu sur le réseau (updateViaCache « none ») ;
        - à chaque retour sur l'application (icône rouverte, onglet revenu au premier plan), on vérifie s'il existe une nouvelle version ;
        - quand la nouvelle version prend la main : rechargement immédiat si on vient de revenir sur l'application,
-         sinon un petit bandeau « Nouvelle version · Actualiser » (pour ne jamais effacer une saisie en cours). */
+         sinon au prochain retour sur l'application (V218 : plus de bandeau). */
     var avaitControleur = !!navigator.serviceWorker.controller, reprise = 0, recharge = false, enreg = null;
     function verifierMaj() {
       if (!enreg) return;
       reprise = Date.now();
       try { enreg.update().catch(function () {}); } catch (e) {}
-    }
-    function bandeauMaj() {
-      if (document.getElementById("stvMaj")) return;
-      var d = document.createElement("div");
-      d.id = "stvMaj"; d.setAttribute("role", "status");
-      d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9998;" +
-        "display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:999px;background:#111522;color:#f4f6fb;" +
-        "border:1px solid #2a3243;box-shadow:0 14px 34px rgba(0,0,0,.45);font:600 14px/1.2 system-ui,-apple-system,sans-serif;max-width:calc(100vw - 24px)";
-      d.innerHTML = '<span>Nouvelle version disponible</span><button type="button" style="border:0;border-radius:999px;padding:8px 14px;background:#b8ff45;color:#10150a;font:800 14px system-ui,sans-serif;cursor:pointer">Actualiser</button>';
-      d.querySelector("button").addEventListener("click", function () { location.reload(); });
-      document.body.appendChild(d);
     }
     /* V217 : rechargement automatique UNIQUEMENT dans l'application installée, visible, juste après sa réouverture.
        Jamais dans un onglet du navigateur, jamais en arrière-plan : sur iPhone, « Sur l'écran d'accueil » met la page
@@ -108,13 +97,24 @@
     function appliInstallee() {
       try { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch (e) { return false; }
     }
+    /* V218 : plus aucun bandeau. La nouvelle version s'installe toute seule, au premier moment sûr :
+       - application installée rouverte (visible, moins de 15 s) : rechargement immédiat ;
+       - application en cours d'utilisation : rechargement au prochain retour sur l'application
+         (jamais pendant une saisie, jamais en arrière-plan) ;
+       - onglet du navigateur : rien à faire, la page suivante est déjà la nouvelle version (pages relues sur le réseau). */
+    var enAttente = false;
     navigator.serviceWorker.addEventListener("controllerchange", function () {
       if (!avaitControleur || recharge) { avaitControleur = true; return; }
-      if (appliInstallee() && document.visibilityState === "visible" && Date.now() - reprise < 15000) { recharge = true; location.reload(); }
-      else bandeauMaj();
+      if (!appliInstallee()) return;
+      if (document.visibilityState === "visible" && Date.now() - reprise < 15000) { recharge = true; location.reload(); }
+      else enAttente = true;
     });
     // Vérification au retour seulement dans l'application installée (dans un onglet, la page est déjà relue à chaque visite).
-    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && appliInstallee()) verifierMaj(); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState !== "visible" || !appliInstallee()) return;
+      if (enAttente && !recharge) { recharge = true; location.reload(); return; }
+      verifierMaj();
+    });
     window.addEventListener("pageshow", function (e) { if (e.persisted) verifierMaj(); });
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js", { scope: "./", updateViaCache: "none" }).then(function (r) {
