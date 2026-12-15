@@ -135,7 +135,7 @@ let m = dernier();
 assert.equal(m.token, "111:PARTAGE");
 assert.match(m.text, /Café du Port/); assert.match(m.text, /Nouvelles : <b>11<\/b>/); assert.match(m.text, /À préparer : <b>1<\/b>/);
 assert.ok(boutons(m).some((b) => b.callback_data === "f:n:0" && /11/.test(b.text)));
-assert.ok(boutons(m).some((b) => b.url === "https://shoptavitrine.com/gestion.html?boutique=cafe"));
+assert.ok(boutons(m).some((b) => (b.url || (b.web_app && b.web_app.url)) === "https://shoptavitrine.com/gestion.html?boutique=cafe"));
 ok("tableau de bord : compte par étape, boutons par catégorie, accès direct à la gestion de la boutique");
 
 /* 3. Liste paginée + isolation */

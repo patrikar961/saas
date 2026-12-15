@@ -300,6 +300,9 @@ img{max-width:100%;display:block}
 }
 .anneau::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--c-carte)}
 .anneau span{position:relative;z-index:1;font-weight:800;font-size:15px}
+.anneau--annulee{background:conic-gradient(#ef4444 100%,transparent 0)}
+.anneau--annulee span{color:#ef4444}
+.suivi-annulee{margin:12px 0}
 .suivi-tete__ref{font-size:13px;color:var(--c-doux-txt,var(--c-doux));letter-spacing:.5px}
 .suivi-tete__etat{font-size:18px;font-weight:800;margin:2px 0 0;letter-spacing:-.3px}
 

@@ -40,7 +40,7 @@ const commander = async (modeBot) => {
 const a = await commander("shared");
 const kb = a.owner.reply_markup.inline_keyboard.flat();
 assert.ok(kb.some((b) => b.callback_data === "o:" + ID)); ok("commerçant (bot partagé) : bouton « Voir et traiter » relié à la commande");
-assert.ok(kb.some((b) => b.url === "https://shoptavitrine.com/gestion.html?boutique=gazier")); ok("commerçant : bouton « Ouvrir mon tableau de bord »");
+assert.ok(kb.some((b) => (b.url || (b.web_app && b.web_app.url)) === "https://shoptavitrine.com/gestion.html?boutique=gazier")); ok("commerçant : bouton « Ouvrir mon tableau de bord »");
 const kc = a.client.reply_markup.inline_keyboard.flat();
 assert.equal(kc[0].url, "https://shoptavitrine.com/index.html?boutique=gazier&ref=STV-ABC123#suivi"); ok("client : bouton « Suivre ma commande » avec la référence");
 assert.match(a.client.text, /Commande STV-ABC123 reçue/); ok("client : texte inchangé");

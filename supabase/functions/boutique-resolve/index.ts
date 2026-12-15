@@ -51,6 +51,30 @@ async function prechargeurPublic(db: any, id: string, nomBoutique: string) {
   } catch { return null; }
 }
 
+// V210 : nom public du bot Telegram qui écrira au client (bouton « Trouver mon ID » du formulaire de commande).
+// Bot propre du commerçant s'il est actif, sinon bot partagé de la plateforme. Le nom d'un bot est public ; jamais son jeton.
+let botPartage: string | null = null;
+async function nomBotPartage(): Promise<string> {
+  if (botPartage !== null) return botPartage;
+  const env = (Deno.env.get("TELEGRAM_SHARED_BOT_USERNAME") ?? "").replace(/^@/, "").trim();
+  if (/^[A-Za-z0-9_]{5,64}$/.test(env)) return (botPartage = env);
+  const jeton = Deno.env.get("TELEGRAM_SHARED_TOKEN") ?? "";
+  if (!jeton) return (botPartage = "");
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${jeton}/getMe`, { signal: AbortSignal.timeout(3000) });
+    const j = await r.json();
+    const u = String(j?.result?.username ?? "");
+    return (botPartage = /^[A-Za-z0-9_]{5,64}$/.test(u) ? u : "");
+  } catch { return ""; }
+}
+// deno-lint-ignore no-explicit-any
+async function botClient(b: any): Promise<string> {
+  const propre = String(b.telegram_bot_username ?? "").replace(/^@/, "");
+  if (b.telegram_mode === "own" && b.telegram_active && /^[A-Za-z0-9_]{5,64}$/.test(propre)) return propre;
+  if (b.telegram_mode === "shared" && b.telegram_shared_allowed !== false) return await nomBotPartage();
+  return "";
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "GET") return json({ error: "Méthode non autorisée." }, 405);
@@ -80,7 +104,7 @@ Deno.serve(async (req) => {
     }
 
     const { data: boutique, error } = await db.from("platform_boutiques")
-      .select("id,slug,nom,secteur,template_id,statut,central_runtime_status,exemple,bouton_ajout")
+      .select("id,slug,nom,secteur,template_id,statut,central_runtime_status,exemple,bouton_ajout,telegram_mode,telegram_active,telegram_bot_username,telegram_shared_allowed")
       .eq("id", boutiqueId).maybeSingle();
     if (error) throw error;
     if (!boutique || boutique.statut !== "active") return json({ error: "Cette boutique n'est pas disponible." }, 404);
@@ -98,11 +122,13 @@ Deno.serve(async (req) => {
     // V189 : modèles de vitrine proposés à cette boutique (galerie réglée par l'administrateur).
     let modeles = null;
     try { const { data } = await db.rpc("platform_modeles_boutique_v189", { p_boutique_id: boutique.id }); modeles = data ?? null; } catch { modeles = null; }
+    const bot = complete && boutique.exemple !== true ? await botClient(boutique) : "";
     return json({
       boutique: { id: boutique.id, slug: boutique.slug, nom: boutique.nom, secteur: boutique.secteur, template_id: boutique.template_id,
         prechargeur: await prechargeurPublic(db, boutique.id, boutique.nom), fonctions: { bot: complete, notifications: complete }, modeles,
         ...(boutique.exemple === true ? { exemple: true } : {}),
-        ...(boutique.bouton_ajout ? { bouton_ajout: boutique.bouton_ajout } : {}) },
+        ...(boutique.bouton_ajout ? { bouton_ajout: boutique.bouton_ajout } : {}),
+        ...(bot ? { telegram_bot: bot } : {}) },
       runtime_ready: true,
     });
   } catch (error) {

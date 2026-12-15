@@ -80,8 +80,41 @@
 
   /* Service worker : pas pendant les tests automatisés (il masquerait les requêtes simulées). */
   if ("serviceWorker" in navigator && location.protocol === "https:" && !navigator.webdriver) {
+    /* V210 : mise à jour automatique de l'application installée.
+       - sw.js est toujours relu sur le réseau (updateViaCache « none ») ;
+       - à chaque retour sur l'application (icône rouverte, onglet revenu au premier plan), on vérifie s'il existe une nouvelle version ;
+       - quand la nouvelle version prend la main : rechargement immédiat si on vient de revenir sur l'application,
+         sinon un petit bandeau « Nouvelle version · Actualiser » (pour ne jamais effacer une saisie en cours). */
+    var avaitControleur = !!navigator.serviceWorker.controller, reprise = 0, recharge = false, enreg = null;
+    function verifierMaj() {
+      if (!enreg) return;
+      reprise = Date.now();
+      try { enreg.update().catch(function () {}); } catch (e) {}
+    }
+    function bandeauMaj() {
+      if (document.getElementById("stvMaj")) return;
+      var d = document.createElement("div");
+      d.id = "stvMaj"; d.setAttribute("role", "status");
+      d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9998;" +
+        "display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:999px;background:#111522;color:#f4f6fb;" +
+        "border:1px solid #2a3243;box-shadow:0 14px 34px rgba(0,0,0,.45);font:600 14px/1.2 system-ui,-apple-system,sans-serif;max-width:calc(100vw - 24px)";
+      d.innerHTML = '<span>Nouvelle version disponible</span><button type="button" style="border:0;border-radius:999px;padding:8px 14px;background:#b8ff45;color:#10150a;font:800 14px system-ui,sans-serif;cursor:pointer">Actualiser</button>';
+      d.querySelector("button").addEventListener("click", function () { location.reload(); });
+      document.body.appendChild(d);
+    }
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!avaitControleur || recharge) { avaitControleur = true; return; }
+      if (Date.now() - reprise < 15000 || document.visibilityState === "hidden") { recharge = true; location.reload(); }
+      else bandeauMaj();
+    });
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") verifierMaj(); });
+    window.addEventListener("pageshow", function (e) { if (e.persisted) verifierMaj(); });
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+      navigator.serviceWorker.register("sw.js", { scope: "./", updateViaCache: "none" }).then(function (r) {
+        enreg = r; reprise = Date.now();
+        // Une version déjà téléchargée qui attend : on la fait passer tout de suite.
+        if (r.waiting) r.waiting.postMessage("activer");
+      }).catch(function () {});
     });
   }
 
