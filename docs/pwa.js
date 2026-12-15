@@ -102,12 +102,19 @@
       d.querySelector("button").addEventListener("click", function () { location.reload(); });
       document.body.appendChild(d);
     }
+    /* V217 : rechargement automatique UNIQUEMENT dans l'application installée, visible, juste après sa réouverture.
+       Jamais dans un onglet du navigateur, jamais en arrière-plan : sur iPhone, « Sur l'écran d'accueil » met la page
+       en arrière-plan pendant l'installation, et un rechargement à ce moment-là bloquait l'installation. */
+    function appliInstallee() {
+      try { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch (e) { return false; }
+    }
     navigator.serviceWorker.addEventListener("controllerchange", function () {
       if (!avaitControleur || recharge) { avaitControleur = true; return; }
-      if (Date.now() - reprise < 15000 || document.visibilityState === "hidden") { recharge = true; location.reload(); }
+      if (appliInstallee() && document.visibilityState === "visible" && Date.now() - reprise < 15000) { recharge = true; location.reload(); }
       else bandeauMaj();
     });
-    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") verifierMaj(); });
+    // Vérification au retour seulement dans l'application installée (dans un onglet, la page est déjà relue à chaque visite).
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && appliInstallee()) verifierMaj(); });
     window.addEventListener("pageshow", function (e) { if (e.persisted) verifierMaj(); });
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js", { scope: "./", updateViaCache: "none" }).then(function (r) {
