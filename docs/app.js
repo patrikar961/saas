@@ -1172,6 +1172,7 @@
   }
   function noticeVerification() {
     if (!verifReglage()) return "";
+    if (verifDansBoutique()) return '<div class="bandeau" style="margin-bottom:13px">🪪 <b>Première commande dans cette boutique ?</b> Juste après, vous prendrez une photo de votre pièce d’identité et un selfie vidéo de quelques secondes, directement depuis cette page. Les clients déjà vérifiés n’ont rien à refaire.</div>';
     return '<div class="bandeau" style="margin-bottom:13px">🪪 <b>Première commande dans cette boutique ?</b> Elle vous demandera une photo de votre pièce d’identité et un court selfie vidéo, ' +
       'à lui envoyer sur ' + (verifReglage().canaux || ["whatsapp"]).map(function (c) { return c === "bot" ? "son bot Telegram" : c === "telegram" ? "Telegram" : "WhatsApp"; }).join(" ou ") + '. Les clients déjà vérifiés n’ont rien à refaire.</div>';
   }
@@ -1183,10 +1184,15 @@
     var v = verifReglage() || { texte: "", canaux: ["whatsapp"] }, nomB = (ETAT.reglages && ETAT.reglages.nom) || "la boutique";
     var texte = String(v.texte || "Je suis {nom}. Je commande chez {boutique}, commande {ref}.")
       .replace(/\{nom\}/g, c.client_nom || "").replace(/\{ref\}/g, c.ref || "").replace(/\{boutique\}/g, nomB);
+    if (verifDansBoutique() && c.ref && c.jeton) return blocVerificationBoutique(c, texte, boutonsVerifCanaux(c, v));
+    return blocVerificationCanaux(c, texte, boutonsVerifCanaux(c, v));
+  }
+  function boutonsVerifCanaux(c, v) {
     var msg = "Bonjour, voici ma vérification d’identité pour la commande " + (c.ref || "") + " : une photo de ma pièce d’identité et mon selfie vidéo.";
     /* V183 : un bouton par canal choisi par le commerçant, avec le bon lien (numéro français → international). */
     var ico = function (n) { return window.STVIcones ? window.STVIcones.pastille(n) : ""; };
-    var boutons = (v.canaux || ["whatsapp"]).map(function (canal) {
+    return (v.canaux || ["whatsapp"]).map(function (canal) {
+
       /* V211 : vérification guidée dans le bot de la boutique (il demande la vidéo puis la pièce d'identité). */
       if (canal === "bot") {
         var T = window.CORNER69_TENANT || {}, bot = String(T.telegram_bot || "").replace(/^@/, ""), slug = String(T.slug || "");
@@ -1202,6 +1208,82 @@
       var tg = contactBoutique("telegram").trim().replace(/^https?:\/\//i, "").replace(/^(www\.)?t\.me\//i, "").replace(/^@/, "").replace(/\/+$/, "");
       return /^[A-Za-z0-9_]{4,64}$/.test(tg) ? '<a class="btn verif-canal verif-canal--tg" target="_blank" rel="noopener noreferrer" data-verif-canal="telegram" href="https://t.me/' + esc(tg) + '">' + ico("telegram") + '<span>Envoyer sur Telegram</span></a>' : "";
     }).filter(Boolean).join("");
+  }
+  /* V230 : vérification DANS la boutique — photo de la pièce + selfie vidéo déposés depuis cette page, vers un espace
+     privé que seul le commerçant voit ; effacés dès sa décision (au plus tard 7 jours). WhatsApp / Telegram ne servent
+     plus qu'en secours, si l'envoi échoue. */
+  function centralVerif() {
+    var T = window.CORNER69_TENANT || {}, cfg = window.CORNER69_TENANT_CONFIG || {};
+    var base = String(window.URL_BASE || cfg.centralUrl || "").replace(/\/+$/, ""), cle = String(window.CLE_PUBLIQUE || cfg.centralPublishableKey || "");
+    return !T.localDemo && T.slug && base && cle ? { base: base, cle: cle, slug: String(T.slug) } : null;
+  }
+  function verifDansBoutique() { return !!centralVerif(); }
+  function appelVerif(corps) {
+    var C = centralVerif(); if (!C) return Promise.reject(new Error("indisponible"));
+    corps.slug = C.slug;
+    return fetch(C.base + "/functions/v1/verif-api", { method: "POST", headers: { "Content-Type": "application/json", apikey: C.cle, Authorization: "Bearer " + C.cle }, body: JSON.stringify(corps) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || !d.ok) { var e = new Error(d.error || "Envoi impossible. Réessayez."); e.recus = d.recus; throw e; } return d; }); });
+  }
+  function blocVerificationBoutique(c, texte, secours) {
+    var tuile = function (kind, ico, titre, sous, accept, capture) {
+      return '<label class="verif-tuile" data-verif-tuile="' + kind + '"><input type="file" accept="' + accept + '" capture="' + capture + '" data-verif-fichier="' + kind + '" data-ref="' + esc(c.ref) + '" data-jeton="' + esc(c.jeton) + '">' +
+        '<span class="verif-tuile__ico" aria-hidden="true">' + ico + '</span><span class="verif-tuile__txt"><b>' + titre + '</b><small>' + sous + '</small></span>' +
+        '<span class="verif-tuile__etat" data-verif-etat="' + kind + '">À faire</span></label>';
+    };
+    return '<div class="info-bloc verif-boutique" id="blocVerification" data-verif-ref="' + esc(c.ref) + '" data-verif-jeton="' + esc(c.jeton) + '">' +
+      '<h3>🪪 Vérification d’identité</h3>' +
+      '<p class="plomb">C’est votre première commande ici. Pour que la boutique la confirme, envoyez-lui ces 2 éléments <b>depuis cette page</b> :</p>' +
+      '<div class="verif-tuiles">' +
+        tuile("piece", "📷", "Photo de votre pièce d’identité", "Carte d’identité, passeport ou titre de séjour, bien lisible", "image/*", "environment") +
+        tuile("selfie", "🤳", "Selfie vidéo de 3 à 5 secondes", "Face caméra, dites : « " + esc(texte) + " »", "video/*", "user") +
+      '</div>' +
+      '<p class="verif-msg" data-verif-msg role="status" aria-live="polite"></p>' +
+      (secours ? '<div class="verif-secours" data-verif-secours hidden><p class="plomb">Un souci avec l’envoi ? Envoyez-les plutôt à la boutique :</p><div class="verif-canaux">' + secours + '</div></div>' : '') +
+      '<p class="plomb verif-prive">🔒 Seule la boutique voit ces documents. Ils sont effacés dès qu’elle a vérifié (au plus tard 7 jours).</p></div>';
+  }
+  function majVerifBoutique(bloc, recus, fini) {
+    if (!bloc) return;
+    ["piece", "selfie"].forEach(function (k) {
+      var ok = recus.indexOf(k) !== -1, t = bloc.querySelector('[data-verif-tuile="' + k + '"]'), e = bloc.querySelector('[data-verif-etat="' + k + '"]');
+      if (t) t.classList.toggle("fait", ok); if (e && ok) e.textContent = "✓ Envoyé";
+    });
+    if (fini) {
+      bloc.classList.add("verif-boutique--fini");
+      var m = bloc.querySelector("[data-verif-msg]");
+      if (m) { m.className = "verif-msg verif-msg--ok"; m.textContent = "✅ Bien reçu ! La boutique vérifie et confirme votre commande. Vous n’avez plus rien à faire."; }
+    }
+  }
+  function etatVerifBoutique() {
+    var bloc = document.querySelector(".verif-boutique:not([data-verif-lu])"); if (!bloc) return;
+    bloc.setAttribute("data-verif-lu", "1");
+    appelVerif({ action: "etat", ref: bloc.getAttribute("data-verif-ref"), token: bloc.getAttribute("data-verif-jeton") })
+      .then(function (d) { majVerifBoutique(bloc, d.recus || [], (d.recus || []).length >= 2); }).catch(function () {});
+  }
+  function envoyerVerif(input) {
+    var f = input.files && input.files[0]; if (!f) return;
+    var kind = input.getAttribute("data-verif-fichier"), bloc = input.closest(".verif-boutique");
+    var ref = input.getAttribute("data-ref"), jeton = input.getAttribute("data-jeton");
+    var etat = bloc.querySelector('[data-verif-etat="' + kind + '"]'), msg = bloc.querySelector("[data-verif-msg]");
+    var mime = (f.type || (kind === "piece" ? "image/jpeg" : "video/mp4")).toLowerCase();
+    if (etat) etat.textContent = "Envoi…";
+    if (msg) { msg.className = "verif-msg"; msg.textContent = ""; }
+    appelVerif({ action: "deposer", ref: ref, token: jeton, kind: kind, mime: mime, size: f.size }).then(function (d) {
+      var form = new FormData(); form.append("", f, f.name || kind);
+      return fetch(d.upload.url, { method: "PUT", headers: { "x-upsert": "false" }, body: form }).then(function (r) {
+        if (!r.ok) throw new Error(r.status === 413 ? "Fichier trop lourd. Pour la vidéo, filmez 3 à 5 secondes." : "Envoi interrompu. Vérifiez votre connexion et réessayez.");
+      });
+    }).then(function () {
+      var recus = ["piece", "selfie"].filter(function (k) { var t = bloc.querySelector('[data-verif-tuile="' + k + '"]'); return k === kind || (t && t.classList.contains("fait")); });
+      majVerifBoutique(bloc, recus, false);
+      if (recus.length < 2) { if (msg) msg.textContent = kind === "piece" ? "Pièce envoyée ✓ Il reste le selfie vidéo." : "Selfie envoyé ✓ Il reste la photo de votre pièce d’identité."; return; }
+      return appelVerif({ action: "fini", ref: ref, token: jeton }).then(function () { majVerifBoutique(bloc, ["piece", "selfie"], true); });
+    }).catch(function (e) {
+      if (etat) etat.textContent = "À refaire";
+      if (msg) { msg.className = "verif-msg verif-msg--ko"; msg.textContent = (e && e.message) || "Envoi impossible. Réessayez."; }
+      var sec = bloc.querySelector("[data-verif-secours]"); if (sec) sec.hidden = false;
+    }).then(function () { input.value = ""; });
+  }
+  function blocVerificationCanaux(c, texte, boutons) {
     return '<div class="info-bloc" id="blocVerification" style="border:2px solid var(--c-accent);margin-bottom:14px">' +
       '<h3>🪪 Vérification d’identité demandée</h3>' +
       '<p class="plomb">C’est votre première commande dans cette boutique. Pour qu’elle soit confirmée, envoyez-lui :</p>' +
@@ -1737,6 +1819,7 @@
     host.innerHTML = blocVerificationClient(c) + tete + corps +
       blocWhatsAppVendeur(c) +
       '<button class="btn btn--fantome" style="margin-top:10px" type="button" data-aller="suivi">Voir le suivi de ma commande</button>';
+    etatVerifBoutique();
   }
 
   /* Le client déclare son paiement. */
@@ -2206,7 +2289,7 @@
         '<a class="btn btn--accent btn--large" target="_blank" rel="noopener noreferrer" data-activer-tg href="' + esc(lienAct) + '">Activer le suivi Telegram</a></div>');
       /* V172 : nouveau client → instructions de vérification d'identité en tête du suivi. */
       var blocV = blocVerificationClient(c);
-      if (blocV) host.insertAdjacentHTML("afterbegin", blocV);
+      if (blocV) { host.insertAdjacentHTML("afterbegin", blocV); etatVerifBoutique(); }
       /* Connecté : l'historique des notes du livreur vient du serveur central,
          lu avec le jeton de suivi de CETTE commande (aucune lecture locale). */
       var zonePosition = $("#positionLivreurClient");
@@ -2907,6 +2990,8 @@
      ÉVÉNEMENTS (délégation : un seul écouteur par document)
      ======================================================= */
   function brancher() {
+    /* V230 : dépôt de la pièce d'identité et du selfie depuis la page de la commande. */
+    document.addEventListener("change", function (e) { var i = e.target && e.target.closest && e.target.closest("[data-verif-fichier]"); if (i) envoyerVerif(i); });
     document.addEventListener("click", function (e) {
       var t = e.target;
 

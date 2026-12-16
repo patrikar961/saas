@@ -86,3 +86,9 @@
 .c46-emojis button:last-child{font-size:14px;font-weight:700}
 .c46-emojis button[aria-pressed="true"]{outline:2px solid var(--c-accent,#e9a83b);outline-offset:1px;background:color-mix(in srgb,var(--c-accent,#e9a83b) 18%,transparent)}
 .c46-paiement-main{border:1px solid color-mix(in srgb,var(--c-accent,#e9a83b) 45%,transparent);border-radius:12px;padding:10px 12px;margin:6px 0;line-height:1.5}
+/* V230 : documents de vérification sur la commande */
+.c46-verif-zone{margin-top:8px}
+.c46-verif-medias{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.c46-verif-medias figure{margin:0;display:grid;gap:4px}
+.c46-verif-medias figcaption{font-size:12px;font-weight:700}
+.c46-verif-medias img,.c46-verif-medias video{width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:#000}

@@ -71,7 +71,7 @@ assert.doesNotMatch(L.cgv(complet, { ...reg, rendez_vous: { actif: false } }), /
 ok("CGV : rétractation et exceptions, frais et minimum de la boutique, annulation des rendez-vous, garanties, médiateur, articles numérotés");
 
 const p = L.confidentialite(complet, reg);
-assert.match(p, /pièce d'identité/); assert.match(p, /ne sont pas déposés sur ce site/); assert.match(p, /CNIL/); assert.match(p, /api-adresse\.data\.gouv\.fr/);
+assert.match(p, /pièce d'identité/); assert.match(p, /espace privé, sans adresse publique/); assert.match(p, /effacés dès que la boutique a pris sa décision, et au plus tard 7 jours/); // V230 assert.match(p, /CNIL/); assert.match(p, /api-adresse\.data\.gouv\.fr/);
 assert.doesNotMatch(L.confidentialite(complet, { ...reg, verification_clients: { actif: false } }), /pièce d'identité/);
 assert.doesNotMatch(p, /supabase/i);
 ok("confidentialité : vérification d'identité expliquée seulement si activée, services tiers, droits et CNIL");

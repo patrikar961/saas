@@ -139,8 +139,9 @@
       "<p><b>Responsable du traitement :</b> " + esc(vendeur(m)) + (m.adresse ? ", " + esc(m.adresse) : "") + (m.email ? " — " + esc(m.email) : "") + ".</p>" +
       "<h3>Données collectées</h3>" +
       "<p>Pour traiter une commande" + (rdv ? " ou un rendez-vous" : "") + " : nom, téléphone, adresse (si livraison), canal de contact choisi, contenu de la commande, réponses aux questions de la boutique (allergies, message pour un cadeau…) et éventuelle note.</p>" +
-      (verif ? "<p><b>Vérification d'identité des nouveaux clients :</b> la photo de la pièce d'identité et le selfie vidéo sont envoyés directement à la boutique par WhatsApp ou Telegram, à la seule fin de prévenir la fraude. " +
-        "Ils ne sont pas déposés sur ce site. Le site conserve seulement une empreinte chiffrée du numéro de téléphone pour ne pas redemander la vérification.</p>" : "") +
+      (verif ? "<p><b>Vérification d'identité des nouveaux clients :</b> à la première commande, la photo de la pièce d'identité et le selfie vidéo sont déposés depuis la page de la commande, à la seule fin de prévenir la fraude. " +
+        "Ils sont placés dans un espace privé, sans adresse publique, que seule la boutique peut consulter par des liens temporaires. Ils sont effacés dès que la boutique a pris sa décision, et au plus tard 7 jours après leur dépôt. " +
+        "Si l'envoi depuis la page échoue, ils peuvent être envoyés directement à la boutique par WhatsApp ou Telegram. Le site conserve ensuite seulement une empreinte chiffrée du numéro de téléphone pour ne pas redemander la vérification.</p>" : "") +
       "<h3>Utilisation</h3>" +
       "<p>Ces données servent uniquement à préparer, livrer et suivre la commande, à vous recontacter à son sujet et à respecter les obligations comptables. Base légale : l'exécution du contrat" +
         (verif ? " et, pour la vérification d'identité, l'intérêt légitime de la boutique à prévenir la fraude" : "") + ". Elles ne sont ni vendues ni utilisées pour de la publicité.</p>" +
