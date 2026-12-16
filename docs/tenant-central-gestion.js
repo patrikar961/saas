@@ -1092,11 +1092,12 @@
       var choisie = a.offre_choisie || "complete";
       txt = "🔒 Votre boutique est prête mais fermée aux clients : réglez votre offre pour l’ouvrir tout de suite. Vos produits et réglages sont déjà enregistrés.";
       actions = b.paiement_disponible
-        ? '<button class="' + (choisie === "complete" ? "c46-primary" : "") + '" data-c46="abo-payer" data-offre="complete">⭐ Complète — ' + prixFr(p.complete_installation || 450) + ' + ' + prixFr(p.complete_mois || 50) + '/mois</button>' +
-          '<button class="' + (choisie === "essentielle" ? "c46-primary" : "") + '" data-c46="abo-payer" data-offre="essentielle">Essentielle — ' + prixFr(p.essentielle || 350) + ' une fois</button>'
+        ? '<button class="c46-primary" data-c46="abo-payer" data-offre="complete">⭐ Complète — ' + prixFr(p.complete_installation || 450) + ' + ' + prixFr(p.complete_mois || 50) + '/mois</button>' +
+          '' /* V223 : l'Essentielle n'est plus proposée à la souscription. */
         : indispo;
-      extra = '<p class="c46-muted">Essentielle : la mini-application, payée une fois, sans bot ni notifications de suivi ; maintenance à ' + prixFr(p.maintenance || 50) +
-        ' l’intervention. Complète : tout compris, maintenance et mises à jour incluses.</p>';
+      extra = '<p class="c46-muted">Complète : tout compris — bot Telegram, notifications, maintenance et mises à jour incluses.' +
+        (p.lancement_fin && p.complete_installation_normal && p.complete_installation < p.complete_installation_normal
+          ? ' <b>Offre de lancement : ' + prixFr(p.complete_installation) + ' au lieu de ' + prixFr(p.complete_installation_normal) + ' jusqu’au 31 janvier 2027 inclus.</b>' : '') + '</p>';
     } else if (offre === "essentielle") {
       txt = "✅ Offre Essentielle — votre mini-application est payée et ouverte à vos clients.";
       actions = (b.paiement_disponible ? '<button class="c46-primary" data-c46="abo-passer">⭐ Passer à la Complète — ' +

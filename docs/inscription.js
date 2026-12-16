@@ -14,7 +14,7 @@
 
   var CGU = [
     ["Objet", "ShopTavitrine fournit au commerçant un service en ligne pour présenter ses produits, recevoir et suivre ses commandes, réservations et livraisons. Le commerçant reste seul vendeur vis-à-vis de ses clients."],
-    ["Offres et prix", "Offre Essentielle : 350 € TTC payés une seule fois. La mini-application (vitrine, commandes, livraisons) est livrée et reste ouverte sans abonnement. Elle n'inclut ni le bot Telegram, ni les notifications de suivi, ni la maintenance : chaque intervention de maintenance demandée est facturée 50 € TTC. Offre Complète : 450 € TTC d'installation puis 50 € TTC par mois, comprenant toutes les fonctionnalités (bot Telegram, notifications de suivi), la maintenance et les mises à jour. Le passage de l'offre Essentielle à l'offre Complète coûte 100 € TTC (la différence d'installation) puis 50 € TTC par mois. Paiement par carte via notre prestataire de paiement."],
+    ["Offres et prix", "Offre Complète : 450 € TTC de mise en route, ramenés à 149 € TTC (offre de lancement) pour toute boutique dont l'offre est réglée jusqu'au 31 janvier 2027 inclus (heure de Paris), puis 50 € TTC par mois. L'offre Essentielle n'est plus proposée à la souscription ; les boutiques qui l'ont déjà souscrite en gardent les conditions : Offre Essentielle : 350 € TTC payés une seule fois. La mini-application (vitrine, commandes, livraisons) est livrée et reste ouverte sans abonnement. Elle n'inclut ni le bot Telegram, ni les notifications de suivi, ni la maintenance : chaque intervention de maintenance demandée est facturée 50 € TTC. Offre Complète : 450 € TTC d'installation puis 50 € TTC par mois, comprenant toutes les fonctionnalités (bot Telegram, notifications de suivi), la maintenance et les mises à jour. Le passage de l'offre Essentielle à l'offre Complète coûte 100 € TTC (la différence d'installation) puis 50 € TTC par mois. Paiement par carte via notre prestataire de paiement."],
     ["Hébergement", "La boutique est hébergée par ShopTavitrine, sans frais supplémentaires, tant que le service ShopTavitrine est en activité. En cas d'arrêt du service, le commerçant en est prévenu à l'avance."],
     ["Maintenance de l'offre Complète", "La maintenance comprend la correction des anomalies, les mises à jour et les petits ajustements de la boutique (textes, photos, réglages), avec une réponse sous 48 heures ouvrées. Les développements et créations sur mesure (fonction propre au commerçant, design spécifique) font l'objet d'un devis préalable."],
     ["Mensualité de l'offre Complète", "La mensualité se renouvelle automatiquement et peut être résiliée à tout moment depuis l'espace commerçant ; la résiliation prend effet à la fin du mois payé. La vitrine reste alors ouverte avec les fonctions de l'offre Essentielle. La boutique ouvre dès le paiement de l'offre choisie ; avant ce paiement, elle reste fermée et ses données sont conservées."],
@@ -102,7 +102,7 @@
   /* ---------- V187 : paiement de l'offre juste après la création ---------- */
   function preparerPaiement(jeton, offre, retour) {
     var b = $("btnPayer"), e = $("erreurPaiement");
-    b.textContent = offre === "essentielle" ? "Payer 350 € et ouvrir ma boutique" : "Payer 450 € + 50 €/mois et ouvrir ma boutique";
+    b.textContent = offre === "essentielle" ? "Payer 350 € et ouvrir ma boutique" : "Payer " + (enLancement() ? "149" : "450") + " € + 50 €/mois et ouvrir ma boutique";
     b.onclick = function () {
       b.disabled = true; e.hidden = true;
       fonction("platform-billing", { action: "payer", offre: offre, retour: retour }, jeton).then(function (d) {
@@ -113,6 +113,13 @@
     };
   }
 
+  /* V223 : offre de lancement (149 € au lieu de 450 €) jusqu'au 31 janvier 2027 inclus, heure de Paris — même date que le serveur de paiement. */
+  function enLancement() { return Date.now() < Date.parse("2027-02-01T00:00:00+01:00"); }
+  (function () {
+    var apres = !enLancement();
+    document.querySelectorAll("[data-lancement]").forEach(function (e) { e.hidden = apres; });
+    document.querySelectorAll("[data-apres-lancement]").forEach(function (e) { e.hidden = !apres; });
+  })();
   /* Offre présélectionnée depuis la page de présentation (?offre=essentielle|complete). */
   (function () {
     var o = new URLSearchParams(location.search).get("offre");

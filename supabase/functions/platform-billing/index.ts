@@ -1,7 +1,7 @@
 // ShopTavitrine V176 → V187 — offre et paiements du commerçant (Stripe).
 // Le commerçant connecté ne gère QUE sa boutique (retrouvée par son compte, jamais par un identifiant du navigateur).
 //   « etat »        : offre (Essentielle, Complète, aucune), vitrine ouverte ou fermée, prix, demandes de maintenance.
-//   « payer »       : Essentielle = 350 € une fois ; Complète = 450 € d'installation + 50 €/mois.
+//   « payer »       : Essentielle = 350 € une fois ; Complète = 450 € d'installation (149 € jusqu'au 31/01/2027, V223) + 50 €/mois.
 //   « passer »      : Essentielle → Complète : 100 € (la différence) + 50 €/mois (50 €/mois seulement si l'installation Complète est déjà payée).
 //   « maintenance » : Essentielle = intervention payée 50 € ; Complète = incluse, la demande est simplement enregistrée.
 //   « gerer »       : espace Stripe du client (carte, factures, résiliation de l'abonnement mensuel).
@@ -10,6 +10,12 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const allowedOrigin = (Deno.env.get("ADMIN_ORIGIN") ?? "").trim().replace(/\/+$/, "");
 const PRIX = { essentielle: 35000, complete_installation: 45000, complete_mois: 5000, passage: 10000, maintenance: 5000 };
+// V223 : offre de lancement — installation de la Complète à 149 € (au lieu de 450 €) pour tout paiement jusqu'au
+// 31 janvier 2027 inclus, heure de Paris. Après cette date, le prix normal revient tout seul (même date que le site).
+const LANCEMENT_FIN = Date.parse("2027-02-01T00:00:00+01:00");
+const PRIX_LANCEMENT = 14900;
+const enLancement = () => Date.now() < LANCEMENT_FIN;
+const installationComplete = () => (enLancement() ? PRIX_LANCEMENT : PRIX.complete_installation);
 const headers = (origin: string | null) => ({
   ...(origin && allowedOrigin && origin === allowedOrigin ? { "Access-Control-Allow-Origin": allowedOrigin } : {}),
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -91,7 +97,8 @@ Deno.serve(async (req) => {
           installation_payee: !!s.installation_payee_le, client: !!s.stripe_customer_id } : null,
         reprise_sans_installation: (installComplete ?? 0) > 0,  // Complète déjà installée puis résiliée : 50 €/mois seulement
         ouverte: offreEffective !== "aucune",
-        prix: { essentielle: PRIX.essentielle / 100, complete_installation: PRIX.complete_installation / 100, complete_mois: PRIX.complete_mois / 100,
+        prix: { essentielle: PRIX.essentielle / 100, complete_installation: installationComplete() / 100, complete_mois: PRIX.complete_mois / 100,
+          complete_installation_normal: PRIX.complete_installation / 100, lancement_fin: enLancement() ? "2027-01-31" : null,
           passage: PRIX.passage / 100, maintenance: PRIX.maintenance / 100 },
         demandes: (demandes ?? []).filter((d: Record<string, unknown>) => d.type === "maintenance")
           .map((d: Record<string, unknown>) => ({ demande: d.demande, payee: Number(d.montant_centimes) > 0, traitee: d.traite, le: d.paye_le })),
@@ -135,7 +142,9 @@ Deno.serve(async (req) => {
       const p = choix === "essentielle"
         ? { mode: "payment", ...ligneUnique(0, PRIX.essentielle, "ShopTavitrine Essentielle — mini-application livrée (paiement unique)"),
             "payment_intent_data[metadata][boutique_id]": bid, ...commun("essentielle") }
-        : { ...abonnement("complete"), ...ligneUnique(0, PRIX.complete_installation, "ShopTavitrine Complète — installation (paiement unique)"),
+        : { ...abonnement("complete"), ...ligneUnique(0, installationComplete(), enLancement()
+              ? "ShopTavitrine Complète — mise en route, offre de lancement (paiement unique)"
+              : "ShopTavitrine Complète — installation (paiement unique)"),
             ...ligneMensuelle(1), ...commun("complete") };
       const sess = await stripe("checkout/sessions", p);
       return reply({ ok: true, url: sess.url }, 200, origin);
