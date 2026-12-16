@@ -775,6 +775,12 @@
     var T = window.CORNER69_TENANT;
     return T && !T.localDemo && T.slug && typeof T.nom === "string" ? T.nom.trim() : "";
   }
+  /* V220 : logo de la boutique (image du préchargeur réglée par le commerçant), pour l'icône installée et la fenêtre d'installation. */
+  function logoBoutique() {
+    var T = window.CORNER69_TENANT;
+    var u = T && !T.localDemo && T.prechargeur && T.prechargeur.image && T.prechargeur.image.url;
+    return typeof u === "string" && /^https:\/\/[a-z0-9.-]+\/[^\s"'<>]{1,400}$/i.test(u) ? u : "";
+  }
   /* Nom affiché dans l'en-tête : Réglages → nom de la boutique → marque (démo uniquement). */
   function nomEnTete() {
     var r = ETAT.reglages || {};
@@ -806,27 +812,50 @@
       z.setAttribute("aria-labelledby", "accueilInviteTitre");
       var ios = surIOS();
       var nom = nomBoutique();
-      var etapes = ios
-        ? '<span><i>1</i><span><b>Partager</b><small>Appuyez sur le bouton Partager dans Safari</small></span></span>' +
-          '<span><i>2</i><span><b>Sur l’écran d’accueil</b><small>Choisissez cette option dans le menu, puis validez avec Ajouter</small></span></span>'
-        : '<span><i>1</i><span><b>Ouvrez le menu du navigateur</b><small>Appuyez sur ⋮ ou sur le bouton de partage</small></span></span>' +
-          '<span><i>2</i><span><b>Ajouter à l’écran d’accueil</b><small>Suivez la confirmation proposée par votre navigateur</small></span></span>';
-      z.classList.add("accueil-invite--" + (a.style || "gold"), "accueil-invite--" + (a.taille || "standard"), "accueil-invite--" + (a.cadre || "round"));
+      /* V220 : fenêtre d'installation repensée — logo de la boutique, avantages concrets (dont les notifications de suivi),
+         étapes illustrées avec les vrais pictogrammes de Safari, bouton toujours visible en bas. */
+      var logo = logoBoutique();
+      var android = !ios && window.STVPwa && window.STVPwa.peutInstaller && window.STVPwa.peutInstaller();
+      var icoPartage = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+      var icoAjout = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+      var icoMenu = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/></svg>';
+      var etapes = android ? "" : ios
+        ? '<li><i>' + icoPartage + '</i><span>Touchez <b>Partager</b> dans Safari (ou <b>•••</b> puis Partager)</span></li>' +
+          '<li><i>' + icoAjout + '</i><span>Choisissez <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b></span></li>'
+        : '<li><i>' + icoMenu + '</i><span>Ouvrez le <b>menu</b> du navigateur</span></li>' +
+          '<li><i>' + icoAjout + '</i><span>Touchez <b>Ajouter à l’écran d’accueil</b></span></li>';
+      var avantages = [];
+      if (fonctionBoutique("notifications") !== false) avantages.push(["🔔", "Le suivi de vos commandes en notification"]);
+      avantages.push(["⚡", "La boutique en un geste, sans chercher le lien"]);
+      var perso = String(a.commentaire || "").trim();
+      if (perso && perso.indexOf("Installez la boutique sur votre écran d’accueil pour y accéder en un clic") !== 0) avantages.push(["💬", perso]);
+      if (phraseCanaux(a)) avantages.push(["✈️", phraseCanaux(a)]);
+      z.classList.add("accueil-invite--v220", "accueil-invite--" + (a.style || "gold"), "accueil-invite--" + (a.taille || "standard"), "accueil-invite--" + (a.cadre || "round"));
       z.style.setProperty("--accueil-fond", a.fond || "#15141b");
       z.style.setProperty("--accueil-bordure", a.bordure || "#c69a50");
       z.style.setProperty("--accueil-accent", a.accent || "#e9a83b");
       z.innerHTML =
         '<div class="accueil-invite__boite">' +
           '<button class="accueil-invite__fermer" type="button" data-accueil-ok aria-label="Fermer">×</button>' +
-          '<div class="accueil-invite__icone" aria-hidden="true">' + esc(a.icone) + '</div>' +
-          '<div class="accueil-invite__contenu">' +
-            '<p class="accueil-invite__titre" id="accueilInviteTitre">' + esc(a.titre) + '</p>' +
-            '<p class="accueil-invite__txt">' + (ios ? 'Sur iPhone / iPad avec Safari :' : 'Pour retrouver ' + esc(nom) + ' directement depuis votre écran d’accueil :') + '</p>' +
-            '<div class="accueil-invite__etapes">' + etapes + '</div>' +
-            '<div class="accueil-invite__raison"><b>Pourquoi ?</b><p>' + esc(a.commentaire) + '</p>' + (phraseCanaux(a) ? '<small class="accueil-invite__canaux">' + esc(phraseCanaux(a)) + '</small>' : '') + '</div>' +
-            '<button class="btn btn--accent accueil-invite__ok" type="button" data-accueil-ok>' + esc(a.bouton) + '</button>' +
+          '<div class="ai-tete">' +
+            (logo ? '<img class="ai-logo" src="' + esc(logo) + '" alt="" referrerpolicy="no-referrer">' : '<div class="ai-logo ai-logo--txt" aria-hidden="true">' + esc(a.icone) + '</div>') +
+            '<div><p class="ai-nom">' + esc(nom) + '</p><p class="ai-sous">Gratuit · rien à télécharger</p></div>' +
+          '</div>' +
+          '<p class="accueil-invite__titre" id="accueilInviteTitre">' + esc(a.titre) + '</p>' +
+          '<ul class="ai-plus">' + avantages.map(function (v) { return '<li><span aria-hidden="true">' + v[0] + '</span>' + esc(v[1]) + '</li>'; }).join("") + '</ul>' +
+          (etapes ? '<p class="ai-comment">' + (ios ? "Sur iPhone, en 2 gestes :" : "En 2 gestes :") + '</p><ol class="ai-etapes">' + etapes + '</ol>' : '') +
+          '<div class="ai-actions">' +
+            (android
+              ? '<button class="btn btn--accent accueil-invite__ok" type="button" data-accueil-installer>Installer maintenant</button><button class="btn btn--fantome ai-plus-tard" type="button" data-accueil-ok>Plus tard</button>'
+              : '<button class="btn btn--accent accueil-invite__ok" type="button" data-accueil-ok>' + esc(a.bouton) + '</button>') +
           '</div>' +
         '</div>';
+      var inst = z.querySelector("[data-accueil-installer]");
+      if (inst) inst.addEventListener("click", function () {
+        window.STVPwa.installer().then(function (r) { if (r === "installee") dire("Boutique ajoutée à votre écran d’accueil.", "ok"); });
+        z.classList.remove("ouverte"); setTimeout(function () { if (z.isConnected) z.remove(); }, 260);
+        ecrire(CLE_ACCUEIL_VU, true);
+      });
       document.body.appendChild(z);
       if (frequence === "once") ecrire(CLE_ACCUEIL_VU, true);
       if (frequence === "session") { try { sessionStorage.setItem("corner69.accueil.session", "1"); } catch (x) {} }
@@ -2571,32 +2600,61 @@
      un seul appui ouvre le bot de la boutique, qui relie la commande à son Telegram. (L'iPhone n'autorise pas
      l'ouverture d'une autre application sans appui : c'est donc l'appui le plus court possible.) Proposée une fois par commande. */
   function proposerTelegram(c) {
-    var lien = lienActivationTelegram(c);
-    if (!lien || document.getElementById("tgFeuille")) return;
+    /* V220 : « Dernière étape » propose le meilleur moyen d'être prévenu :
+       - notifications de ce téléphone (Android, ou boutique installée sur iPhone) : un appui ;
+       - téléphone déjà autorisé lors d'une commande précédente : relié tout seul, sans rien demander ;
+       - Telegram si le client l'a choisi sans identifiant. */
+    var lienTg = lienActivationTelegram(c);
+    var slug = (window.CORNER69_TENANT && window.CORNER69_TENANT.slug) || "";
+    var pushOk = !!(window.STVPush && slug && pushSuiviPossible(c, 0, 5));
     var deja = lire("stv.tg.propose", []); if (!Array.isArray(deja)) deja = [];
-    if (deja.indexOf(c.ref) >= 0) return;
-    ecrire("stv.tg.propose", [c.ref].concat(deja).slice(0, 20));
-    var z = document.createElement("div");
-    z.className = "accueil-invite tg-feuille"; z.id = "tgFeuille";
-    z.setAttribute("role", "dialog"); z.setAttribute("aria-modal", "true"); z.setAttribute("aria-labelledby", "tgFeuilleTitre");
-    z.innerHTML =
-      '<div class="accueil-invite__boite">' +
-        '<button class="accueil-invite__fermer" type="button" data-tg-plus-tard aria-label="Fermer">×</button>' +
-        '<div class="accueil-invite__icone" aria-hidden="true">📲</div>' +
-        '<div class="accueil-invite__contenu">' +
-          '<p class="accueil-invite__titre" id="tgFeuilleTitre">Dernière étape : être prévenu sur Telegram</p>' +
-          '<p class="accueil-invite__txt">Touchez le bouton : Telegram s’ouvre sur le bot de la boutique et relie votre commande <b>' + esc(c.ref) + '</b> à votre compte. Touchez <b>Démarrer</b> si Telegram le demande, et c’est tout.</p>' +
-          '<a class="btn btn--accent accueil-invite__ok" data-activer-tg data-tg-feuille-ok target="_blank" rel="noopener noreferrer" href="' + esc(lien) + '">Ouvrir Telegram</a>' +
-          '<button class="btn btn--fantome" type="button" data-tg-plus-tard style="width:100%;margin-top:10px">Plus tard</button>' +
-        '</div>' +
-      '</div>';
-    document.body.appendChild(z);
-    var fermer = function () { z.classList.remove("ouverte"); setTimeout(function () { z.remove(); }, 260); };
-    z.addEventListener("click", function (ev) {
-      if (ev.target === z || ev.target.closest("[data-tg-plus-tard]")) { ev.preventDefault(); fermer(); return; }
-      if (ev.target.closest("[data-tg-feuille-ok]")) setTimeout(fermer, 400);
+    if (deja.indexOf(c.ref) >= 0 || document.getElementById("tgFeuille")) return;
+    var noterPush = function () { var l = refsPush().filter(function (r) { return r !== c.ref; }); l.unshift(c.ref); ecrire("stv.push.refs", l.slice(0, 20)); };
+    (pushOk ? window.STVPush.etat() : Promise.resolve("indisponible")).then(function (etat) {
+      if (etat === "actif") {
+        // Autorisation déjà donnée sur ce téléphone : la nouvelle commande est suivie sans rien demander.
+        window.STVPush.activerClient(slug, c.ref, c.jeton).then(function () { noterPush(); dire("🔔 Vous serez prévenu sur ce téléphone à chaque étape.", "ok"); }).catch(function () {});
+        if (!lienTg) return;
+      }
+      var boutonPush = etat === "inactif";
+      if (!boutonPush && !lienTg) return;
+      ecrire("stv.tg.propose", [c.ref].concat(deja).slice(0, 20));
+      var z = document.createElement("div");
+      z.className = "accueil-invite tg-feuille" + (boutonPush ? " tg-feuille--push" : ""); z.id = "tgFeuille";
+      z.setAttribute("role", "dialog"); z.setAttribute("aria-modal", "true"); z.setAttribute("aria-labelledby", "tgFeuilleTitre");
+      var texte = boutonPush
+        ? 'Recevez chaque étape de votre commande <b>' + esc(c.ref) + '</b> directement sur ce téléphone : confirmée, prête, en route, livrée.'
+        : 'Touchez le bouton : Telegram s’ouvre sur le bot de la boutique et relie votre commande <b>' + esc(c.ref) + '</b> à votre compte. Touchez <b>Démarrer</b> si Telegram le demande, et c’est tout.';
+      z.innerHTML =
+        '<div class="accueil-invite__boite">' +
+          '<button class="accueil-invite__fermer" type="button" data-tg-plus-tard aria-label="Fermer">×</button>' +
+          '<div class="accueil-invite__icone" aria-hidden="true">' + (boutonPush ? "🔔" : "📲") + '</div>' +
+          '<div class="accueil-invite__contenu">' +
+            '<p class="accueil-invite__titre" id="tgFeuilleTitre">' + (boutonPush ? "Dernière étape : être prévenu à chaque étape" : "Dernière étape : être prévenu sur Telegram") + '</p>' +
+            '<p class="accueil-invite__txt">' + texte + '</p>' +
+            (boutonPush ? '<button class="btn btn--accent accueil-invite__ok" type="button" data-push-feuille>🔔 Activer les notifications</button>' : '') +
+            (lienTg ? '<a class="btn ' + (boutonPush ? "btn--fantome tg-feuille__second" : "btn--accent accueil-invite__ok") + '" data-activer-tg data-tg-feuille-ok target="_blank" rel="noopener noreferrer" href="' + esc(lienTg) + '">' + (boutonPush ? "Plutôt sur Telegram" : "Ouvrir Telegram") + '</a>' : '') +
+            '<button class="btn btn--fantome" type="button" data-tg-plus-tard style="width:100%;margin-top:10px">Plus tard</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(z);
+      var fermer = function () { z.classList.remove("ouverte"); setTimeout(function () { z.remove(); }, 260); };
+      z.addEventListener("click", function (ev) {
+        if (ev.target === z || ev.target.closest("[data-tg-plus-tard]")) { ev.preventDefault(); fermer(); return; }
+        if (ev.target.closest("[data-tg-feuille-ok]")) { setTimeout(fermer, 400); return; }
+        var bp = ev.target.closest("[data-push-feuille]");
+        if (bp) {
+          bp.disabled = true; bp.textContent = "Activation…";
+          window.STVPush.activerClient(slug, c.ref, c.jeton).then(function () {
+            noterPush(); fermer(); dire("🔔 C’est activé : vous serez prévenu sur ce téléphone à chaque étape.", "ok");
+          }).catch(function (e) {
+            bp.disabled = false; bp.textContent = "🔔 Activer les notifications";
+            dire((e && e.message) || "Activation impossible pour l’instant.", "ko");
+          });
+        }
+      });
+      requestAnimationFrame(function () { z.classList.add("ouverte"); });
     });
-    requestAnimationFrame(function () { z.classList.add("ouverte"); });
   }
 
   /* V213 : lien « Activer le suivi Telegram » d'une commande dont le client a choisi Telegram sans donner d'identifiant. */
@@ -3097,7 +3155,7 @@
       $("#marqueTag").textContent = r.slogan || "";
       document.title = nomEnTete() + (r.slogan ? " — " + r.slogan : "");
       /* V185 : nom de la boutique pour l'application installée (manifeste propre à la boutique). */
-      try { document.dispatchEvent(new CustomEvent("corner69:boutique", { detail: { nom: nomEnTete() } })); } catch (e) {}
+      try { document.dispatchEvent(new CustomEvent("corner69:boutique", { detail: { nom: nomEnTete(), icone: logoBoutique() } })); } catch (e) {}
       try { var at = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (at) at.setAttribute("content", nomEnTete()); } catch (e) {}
       var descriptionMeta = document.querySelector('meta[name="description"]');
       var profilMeta = (r.infos && window.Corner69Theme.secteurs[r.infos.secteur || "cafe"]) || window.Corner69Theme.secteurs.cafe;
