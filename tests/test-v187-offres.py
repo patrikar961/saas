@@ -24,7 +24,10 @@ v(re.search(r"revoke all on public\.platform_paiements from anon, authenticated"
 v("on conflict (stripe_session_id) do nothing" in mig, "pas de doublon de paiement")
 v("), 'complete');" in mig, "boutique historique : Complète")
 lan = lire("docs/lancer.html")
-v(all(t in lan for t in ("350&nbsp;€", "450&nbsp;€", "+ 50&nbsp;€/mois", "50&nbsp;€ l’intervention", "100&nbsp;€")), "prix sur la page de présentation")
+# V223 : offre de lancement (149 € au lieu de 450 €) jusqu'au 31/01/2027, Essentielle retirée de la page.
+v(all(t in lan for t in ("149&nbsp;€", "450&nbsp;€", "+ 50&nbsp;€/mois", "31&nbsp;janvier&nbsp;2027")) and "Essentielle" not in lan, "prix sur la page de présentation (offre de lancement)")
+v('const LANCEMENT_FIN = Date.parse("2027-02-01T00:00:00+01:00");' in bill and 'const PRIX_LANCEMENT = 14900;' in bill, "offre de lancement appliquée par le serveur, même date")
+v('Date.parse("2027-02-01T00:00:00+01:00")' in lan, "la page repasse seule au prix normal après la date")
 v("14 jours" not in lan and "29,90" not in lan, "ancienne offre retirée de la présentation")
 ins = lire("docs/inscription.html") + lire("docs/inscription.js")
 v("29,90" not in ins and "essai gratuit" not in ins.lower(), "ancienne offre retirée de l'inscription")

@@ -83,7 +83,10 @@ abo = { statut: "attente", offre: "essentielle", essai_fin: null, periode_fin: n
 rpcRep.platform_offre_v187 = "aucune";
 r = await appel({ action: "etat", boutique_id: "autre" }, "bon");
 assert.equal(r.body.offre, "aucune"); assert.equal(r.body.ouverte, false); assert.equal(r.body.abonnement.offre_choisie, "essentielle");
-assert.deepEqual(r.body.prix, { essentielle: 350, complete_installation: 450, complete_mois: 50, passage: 100, maintenance: 50 }); assert.equal(r.body.paiement_disponible, true);
+/* V223 : offre de lancement (149 € jusqu'au 31/01/2027 inclus, heure de Paris), puis 450 €. */
+const LANCEMENT = Date.now() < Date.parse("2027-02-01T00:00:00+01:00");
+assert.deepEqual(r.body.prix, { essentielle: 350, complete_installation: LANCEMENT ? 149 : 450, complete_mois: 50, passage: 100, maintenance: 50,
+  complete_installation_normal: 450, lancement_fin: LANCEMENT ? "2027-01-31" : null }); assert.equal(r.body.paiement_disponible, true);
 assert.ok(rpcs.some((x) => x[0] === "platform_offre_v187" && x[1].p_boutique_id === "b1")); assert.equal("stripe_customer_id" in r.body.abonnement, false);
 ok("état : boutique retrouvée par le compte (pas par le navigateur), offre non réglée = vitrine fermée, prix 350 / 450 + 50 / 100 / 50 €, identifiant Stripe non exposé");
 r = await appel({ action: "payer", offre: "essentielle", retour: "https://pirate.io/x" }, "bon"); assert.equal(r.status, 400); assert.equal(stripeAppels.length, 0);
@@ -102,11 +105,22 @@ ok("Essentielle : 350 € en un seul paiement, boutique liée, retour sur l'espa
 abo = { ...abo, stripe_customer_id: "cus_9" };
 r = await appel({ action: "payer", offre: "complete", retour: "https://x.io/saas/gestion.html" }, "bon");
 p = stripeAppels[0].body;
-assert.equal(p.mode, "subscription"); assert.equal(p["line_items[0][price_data][unit_amount]"], "45000"); assert.equal(p["line_items[0][price_data][recurring][interval]"], undefined);
+assert.equal(p.mode, "subscription"); assert.equal(p["line_items[0][price_data][unit_amount]"], LANCEMENT ? "14900" : "45000");
+assert.match(p["line_items[0][price_data][product_data][name]"], LANCEMENT ? /offre de lancement/ : /installation/); assert.equal(p["line_items[0][price_data][recurring][interval]"], undefined);
 assert.equal(p["line_items[1][price_data][unit_amount]"], "5000"); assert.equal(p["line_items[1][price_data][recurring][interval]"], "month");
 assert.equal(p["subscription_data[metadata][formule]"], "complete"); assert.equal(p["subscription_data[trial_end]"], undefined);
 assert.equal(p.customer, "cus_9"); assert.equal(p.customer_email, undefined);
-ok("Complète : 450 € d'installation + 50 €/mois dans le même paiement, sans essai ; client Stripe réutilisé");
+ok("Complète : " + (LANCEMENT ? "149 € (offre de lancement)" : "450 €") + " d'installation + 50 €/mois dans le même paiement, sans essai ; client Stripe réutilisé");
+/* V223 : après le 31 janvier 2027, le prix normal revient tout seul. */
+{ const vrai = Date.now; Date.now = () => Date.parse("2027-02-01T00:00:01+01:00"); stripeAppels.length = 0;
+  r = await appel({ action: "payer", offre: "complete", retour: "https://x.io/saas/gestion.html" }, "bon");
+  assert.equal(stripeAppels[0].body["line_items[0][price_data][unit_amount]"], "45000");
+  r = await appel({ action: "etat" }, "bon"); assert.equal(r.body.prix.complete_installation, 450); assert.equal(r.body.prix.lancement_fin, null);
+  Date.now = () => Date.parse("2027-01-31T23:59:00+01:00"); stripeAppels.length = 0;
+  r = await appel({ action: "payer", offre: "complete", retour: "https://x.io/saas/gestion.html" }, "bon");
+  assert.equal(stripeAppels[0].body["line_items[0][price_data][unit_amount]"], "14900");
+  Date.now = vrai; }
+ok("V223 : 149 € jusqu'au 31 janvier 2027 23 h 59 (Paris), 450 € dès le 1er février, sans rien changer");
 rpcRep.platform_offre_v187 = "essentielle";
 r = await appel({ action: "payer", offre: "complete", retour: "https://x.io/a" }, "bon"); assert.equal(r.status, 409); assert.equal(stripeAppels.length, 0);
 r = await appel({ action: "passer", retour: "https://x.io/saas/gestion.html" }, "bon");

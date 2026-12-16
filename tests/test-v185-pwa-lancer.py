@@ -17,7 +17,7 @@ checks = {
     "bouton d'installation de la vitrine branché sur le navigateur": "window.STVPwa.installer()" in app,
     "présentation : 6 écrans, adresse par écran, clavier": lan.count('class="slide') + lan.count('class="offer-intro slide') >= 6 and 'history.replaceState' in lan and '"ArrowRight"' in lan,
     "présentation : thème clair/sombre mémorisé": 'stv.theme' in lan and 'data-theme="clair"' in lan or ':root[data-theme="clair"]' in lan,
-    "présentation : contenu ShopTavitrine conservé": all(t in lan for t in ("350&nbsp;€", "450&nbsp;€", "50&nbsp;€", "contact@shoptavitrine.fr", "8 rue Cade, 13014 Marseille")),
+    "présentation : contenu ShopTavitrine conservé": all(t in lan for t in ("149&nbsp;€", "450&nbsp;€", "50&nbsp;€", "contact@shoptavitrine.fr", "8 rue Cade, 13014 Marseille")),
     "présentation : marque ShopTavitrine, aucune autre marque": "Shop<b>Tavitrine</b>" in lan and "Plug" not in lan,
 }
 bad = [k for k, v in checks.items() if not v]
