@@ -575,6 +575,17 @@
     return '<video src="' + esc(v) + '" controls playsinline></video>';
   }
 
+  /* V228 : une vidéo ne continue jamais à jouer (ni à parler) quand on quitte la fiche produit, qu'on change
+     de page dans la boutique, qu'on passe à un autre onglet ou qu'on met l'application en arrière-plan.
+     Vidéos de la boutique : mises en pause. YouTube / Vimeo : le lecteur est rechargé (il s'arrête net). */
+  function couperVideos(racine) {
+    var zone = racine || document;
+    Array.prototype.forEach.call(zone.querySelectorAll("video"), function (v) { try { if (!v.paused) v.pause(); } catch (e) {} });
+    Array.prototype.forEach.call(zone.querySelectorAll('iframe[src*="youtube"], iframe[src*="vimeo"]'), function (f) {
+      try { var src = f.getAttribute("src"); f.setAttribute("src", "about:blank"); f.setAttribute("src", src); } catch (e) {}
+    });
+  }
+
   function rendreFiche() {
     var p = articleDe(ETAT.ficheId);
     if (!p) { aller("boutique"); return; }
@@ -2869,7 +2880,9 @@
 
   function afficher() {
     $$(".vue").forEach(function (v) {
+      var etaitActive = v.classList.contains("actif");
       v.classList.toggle("actif", v.getAttribute("data-vue") === ETAT.vue);
+      if (etaitActive && !v.classList.contains("actif")) couperVideos(v); /* V228 : on quitte cette page */
     });
     var onglet = ETAT.vue === "fiche" ? "boutique" : ETAT.vue;
     $$(".onglet").forEach(function (a) {
@@ -3198,6 +3211,9 @@
     }
 
     brancher();
+    /* V228 : onglet changé, téléphone verrouillé ou application en arrière-plan → plus de son. */
+    document.addEventListener("visibilitychange", function () { if (document.hidden) couperVideos(document); });
+    window.addEventListener("pagehide", function () { couperVideos(document); });
     var route = (window.location.hash || "").replace(/^#\/?/, "");
     if (route && VUES.indexOf(route) !== -1) ETAT.vue = route;
     /* V114 : un lien interne (#infos, #suivi…) ouvert dans la page déjà chargée était ignoré. */
