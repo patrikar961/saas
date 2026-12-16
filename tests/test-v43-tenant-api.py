@@ -5,7 +5,10 @@ src = (ROOT / "supabase/functions/tenant-business-api/index.ts").read_text()
 checks = {
     "JWT verified server-side": "auth.getUser(token)" in src,
     "membership scoped by boutique and user": '.eq("boutique_id", boutique.id).eq("user_id", user.id)' in src,
-    "membership must be active owner": 'membership.statut !== "active"' in src and 'membership.role !== "owner"' in src,
+    # V224 : propriétaire actif, sinon seulement un administrateur avec une autorisation d'assistance encore valide.
+    "membership must be active owner": 'membership.statut === "active" && membership.role === "owner"' in src
+        and 'if (!assistanceFin) return fail("Vous n\'êtes pas autorisé à gérer cette boutique.", 403' in src
+        and 'platform_assistance_fin_v224' in src and 'admins.includes(user.id)' in src,
     "runtime must be ready": 'boutique.central_runtime_status !== "ready"' in src,
     "boutique id is resolved server-side": 'boutique_id: boutique.id' in src,
     "products scoped on list": '.eq("boutique_id", boutique.id)' in src,

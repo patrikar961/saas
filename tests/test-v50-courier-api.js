@@ -14,7 +14,8 @@ const v82 = mig("v82_atomic_courier_gps_revoke"), v87 = mig("v87_atomic_one_time
 const checks = {
   "origine non autorisée refusée (403)": /Origine non autorisée\.", 403/.test(api),
   "sans jeton propriétaire : refusé (401)": /Authentification requise\.", 401/.test(api),
-  "propriétaire d'une autre boutique refusé (403)": /m\.role !== "owner"\) return fail\("Vous n'êtes pas autorisé à gérer cette boutique\.", 403/.test(api),
+  // V224 : hors propriétaire actif, seul un administrateur avec une autorisation d'assistance valide passe.
+  "propriétaire d'une autre boutique refusé (403)": /m\.role !== "owner"\) \{/.test(api) && /admins\.includes\(au\.user\.id\) \? await db\.rpc\("platform_assistance_fin_v224"/.test(api) && /if \(!fin\) return fail\("Vous n'êtes pas autorisé à gérer cette boutique\.", 403/.test(api),
   "jeton de session stocké en hash SHA-256 uniquement": /p_token_hash: await sha256\(sessionToken\)/.test(api) && /p_token_hash !~ '\^\[0-9a-f\]\{64\}\$'/.test(v86),
   "session recherchée par hash ET par boutique (pas de session croisée)": /\.eq\("token_hash", await sha256\(token\)\)\.eq\("boutique_id", bid\)/.test(api),
   "session expirée refusée (401)": /Session expirée\.", 401/.test(api),

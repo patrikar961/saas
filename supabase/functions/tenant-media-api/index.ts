@@ -51,7 +51,16 @@ Deno.serve(async (req) => {
     const { data: membership, error: membershipError } = await db.from("platform_boutique_memberships")
       .select("role,statut").eq("boutique_id", boutique.id).eq("user_id", user.id).maybeSingle();
     if (membershipError) throw membershipError;
-    if (!membership || membership.statut !== "active" || membership.role !== "owner") return fail("Vous n'êtes pas autorisé à gérer cette boutique.", 403, origin);
+    // V224 : propriétaire, ou assistance ShopTavitrine autorisée par le commerçant (et encore valide).
+    if (!membership || membership.statut !== "active" || membership.role !== "owner") {
+      const admins = (Deno.env.get("ADMIN_USER_IDS") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+      const { data: fin } = admins.includes(user.id) ? await db.rpc("platform_assistance_fin_v224", { p_boutique_id: boutique.id }) : { data: null };
+      if (!fin) return fail("Vous n'êtes pas autorisé à gérer cette boutique.", 403, origin);
+      if (action !== "sign") {
+        const { error: je } = await db.from("platform_support_journal").insert({ boutique_id: boutique.id, admin_id: user.id, ressource: "photos", action: action || "envoi" });
+        if (je) throw je;
+      }
+    }
     if (boutique.central_runtime_status !== "ready") return fail("Le runtime central n'est pas prêt.", 409, origin);
 
     const storage = db.storage.from(BUCKET);
