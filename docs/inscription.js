@@ -14,7 +14,7 @@
 
   var CGU = [
     ["Objet", "ShopTavitrine fournit au commerçant un service en ligne pour présenter ses produits, recevoir et suivre ses commandes, réservations et livraisons. Le commerçant reste seul vendeur vis-à-vis de ses clients."],
-    ["Offres et prix", "Offre Complète : 450 € TTC de mise en route, ramenés à 149 € TTC (offre de lancement) pour toute boutique dont l'offre est réglée jusqu'au 31 janvier 2027 inclus (heure de Paris), puis 50 € TTC par mois. L'offre Essentielle n'est plus proposée à la souscription ; les boutiques qui l'ont déjà souscrite en gardent les conditions : Offre Essentielle : 350 € TTC payés une seule fois. La mini-application (vitrine, commandes, livraisons) est livrée et reste ouverte sans abonnement. Elle n'inclut ni le bot Telegram, ni les notifications de suivi, ni la maintenance : chaque intervention de maintenance demandée est facturée 50 € TTC. Offre Complète : 450 € TTC d'installation puis 50 € TTC par mois, comprenant toutes les fonctionnalités (bot Telegram, notifications de suivi), la maintenance et les mises à jour. Le passage de l'offre Essentielle à l'offre Complète coûte 100 € TTC (la différence d'installation) puis 50 € TTC par mois. Paiement par carte via notre prestataire de paiement."],
+    ["Offres et prix", "Offre Complète : 450 € TTC de mise en route, ramenés à 149 € TTC (offre de lancement) pour toute boutique dont l'offre est réglée jusqu'au 31 janvier 2027 inclus (heure de Paris), puis 50 € TTC par mois. L'offre Essentielle n'est plus proposée à la souscription ; les boutiques qui l'ont déjà souscrite en gardent les conditions : Offre Essentielle : 350 € TTC payés une seule fois. La mini-application (vitrine, commandes, livraisons) est livrée et reste ouverte sans abonnement. Elle n'inclut ni le bot Telegram, ni les notifications de suivi, ni la maintenance : chaque intervention de maintenance demandée est facturée 50 € TTC. Offre Complète : 450 € TTC d'installation puis 50 € TTC par mois, comprenant toutes les fonctionnalités (bot Telegram, notifications de suivi), la maintenance et les mises à jour. Le passage de l'offre Essentielle à l'offre Complète coûte 100 € TTC (la différence d'installation) puis 50 € TTC par mois. Paiement par carte via notre prestataire de paiement. Tant que le paiement en ligne n'est pas ouvert, le règlement se fait directement auprès de ShopTavitrine, par un moyen convenu avec le commerçant ; la boutique est alors ouverte pour la durée réglée, sans renouvellement automatique."],
     ["Hébergement", "La boutique est hébergée par ShopTavitrine, sans frais supplémentaires, tant que le service ShopTavitrine est en activité. En cas d'arrêt du service, le commerçant en est prévenu à l'avance."],
     ["Maintenance de l'offre Complète", "La maintenance comprend la correction des anomalies, les mises à jour et les petits ajustements de la boutique (textes, photos, réglages), avec une réponse sous 48 heures ouvrées. L'équipe ShopTavitrine n'intervient dans l'espace commerçant qu'avec l'autorisation du commerçant, donnée depuis ses réglages pour une durée limitée et révocable à tout moment, sans jamais lui demander ses identifiants ; chaque intervention est inscrite dans un journal visible par le commerçant. Les développements et créations sur mesure (fonction propre au commerçant, design spécifique) font l'objet d'un devis préalable."],
     ["Mensualité de l'offre Complète", "La mensualité se renouvelle automatiquement et peut être résiliée à tout moment depuis l'espace commerçant ; la résiliation prend effet à la fin du mois payé. La vitrine reste alors ouverte avec les fonctions de l'offre Essentielle. La boutique ouvre dès le paiement de l'offre choisie ; avant ce paiement, elle reste fermée et ses données sont conservées."],
@@ -102,6 +102,17 @@
   /* ---------- V187 : paiement de l'offre juste après la création ---------- */
   function preparerPaiement(jeton, offre, retour) {
     var b = $("btnPayer"), e = $("erreurPaiement");
+    /* V229 : paiement en ligne pas encore ouvert → règlement direct avec ShopTavitrine (la boutique est déjà créée).
+       Dès que le paiement en ligne est branché, le bouton « Payer » revient tout seul. */
+    fonction("platform-billing", { action: "etat" }, jeton).then(function (d) {
+      if (!d || !d.ok || d.paiement_disponible !== false) return;
+      b.hidden = true; b.style.display = "none"; /* la classe du bouton impose un affichage : on le masque explicitement */
+      var slug = (new URL($("lienVitrine").href, location.href)).searchParams.get("boutique") || "";
+      $("texteOk").innerHTML = "Dernière étape : le règlement de votre offre. Écrivez-nous à <a href=\"mailto:contact@shoptavitrine.fr?subject=" +
+        encodeURIComponent("Paiement de ma boutique " + slug) + "\">contact@shoptavitrine.fr</a> en indiquant l’adresse de votre boutique (<b>" +
+        slug.replace(/[^a-z0-9-]/g, "") + "</b>) : nous vous répondons sous 24 h pour convenir du règlement. Votre vitrine s’ouvre dès réception. " +
+        "En attendant, préparez vos produits depuis votre espace commerçant.";
+    }).catch(function () {});
     b.textContent = offre === "essentielle" ? "Payer 350 € et ouvrir ma boutique" : "Payer " + (enLancement() ? "149" : "450") + " € + 50 €/mois et ouvrir ma boutique";
     b.onclick = function () {
       b.disabled = true; e.hidden = true;

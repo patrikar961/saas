@@ -1091,7 +1091,10 @@
     var b = state.billing; if (!b || (!b.abonnement && !b.historique)) return "";
     var a = b.abonnement || {}, p = b.prix || {}, offre = b.offre || "complete", txt = "", actions = "", extra = "";
     var gerer = a.client ? '<button data-c46="abo-gerer">Mes paiements et factures</button>' : "";
-    var indispo = '<p class="c46-muted">Le paiement en ligne ouvre très bientôt. Besoin d’aide ? contact@shoptavitrine.fr</p>';
+    /* V229 : tant que le paiement en ligne n'est pas ouvert, le règlement se fait directement avec ShopTavitrine. */
+    var indispo = '<div class="c46-paiement-main"><p><b>Réglez votre offre directement avec nous.</b> Écrivez-nous à <a href="mailto:contact@shoptavitrine.fr?subject=' +
+      encodeURIComponent("Paiement de ma boutique " + (tenant.slug || "")) + '">contact@shoptavitrine.fr</a> en indiquant l’adresse de votre boutique (<b>' + escapeHtml(tenant.slug || "") +
+      '</b>) : nous vous répondons sous 24 h pour convenir du règlement. Votre boutique s’ouvre dès réception.</p></div>';
     if (b.historique) {
       txt = "⭐ Formule Complète — accès offert par ShopTavitrine. Maintenance et mises à jour incluses.";
       extra = maintenanceView(b, true);
@@ -1113,6 +1116,12 @@
     } else if (a.statut === "impayee") {
       txt = "⚠️ La dernière mensualité n’est pas passée. Mettez à jour votre carte pour garder le bot, les notifications et la maintenance.";
       actions = '<button class="c46-primary" data-c46="abo-gerer">Mettre à jour mon paiement</button>';
+      extra = maintenanceView(b, true);
+    } else if (a.statut === "essai" && a.essai_fin) {
+      /* V229 : boutique ouverte par ShopTavitrine jusqu'à une date (règlement direct ou période offerte). */
+      txt = "⭐ Formule Complète ouverte jusqu’au " + dateFr(a.essai_fin) + ". Bot, notifications, maintenance et mises à jour inclus.";
+      actions = b.paiement_disponible ? '<button class="c46-primary" data-c46="abo-payer" data-offre="complete">⭐ Passer au paiement automatique — ' + prixFr(p.complete_mois || 50) + '/mois</button>'
+        : '<p class="c46-muted">Pour la prolonger, réglez votre mensualité de ' + prixFr(p.complete_mois || 50) + ' en écrivant à <a href="mailto:contact@shoptavitrine.fr">contact@shoptavitrine.fr</a>.</p>';
       extra = maintenanceView(b, true);
     } else {
       txt = "⭐ Formule Complète active" + (a.periode_fin ? " — prochaine mensualité le " + dateFr(a.periode_fin) : "") + ". Bot, notifications, maintenance et mises à jour inclus.";

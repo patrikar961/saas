@@ -1,10 +1,10 @@
 /* SHOPTAVITRINE V185 — service worker prudent.
    - Pages (navigation) : toujours le réseau d'abord ; la copie en cache ne sert que hors connexion.
-   - Fichiers versionnés (…?v=223) : cache d'abord (le numéro change à chaque mise à jour, donc jamais périmé).
+   - Fichiers versionnés (…?v=224) : cache d'abord (le numéro change à chaque mise à jour, donc jamais périmé).
    - Tout le reste (données, serveur, autres sites) : jamais intercepté.
    Changer VERSION efface les anciens caches.
    V186 : réception des notifications (commande, étape de livraison) et ouverture de la bonne page au toucher. */
-var VERSION = "stv-223";
+var VERSION = "stv-224";
 var PAGE_HORS_LIGNE = "<!doctype html><html lang=\"fr\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
   "<title>Hors connexion</title><body style=\"margin:0;min-height:100vh;display:grid;place-items:center;background:#090b12;color:#f4f6fb;font-family:system-ui,sans-serif;text-align:center;padding:24px\">" +
   "<div><p style=\"font-size:40px;margin:0\">📶</p><h1 style=\"font-size:22px\">Pas de connexion</h1><p style=\"color:#aeb7c9\">Vérifiez votre réseau, puis réessayez.</p>" +
