@@ -204,11 +204,13 @@
       });
     });
   }
-  var MODES_ACCES = { code: "Code à chiffres", password: "Mot de passe généré", link: "Lien personnel (usage unique)" };
-  function accessLink(secret) {
+  var MODES_ACCES = { code: "Lien direct + code (conseillé)", password: "Lien direct + mot de passe", link: "Lien à usage unique (24 h)" };
+  /* V225 : chaque accès part avec un lien de connexion directe : le livreur touche le lien et arrive
+     sur sa tournée, sans rien taper. Code / mot de passe : lien réutilisable (#cle=) ; lien unique : #acces=. */
+  function accessLink(secret, mode) {
     var u = new URL("livreur.html", location.href);
     u.search = "?boutique=" + encodeURIComponent(tenant.slug);
-    u.hash = "acces=" + secret;
+    u.hash = (mode === "link" ? "acces=" : "cle=") + secret;
     return u.href;
   }
   /* V154 : deux livreurs du même nom sont distingués (« Leo », « Leo (2) »). */
@@ -219,25 +221,28 @@
   }
   function couriersView() {
     var rev = state.secretReveal;
-    var valeurAcces = rev ? (rev.mode === "link" ? accessLink(rev.secret) : rev.secret) : "";
-    var lienLivreur = rev ? (rev.mode === "link" ? valeurAcces : new URL("livreur.html?boutique=" + encodeURIComponent(tenant.slug), location.href).href) : "";
+    var lienLivreur = rev ? accessLink(rev.secret, rev.mode) : "";
+    var valeurAcces = rev ? (rev.mode === "link" ? lienLivreur : rev.secret) : "";
     var nomBoutique = tenant.nom || (state.settings && state.settings.nom) || "la boutique";
     var msgAcces = !rev ? "" : rev.mode === "link"
-      ? "Bonjour " + rev.nom + ", voici ton lien livreur pour " + nomBoutique + " (valable 24 h, une seule fois) : " + valeurAcces
-      : "Bonjour " + rev.nom + ", voici ton accès livreur pour " + nomBoutique + ".\nOuvre : " + lienLivreur + "\n" + (rev.mode === "password" ? "Mot de passe" : "Code") + " : " + valeurAcces;
-    var texteTg = !rev ? "" : rev.mode === "link" ? "Bonjour " + rev.nom + ", voici ton lien livreur pour " + nomBoutique + " (valable 24 h, une seule fois)." : "Bonjour " + rev.nom + ", ton accès livreur pour " + nomBoutique + " — " + (rev.mode === "password" ? "mot de passe" : "code") + " : " + valeurAcces;
-    var reveal = rev ? '<div class="c46-card c46-reveal"><div class="c46-reveal-ico">🔑</div><h2>Accès de ' + escapeHtml(rev.nom) + '</h2>' +
-      '<p class="c46-muted">Affiché <b>une seule fois</b> : il n’est pas conservé. Transmettez-le maintenant à votre livreur.</p>' +
-      '<label>' + (rev.mode === "link" ? "Lien personnel (valable 24 h, utilisable une seule fois)" : rev.mode === "password" ? "Mot de passe à communiquer" : "Code à communiquer") + '</label>' +
-      '<input readonly class="c46-secret' + (rev.mode === "link" ? "" : " big") + '" value="' + escapeHtml(valeurAcces) + '" onclick="this.select()">' +
-      '<div class="c46-actions"><button class="c46-primary" data-c46="copy-secret">📋 Copier</button>' +
-      '<button data-c46="hide-secret">J’ai transmis l’accès</button></div>' +
-      '<p class="c46-muted" style="margin-top:14px">Ou envoyez-le directement :</p>' +
+      ? "Bonjour " + rev.nom + ", voici ton lien livreur pour " + nomBoutique + " (valable 24 h, une seule fois) : " + lienLivreur
+      : "Bonjour " + rev.nom + " 👋 Voici ton accès livreur pour " + nomBoutique + ".\nTouche ce lien, tu arrives directement sur ta tournée (garde ce message) :\n" + lienLivreur +
+        "\n" + (rev.mode === "password" ? "Mot de passe" : "Code") + " de secours : " + valeurAcces;
+    var texteTg = !rev ? "" : rev.mode === "link" ? "Bonjour " + rev.nom + ", voici ton lien livreur pour " + nomBoutique + " (valable 24 h, une seule fois)."
+      : "Bonjour " + rev.nom + " 👋 Ton accès livreur pour " + nomBoutique + " : touche le lien, tu arrives directement sur ta tournée. " + (rev.mode === "password" ? "Mot de passe" : "Code") + " de secours : " + valeurAcces;
+    var reveal = rev ? '<div class="c46-card c46-reveal"><div class="c46-reveal-ico">🛵</div><h2>Envoyez son accès à ' + escapeHtml(rev.nom) + '</h2>' +
+      '<p class="c46-muted">' + (rev.mode === "link" ? "Lien valable 24 h, utilisable une seule fois." : "Il touche le lien et arrive directement sur sa tournée, sans rien taper. Le lien reste valable tant que vous ne changez pas son accès.") +
+      ' Affiché <b>une seule fois</b> : envoyez-le maintenant.</p>' +
       '<label for="c46-share-tel">Numéro du livreur (facultatif)</label><input id="c46-share-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="ex. 06 12 34 56 78" data-msg="' + escapeHtml(msgAcces) + '">' +
       '<p class="c46-muted" style="margin:4px 0 10px">Avec son numéro, WhatsApp et SMS s’ouvrent directement sur sa conversation.</p><div class="c46-share">' +
       '<a class="c46-share-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' + encodeURIComponent(msgAcces) + '">' + icoCanal("whatsapp") + '<span>WhatsApp</span></a>' +
       '<a class="c46-share-btn tg" target="_blank" rel="noopener noreferrer" href="https://t.me/share/url?url=' + encodeURIComponent(lienLivreur) + '&text=' + encodeURIComponent(texteTg) + '">' + icoCanal("telegram") + '<span>Telegram</span></a>' +
-      '<a class="c46-share-btn sms" href="sms:?&body=' + encodeURIComponent(msgAcces) + '">' + icoCanal("sms") + '<span>SMS</span></a></div></div>' : "";
+      '<a class="c46-share-btn sms" href="sms:?&body=' + encodeURIComponent(msgAcces) + '">' + icoCanal("sms") + '<span>SMS</span></a></div>' +
+      '<label style="margin-top:14px">' + (rev.mode === "link" ? "Lien à usage unique" : (rev.mode === "password" ? "Mot de passe" : "Code") + " de secours (s’il ouvre la page sans le lien)") + '</label>' +
+      '<input readonly class="c46-secret' + (rev.mode === "link" ? "" : " big") + '" value="' + escapeHtml(valeurAcces) + '" onclick="this.select()">' +
+      '<div class="c46-actions"><button data-c46="copy-secret" data-copie="' + escapeHtml(msgAcces) + '">📋 Copier le message</button>' +
+      '<button class="c46-primary" data-c46="hide-secret">C’est envoyé</button></div>' +
+      '</div>' : "";
     var cartes = state.couriers.slice().sort(function (a, b) { return (b.actif === true) - (a.actif === true); }).map(function (c) {
       var n = Object.keys(state.tour).filter(function (r) { return state.tour[r].courier_id === c.id; }).length;
       var cle = "Livreur " + c.id;
@@ -249,7 +254,7 @@
         '<p class="c46-muted">Accès actuel : ' + escapeHtml(MODES_ACCES[c.mode_acces] || c.mode_acces) + (c.mode_acces === "link" ? (c.lien_utilise_le ? " · lien déjà utilisé" : " · lien en attente") : "") + '</p>' +
         '<label>Type d’accès</label><select data-newmode="' + escapeHtml(c.id) + '">' + Object.keys(MODES_ACCES).map(function (m) {
           return '<option value="' + m + '"' + (m === c.mode_acces ? " selected" : "") + '>' + escapeHtml(MODES_ACCES[m]) + '</option>'; }).join("") + '</select>' +
-        '<div class="c46-actions"><button data-c46="courier-secret" data-id="' + escapeHtml(c.id) + '">🔑 Nouvel accès</button>' +
+        '<div class="c46-actions"><button data-c46="courier-secret" data-id="' + escapeHtml(c.id) + '">📤 Renvoyer son accès</button>' +
         '<button data-c46="courier-toggle" data-id="' + escapeHtml(c.id) + '" data-active="' + (!c.actif) + '">' + (c.actif ? "Désactiver" : "Réactiver") + '</button>' +
         '<button data-c46="courier-delete" data-id="' + escapeHtml(c.id) + '">🗑️ Supprimer</button></div></div></details></div>';
     }).join("");
@@ -2961,7 +2966,8 @@
     if (name === "hide-secret") { state.secretReveal = null; render(); return; }
     if (name === "copy-secret") {
       var champ = root.querySelector("input[readonly]");
-      if (champ && navigator.clipboard) navigator.clipboard.writeText(champ.value).then(function () { message("Copié.", "success"); }, function () { champ.select(); });
+      var aCopier = action.getAttribute("data-copie") || (champ && champ.value) || ""; /* V225 : le message complet (lien + code de secours) */
+      if (champ && navigator.clipboard) navigator.clipboard.writeText(aCopier).then(function () { message("Copié.", "success"); }, function () { champ.select(); });
       else if (champ) champ.select();
       return;
     }
@@ -2969,7 +2975,7 @@
       var cid = action.getAttribute("data-id");
       var sel = root.querySelector('[data-newmode="' + cid + '"]');
       var cour = state.couriers.filter(function (c) { return c.id === cid; })[0];
-      if (!cour || !window.confirm("Générer un nouvel accès pour " + cour.nom + " ? L’ancien accès cessera de fonctionner.")) return;
+      if (!cour || !window.confirm("Créer un nouvel accès pour " + cour.nom + " ? Son ancien lien et son ancien code cesseront de fonctionner.")) return;
       courierCall("courier-secret", { id: cid, mode_acces: sel ? sel.value : cour.mode_acces })
         .then(function (r) { state.secretReveal = { nom: cour.nom, mode: r.livreur.mode_acces, secret: r.secret }; return loadCouriers(); })
         .then(render).catch(function (e) { message(e.message, "error"); });

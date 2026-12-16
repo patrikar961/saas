@@ -246,6 +246,7 @@
           '<input class="champ" id="lMdp" type="password" ' + (CENTRAL ? 'autocapitalize="off" ' : 'inputmode="numeric" ') +
             'autocomplete="off" placeholder="••••"></div>' +
         '<button class="btn btn--accent btn--large" id="lEntrer" type="button">Entrer</button>' +
+        (CENTRAL ? '<p class="plomb lv-astuce">Plus simple : touchez le lien reçu de la boutique (WhatsApp, SMS ou Telegram), vous arrivez directement sur votre tournée.</p>' : '') +
         (API.enLigne ? '' :
           '<p class="plomb" style="margin-top:12px;font-size:12px;text-align:center">' +
           'Démonstration : <code>1234</code>.</p>') +
@@ -817,15 +818,19 @@
 
   /* Lien personnel temporaire : #acces=… (fragment, jamais envoyé dans les journaux
      du serveur web). Échangé une seule fois, puis retiré de l'adresse. */
+  /* V225 : lien de connexion directe #cle=… (code ou mot de passe du livreur) : un geste, aucune saisie.
+     Réutilisable tant que la boutique ne change pas l'accès ; jamais conservé dans le navigateur. */
   function accesParLien() {
     if (!CENTRAL) return false;
-    var m = /(?:^|[#&])acces=([A-Za-z0-9]{20,80})/.exec(location.hash || "");
-    if (!m) return false;
+    var m = /(?:^|[#&])(acces|cle)=([A-Za-z0-9]{4,80})/.exec(location.hash || "");
+    if (!m || (m[1] === "acces" && m[2].length < 20)) return false;
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
-    $("#pileLivreur").innerHTML = '<div class="g-connexion">' + logoHtml() + '<p class="plomb">Vérification de votre lien…</p></div>';
-    API.livreurVerifier(m[1]).then(function () { charger(false); }).catch(function (e) {
+    $("#pileLivreur").innerHTML = '<div class="g-connexion">' + logoHtml() + '<p class="plomb">Connexion à votre tournée…</p></div>';
+    API.livreurVerifier(m[2]).then(function () { charger(false); }).catch(function (e) {
       rendreConnexion();
-      dire(/réseau/i.test(e.message) ? e.message : "Ce lien n'est plus valable (déjà utilisé ou expiré). Demandez-en un nouveau à la boutique.", "ko");
+      dire(/réseau/i.test(e.message) ? e.message : m[1] === "cle"
+        ? "Ce lien n'est plus valable : la boutique a changé votre accès. Demandez-lui le nouveau lien."
+        : "Ce lien n'est plus valable (déjà utilisé ou expiré). Demandez-en un nouveau à la boutique.", "ko");
     });
     return true;
   }
