@@ -156,7 +156,9 @@ Deno.serve(async (req) => {
         const texte = (persoTxt || defaut).replace(/\{(client|ref|boutique|total)\}/g, (_m, k) => vars[k] ?? "");
         const { data: abos } = await db.from("tenant_push_subscriptions").select("id,endpoint,p256dh,auth,fail_count").eq("boutique_id", bid).eq("audience", "client").eq("order_ref", cmd.ref).limit(10);
         const res = await diffuser(db, abos ?? [], {
-          titre: str(b.nom, 60) || "Votre commande", corps: `${texte}\nCommande ${cmd.ref}${typeof bot.signature === "string" && bot.signature.trim() ? "\n" + bot.signature.trim().slice(0, 120) : ""}`,
+          // V227 : la commande en titre. Sur iPhone, iOS ajoute lui-même « from <nom de l'app> » sous le titre :
+          // le nom de la boutique n'est plus répété, et le client voit tout de suite de quelle commande il s'agit.
+          titre: `Commande ${cmd.ref}`, corps: `${texte}${typeof bot.signature === "string" && bot.signature.trim() ? "\n" + bot.signature.trim().slice(0, 120) : ""}`,
           url: site ? `${site}/index.html?boutique=${b.slug}&ref=${encodeURIComponent(cmd.ref)}#suivi` : "", tag: "suivi-" + cmd.ref,
         });
         // Commande terminée : plus rien à suivre, les abonnements de cette commande sont retirés.
