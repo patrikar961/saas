@@ -80,3 +80,8 @@
 .c46-assistance-bandeau{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#12324a;color:#d9f0ff;border:1px solid #2aabee;font-weight:600;font-size:14px}
 .c46-journal{margin:6px 0 0;padding-left:18px;font-size:13px;opacity:.85}
 .c46-journal li{margin:2px 0}
+/* V226 : choix de l'emoji de la fenêtre de suivi */
+.c46-emojis{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
+.c46-emojis button{min-width:46px;min-height:46px;padding:0 10px;border-radius:12px;font-size:22px;line-height:1}
+.c46-emojis button:last-child{font-size:14px;font-weight:700}
+.c46-emojis button[aria-pressed="true"]{outline:2px solid var(--c-accent,#e9a83b);outline-offset:1px;background:color-mix(in srgb,var(--c-accent,#e9a83b) 18%,transparent)}

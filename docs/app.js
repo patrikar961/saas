@@ -2646,21 +2646,37 @@
       if (!boutonPush && !lienTg) return;
       ecrire("stv.tg.propose", [c.ref].concat(deja).slice(0, 20));
       var z = document.createElement("div");
-      z.className = "accueil-invite tg-feuille" + (boutonPush ? " tg-feuille--push" : ""); z.id = "tgFeuille";
+      /* V226 : fenêtre repensée — logo (ou emoji choisi par le commerçant), commande reçue, frise des étapes,
+         un seul gros bouton, Telegram en second choix, « Plus tard » discret. */
+      z.className = "accueil-invite accueil-invite--v220 tg-feuille tg-feuille--v226" + (boutonPush ? " tg-feuille--push" : ""); z.id = "tgFeuille";
       z.setAttribute("role", "dialog"); z.setAttribute("aria-modal", "true"); z.setAttribute("aria-labelledby", "tgFeuilleTitre");
-      var texte = boutonPush
-        ? 'Recevez chaque étape de votre commande <b>' + esc(c.ref) + '</b> directement sur ce téléphone : confirmée, prête, en route, livrée.'
-        : 'Touchez le bouton : Telegram s’ouvre sur le bot de la boutique et relie votre commande <b>' + esc(c.ref) + '</b> à votre compte. Touchez <b>Démarrer</b> si Telegram le demande, et c’est tout.';
+      var acc = (ETAT.reglages && ETAT.reglages.accueil) || {};
+      var emoji = typeof acc.emoji_suivi === "string" ? acc.emoji_suivi.trim().slice(0, 8) : "";
+      var logo = logoBoutique();
+      var tuile = emoji ? '<div class="ai-logo ai-logo--txt tg-emoji" aria-hidden="true">' + esc(emoji) + '</div>'
+        : logo ? '<img class="ai-logo" src="' + esc(logo) + '" alt="" referrerpolicy="no-referrer">'
+        : '<div class="ai-logo ai-logo--txt tg-emoji" aria-hidden="true" data-ico-perso="' + (boutonPush ? "cloche" : "telegram") + '">' + (boutonPush ? "🔔" : "✈️") + '</div>';
+      /* Icônes personnelles possibles : docs/icones/cloche.png et docs/icones/telegram.png (voir icones/LISEZMOI.md). */
+      var icoCloche = '<i class="tg-ico" data-ico-perso="cloche" aria-hidden="true">🔔</i>';
+      var icoTg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.6 18.7 19.7c-.2 1-.9 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.4-.1-.6-.6-.2L6.5 13.5l-4.7-1.5c-1-.3-1-1 .2-1.5L20.5 3.4c.9-.3 1.6.2 1.4 1.2z"/></svg>';
+      var etapesSuivi = [["✓", "Reçue"], ["👍", "Confirmée"], ["📦", "Prête"], ["🛵", "En route"], ["🎯", "Livrée"]];
       z.innerHTML =
         '<div class="accueil-invite__boite">' +
           '<button class="accueil-invite__fermer" type="button" data-tg-plus-tard aria-label="Fermer">×</button>' +
-          '<div class="accueil-invite__icone" aria-hidden="true">' + (boutonPush ? "🔔" : "📲") + '</div>' +
-          '<div class="accueil-invite__contenu">' +
-            '<p class="accueil-invite__titre" id="tgFeuilleTitre">' + (boutonPush ? "Dernière étape : être prévenu à chaque étape" : "Dernière étape : être prévenu sur Telegram") + '</p>' +
-            '<p class="accueil-invite__txt">' + texte + '</p>' +
-            (boutonPush ? '<button class="btn btn--accent accueil-invite__ok" type="button" data-push-feuille>🔔 Activer les notifications</button>' : '') +
-            (lienTg ? '<a class="btn ' + (boutonPush ? "btn--fantome tg-feuille__second" : "btn--accent accueil-invite__ok") + '" data-activer-tg data-tg-feuille-ok target="_blank" rel="noopener noreferrer" href="' + esc(lienTg) + '">' + (boutonPush ? "Plutôt sur Telegram" : "Ouvrir Telegram") + '</a>' : '') +
-            '<button class="btn btn--fantome" type="button" data-tg-plus-tard style="width:100%;margin-top:10px">Plus tard</button>' +
+          '<div class="ai-tete">' + tuile +
+            '<div><p class="ai-nom">' + esc(nomBoutique()) + '</p><p class="ai-sous tg-recue">✅ Commande <b>' + esc(c.ref) + '</b> reçue</p></div>' +
+          '</div>' +
+          '<p class="tg-eyebrow">Dernière étape</p>' +
+          '<p class="accueil-invite__titre" id="tgFeuilleTitre">' + (boutonPush ? "Suivez votre commande en direct" : "Suivez votre commande sur Telegram") + '</p>' +
+          '<ol class="tg-frise" aria-label="Étapes de votre commande">' + etapesSuivi.map(function (e, i) {
+            return '<li class="' + (i === 0 ? "fait" : "") + '"><span>' + e[0] + '</span><small>' + e[1] + '</small></li>'; }).join("") + '</ol>' +
+          '<p class="accueil-invite__txt tg-txt">' + (boutonPush
+            ? "Une notification à chaque étape, directement sur ce téléphone. Rien à installer."
+            : "Telegram s’ouvre sur le bot de la boutique : touchez <b>Démarrer</b>, c’est tout. Vous recevez chaque étape en message.") + '</p>' +
+          '<div class="ai-actions">' +
+            (boutonPush ? '<button class="btn btn--accent accueil-invite__ok" type="button" data-push-feuille>' + icoCloche + '<span>Activer les notifications</span></button>' : '') +
+            (lienTg ? '<a class="btn ' + (boutonPush ? "btn--fantome tg-feuille__second" : "btn--accent accueil-invite__ok tg-ok-tg") + '" data-activer-tg data-tg-feuille-ok target="_blank" rel="noopener noreferrer" href="' + esc(lienTg) + '"><i class="tg-ico" data-ico-perso="telegram" aria-hidden="true">' + icoTg + '</i><span>' + (boutonPush ? "Plutôt sur Telegram" : "Ouvrir Telegram") + '</span></a>' : '') +
+            '<button class="tg-plus-tard" type="button" data-tg-plus-tard>Plus tard</button>' +
           '</div>' +
         '</div>';
       document.body.appendChild(z);
@@ -2674,7 +2690,7 @@
           window.STVPush.activerClient(slug, c.ref, c.jeton).then(function () {
             noterPush(); fermer(); dire("🔔 C’est activé : vous serez prévenu sur ce téléphone à chaque étape.", "ok");
           }).catch(function (e) {
-            bp.disabled = false; bp.textContent = "🔔 Activer les notifications";
+            bp.disabled = false; bp.innerHTML = icoCloche + "<span>Activer les notifications</span>";
             dire((e && e.message) || "Activation impossible pour l’instant.", "ko");
           });
         }
