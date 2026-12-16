@@ -31,6 +31,8 @@ const serveur = http.createServer((q, r) => {
       await p.evaluate(() => { location.hash = "#/commander"; }); await p.waitForTimeout(1000); await fermerAccueil();
       await p.evaluate(() => { const m = document.querySelector('[data-mode="meetup"]'); if (m) m.click(); }); await p.waitForTimeout(300);
       const notice = await p.evaluate(() => document.getElementById("commandeContenu").innerText);
+      /* V221 : client déjà venu sur ce téléphone → carte « Re-bonjour » ; on change de client avec « Modifier ». */
+      await p.evaluate(() => { const m = document.querySelector("[data-coords-modifier]"); if (m) m.click(); });
       await p.fill("#cNom", nom); await p.fill("#cTel", tel);
       await p.evaluate(() => { const c = document.querySelector('#blocContact [data-contact="whatsapp"]'); if (c) c.click(); });
       await p.evaluate(() => document.querySelector("[data-envoyer-commande]").click()); await p.waitForTimeout(1600);
