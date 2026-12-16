@@ -92,9 +92,11 @@ Deno.serve(async (req) => {
       if (modelesError) throw modelesError;
       const ids = (boutiques ?? []).map(b => b.id);
       if (!ids.length) return json({ boutiques: [], modeles: modeles ?? [], platform_base_domain: baseDomain });
-      const [{ data: domains, error: domainError }, { data: memberships, error: membershipError }] = await Promise.all([
+      const [{ data: domains, error: domainError }, { data: memberships, error: membershipError }, { data: acces }] = await Promise.all([
         db.from("platform_boutique_domains").select("boutique_id,hostname,kind,statut,is_primary,verified_le").in("boutique_id", ids),
         db.from("platform_boutique_memberships").select("boutique_id,email,statut").in("boutique_id", ids),
+        // V224 : autorisations d'assistance encore valides (accordées par chaque commerçant).
+        db.from("platform_support_access").select("boutique_id,fin,revoque_le").in("boutique_id", ids).is("revoque_le", null).gt("fin", new Date().toISOString()),
       ]);
       if (domainError) throw domainError;
       if (membershipError) throw membershipError;
@@ -102,6 +104,7 @@ Deno.serve(async (req) => {
         ...b,
         domains: (domains ?? []).filter(d => d.boutique_id === b.id),
         owner: (memberships ?? []).find(m => m.boutique_id === b.id) ?? null,
+        assistance_fin: (acces ?? []).find((a: Record<string, unknown>) => a.boutique_id === b.id)?.fin ?? null,
       }));
       return json({ boutiques: result, modeles: modeles ?? [], platform_base_domain: baseDomain });
     }

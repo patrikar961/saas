@@ -323,7 +323,16 @@ Deno.serve(async (req) => {
       if (ae || !au?.user) return fail("Session invalide ou expirée.", 401, origin);
       const { data: m } = await db.from("platform_boutique_memberships").select("role,statut")
         .eq("boutique_id", bid).eq("user_id", au.user.id).maybeSingle();
-      if (!m || m.statut !== "active" || m.role !== "owner") return fail("Vous n'êtes pas autorisé à gérer cette boutique.", 403, origin);
+      // V224 : propriétaire, ou assistance ShopTavitrine autorisée par le commerçant (et encore valide).
+      if (!m || m.statut !== "active" || m.role !== "owner") {
+        const admins = (Deno.env.get("ADMIN_USER_IDS") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+        const { data: fin } = admins.includes(au.user.id) ? await db.rpc("platform_assistance_fin_v224", { p_boutique_id: bid }) : { data: null };
+        if (!fin) return fail("Vous n'êtes pas autorisé à gérer cette boutique.", 403, origin);
+        if (!/list$/.test(action)) {
+          const { error: je } = await db.from("platform_support_journal").insert({ boutique_id: bid, admin_id: au.user.id, ressource: "livreurs", action: action.slice(0, 24) });
+          if (je) throw je;
+        }
+      }
 
       const publicCourier = (c: Record<string, unknown>) => ({
         id: c.id, nom: c.nom, vehicule: c.vehicule, mode_acces: c.mode_acces, actif: c.actif,

@@ -75,3 +75,8 @@
 .c46-prevenus>div{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05)}
 .c46-prevenus span{font-size:20px;line-height:1.2}
 .c46-prevenus p{margin:0;font-size:14px;line-height:1.45}
+
+/* V224 : accès assistance. */
+.c46-assistance-bandeau{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#12324a;color:#d9f0ff;border:1px solid #2aabee;font-weight:600;font-size:14px}
+.c46-journal{margin:6px 0 0;padding-left:18px;font-size:13px;opacity:.85}
+.c46-journal li{margin:2px 0}

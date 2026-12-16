@@ -141,6 +141,7 @@ Deno.serve(async (req) => {
       notifications: ["list", "save", "delete"],
       telegram: ["get", "save", "link-code", "test"],
       bookings: ["list", "set-status"],
+      assistance: ["get", "autoriser", "arreter"],
     };
     if (!allowedActions[resource] || !allowedActions[resource].includes(action)) {
       return fail("Action non autorisée pour cette ressource.", 400, origin);
@@ -156,8 +157,49 @@ Deno.serve(async (req) => {
     const { data: membership, error: membershipError } = await db.from("platform_boutique_memberships")
       .select("role,statut").eq("boutique_id", boutique.id).eq("user_id", user.id).maybeSingle();
     if (membershipError) throw membershipError;
-    if (!membership || membership.statut !== "active" || membership.role !== "owner") {
-      return fail("Vous n'êtes pas autorisé à gérer cette boutique.", 403, origin);
+    /* V224 : accès assistance — un administrateur ShopTavitrine (ADMIN_USER_IDS) peut gérer la boutique
+       seulement si le commerçant l'a autorisé et que l'autorisation est encore valide. Jamais d'identifiants partagés. */
+    const proprietaire = !!membership && membership.statut === "active" && membership.role === "owner";
+    let assistanceFin: string | null = null;
+    if (!proprietaire) {
+      const admins = (Deno.env.get("ADMIN_USER_IDS") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+      if (admins.includes(user.id)) {
+        const { data: fin, error: fe } = await db.rpc("platform_assistance_fin_v224", { p_boutique_id: boutique.id });
+        if (fe) throw fe;
+        assistanceFin = fin ? String(fin) : null;
+      }
+      if (!assistanceFin) return fail("Vous n'êtes pas autorisé à gérer cette boutique.", 403, origin);
+    }
+    const assistance = !proprietaire;
+    if (assistance) {
+      // Ni Telegram (les alertes du commerçant ne doivent jamais partir chez l'assistance), ni gestion des autorisations.
+      if ((resource === "telegram" && action !== "get") || (resource === "assistance" && action !== "get")) {
+        return fail("Cette action est réservée au commerçant.", 403, origin);
+      }
+      if (!["list", "get"].includes(action)) {
+        const { error: je } = await db.from("platform_support_journal").insert({ boutique_id: boutique.id, admin_id: user.id, ressource: resource, action });
+        if (je) throw je;
+      }
+    }
+
+    /* ---------- V224 : autorisation d'assistance (le commerçant décide, l'assistance consulte seulement) ---------- */
+    if (resource === "assistance") {
+      if (action === "autoriser") {
+        const d = isObject(body.data) ? body.data : {};
+        const heures = Number(d.heures);
+        if (![24, 168, 720].includes(heures)) return fail("Durée invalide.", 400, origin);
+        const maintenant = new Date();
+        const { error: ue } = await db.from("platform_support_access").upsert({ boutique_id: boutique.id, accorde_par: user.id,
+          accorde_le: maintenant.toISOString(), fin: new Date(maintenant.getTime() + heures * 3600_000).toISOString(), revoque_le: null });
+        if (ue) throw ue;
+      } else if (action === "arreter") {
+        const { error: ue } = await db.from("platform_support_access").update({ revoque_le: new Date().toISOString() }).eq("boutique_id", boutique.id);
+        if (ue) throw ue;
+      }
+      const { data: fin } = await db.rpc("platform_assistance_fin_v224", { p_boutique_id: boutique.id });
+      const { data: journal } = await db.from("platform_support_journal").select("ressource,action,cree_le")
+        .eq("boutique_id", boutique.id).order("cree_le", { ascending: false }).limit(20);
+      return json({ assistance: { role: assistance ? "assistance" : "proprietaire", fin: fin ?? null, journal: journal ?? [] } }, 200, origin);
     }
     if (boutique.central_runtime_status !== "ready") {
       return fail("La boutique n'est pas encore ouverte.", 409, origin);

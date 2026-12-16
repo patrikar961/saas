@@ -309,7 +309,8 @@
       '<section class="c46">' +
         '<header class="c46-head"><div><p class="c46-kicker">SHOPTAVITRINE · ESPACE COMMERÇANT</p>' +
         '<h1>' + escapeHtml(tenant.nom || tenant.slug || "Ma boutique") + '</h1>' +
-        '<p class="c46-muted">Espace sécurisé · boutique ' + escapeHtml(tenant.slug || "") + '</p></div>' +
+        '<p class="c46-muted">Espace sécurisé · boutique ' + escapeHtml(tenant.slug || "") + '</p>' +
+        (modeAssistance() ? '<p class="c46-assistance-bandeau" role="status">🛟 Mode assistance ShopTavitrine — accès accordé par le commerçant jusqu’au ' + escapeHtml(dateHeureFr(state.assistance.fin)) + '. Chaque modification apparaît dans son journal.</p>' : '') + '</div>' +
         '<a class="c46-voir" href="' + escapeHtml(urlVitrine()) + '" target="_blank" rel="noopener">Voir ma boutique ↗</a>' +
         '<button class="c46-button c46-secondary" data-c46="logout">Déconnexion</button></header>' +
         '<nav class="c46-tabs" aria-label="Gestion de la boutique">' +
@@ -1081,6 +1082,7 @@
       demandesView(b) + '</div></details>';
   }
   function abonnementView() {
+    if (modeAssistance()) return "";
     var b = state.billing; if (!b || (!b.abonnement && !b.historique)) return "";
     var a = b.abonnement || {}, p = b.prix || {}, offre = b.offre || "complete", txt = "", actions = "", extra = "";
     var gerer = a.client ? '<button data-c46="abo-gerer">Mes paiements et factures</button>' : "";
@@ -2112,7 +2114,7 @@
   /* V222 : rangement pensé pour le commerçant — « être prévenu » (moi) et « prévenir mes clients » sont séparés,
      et tout ce qui touche au bot Telegram et à WhatsApp est au même endroit. */
   var GROUPES_REGLAGES = [
-    ["boutique", "🏪", "Ma boutique", "Nom, présentation, couleurs, écran de chargement", ["Identité", "Modèle", "Apparence", "Préchargeur", "Fenêtre"]],
+    ["boutique", "🏪", "Ma boutique", "Nom, présentation, couleurs, écran de chargement, assistance", ["Identité", "Modèle", "Apparence", "Préchargeur", "Fenêtre", "Assistance"]],
     ["prevenu", "🔔", "Être prévenu de mes commandes", "Sur ce téléphone et sur Telegram", ["Sur ce téléphone", "Sur Telegram"]],
     ["clients", "💬", "Prévenir mes clients", "Telegram, WhatsApp, SMS : messages et bot de la boutique", ["Comment vos clients", "Canaux", "Messages envoyés", "Votre bot", "Noms des étapes", "Coordonnées"]],
     ["ventes", "🛒", "Ventes et livraison", "Livraison, retrait, paiements, rendez-vous, parrainage, GPS", ["Livraison", "Modes de service", "Règlement", "Rendez-vous", "Parrainage", "Suivi GPS"]],
@@ -2139,13 +2141,13 @@
       '<p class="c46-muted">Désactivé par défaut. Quand cette option est coupée, la position du livreur n’est pas accessible au client. Le livreur doit aussi accepter le partage depuis son téléphone.</p>';
     return '<div class="c46-card"><h2>Réglages de la boutique</h2><p class="c46-muted">Choisissez une famille, puis la rubrique à modifier. Touchez « Enregistrer les réglages » pour tout enregistrer.</p>' +
       etatAlertesView() +
-      reglagesGroupes(boutiqueView() + gps + apparenceView() + telegramView() + pushView() + commentPrevenusView()) +
+      reglagesGroupes(boutiqueView() + gps + apparenceView() + telegramView() + pushView() + commentPrevenusView() + assistanceView()) +
       '<div class="c46-actions c46-sticky"><button class="c46-primary" data-c46="save-settings">Enregistrer les réglages</button></div></div>';
   }
   /* V222 : en haut des réglages, l'essentiel en un coup d'œil — où arrivent MES commandes, avec un bouton pour activer. */
   function telegramRelie() { var t = state.telegram; return !!(t && t !== false && (t.mode === "own" || t.mode === "shared") && t.chat_id); }
   function etatAlertesView() {
-    if (!tenant.localDemo && offreActuelle() === "essentielle") return "";
+    if ((!tenant.localDemo && offreActuelle() === "essentielle") || modeAssistance()) return "";
     setTimeout(majEtatAlertes, 0);
     var tg = telegramRelie();
     return '<div class="c46-alertes-etat"><p class="c46-alertes-etat__titre">Où arrivent vos nouvelles commandes ?</p>' +
@@ -2173,10 +2175,33 @@
       '<div><span>📞</span><p><b>Appel</b> — le numéro du client est dans la commande, touchez-le pour appeler.</p></div>' +
       '</div><p class="c46-muted">Choisissez ci-dessous les moyens proposés à vos clients, et les messages qu’ils reçoivent.</p>';
   }
+  /* V224 : accès assistance. Le commerçant autorise l'équipe ShopTavitrine pour 24 h, 7 jours ou 30 jours, sans donner
+     ses identifiants ; il peut arrêter à tout moment et voit chaque modification faite. Le serveur vérifie tout. */
+  function modeAssistance() { return !!(state.assistance && state.assistance.role === "assistance"); }
+  function dateHeureFr(v) {
+    try { return new Date(v).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }); } catch (e) { return String(v || ""); }
+  }
+  var NOMS_JOURNAL = { products: "produits", categories: "catégories", orders: "commandes", settings: "réglages", drivers: "livreurs", payments: "paiements",
+    reviews: "avis", notifications: "notifications", bookings: "rendez-vous", photos: "photos", livreurs: "livreurs" };
+  function assistanceView() {
+    if (tenant.localDemo || modeAssistance()) return "";
+    var a = state.assistance || {}, actif = !!a.fin;
+    var j = (a.journal || []).slice(0, 8);
+    return '<h3>Assistance ShopTavitrine</h3><p class="c46-muted">Besoin d’aide pour installer ou modifier votre boutique ? Autorisez l’équipe ShopTavitrine à intervenir, <b>sans donner vos identifiants</b>. Vous pouvez arrêter à tout moment.</p>' +
+      (actif
+        ? '<p class="c46-tg-ok">🛟 Assistance autorisée jusqu’au ' + escapeHtml(dateHeureFr(a.fin)) + '.</p><div class="c46-actions"><button data-c46="assist-off">Arrêter l’accès maintenant</button></div>'
+        : '<p class="c46-muted">Aucun accès autorisé pour le moment.</p>') +
+      '<div class="c46-actions"><button class="c46-primary" data-c46="assist-on" data-heures="24">' + (actif ? "Prolonger 24 h" : "Autoriser 24 h") + '</button>' +
+      '<button data-c46="assist-on" data-heures="168">7 jours</button><button data-c46="assist-on" data-heures="720">30 jours</button></div>' +
+      (j.length ? '<p class="c46-muted" style="margin-top:12px"><b>Dernières interventions</b></p><ul class="c46-journal">' + j.map(function (x) {
+        return '<li>' + escapeHtml(dateHeureFr(x.cree_le)) + ' · ' + escapeHtml(NOMS_JOURNAL[x.ressource] || x.ressource) + '</li>';
+      }).join("") + '</ul>' : '');
+  }
   /* V122 : notifications Telegram de la boutique, deux modes au choix. */
   /* V186 — notifications sur ce téléphone (même application fermée), en plus ou à la place de Telegram.
      L'état réel (activé, bloqué, iPhone à installer…) est lu après l'affichage. */
   function pushView() {
+    if (modeAssistance()) return '<h3>Sur ce téléphone</h3><p class="c46-muted">🛟 À activer par le commerçant sur son propre téléphone.</p>';
     var h = '<h3>Sur ce téléphone</h3><p class="c46-muted">Chaque nouvelle commande fait sonner ce téléphone, même quand la gestion est fermée. À activer sur chaque téléphone ou ordinateur qui doit sonner.</p>';
     if (tenant.localDemo) return h + '<p class="c46-message" data-type="info">🧪 Démonstration : aucune notification n’est envoyée depuis la démo. L’activation se fait depuis votre vraie boutique.</p>';
     if (offreActuelle() === "essentielle") return h + verrouComplete("Les notifications sur téléphone");
@@ -2297,6 +2322,7 @@
       '<p class="c46-live-legend">Aperçu Telegram · ce que voit un client qui ouvre votre lien</p>';
   }
   function telegramView() {
+    if (modeAssistance()) return '<h3>Sur Telegram</h3><p class="c46-muted">🛟 La liaison Telegram se fait par le commerçant, depuis son propre Telegram.</p>';
     var t = state.telegram;
     if (t === undefined || t === null) return '<h3>Sur Telegram</h3><p class="c46-muted">Chargement…</p>';
     if (t === false) return '<h3>Sur Telegram</h3><p class="c46-muted">Indisponible pour le moment.</p>';
@@ -2580,8 +2606,11 @@
       call("telegram", "get").then(function (r) { return r.telegram; }).catch(function () { return false; }),
       call("bookings", "list").then(function (r) { return r.items || []; }).catch(function () { return []; }),
       /* V176 : abonnement de la boutique (absent pour les boutiques créées par l'administrateur). */
-      billingCall("etat").catch(function () { return null; })
+      billingCall("etat").catch(function () { return null; }),
+      /* V224 : rôle (commerçant ou assistance) et autorisation d'assistance. */
+      tenant.localDemo ? Promise.resolve(null) : call("assistance", "get").then(function (r) { return r.assistance; }).catch(function () { return null; })
     ]).then(function (results) {
+      state.assistance = results[7] || null;
       state.billing = results[6] && results[6].ok ? results[6] : null;
       state.bookings = results[5];
       state.telegram = results[4];
@@ -2876,6 +2905,15 @@
     }
     if (name === "tg-link") {
       call("telegram", "link-code").then(function (r) { state.tgCode = r; render(); attendreLiaisonTelegram(); }).catch(function (e) { message(e.message, "error"); });
+      return;
+    }
+    if (name === "assist-on" || name === "assist-off") {
+      action.disabled = true;
+      call("assistance", name === "assist-on" ? "autoriser" : "arreter", name === "assist-on" ? { data: { heures: Number(action.getAttribute("data-heures")) } } : {})
+        .then(function (r) {
+          state.assistance = r.assistance; render();
+          message(name === "assist-on" ? "Assistance autorisée jusqu’au " + dateHeureFr(r.assistance.fin) + "." : "Accès de l’assistance arrêté.", "success");
+        }).catch(function (e) { action.disabled = false; message(e.message, "error"); });
       return;
     }
     if (name === "ouvrir-reglage") {
