@@ -17,9 +17,17 @@
   var cle = String(window.CLE_PUBLIQUE || cfg.centralPublishableKey || "");
   var central = !!(T && !T.localDemo && T.slug && base && cle);
   var CLE_SESSION = "corner69.livreur.session";
-
-  function session() { try { return sessionStorage.getItem(CLE_SESSION) || ""; } catch (e) { return ""; } }
-  function garder(v) { try { v ? sessionStorage.setItem(CLE_SESSION, v) : sessionStorage.removeItem(CLE_SESSION); } catch (e) {} }
+  /* V225 : la session (jeton serveur, jamais le code) reste sur le téléphone du livreur, même après avoir
+     fermé l'onglet ou l'application : il n'a plus à retaper son code à chaque ouverture. Elle expire
+     côté serveur (12 h) et le commerçant peut la couper à tout moment (désactiver / nouvel accès). */
+  var CLE_LOCALE = CLE_SESSION + "." + String((T && T.slug) || "");
+  function session() {
+    try { return localStorage.getItem(CLE_LOCALE) || sessionStorage.getItem(CLE_SESSION) || ""; } catch (e) { return ""; }
+  }
+  function garder(v) {
+    try { sessionStorage.removeItem(CLE_SESSION); } catch (e) {}
+    try { v ? localStorage.setItem(CLE_LOCALE, v) : localStorage.removeItem(CLE_LOCALE); } catch (e) {}
+  }
   function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   function request(action, extra, opts) {
