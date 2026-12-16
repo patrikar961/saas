@@ -9,7 +9,7 @@ checks = {
         and {i["sizes"] for i in man["icons"]} == {"192x192", "512x512"} and any(i.get("purpose") == "maskable" for i in man["icons"]),
     "icônes présentes": all((root / "logo" / f).exists() for f in ("icon-192.png", "icon-512.png", "icon-maskable-512.png")),
     "vitrine : manifeste propre à la boutique (adresse avec ?boutique=)": '(estGestion ? "gestion.html" : "index.html") + "?boutique=" + encodeURIComponent(slug)' in pwa and "data:application/manifest+json" in pwa,
-    "V187.1 : iPhone sans manifeste (Safari installe la page ouverte)": "if (ios) {\n    retirerManifeste();" in pwa and "function manifesteBoutique(nom) {\n    if (ios) return;" in pwa,
+    "V187.1 : iPhone sans manifeste (Safari installe la page ouverte)": "if (ios) {\n    retirerManifeste();" in pwa and "function manifesteBoutique(nom, icone) {\n    if (ios) return;" in pwa,  # V220 : + icône de la boutique
     "service worker : jamais d'interception d'un autre site ni d'un envoi": 'url.origin !== self.location.origin) return' in sw and 'req.method !== "GET") return' in sw,
     "service worker : pages toujours relues sur le réseau d'abord": 'req.mode === "navigate"' in sw and "fetch(req).then" in sw,
     "service worker absent pendant les tests automatisés": "!navigator.webdriver" in pwa,

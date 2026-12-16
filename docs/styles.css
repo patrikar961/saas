@@ -956,3 +956,32 @@ main > p.liens a{display:inline-flex;align-items:center;min-height:44px;padding:
 .tg-feuille .accueil-invite__ok{display:grid;place-items:center;text-decoration:none;color:#fff;background:linear-gradient(180deg,#37b6f3,#2299dd)}
 .tg-feuille .accueil-invite__txt{color:#d6deea}
 .tg-feuille .accueil-invite__txt b{color:#fff}
+
+/* V220 : fenêtre d'installation de la boutique (logo, avantages, étapes illustrées, bouton toujours visible). */
+.accueil-invite--v220 .accueil-invite__boite{display:flex;flex-direction:column;align-items:stretch;gap:0;width:min(100%,460px);max-height:calc(100dvh - 32px);padding:22px 20px 0;overflow:auto;overscroll-behavior:contain}
+.accueil-invite--v220 .ai-tete{display:flex;align-items:center;gap:14px;margin:0 44px 16px 0}
+.accueil-invite--v220 .ai-logo{flex:none;width:64px;height:64px;border-radius:16px;object-fit:cover;background:#0b0b10;box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+.accueil-invite--v220 .ai-logo--txt{display:grid;place-items:center;font-size:30px;font-weight:800;background:var(--accueil-accent);color:#21170b}
+.accueil-invite--v220 .ai-nom{margin:0;font-size:18px;font-weight:800;color:var(--c-texte,#fff);line-height:1.2}
+.accueil-invite--v220 .ai-sous{margin:3px 0 0;font-size:13px;color:var(--c-doux,#b9b3a8)}
+.accueil-invite--v220 .accueil-invite__titre{margin:0 0 14px;font-size:clamp(22px,6vw,27px)}
+.accueil-invite--v220 .ai-plus{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px}
+.accueil-invite--v220 .ai-plus li{display:flex;gap:11px;align-items:flex-start;font-size:15px;line-height:1.4;color:var(--c-texte,#f1efe9)}
+.accueil-invite--v220 .ai-plus li span{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--accueil-accent) 18%,transparent);font-size:15px}
+.accueil-invite--v220 .ai-comment{margin:2px 0 8px;font-size:13px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--accueil-accent)}
+.accueil-invite--v220 .ai-etapes{list-style:none;margin:0 0 6px;padding:12px;display:grid;gap:10px;border-radius:16px;background:rgba(255,255,255,.06)}
+.accueil-invite--v220 .ai-etapes li{display:flex;gap:12px;align-items:center;font-size:15px;line-height:1.35;color:var(--c-doux,#d9d4ca)}
+.accueil-invite--v220 .ai-etapes b{color:var(--c-texte,#fff)}
+.accueil-invite--v220 .ai-etapes i{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#fff;color:#0a84ff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.accueil-invite--v220 .ai-etapes i svg{width:22px;height:22px}
+.accueil-invite--v220 .ai-actions{position:sticky;bottom:0;margin:12px -20px 0;padding:12px 20px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--accueil-fond) 22%);display:grid;gap:8px}
+.accueil-invite--v220 .accueil-invite__ok,.accueil-invite--v220 .accueil-invite__ok:is(*){margin:0;width:100%;min-height:54px}
+.accueil-invite--v220 .ai-plus-tard{width:100%;min-height:46px}
+@media(max-width:520px){
+  .accueil-invite--v220{place-items:end center;padding:0}
+  .accueil-invite--v220 .accueil-invite__boite{width:100%;border-radius:26px 26px 0 0;max-height:92dvh;border-bottom:0;transform:translateY(40px)}
+  .accueil-invite--v220.ouverte .accueil-invite__boite{transform:translateY(0)}
+}
+.tg-feuille--push{--accueil-bordure:var(--c-accent,#b8ff45);--accueil-accent:var(--c-accent,#b8ff45)}
+.tg-feuille--push .accueil-invite__ok{background:var(--c-accent,#b8ff45);color:#10150a}
+.tg-feuille .tg-feuille__second{display:grid;place-items:center;width:100%;min-height:48px;margin-top:10px;text-decoration:none;color:#5cc8ff;border-color:#2aabee}

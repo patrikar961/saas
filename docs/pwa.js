@@ -26,6 +26,20 @@
     } catch (e) {}
     return slug ? slug.charAt(0).toUpperCase() + slug.slice(1) : "Ma boutique";
   }
+  /* V220 : icône de l'application = logo de la boutique (image du préchargeur), pas celui de ShopTavitrine.
+     Gardée en mémoire pour être en place dès le chargement suivant (Safari lit l'icône au moment de « Ajouter »). */
+  function iconeValide(u) { return typeof u === "string" && /^https:\/\/[a-z0-9.-]+\/[^\s"'<>]{1,400}$/i.test(u); }
+  function iconeMemo() { try { var u = localStorage.getItem("stv.icone." + slug) || ""; return iconeValide(u) ? u : ""; } catch (e) { return ""; } }
+  function poserIconeApple(u) {
+    if (!iconeValide(u)) return;
+    var l = document.querySelectorAll('link[rel="apple-touch-icon"]');
+    if (!l.length) { var n = document.createElement("link"); n.rel = "apple-touch-icon"; (document.head || document.documentElement).appendChild(n); l = [n]; }
+    for (var i = 0; i < l.length; i++) { l[i].href = u; l[i].removeAttribute("sizes"); }
+  }
+  function retenirIcone(u) {
+    if (typeof u !== "string") return; // événement sans information d'icône : on garde la mémoire
+    try { if (iconeValide(u)) localStorage.setItem("stv.icone." + slug, u); else localStorage.removeItem("stv.icone." + slug); } catch (e) {}
+  }
   function retirerManifeste() {
     var l = document.querySelectorAll('link[rel="manifest"]');
     for (var i = 0; i < l.length; i++) l[i].parentNode.removeChild(l[i]);
@@ -35,8 +49,9 @@
     if (!l) { l = document.createElement("link"); l.rel = "manifest"; (document.head || document.documentElement).appendChild(l); }
     l.href = href;
   }
-  function manifesteBoutique(nom) {
+  function manifesteBoutique(nom, icone) {
     if (ios) return;
+    icone = iconeValide(icone) ? icone : iconeMemo();
     var base = location.origin + location.pathname.replace(/[^/]*$/, "");
     var depart = base + (estGestion ? "gestion.html" : "index.html") + "?boutique=" + encodeURIComponent(slug) + (params.get("mode") === "local" ? "&mode=local" : "");
     if (estGestion) nom = (nom + " — gestion").slice(0, 60);
@@ -44,17 +59,23 @@
       id: depart, name: nom, short_name: (estGestion ? "Gestion" : nom).slice(0, 12), lang: "fr", dir: "ltr",
       start_url: depart, scope: base, display: "standalone", orientation: "portrait",
       background_color: "#0b0908", theme_color: "#0b0908",
-      icons: [
+      icons: (icone ? [{ src: icone, sizes: "512x512" }, { src: icone, sizes: "192x192" }] : []).concat([
         { src: base + "logo/icon-192.png", sizes: "192x192", type: "image/png" },
         { src: base + "logo/icon-512.png", sizes: "512x512", type: "image/png" },
         { src: base + "logo/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
-      ]
+      ])
     };
     poserManifeste("data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(m)));
   }
 
   if (ios) {
     retirerManifeste();
+    if (slugValide && (estVitrine || estGestion)) {
+      poserIconeApple(iconeMemo());
+      document.addEventListener("corner69:boutique", function (e) {
+        var u = e && e.detail && e.detail.icone; retenirIcone(u); if (iconeValide(u)) poserIconeApple(u);
+      });
+    }
     if (estVitrine && slugValide) {
       try { localStorage.setItem("stv.derniere-boutique", slug); } catch (e) {}
       var t = document.querySelector('meta[name="apple-mobile-web-app-title"]');
@@ -65,11 +86,15 @@
     }
   } else if (estGestion && slugValide) {
     manifesteBoutique(nomBoutique());
+    document.addEventListener("corner69:boutique", function (e) {
+      var u = e && e.detail && e.detail.icone; retenirIcone(u); if (iconeValide(u)) manifesteBoutique(nomBoutique(), u);
+    });
   } else if (estVitrine && slugValide) {
     manifesteBoutique(nomBoutique());
     /* Le nom réel arrive avec la boutique : on met le manifeste à jour (sans effet sur une icône déjà installée). */
     document.addEventListener("corner69:boutique", function (e) {
-      var n = e && e.detail && e.detail.nom; if (n) manifesteBoutique(String(n).slice(0, 60));
+      var n = e && e.detail && e.detail.nom, u = e && e.detail && e.detail.icone; retenirIcone(u);
+      if (n || iconeValide(u)) manifesteBoutique(String(n || nomBoutique()).slice(0, 60), u);
     });
     try { localStorage.setItem("stv.derniere-boutique", slug); } catch (e) {}
     var titre = document.querySelector('meta[name="apple-mobile-web-app-title"]');
