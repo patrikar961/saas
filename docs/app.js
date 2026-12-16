@@ -209,6 +209,8 @@
     ETAT.panier = lire(CLE.panier, []) || [];
     ETAT.mesRefs = lire(CLE.mesRefs, []) || [];
     ETAT.profil = lire(CLE.profil, { nom: "", telephone: "", adresse: "", codePostal: "", ville: "" }) || {};
+    /* V221 : le client retrouve son dernier mode de réception (retrait, livraison, envoi). */
+    if (ETAT.profil.mode) ETAT.mode = ETAT.profil.mode;
 
     if (!API.enLigne) {
       ETAT.avis = lire("corner69.avis.demo", []) || [];
@@ -1248,15 +1250,38 @@
     return Object.keys(net).length ? net : null;
   }
 
+  /* V221 : client qui revient — ses coordonnées, gardées sur SON téléphone seulement, sont déjà remplies.
+     Une carte « Re-bonjour » les résume ; « Modifier » rouvre le formulaire, « Ce n'est pas moi » efface tout. */
+  function clientHabitue(p) {
+    if (!p || String(p.nom || "").trim().length < 2 || String(p.telephone || "").replace(/\D/g, "").length < 9) return false;
+    if (modeInfos().adresse && String(p.adresse || "").trim().length < 4) return false;
+    return true;
+  }
+  function carteHabitue(p) {
+    var prenom = String(p.nom || "").trim().split(/\s+/)[0];
+    var adr = modeInfos().adresse ? [p.adresse, [p.codePostal, p.ville].filter(Boolean).join(" ")].filter(Boolean).join(", ") : "";
+    return '<div class="carte-habitue">' +
+      '<p class="carte-habitue__salut">👋 Re-bonjour ' + esc(prenom) + ' !</p>' +
+      '<p class="carte-habitue__info">' + esc(String(p.nom || "").trim()) + ' · ' + esc(p.telephone) + '</p>' +
+      (adr ? '<p class="carte-habitue__info">📍 ' + esc(adr) + '</p>' : '') +
+      (p.note ? '<p class="carte-habitue__info">📝 ' + esc(String(p.note).slice(0, 80)) + '</p>' : '') +
+      '<div class="carte-habitue__actions"><button class="btn btn--fantome btn--mini" type="button" data-coords-modifier>Modifier</button>' +
+      '<button class="carte-habitue__pasmoi" type="button" data-coords-pasmoi>Ce n’est pas moi</button></div>' +
+    '</div>';
+  }
+
   function rendreCommander() {
     /* On récupère la saisie en cours, puis on redessine. */
     capturerSaisie();
     var p = ETAT.profil || {};
     var sous = totalPanier();
+    /* Seulement d'après les coordonnées ENREGISTRÉES (commande précédente), jamais pendant la première saisie. */
+    var habitue = clientHabitue(lire(CLE.profil, null)) && clientHabitue(p) && !ETAT.coordsOuvert;
     $("#commandeContenu").innerHTML = '<div class="cmd-grille"><div class="cmd-col cmd-col--infos">' +
       '<button class="btn btn--fantome btn--mini" type="button" data-aller="panier">← Panier</button>' +
       '<h1 class="titre" style="margin-top:10px">Vos coordonnées</h1>' +
-      '<p class="plomb">Renseignez vos coordonnées, puis choisissez comment régler.</p>' +
+      (habitue ? carteHabitue(p) : '<p class="plomb">Renseignez vos coordonnées, puis choisissez comment régler.</p>') +
+      '<div id="coordsForm"' + (habitue ? ' hidden' : '') + '>' +
       '<div class="bloc-champ"><label class="etiquette" for="cNom">Nom</label>' +
         '<input class="champ" id="cNom" autocomplete="name" value="' + esc(p.nom) + '" placeholder="Prénom et nom"></div>' +
       '<div class="bloc-champ"><label class="etiquette" for="cTel">Téléphone</label>' +
@@ -1287,6 +1312,7 @@
       '<div class="bloc-champ"><label class="etiquette" for="cNote">Note pour la boutique (optionnel)</label>' +
         '<textarea class="champ" id="cNote" rows="2" placeholder="Sonnette, code, étage…">' +
           esc(p.note || "") + '</textarea></div>' +
+      '</div>' +
       blocQuestionsMetier() +
       '</div><div class="cmd-col cmd-col--recap">' +
       '<div class="totaux" style="margin-bottom:14px">' +
@@ -1806,7 +1832,7 @@
     ETAT.profil = {
       nom: nom, telephone: tel, adresse: adr,
       codePostal: v(f.cp), ville: v(f.ville), note: v(f.note),
-      contact: canal
+      contact: canal, mode: ETAT.mode
     };
     ecrire(CLE.profil, ETAT.profil);
 
@@ -3027,6 +3053,23 @@
       if (etoile) { ETAT.avisEnCours = Number(etoile.getAttribute("data-note")); majEtoiles(); return; }
       if (t.closest("[data-envoyer-avis]")) { envoyerAvis(); return; }
 
+      if (t.closest("[data-coords-modifier]")) {
+        ETAT.coordsOuvert = true;
+        var cf = document.getElementById("coordsForm"), ch = document.querySelector(".carte-habitue");
+        if (cf) cf.hidden = false; if (ch) ch.remove();
+        var cn = document.getElementById("cNom"); if (cn) cn.focus();
+        return;
+      }
+      if (t.closest("[data-coords-pasmoi]")) {
+        /* Téléphone partagé : on efface les coordonnées gardées sur ce téléphone, et on repart d'un formulaire vide. */
+        ETAT.profil = { nom: "", telephone: "", adresse: "", codePostal: "", ville: "" };
+        ecrire(CLE.profil, ETAT.profil);
+        ETAT.contactClient = ""; ETAT.idTelegram = ""; ETAT.coordsOuvert = true;
+        ["cNom", "cTel", "cAdr", "cCp", "cVille", "cNote", "cTelegram"].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ""; });
+        rendreCommander();
+        dire("Coordonnées effacées de ce téléphone.", "ok");
+        return;
+      }
       var vr = t.closest("[data-voir-ref]");
       if (vr) {
         ETAT.mesRefs = [vr.getAttribute("data-voir-ref")].concat(ETAT.mesRefs.filter(function (r) { return r !== vr.getAttribute("data-voir-ref"); }));
