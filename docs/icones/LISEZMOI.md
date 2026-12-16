@@ -38,3 +38,14 @@ Un fichier absent = l'émoji d'origine reste affiché. Rien d'autre à modifier.
 Attention : le dossier est `docs/icones` (pas `docs/logos`, réservé aux logos Snapchat / WhatsApp / Telegram de la page d’accueil).
 
 Sur GitHub : ouvrez le dossier `docs/icones`, « Add file » → « Upload files », déposez le fichier avec le nom exact, puis validez.
+
+## Icônes des clients (vitrine : fenêtre « Suivez votre commande », boutons de contact)
+Ces icônes remplacent les pictogrammes dessinés par ShopTavitrine, partout sur la vitrine et dans la gestion.
+| Pictogramme | Où | Nom du fichier |
+|---|---|---|
+| 🔔 | Bouton « Activer les notifications » | `cloche.png` (ou `.svg`) |
+| ✈️ | Boutons Telegram | `telegram.png` |
+| 🟢 | Boutons WhatsApp | `whatsapp.png` |
+| 💬 | Boutons SMS | `sms.png` |
+| 📞 | Boutons d’appel | `phone.png` |
+Carré, fond transparent, 256 × 256 px. Le fichier est affiché tel quel (sans pastille de couleur autour).

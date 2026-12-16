@@ -28,14 +28,47 @@
     /* Pastille ronde colorée contenant le pictogramme. */
     pastille: function (nom) {
       var c = COULEURS[nom] || ["#555", "#fff"];
-      return '<span class="stv-ico-pastille" style="background:' + c[0] + ';color:' + c[1] + ';--stv-ico-fond:' + c[0] + '">' + (I[nom] || "") + '</span>';
+      return '<span class="stv-ico-pastille" data-ico-perso="' + nom + '" style="background:' + c[0] + ';color:' + c[1] + ';--stv-ico-fond:' + c[0] + '">' + (I[nom] || "") + '</span>';
     }
   };
+  /* V226 : icônes personnelles. Un fichier déposé dans docs/icones/ (whatsapp.png, telegram.svg, cloche.png, sms.png…)
+     remplace le pictogramme du même nom partout où il est marqué data-ico-perso ; sans fichier, rien ne change. */
+  var TROUVEES = {};
+  function trouver(nom) {
+    if (!TROUVEES[nom]) TROUVEES[nom] = new Promise(function (ok) {
+      var ext = ["svg", "png", "webp", "jpg"], k = 0;
+      (function essai() {
+        if (k >= ext.length) { ok(""); return; }
+        var src = "icones/" + nom + "." + ext[k++], im = new Image();
+        im.onload = function () { ok(src); }; im.onerror = essai; im.src = src;
+      })();
+    });
+    return TROUVEES[nom];
+  }
+  function appliquer(racine) {
+    Array.prototype.forEach.call((racine || document).querySelectorAll("[data-ico-perso]:not([data-ico-ok])"), function (el) {
+      el.setAttribute("data-ico-ok", "1");
+      var nom = String(el.getAttribute("data-ico-perso") || "").replace(/[^a-z0-9-]/g, "");
+      if (!nom) return;
+      trouver(nom).then(function (src) {
+        if (!src) return;
+        var img = document.createElement("img"); img.src = src; img.alt = ""; img.className = "stv-ico-perso";
+        el.textContent = ""; el.appendChild(img); el.classList.add("stv-ico--perso");
+      });
+    });
+  }
+  window.STVIcones.appliquer = appliquer;
+  if (window.MutationObserver) {
+    var attente = 0;
+    new MutationObserver(function () { if (!attente) attente = setTimeout(function () { attente = 0; appliquer(document); }, 60); })
+      .observe(document.documentElement, { childList: true, subtree: true });
+  }
   /* Styles communs, injectés une seule fois. */
   if (!document.getElementById("stv-icones-style")) {
     var st = document.createElement("style"); st.id = "stv-icones-style";
     st.textContent = ".stv-ico{width:1.15em;height:1.15em;display:block;flex:none}" +
-      ".stv-ico-pastille{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;flex:none}.stv-ico-pastille .stv-ico{width:17px;height:17px}";
+      ".stv-ico-pastille{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;flex:none}.stv-ico-pastille .stv-ico{width:17px;height:17px}" +
+      ".stv-ico-perso{width:100%;height:100%;object-fit:contain;display:block}.stv-ico-pastille.stv-ico--perso{background:none!important;overflow:hidden}";
     (document.head || document.documentElement).appendChild(st);
   }
 }());

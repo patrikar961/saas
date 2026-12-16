@@ -2065,6 +2065,7 @@
       actif: ck46("c46-r-a-actif"), titre: txt46("c46-r-a-titre"), commentaire: txt46("c46-r-a-commentaire"), bouton: txt46("c46-r-a-bouton"),
       frequence: txt46("c46-r-a-freq") || "once"
     });
+    if (document.getElementById("c46-r-a-emoji")) d.accueil.emoji_suivi = (txt46("c46-r-a-emoji").match(/[\s\S]/gu) || []).slice(0, 4).join("");
     if (JSON.stringify(d).length > LIMITE_REGLAGES) return "Les réglages dépassent la taille autorisée : retirez des médias de catalogue ou raccourcissez les textes.";
     return "";
   }
@@ -2178,7 +2179,19 @@
       '<div><span>🔔</span><p><b>Notification sur son téléphone</b> — automatique, si le client l’a activée après sa commande.</p></div>' +
       '<div><span>🟢</span><p><b>WhatsApp ou SMS</b> — en un appui. Dans la commande, touchez <b>« Prévenir »</b> : le message est déjà écrit, il ne reste qu’à l’envoyer.</p></div>' +
       '<div><span>📞</span><p><b>Appel</b> — le numéro du client est dans la commande, touchez-le pour appeler.</p></div>' +
-      '</div><p class="c46-muted">Choisissez ci-dessous les moyens proposés à vos clients, et les messages qu’ils reçoivent.</p>';
+      '</div><p class="c46-muted">Choisissez ci-dessous les moyens proposés à vos clients, et les messages qu’ils reçoivent.</p>' +
+      emojiSuiviView();
+  }
+  /* V226 : emoji affiché en grand dans la fenêtre « Suivez votre commande » qui s'ouvre chez le client juste après sa commande. */
+  var EMOJIS_SUIVI = ["👑", "🔥", "💎", "⭐", "🛵", "🍔", "🌿", "☕", "🌸", "🎁"];
+  function emojiSuiviView() {
+    var e = ((state.settings || {}).accueil || {}).emoji_suivi || "";
+    return '<h4>Votre emoji sur la fenêtre de suivi</h4>' +
+      '<p class="c46-muted">Juste après sa commande, votre client voit une fenêtre « Suivez votre commande en direct ». Choisissez l’emoji qui y apparaît en grand. Vide : le logo de votre boutique.</p>' +
+      '<div class="c46-emojis" role="group" aria-label="Emojis proposés">' + EMOJIS_SUIVI.map(function (x) {
+        return '<button type="button" data-c46="emoji-suivi" data-emoji="' + x + '" aria-pressed="' + (x === e ? "true" : "false") + '">' + x + '</button>'; }).join("") +
+      '<button type="button" data-c46="emoji-suivi" data-emoji="" aria-pressed="' + (e ? "false" : "true") + '">Logo</button></div>' +
+      '<label for="c46-r-a-emoji">Ou tapez le vôtre</label><input id="c46-r-a-emoji" maxlength="8" autocomplete="off" placeholder="ex. 👑" value="' + escapeHtml(e) + '">';
   }
   /* V224 : accès assistance. Le commerçant autorise l'équipe ShopTavitrine pour 24 h, 7 jours ou 30 jours, sans donner
      ses identifiants ; il peut arrêter à tout moment et voit chaque modification faite. Le serveur vérifie tout. */
@@ -2969,6 +2982,12 @@
       var aCopier = action.getAttribute("data-copie") || (champ && champ.value) || ""; /* V225 : le message complet (lien + code de secours) */
       if (champ && navigator.clipboard) navigator.clipboard.writeText(aCopier).then(function () { message("Copié.", "success"); }, function () { champ.select(); });
       else if (champ) champ.select();
+      return;
+    }
+    if (name === "emoji-suivi") {
+      var champE = document.getElementById("c46-r-a-emoji");
+      if (champE) champE.value = action.getAttribute("data-emoji") || "";
+      Array.prototype.forEach.call(root.querySelectorAll('[data-c46="emoji-suivi"]'), function (b) { b.setAttribute("aria-pressed", b === action ? "true" : "false"); });
       return;
     }
     if (name === "courier-secret") {
