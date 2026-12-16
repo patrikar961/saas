@@ -301,12 +301,18 @@
   }
 
   /* Renumérote les arrêts d'un livreur (1..n) puis enregistre en une seule requête. */
+  /* V231 : les livraisons terminées (livrées, annulées, archivées) restent dans l'historique du livreur, mais ne font
+     plus partie de sa tournée : on ne les renvoie jamais (le serveur les refuse), et les nouveaux arrêts sont numérotés
+     après leurs positions pour ne jamais entrer en conflit avec elles. */
+  function refActive(ref) { return (state.tourOrders || []).some(function (o) { return o.ref === ref; }); }
   function saveTourFor(courierId, orderedRefs) {
-    var items = orderedRefs.map(function (ref, i) { return { ref: ref, courier_id: courierId, position: i + 1 }; });
-    return courierCall("tour-set", { items: items });
+    var base = Object.keys(state.tour).reduce(function (m, r) {
+      var t = state.tour[r]; return t.courier_id === courierId && !refActive(r) ? Math.max(m, Number(t.position) || 0) : m; }, 0);
+    var items = orderedRefs.filter(refActive).map(function (ref, i) { return { ref: ref, courier_id: courierId, position: base + i + 1 }; });
+    return items.length ? courierCall("tour-set", { items: items }) : Promise.resolve(null);
   }
   function refsOf(courierId) {
-    return Object.keys(state.tour).filter(function (r) { return state.tour[r].courier_id === courierId; })
+    return Object.keys(state.tour).filter(function (r) { return state.tour[r].courier_id === courierId && refActive(r); })
       .sort(function (a, b) { return state.tour[a].position - state.tour[b].position; });
   }
   function shell(content) {
