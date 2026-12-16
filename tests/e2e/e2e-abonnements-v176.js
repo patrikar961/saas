@@ -82,7 +82,7 @@ const CENTRAL = "https://wsvhjliujvgsarjcnuzt.supabase.co";
     ok("lien de confirmation : boutique créée, jeton retiré de l'adresse, arrivée connectée dans l'espace commerçant");
     assert.match(await p.textContent("#btnPayer"), Date.now() < Date.parse("2027-02-01T00:00:00+01:00") ? /Payer 149 € \+ 50 €\/mois/ : /Payer 450 € \+ 50 €\/mois/);
     await p.click("#btnPayer"); await p.waitForTimeout(600);
-    const payer = appels.find(a => a.u.includes("platform-billing"));
+    const payer = appels.find(a => a.u.includes("platform-billing") && a.corps.action === "payer"); // V229 : un appel « etat » part avant
     assert.equal(payer.auth, "Bearer jeton-confirme"); assert.equal(payer.corps.action, "payer"); assert.equal(payer.corps.offre, "complete");
     assert.equal(payer.corps.retour, U + "gestion.html?boutique=cafe-du-port");
     ok("dernière étape : paiement de l'offre choisie (page sécurisée), retour dans l'espace commerçant");
