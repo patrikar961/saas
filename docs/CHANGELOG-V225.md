@@ -8,4 +8,4 @@
 - Le mode « Lien à usage unique (24 h) » reste disponible.
 
 Tests : `tests/e2e/e2e-livreur-simple-v225.js` (7 contrôles) ; `tests/test-v50-livreur-browser.js` inchangé et toujours vert (le code n'est jamais conservé dans le navigateur).
-NON VÉRIFIÉ : ouverture du lien depuis WhatsApp sur un vrai iPhone / Android. Sur iPhone, une page ajoutée à l'écran d'accueil a son propre stockage : le livreur y saisit son code une fois.
+NON VÉRIFIÉ : ouverture du lien depuis WhatsApp sur un vrai iPhone / Android. Sur iPhone, une page ajoutée à l’écran d’accueil a son propre stockage : dans cette icône, le livreur saisit son code de secours quand sa session de 12 h a expiré.
