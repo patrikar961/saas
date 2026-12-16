@@ -2065,7 +2065,7 @@
       actif: ck46("c46-r-a-actif"), titre: txt46("c46-r-a-titre"), commentaire: txt46("c46-r-a-commentaire"), bouton: txt46("c46-r-a-bouton"),
       frequence: txt46("c46-r-a-freq") || "once"
     });
-    if (document.getElementById("c46-r-a-emoji")) d.accueil.emoji_suivi = Array.from(txt46("c46-r-a-emoji")).slice(0, 4).join("");
+    if (document.getElementById("c46-r-a-emoji")) d.accueil.emoji_suivi = (txt46("c46-r-a-emoji").match(/[\s\S]/gu) || []).slice(0, 4).join("");
     if (JSON.stringify(d).length > LIMITE_REGLAGES) return "Les réglages dépassent la taille autorisée : retirez des médias de catalogue ou raccourcissez les textes.";
     return "";
   }
