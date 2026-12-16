@@ -14,7 +14,7 @@ async function entrer(p,U){await p.goto(U+"gestion.html?mode=local&boutique=mobi
  assert.deepEqual(await p.$$eval(".c46-barre button",bs=>bs.map(x=>x.textContent.replace(/\d+/g,"").trim())),["⌂Accueil","📦Commandes","🛍️Produits","☰Plus"]);
  ok("téléphone : 4 onglets fixés en bas, l'ancienne barre défilante est masquée");
  const bas=await p.$eval(".c46-barre",e=>e.getBoundingClientRect().bottom);assert.ok(Math.abs(bas-844)<2);ok("la barre reste collée en bas de l'écran");
- assert.equal(await p.isVisible(".c46-debut"),true);assert.match(await p.textContent(".c46-debut h3"),/Premiers pas · \d \/ 4/);
+ assert.equal(await p.isVisible(".c46-debut"),true);assert.match(await p.textContent(".c46-debut h3"),/Premiers pas · \d \/ 5/ /* V222 : + « Être prévenu de vos commandes » */);
  await p.click('[data-c46="partager-lien"]');await p.waitForTimeout(500);
  const apres=await p.$(".c46-debut");if(apres){assert.match(await p.textContent(".c46-debut"),/Partager votre lien/);assert.equal(await p.$('[data-c46="partager-lien"]'),null);}
  ok("premiers pas : « Partager » coche l'étape");
