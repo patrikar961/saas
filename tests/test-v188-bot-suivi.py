@@ -26,7 +26,7 @@ for f in ("tenant-business-api", "tenant-courier-api"):
     v("messagePerso(" in lire(f"supabase/functions/{f}/index.ts"), f"messages réglés appliqués ({f})")
 v("bot.muets" in lire("supabase/functions/push-api/index.ts"), "notifications : étape en silence respectée")
 g = lire("docs/tenant-central-gestion.js")
-v("<h3>Notifications — messages du bot</h3>" in g and "collecterMessagesBot(d);" in g, "réglage des messages dans la gestion")
+v("<h3>Messages envoyés à vos clients</h3>" in g and "collecterMessagesBot(d);" in g, "réglage des messages dans la gestion")
 v('data-c46="tg-link-own"' in g, "liaison du bot propre en un geste")
 v("verrouComplete(\"Les messages de suivi" in g, "Essentielle : verrou")
 v("supabase" not in re.sub(r"<[^>]+>", "", g[g.index("function messagesBotView"):g.index("function collecterMessagesBot")]).lower(), "aucun jargon")

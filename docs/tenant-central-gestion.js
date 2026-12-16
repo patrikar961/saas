@@ -1140,6 +1140,8 @@
       ["Créer votre boutique", true, ""],
       ["Ajouter un premier produit", (state.products || []).length > 0, '<button type="button" data-tab="products">Ajouter</button>'],
       ["Choisir le style de votre vitrine", !!infos.template_id, '<button type="button" data-tab="settings">Choisir</button>'],
+      /* V222 : être prévenu de ses commandes, en un geste (ce téléphone ou Telegram). */
+      ["Être prévenu de vos commandes", drapeau("alertes") || telegramRelie() || offreActuelle() === "essentielle", '<button type="button" data-c46="ouvrir-reglage" data-groupe="prevenu" data-sous="Sur ce téléphone">Activer</button>'],
       ["Partager votre lien à vos clients", drapeau("partage"), '<button type="button" class="c46-primary" data-c46="partager-lien">Partager</button>']
     ];
     var faits = etapes.filter(function (e) { return e[1]; }).length;
@@ -2106,11 +2108,14 @@
   }
   /* Les rubriques des réglages sont rangées en quatre familles repliables (au lieu d'une longue liste).
      Tout reste dans la page : l'enregistrement lit les champs de toutes les familles, ouvertes ou non. */
+  /* V222 : rangement pensé pour le commerçant — « être prévenu » (moi) et « prévenir mes clients » sont séparés,
+     et tout ce qui touche au bot Telegram et à WhatsApp est au même endroit. */
   var GROUPES_REGLAGES = [
     ["boutique", "🏪", "Ma boutique", "Nom, présentation, couleurs, écran de chargement", ["Identité", "Modèle", "Apparence", "Préchargeur", "Fenêtre"]],
-    ["ventes", "🛒", "Ventes et livraison", "Livraison, retrait, paiements, rendez-vous, parrainage", ["Livraison", "Modes de service", "Règlement", "Rendez-vous", "Parrainage"]],
-    ["clients", "👥", "Clients", "Contact, questions, vérification, informations légales", ["Canaux", "Questions", "Noms des étapes", "Coordonnées", "Vérification", "Informations légales"]],
-    ["alertes", "🔔", "Alertes et suivi", "Notifications Telegram et téléphone, suivi GPS du livreur", ["Notifications", "Suivi GPS"]]
+    ["prevenu", "🔔", "Être prévenu de mes commandes", "Sur ce téléphone et sur Telegram", ["Sur ce téléphone", "Sur Telegram"]],
+    ["clients", "💬", "Prévenir mes clients", "Telegram, WhatsApp, SMS : messages et bot de la boutique", ["Comment vos clients", "Canaux", "Messages envoyés", "Votre bot", "Noms des étapes", "Coordonnées"]],
+    ["ventes", "🛒", "Ventes et livraison", "Livraison, retrait, paiements, rendez-vous, parrainage, GPS", ["Livraison", "Modes de service", "Règlement", "Rendez-vous", "Parrainage", "Suivi GPS"]],
+    ["securite", "🪪", "Clients et informations légales", "Questions, vérification d’identité, mentions légales", ["Questions", "Vérification", "Informations légales"]]
   ];
   function reglagesGroupes(html) {
     var sections = html.split("<h3>").slice(1).map(function (m) { return "<h3>" + m; });
@@ -2132,14 +2137,46 @@
       '<label class="c46-gps-optin"><input id="c46-gps-optin" type="checkbox"' + (state.settings && state.settings.suivi_gps_client === true ? ' checked' : '') + '> Autoriser le suivi GPS du livreur pour mes clients</label>' +
       '<p class="c46-muted">Désactivé par défaut. Quand cette option est coupée, la position du livreur n’est pas accessible au client. Le livreur doit aussi accepter le partage depuis son téléphone.</p>';
     return '<div class="c46-card"><h2>Réglages de la boutique</h2><p class="c46-muted">Choisissez une famille, puis la rubrique à modifier. Touchez « Enregistrer les réglages » pour tout enregistrer.</p>' +
-      reglagesGroupes(boutiqueView() + gps + apparenceView() + telegramView() + pushView()) +
+      etatAlertesView() +
+      reglagesGroupes(boutiqueView() + gps + apparenceView() + telegramView() + pushView() + commentPrevenusView()) +
       '<div class="c46-actions c46-sticky"><button class="c46-primary" data-c46="save-settings">Enregistrer les réglages</button></div></div>';
+  }
+  /* V222 : en haut des réglages, l'essentiel en un coup d'œil — où arrivent MES commandes, avec un bouton pour activer. */
+  function telegramRelie() { var t = state.telegram; return !!(t && t !== false && (t.mode === "own" || t.mode === "shared") && t.chat_id); }
+  function etatAlertesView() {
+    if (!tenant.localDemo && offreActuelle() === "essentielle") return "";
+    setTimeout(majEtatAlertes, 0);
+    var tg = telegramRelie();
+    return '<div class="c46-alertes-etat"><p class="c46-alertes-etat__titre">Où arrivent vos nouvelles commandes ?</p>' +
+      '<div class="c46-alertes-etat__ligne"><span>📱 Sur ce téléphone</span><b data-etat-push>…</b><button type="button" data-c46="ouvrir-reglage" data-groupe="prevenu" data-sous="Sur ce téléphone" data-etat-push-btn hidden>Activer</button></div>' +
+      '<div class="c46-alertes-etat__ligne"><span>✈️ Sur Telegram</span><b class="' + (tg ? "ok" : "") + '">' + (tg ? "✅ Activé" : "Pas encore") + '</b>' +
+        (tg ? '' : '<button type="button" data-c46="ouvrir-reglage" data-groupe="prevenu" data-sous="Sur Telegram">Activer</button>') + '</div>' +
+      '<p class="c46-muted">Un seul des deux suffit. Les deux, c’est encore mieux.</p></div>';
+  }
+  function majEtatAlertes() {
+    var b = document.querySelector("[data-etat-push]"), bt = document.querySelector("[data-etat-push-btn]");
+    if (!b) return;
+    if (!window.STVPush) { b.textContent = "Non disponible ici"; return; }
+    window.STVPush.etat().then(function (e) {
+      b.className = e === "actif" ? "ok" : "";
+      b.textContent = e === "actif" ? "✅ Activé" : e === "refuse" ? "🔕 Bloqué" : e === "ios-installer" ? "Installer l’icône d’abord" : e === "indisponible" ? "Non disponible ici" : "Pas encore";
+      if (bt) bt.hidden = e === "actif" || e === "indisponible";
+    });
+  }
+  /* V222 : comment chaque client est prévenu, selon le moyen qu'il a choisi. Le commerçant n'a plus à deviner. */
+  function commentPrevenusView() {
+    return '<h3>Comment vos clients sont prévenus</h3><div class="c46-prevenus">' +
+      '<div><span>✈️</span><p><b>Telegram</b> — automatique. À chaque étape, le bot envoie le message au client. Vous n’avez rien à faire.</p></div>' +
+      '<div><span>🔔</span><p><b>Notification sur son téléphone</b> — automatique, si le client l’a activée après sa commande.</p></div>' +
+      '<div><span>🟢</span><p><b>WhatsApp ou SMS</b> — en un appui. Dans la commande, touchez <b>« Prévenir »</b> : le message est déjà écrit, il ne reste qu’à l’envoyer.</p></div>' +
+      '<div><span>📞</span><p><b>Appel</b> — le numéro du client est dans la commande, touchez-le pour appeler.</p></div>' +
+      '</div><p class="c46-muted">Choisissez ci-dessous les moyens proposés à vos clients, et les messages qu’ils reçoivent.</p>';
   }
   /* V122 : notifications Telegram de la boutique, deux modes au choix. */
   /* V186 — notifications sur ce téléphone (même application fermée), en plus ou à la place de Telegram.
      L'état réel (activé, bloqué, iPhone à installer…) est lu après l'affichage. */
   function pushView() {
-    var h = '<h3>Notifications sur ce téléphone</h3><p class="c46-muted">Recevez chaque nouvelle commande directement sur ce téléphone, même quand la gestion est fermée. À activer sur chaque téléphone ou ordinateur qui doit sonner.</p>';
+    var h = '<h3>Sur ce téléphone</h3><p class="c46-muted">Chaque nouvelle commande fait sonner ce téléphone, même quand la gestion est fermée. À activer sur chaque téléphone ou ordinateur qui doit sonner.</p>';
     if (tenant.localDemo) return h + '<p class="c46-message" data-type="info">🧪 Démonstration : aucune notification n’est envoyée depuis la démo. L’activation se fait depuis votre vraie boutique.</p>';
     if (offreActuelle() === "essentielle") return h + verrouComplete("Les notifications sur téléphone");
     setTimeout(majPushEtat, 0);
@@ -2173,7 +2210,7 @@
     ["annulee", "❌ Annulée", "❌ Commande annulée"]
   ];
   function messagesBotView(st) {
-    var h = '<h3>Notifications — messages du bot</h3>';
+    var h = '<h3>Messages envoyés à vos clients</h3>';
     if (!tenant.localDemo && offreActuelle() === "essentielle") return h + verrouComplete("Les messages de suivi envoyés à vos clients");
     var bot = st.bot && typeof st.bot === "object" ? st.bot : {}, msgs = bot.messages || {}, muets = Array.isArray(bot.muets) ? bot.muets : [];
     h = botVitrineView(bot) + h;
@@ -2227,12 +2264,12 @@
   function botVitrineView(bot) {
     var lien = lienBotVitrine(), img = bot.image && bot.image.path ? bot.image : null;
     var menu = Array.isArray(bot.menu) ? bot.menu : [{ type: "boutique" }, { type: "suivi" }];
-    return '<h3>Mon bot Telegram : accueil et menu</h3>' +
+    return '<h3>Votre bot Telegram : accueil et menu</h3>' +
       '<p class="c46-muted">Ce que voit un client qui ouvre votre bot : votre image, votre message d’accueil et vos boutons. Chaque client reste rattaché à votre boutique : ses commandes et ses messages ne se mélangent jamais avec ceux d’une autre boutique.</p>' +
       (lien ? '<div class="c46-botlien"><code data-bot-lien>' + escapeHtml(lien) + '</code><div class="c46-actions"><button type="button" data-c46="bot-copier">📋 Copier le lien</button>' +
         '<a target="_blank" rel="noopener" href="https://t.me/share/url?url=' + encodeURIComponent(lien) + '">📤 Partager</a><a target="_blank" rel="noopener" href="' + escapeHtml(lien) + '">▶ Essayer</a></div>' +
         '<p class="c46-muted">Mettez ce lien en story, en bio ou sur vos flyers : le client arrive directement chez vous dans le bot.</p></div>'
-        : '<p class="c46-muted">🔗 Votre lien de bot apparaîtra ici dès que Telegram sera activé (Réglages → Alertes et suivi).</p>') +
+        : '<p class="c46-muted">🔗 Votre lien de bot apparaîtra ici dès que Telegram sera activé (Réglages → Être prévenu de mes commandes → Sur Telegram).</p>') +
       '<div class="c46-live" data-live="botvitrine" aria-label="Aperçu de votre bot"></div>' +
       '<input type="hidden" id="c46-bot-image" value="' + escapeHtml(img ? JSON.stringify({ path: img.path, url: img.url }) : "") + '">' +
       '<div class="c46-upload"><label class="c46-upload-btn" for="c46-bot-file">🖼️ Image d’accueil</label>' +
@@ -2260,13 +2297,13 @@
   }
   function telegramView() {
     var t = state.telegram;
-    if (t === undefined || t === null) return '<h3>Notifications Telegram</h3><p class="c46-muted">Chargement…</p>';
-    if (t === false) return '<h3>Notifications Telegram</h3><p class="c46-muted">Indisponible pour le moment.</p>';
+    if (t === undefined || t === null) return '<h3>Sur Telegram</h3><p class="c46-muted">Chargement…</p>';
+    if (t === false) return '<h3>Sur Telegram</h3><p class="c46-muted">Indisponible pour le moment.</p>';
     /* V187 : formule Essentielle → le bot fait partie de la Complète. */
-    if (!tenant.localDemo && (t.offre === "essentielle" || offreActuelle() === "essentielle")) return '<h3>Notifications Telegram</h3>' + verrouComplete("Le bot Telegram de suivi");
+    if (!tenant.localDemo && (t.offre === "essentielle" || offreActuelle() === "essentielle")) return '<h3>Sur Telegram</h3>' + verrouComplete("Le bot Telegram de suivi");
     var opts = [["off", "Désactivées"], ["own", "Mon propre bot (je crée mon bot avec @BotFather)"]];
     if (t.partage_disponible) opts.push(["shared", "Bot de la plateforme (aucun bot à créer)"]);
-    var h = '<h3>Notifications Telegram</h3><p class="c46-muted">Recevez chaque nouvelle commande et chaque paiement déclaré. Vos clients qui choisissent Telegram sont prévenus à chaque étape.</p>' +
+    var h = '<h3>Sur Telegram</h3><p class="c46-muted">Recevez chaque nouvelle commande et chaque paiement déclaré. Vos clients qui choisissent Telegram sont prévenus à chaque étape.</p>' +
       (tenant.localDemo ? '<p class="c46-message" data-type="info">🧪 Démonstration : aucun message Telegram n’est envoyé depuis la démo. Les réglages s’enregistrent sur cet appareil pour vous montrer le fonctionnement ; la liaison et l’envoi réels se font depuis votre vraie boutique.</p>' : '') +
       '<label for="c46-tg-mode">Mode</label><select id="c46-tg-mode">' + optionsListe(opts, t.mode) + '</select>' +
       '<div data-tg-bloc="actif"' + (t.mode === "own" || t.mode === "shared" ? '' : ' hidden') + '>' +
@@ -2840,10 +2877,21 @@
       call("telegram", "link-code").then(function (r) { state.tgCode = r; render(); attendreLiaisonTelegram(); }).catch(function (e) { message(e.message, "error"); });
       return;
     }
+    if (name === "ouvrir-reglage") {
+      /* V222 : ouvre la bonne famille et la bonne rubrique des réglages, puis y fait défiler l'écran. */
+      var gr = action.getAttribute("data-groupe"), so = action.getAttribute("data-sous") || "";
+      state.accOpen["groupe:" + gr] = true; if (so) state.accOpen[so] = true;
+      if (state.tab !== "settings") { state.tab = "settings"; render(); }
+      var dg = document.querySelector('details[data-acc="groupe:' + gr + '"]'); if (dg) dg.open = true;
+      var ds = so ? document.querySelector('details[data-acc="' + so.replace(/"/g, "") + '"]') : null; if (ds) ds.open = true;
+      var cible = ds || dg; if (cible && cible.scrollIntoView) cible.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     if (name === "push-on") {
       action.disabled = true;
       window.STVPush.activerCommercant(tenant.slug, state.token).then(function () {
-        message("C’est activé : ce téléphone recevra les nouvelles commandes.", "success"); majPushEtat();
+        message("C’est activé : ce téléphone recevra les nouvelles commandes.", "success"); majPushEtat(); majEtatAlertes();
+        if (!drapeau("alertes")) poserDrapeau("alertes");
       }).catch(function (e) { action.disabled = false; message(e.message, "error"); majPushEtat(); });
       return;
     }

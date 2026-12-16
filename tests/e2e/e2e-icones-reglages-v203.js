@@ -12,8 +12,8 @@ const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split("?")[
  const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();p.on("pageerror",e=>errs.push(e.message));await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
  await connexionDemo(p,U,"?mode=local&boutique=icones-e2e","reglages");await p.waitForTimeout(800);
  const r=await p.evaluate(()=>({mb:!!document.querySelector('[data-icone="ma-boutique"] img.c46-ico-perso'),id:!!document.querySelector('[data-icone="identite"] img.c46-ico-perso'),
-   cl:document.querySelector('[data-icone="clients"]').textContent.trim(),clImg:!!document.querySelector('[data-icone="clients"] img')}));
+   cl:document.querySelector('[data-icone="prevenir-mes-clients"]').textContent.trim(),clImg:!!document.querySelector('[data-icone="prevenir-mes-clients"] img')}));
  assert.ok(r.mb&&r.id);ok("ma-boutique.svg et identite.svg remplacent 🏪 et 🏷️");
- assert.ok(!r.clImg&&r.cl==="👥");ok("sans fichier, l'émoji reste (👥 Clients)");
+ assert.ok(!r.clImg&&r.cl==="💬");ok("sans fichier, l'émoji reste (💬 Prévenir mes clients)");
  assert.equal(errs.length,0,errs.join("|"));ok("aucune erreur JavaScript");
  console.log("\nTOTAL "+n+" contrôles OK");await b.close();srv.close();})().catch(e=>{console.error("ECHEC",e.message);process.exit(1);});
