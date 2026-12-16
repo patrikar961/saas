@@ -1052,6 +1052,10 @@
     return '<div class="c46-raccourcis"><button data-tab="products"><span aria-hidden="true">🛍️</span>Mes produits</button><button data-tab="orders"><span aria-hidden="true">📦</span>Commandes</button><button data-tab="settings"><span aria-hidden="true">⚙️</span>Réglages</button></div>';
   }
   /* V176 : abonnement ShopTavitrine (Stripe). Le serveur retrouve la boutique par le compte connecté. */
+  function verifCall(action, ref) {
+    return fetch(apiBase() + "/functions/v1/verif-api", { method: "POST", headers: headers(), body: JSON.stringify({ action: action, slug: tenant.slug, ref: ref }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || d.ok === false) throw new Error(d.error || "Documents indisponibles."); return d; }); });
+  }
   function billingCall(action, extra) {
     return fetch(apiBase() + "/functions/v1/platform-billing", { method: "POST", headers: headers(), body: JSON.stringify(Object.assign({ action: action }, extra || {})) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || d.ok === false) throw new Error(d.error || "Service indisponible."); return d; }); });
@@ -1775,8 +1779,18 @@
     if (v === "verifiee") return '<p class="c46-muted">🪪 Identité du client vérifiée.</p>';
     if (v === "refusee") return '<p class="c46-muted">🪪 Vérification refusée.</p>';
     if (v !== "a_faire") return "";
+    /* V230 : la pièce et le selfie déposés dans la boutique se regardent ici (liens de 10 minutes, jamais pour l'assistance). */
+    var ref = String(o.ref || ""), vus = (state.verifMedias || {})[ref];
+    var medias = modeAssistance() ? '<p class="c46-muted">Les documents d’identité ne sont visibles que par le commerçant.</p>'
+      : vus ? (vus.length ? '<div class="c46-verif-medias">' + vus.map(function (f) {
+          return '<figure><figcaption>' + (f.kind === "piece" ? "📷 Pièce d’identité" : "🤳 Selfie vidéo") + '</figcaption>' +
+            (/^video\//.test(f.mime || "") ? '<video src="' + escapeHtml(f.url) + '" controls playsinline preload="metadata"></video>' : '<img src="' + escapeHtml(f.url) + '" alt="Pièce d’identité du client">') + '</figure>';
+        }).join("") + '</div>' + (vus.length < 2 ? '<p class="c46-muted">Il manque encore ' + (vus.some(function (f) { return f.kind === "piece"; }) ? "le selfie vidéo" : "la photo de la pièce d’identité") + '.</p>' : '')
+        : '<p class="c46-muted">Le client n’a encore rien envoyé depuis la boutique. Il le fait juste après sa commande ; vous serez prévenu.</p>')
+      : '<button data-c46="verif-voir" data-ref="' + escapeHtml(ref) + '">👀 Voir la pièce et le selfie</button>';
     return '<div class="c46-ocontact c46-verif" style="flex-direction:column;align-items:stretch;border:1px solid var(--c-accent,#d7a86e);border-radius:12px;padding:10px;margin:8px 0">' +
-      '<div><b>🪪 Nouveau client : vérification à faire</b><small>Il doit vous envoyer une photo de sa pièce d’identité et un selfie vidéo où il dit votre texte. Vérifiez que le visage et le nom correspondent, puis décidez.</small></div>' +
+      '<div><b>🪪 Nouveau client : vérification à faire</b><small>Il vous envoie depuis la boutique une photo de sa pièce d’identité et un selfie vidéo où il dit votre texte. Vérifiez que le visage et le nom correspondent, puis décidez. Les documents sont effacés dès votre décision.</small></div>' +
+      '<div class="c46-verif-zone">' + medias + '</div>' +
       '<div class="c46-actions" style="margin-top:8px"><button class="c46-primary" data-c46="verif-client" data-id="' + escapeHtml(o.id) + '" data-v="1">✅ Identité vérifiée</button> ' +
       '<button data-c46="verif-client" data-id="' + escapeHtml(o.id) + '" data-v="0">❌ Refuser et annuler</button></div></div>';
   }
@@ -1860,12 +1874,12 @@
     var v = st.verification_clients && typeof st.verification_clients === "object" ? st.verification_clients : {};
     var canaux = Array.isArray(v.canaux) && v.canaux.length ? v.canaux : ["whatsapp"];
     var contact = Array.isArray(st.contact) ? st.contact : [];
-    return '<h3>Vérification des nouveaux clients</h3><p class="c46-muted">À sa première commande, le client vous envoie une photo de sa pièce d’identité et un selfie vidéo où il dit le texte ci-dessous. ' +
-      'Ces documents arrivent directement sur votre téléphone : ils ne sont jamais conservés par la plateforme. Une fois vérifié, le client ne le refait plus.</p>' +
+    return '<h3>Vérification des nouveaux clients</h3><p class="c46-muted">À sa première commande, le client prend une photo de sa pièce d’identité et un selfie vidéo où il dit le texte ci-dessous, <b>directement depuis votre boutique</b>, sans changer d’application. ' +
+      'Vous les regardez sur la commande, dans un espace privé que vous seul voyez ; ils sont effacés dès votre décision (au plus tard 7 jours). Une fois vérifié, le client ne le refait plus.</p>' +
       cochePl("c46-r-vc-actif", "Demander une vérification d’identité aux nouveaux clients", v.actif === true) +
       '<label for="c46-r-vc-texte">Texte à dire dans le selfie vidéo</label><textarea id="c46-r-vc-texte" class="c46-texte" rows="2" maxlength="200">' + escapeHtml(v.texte || TEXTE_VERIF_DEFAUT) + '</textarea>' +
       '<p class="c46-muted">Vous pouvez écrire {nom} (nom du client), {ref} (référence de la commande) et {boutique} (nom de votre boutique) : ils seront remplacés pour chaque client.</p>' +
-      '<label>Le client vous les envoie sur</label>' +
+      '<label>En secours, si l’envoi depuis la boutique échoue, le client peut aussi vous les envoyer sur</label>' +
       /* V211 : vérification guidée par le bot de la boutique (vidéo puis pièce d'identité, boutons Vérifiée / Refuser). */
       cochePl("c46-r-vc-bot", "🤖 Votre bot Telegram : vidéo guidée puis pièce d’identité, vous validez d’un bouton (recommandé)", canaux.indexOf("bot") !== -1) +
       cochePl("c46-r-vc-whatsapp", "WhatsApp", canaux.indexOf("whatsapp") !== -1) +
@@ -1873,7 +1887,7 @@
       '<div class="c46-vc-lien" data-vc-pour="whatsapp"><label for="c46-r-vc-wa">Votre numéro WhatsApp</label><input id="c46-r-vc-wa" type="tel" inputmode="tel" placeholder="ex. 06 12 34 56 78" data-vc-miroir="c46-r-c-whatsapp" value="' + escapeHtml(valeurCanal(st, "whatsapp") || "") + '"></div>' +
       cochePl("c46-r-vc-telegram", "Telegram", canaux.indexOf("telegram") !== -1) +
       '<div class="c46-vc-lien" data-vc-pour="telegram"><label for="c46-r-vc-tg">Votre identifiant Telegram</label><input id="c46-r-vc-tg" type="text" autocomplete="off" placeholder="ex. @maboutique" data-vc-miroir="c46-r-c-telegram" value="' + escapeHtml(valeurCanal(st, "telegram") || "") + '"></div>' +
-      '<p class="c46-muted">Le client verra un bouton « Envoyer sur WhatsApp » et/ou « Envoyer sur Telegram » qui ouvre directement votre conversation.</p>' +
+      '<p class="c46-muted">Ces boutons n’apparaissent au client que si l’envoi depuis la boutique ne passe pas. Vous pouvez tous les décocher.</p>' +
       '<p class="c46-muted">Tant que vous n’avez pas touché « Identité vérifiée » sur la commande (ici ou dans le bot), elle ne peut pas être confirmée. La vérification n’est demandée qu’à la première commande d’un client sur votre boutique.</p>';
   }
   /* V175 : informations légales du vendeur (mentions légales, CGV et confidentialité de la vitrine). */
@@ -1914,10 +1928,11 @@
     if (!document.getElementById("c46-r-vc-actif")) return "";
     var canaux = []; if (ck46("c46-r-vc-bot")) canaux.push("bot"); if (ck46("c46-r-vc-whatsapp")) canaux.push("whatsapp"); if (ck46("c46-r-vc-telegram")) canaux.push("telegram");
     var actif = ck46("c46-r-vc-actif");
-    if (actif && !canaux.length) return "Vérification des nouveaux clients : choisissez votre bot, WhatsApp et/ou Telegram.";
+    /* V230 : en ligne, le client dépose ses documents dans la boutique (canaux = secours, facultatifs) ; en démo locale, un canal reste nécessaire. */
+    if (actif && !canaux.length && tenant.localDemo) return "Vérification des nouveaux clients : choisissez votre bot, WhatsApp et/ou Telegram.";
     var texte = txt46("c46-r-vc-texte").slice(0, 200);
     if (actif && texte.length < 5) return "Vérification des nouveaux clients : écrivez le texte à dire dans le selfie vidéo.";
-    d.verification_clients = { actif: actif, texte: texte || TEXTE_VERIF_DEFAUT, canaux: canaux.length ? canaux : ["whatsapp"] };
+    d.verification_clients = { actif: actif, texte: texte || TEXTE_VERIF_DEFAUT, canaux: canaux }; /* V230 : canaux = secours, peut être vide */
     return "";
   }
   /* V171 : réglages des rendez-vous (horaires par jour avec pause, capacité, délais, confirmation). */
@@ -2875,13 +2890,24 @@
       refreshCurrent().then(render).catch(function (e) { message(e.message, "error"); });
       return;
     }
+    var vVoir = event.target.closest('[data-c46="verif-voir"]');
+    if (vVoir && root.contains(vVoir)) {
+      var refV = vVoir.getAttribute("data-ref"); vVoir.disabled = true; vVoir.textContent = "Chargement…";
+      verifCall("voir", refV).then(function (d) { state.verifMedias = state.verifMedias || {}; state.verifMedias[refV] = d.fichiers || []; render(); })
+        .catch(function (e) { vVoir.disabled = false; vVoir.textContent = "👀 Voir la pièce et le selfie"; message(e.message, "error"); });
+      return;
+    }
     var vAct = event.target.closest('[data-c46="verif-client"]');
     if (vAct && root.contains(vAct)) {
       var okV = vAct.getAttribute("data-v") === "1";
       if (!okV && !window.confirm("Refuser ce client ? Sa commande sera annulée.")) return;
       vAct.disabled = true;
+      var oV = (state.orders || []).filter(function (x) { return x.id === vAct.getAttribute("data-id"); })[0];
       call("orders", "verif-client", { id: vAct.getAttribute("data-id"), data: { verifie: okV } })
-        .then(function () { return call("orders", "list"); }).then(function (r) { state.orders = r.items || []; render();
+        .then(function () {
+          /* V230 : décision prise → les documents sont effacés tout de suite (sinon par le minuteur, dans l'heure). */
+          if (oV && oV.ref) { if (state.verifMedias) delete state.verifMedias[oV.ref]; verifCall("effacer", oV.ref).catch(function () {}); }
+          return call("orders", "list"); }).then(function (r) { state.orders = r.items || []; render();
           message(okV ? "Identité vérifiée : vous pouvez confirmer la commande. Ce client ne sera plus vérifié à l’avenir." : "Client refusé : la commande est annulée.", "success"); })
         .catch(function (e) { vAct.disabled = false; message(e.message, "error"); });
       return;

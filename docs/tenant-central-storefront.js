@@ -230,7 +230,8 @@
         oublierIdempotence();
         cache = null; /* le stock a bougé */
         return { ref: d.ref, jeton: d.jeton, suivi_jeton: d.jeton, etape: 0, statut: d.statut,
-                 total: d.total, frais: d.frais, sous_total: d.sous_total, remise_parrainage: Number(d.remise || 0), remise_avoir: Number(d.remise_avoir || 0), cree_le: new Date().toISOString() };
+                 total: d.total, frais: d.frais, sous_total: d.sous_total, remise_parrainage: Number(d.remise || 0), remise_avoir: Number(d.remise_avoir || 0), cree_le: new Date().toISOString(),
+                 verification: d.verification === "a_faire" ? "a_faire" : undefined /* V230 : avant, l’indication était perdue ici */ };
       });
     },
 

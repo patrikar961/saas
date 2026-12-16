@@ -1020,3 +1020,17 @@ main > p.liens a{display:inline-flex;align-items:center;min-height:44px;padding:
 .tg-feuille--v226 .tg-ico{display:inline-grid;place-items:center;width:24px;height:24px;font-style:normal;font-size:20px;line-height:1;flex:none}
 .tg-feuille--v226 .tg-ico svg,.tg-feuille--v226 .tg-ico img{width:22px;height:22px;object-fit:contain}
 .tg-feuille--v226 .tg-emoji img{width:70%;height:70%;object-fit:contain}
+
+/* V230 : vérification d'identité dans la boutique */
+.verif-boutique{border:2px solid var(--c-accent);margin-bottom:14px}
+.verif-tuiles{display:grid;gap:10px;margin:12px 0 6px}
+.verif-tuile{position:relative;display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 14px;border-radius:16px;border:1px dashed color-mix(in srgb,var(--c-accent) 60%,transparent);background:color-mix(in srgb,var(--c-accent) 8%,transparent);cursor:pointer}
+.verif-tuile input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.verif-tuile__ico{flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:var(--c-accent);font-size:24px}
+.verif-tuile__txt{display:grid;gap:3px;min-width:0}.verif-tuile__txt small{opacity:.8;line-height:1.35}
+.verif-tuile__etat{margin-left:auto;flex:none;font-size:12px;font-weight:800;padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.08)}
+.verif-tuile.fait{border-style:solid;border-color:#3ecf7a;background:color-mix(in srgb,#3ecf7a 10%,transparent)}
+.verif-tuile.fait .verif-tuile__etat{background:#3ecf7a;color:#0b1a10}
+.verif-msg{min-height:1em;margin:6px 0;font-weight:700}.verif-msg--ok{color:#3ecf7a}.verif-msg--ko{color:#ff8a7a}
+.verif-prive{font-size:12px;margin-top:8px}
+.verif-boutique--fini .verif-tuile{pointer-events:none}
