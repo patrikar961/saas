@@ -1942,6 +1942,7 @@
     ETAT.vue = "paiement";
     afficher();
     dire("Commande " + c.ref + " enregistrée", "ok");
+    proposerTelegram(c);
     if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
     var racine = window.location.href.split("#")[0];
     try { history.replaceState(null, "", racine + "#/paiement"); } catch (e) {}
@@ -2566,6 +2567,38 @@
      ======================================================= */
   /* V210 : lien vers le bot Telegram de la boutique (nom public fourni par le serveur), avec « id_<boutique> »
      pour que le bot réponde par l'identifiant et un bouton de retour à la commande. */
+  /* V219 : juste après « Commander », si le client a choisi Telegram sans identifiant, une fenêtre s'ouvre d'elle-même :
+     un seul appui ouvre le bot de la boutique, qui relie la commande à son Telegram. (L'iPhone n'autorise pas
+     l'ouverture d'une autre application sans appui : c'est donc l'appui le plus court possible.) Proposée une fois par commande. */
+  function proposerTelegram(c) {
+    var lien = lienActivationTelegram(c);
+    if (!lien || document.getElementById("tgFeuille")) return;
+    var deja = lire("stv.tg.propose", []); if (!Array.isArray(deja)) deja = [];
+    if (deja.indexOf(c.ref) >= 0) return;
+    ecrire("stv.tg.propose", [c.ref].concat(deja).slice(0, 20));
+    var z = document.createElement("div");
+    z.className = "accueil-invite tg-feuille"; z.id = "tgFeuille";
+    z.setAttribute("role", "dialog"); z.setAttribute("aria-modal", "true"); z.setAttribute("aria-labelledby", "tgFeuilleTitre");
+    z.innerHTML =
+      '<div class="accueil-invite__boite">' +
+        '<button class="accueil-invite__fermer" type="button" data-tg-plus-tard aria-label="Fermer">×</button>' +
+        '<div class="accueil-invite__icone" aria-hidden="true">📲</div>' +
+        '<div class="accueil-invite__contenu">' +
+          '<p class="accueil-invite__titre" id="tgFeuilleTitre">Dernière étape : être prévenu sur Telegram</p>' +
+          '<p class="accueil-invite__txt">Touchez le bouton : Telegram s’ouvre sur le bot de la boutique et relie votre commande <b>' + esc(c.ref) + '</b> à votre compte. Touchez <b>Démarrer</b> si Telegram le demande, et c’est tout.</p>' +
+          '<a class="btn btn--accent accueil-invite__ok" data-activer-tg data-tg-feuille-ok target="_blank" rel="noopener noreferrer" href="' + esc(lien) + '">Ouvrir Telegram</a>' +
+          '<button class="btn btn--fantome" type="button" data-tg-plus-tard style="width:100%;margin-top:10px">Plus tard</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(z);
+    var fermer = function () { z.classList.remove("ouverte"); setTimeout(function () { z.remove(); }, 260); };
+    z.addEventListener("click", function (ev) {
+      if (ev.target === z || ev.target.closest("[data-tg-plus-tard]")) { ev.preventDefault(); fermer(); return; }
+      if (ev.target.closest("[data-tg-feuille-ok]")) setTimeout(fermer, 400);
+    });
+    requestAnimationFrame(function () { z.classList.add("ouverte"); });
+  }
+
   /* V213 : lien « Activer le suivi Telegram » d'une commande dont le client a choisi Telegram sans donner d'identifiant. */
   function lienActivationTelegram(c) {
     var T = window.CORNER69_TENANT || {}, bot = String(T.telegram_bot || "").replace(/^@/, ""), slug = String(T.slug || "");

@@ -949,3 +949,10 @@ main > p.liens a{display:inline-flex;align-items:center;min-height:44px;padding:
 .push-suivi__btn{min-height:44px}
 .push-suivi__ok,.push-suivi__aide{margin:0;font-size:13px;line-height:1.45;text-align:center;opacity:.85}
 .push-suivi__ok{font-weight:600}
+
+/* V219 : fenêtre « Dernière étape : être prévenu sur Telegram » (juste après la commande). */
+.tg-feuille{--accueil-fond:#121824;--accueil-bordure:#2aabee;--accueil-accent:#2aabee}
+.tg-feuille .accueil-invite__icone{color:#fff;font-size:40px}
+.tg-feuille .accueil-invite__ok{display:grid;place-items:center;text-decoration:none;color:#fff;background:linear-gradient(180deg,#37b6f3,#2299dd)}
+.tg-feuille .accueil-invite__txt{color:#d6deea}
+.tg-feuille .accueil-invite__txt b{color:#fff}
