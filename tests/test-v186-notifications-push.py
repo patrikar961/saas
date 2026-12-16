@@ -51,7 +51,7 @@ verifie('notif-push.js?v=' in loader and loader.count('notif-push.js?v=') == 2, 
 # Boutons : client (commande en cours, boutique en ligne) et commerçant (réglages, démo sans envoi).
 verifie('Me prévenir sur ce téléphone' in app and 'function pushSuiviPossible' in app, "bouton client")
 verifie('!API.enLigne' in app.split('function pushSuiviPossible')[1][:300], "bouton client seulement en ligne")
-verifie('Recevoir les commandes sur ce téléphone' in ges and '<h3>Sur ce téléphone</h3>' in ges  # V222 : titre simplifié, "bouton commerçant")
+verifie('Recevoir les commandes sur ce téléphone' in ges and '<h3>Sur ce téléphone</h3>' in ges, "bouton commerçant")  # V222 : titre simplifié
 verifie('aucune notification n’est envoyée depuis la démo' in ges, "démo honnête")
 verifie('supabase' not in re.sub(r'<[^>]+>', '', ges.split('function pushView')[1].split('function majPushEtat')[0]).lower(), "aucun jargon à l'écran")
 print(f"OK — V186 notifications push : {ok} contrôles")
