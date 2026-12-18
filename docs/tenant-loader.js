@@ -18,14 +18,14 @@
     !!cfg.centralPublishableKey &&
     !/VOTRE|YOUR_|CHANGE_ME|PLACEHOLDER/i.test(String(cfg.centralPublishableKey));
   var pagePath = location.pathname.toLowerCase();
-  var common = ["catalog.js?v=226", "config.js?v=226", "supabase.js?v=226", "theme.js?v=232",
+  var common = ["catalog.js?v=226", "config.js?v=226", "supabase.js?v=226", "theme.js?v=226",
     "template-design.js?v=226", "store-config.js?v=226", "parcours-metier.js?v=226", "icones-canaux.js?v=226"];
   var pages = {
     /* Audit synchro démo : la démo utilise la VRAIE console du produit, branchée sur un serveur simulé local. */
-    "gestion.html": ["storefront-templates.js?v=232", "prechargeur.js?v=232", "contacts.js?v=232", "legal.js?v=226", "demo-serveur.js?v=226", "tenant-central-gestion.js?v=232", "demo-mode.js?v=226"],
+    "gestion.html": ["storefront-templates.js?v=226", "prechargeur.js?v=226", "legal.js?v=226", "demo-serveur.js?v=226", "tenant-central-gestion.js?v=226", "demo-mode.js?v=226"],
     "livreur.html": ["nav.js?v=226", "courier-api.js?v=226", "livreur-map.js?v=226", "livreur.js?v=226", "demo-mode.js?v=226"],
     "reglages.html": ["storefront-templates.js?v=226", "reglages.js?v=226", "demo-mode.js?v=226"],
-    "index.html": ["storefront-templates.js?v=226", "notif-push.js?v=226", "contacts.js?v=232", "paiement.js?v=226", "courier-api.js?v=226", "rendez-vous.js?v=226", "legal.js?v=226", "app.js?v=226", "demo-mode.js?v=226"]
+    "index.html": ["storefront-templates.js?v=226", "notif-push.js?v=226", "contacts.js?v=226", "paiement.js?v=226", "courier-api.js?v=226", "rendez-vous.js?v=226", "legal.js?v=226", "app.js?v=226", "demo-mode.js?v=226"]
   };
   var page = Object.keys(pages).find(function (name) {
     return pagePath.endsWith("/" + name) || pagePath === name;
@@ -220,12 +220,12 @@
     try {
       var pl = data.boutique.prechargeur, ic = pl && pl.image && typeof pl.image.url === "string" ? pl.image.url : "";
       data.boutique.icone = /^https:\/\//i.test(ic) ? ic : "";
-      document.dispatchEvent(new CustomEvent("corner69:boutique", { detail: { nom: data.boutique.nom, icone: data.boutique.icone } }));
+      document.dispatchEvent(new CustomEvent("corner69:boutique", { detail: { icone: data.boutique.icone } }));
     } catch (e) {}
     window.URL_BASE = String(cfg.centralUrl).replace(/\/$/, "");
     window.CLE_PUBLIQUE = cfg.centralPublishableKey;
     document.documentElement.setAttribute("data-corner69-store", data.boutique.slug);
-    document.title = page === "gestion.html" ? data.boutique.nom + " — Espace commerçant" : data.boutique.nom;
+    document.title = data.boutique.nom + " — SHOPTAVITRINE";
 
     /* V118 — checkout central tenant-aware.
        Le garde-fou V58 est levé : la vitrine ne parle plus aux RPC/tables historiques
@@ -245,7 +245,7 @@
     }
 
     var centralPageScripts = page === "gestion.html"
-      ? ["storefront-templates.js?v=232", "prechargeur.js?v=232", "contacts.js?v=232", "notif-push.js?v=226", "tenant-central-gestion.js?v=232"]
+      ? ["storefront-templates.js?v=226", "prechargeur.js?v=226", "notif-push.js?v=226", "tenant-central-gestion.js?v=226"]
       : pages[page];
     return charger(common.concat(centralPageScripts));
   }).catch(function (error) {

@@ -1034,9 +1034,3 @@ main > p.liens a{display:inline-flex;align-items:center;min-height:44px;padding:
 .verif-msg{min-height:1em;margin:6px 0;font-weight:700}.verif-msg--ok{color:#3ecf7a}.verif-msg--ko{color:#ff8a7a}
 .verif-prive{font-size:12px;margin-top:8px}
 .verif-boutique--fini .verif-tuile{pointer-events:none}
-
-
-/* Préchargeur personnalisé : l'accent choisi par la boutique pilote aussi
-   le titre et la barre extérieure, pas uniquement l'animation du logo. */
-.charge-ecran.stv-perso .charge-ecran__nom b{color:var(--pl-c,var(--c-accent))}
-.charge-ecran.stv-perso .charge-ecran__barre i{background:var(--pl-c,var(--c-accent))}
