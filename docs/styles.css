@@ -1034,3 +1034,28 @@ main > p.liens a{display:inline-flex;align-items:center;min-height:44px;padding:
 .verif-msg{min-height:1em;margin:6px 0;font-weight:700}.verif-msg--ok{color:#3ecf7a}.verif-msg--ko{color:#ff8a7a}
 .verif-prive{font-size:12px;margin-top:8px}
 .verif-boutique--fini .verif-tuile{pointer-events:none}
+
+/* ShopTavitrine — correction du préchargeur
+   Stabilise les couleurs pendant le chargement du thème.
+*/
+
+.charge-ecran {
+  background: #0b0908;
+}
+
+.charge-ecran__nom b {
+  color: #e8a33d;
+}
+
+.charge-ecran__barre {
+  background: #1f1915;
+}
+
+.charge-ecran__barre i {
+  background: #e8a33d;
+}
+
+/* Conserve la possibilité d'un fond personnalisé */
+.charge-ecran.stv-perso {
+  background: var(--pl-fond, #0b0908);
+}
