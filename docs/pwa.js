@@ -56,7 +56,7 @@
     var depart = base + (estGestion ? "gestion.html" : "index.html") + "?boutique=" + encodeURIComponent(slug) + (params.get("mode") === "local" ? "&mode=local" : "");
     if (estGestion) nom = (nom + " — gestion").slice(0, 60);
     var m = {
-      id: depart, name: nom, short_name: (estGestion ? "Gestion" : nom).slice(0, 12), lang: "fr", dir: "ltr",
+      id: depart, name: nom, short_name: nom.slice(0, 12), lang: "fr", dir: "ltr",
       start_url: depart, scope: base, display: "standalone", orientation: "portrait",
       background_color: "#0b0908", theme_color: "#0b0908",
       icons: (icone ? [{ src: icone, sizes: "512x512" }, { src: icone, sizes: "192x192" }] : []).concat([
@@ -76,18 +76,21 @@
         var u = e && e.detail && e.detail.icone; retenirIcone(u); if (iconeValide(u)) poserIconeApple(u);
       });
     }
-    if (estVitrine && slugValide) {
+    if ((estVitrine || estGestion) && slugValide) {
       try { localStorage.setItem("stv.derniere-boutique", slug); } catch (e) {}
       var t = document.querySelector('meta[name="apple-mobile-web-app-title"]');
       if (t) t.setAttribute("content", nomBoutique());
       document.addEventListener("corner69:boutique", function (e) {
-        var n = e && e.detail && e.detail.nom; if (n && t) t.setAttribute("content", String(n).slice(0, 60));
+        var n = e && e.detail && e.detail.nom;
+        if (n && t) t.setAttribute("content", String(n).slice(0, 60));
       });
     }
   } else if (estGestion && slugValide) {
     manifesteBoutique(nomBoutique());
     document.addEventListener("corner69:boutique", function (e) {
-      var u = e && e.detail && e.detail.icone; retenirIcone(u); if (iconeValide(u)) manifesteBoutique(nomBoutique(), u);
+      var n = e && e.detail && e.detail.nom, u = e && e.detail && e.detail.icone;
+      retenirIcone(u);
+      if (n || iconeValide(u)) manifesteBoutique(String(n || nomBoutique()).slice(0, 60), u);
     });
   } else if (estVitrine && slugValide) {
     manifesteBoutique(nomBoutique());
