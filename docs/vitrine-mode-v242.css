@@ -1,0 +1,210 @@
+/* ShopTavitrine V242 — rapprochement visuel du dépôt Jeu pour Streetwear c69-51.
+   Portée exclusivement au modèle c69-51. Aucun composant métier ou parcours de commande modifié. */
+
+/* Charte de référence : Anton pour les titres, Inter pour l'interface. */
+:root[data-template-id="c69-51"] {
+  --sw-surface: #14141b;
+  --sw-line: rgba(255,255,255,.10);
+  --sw-title: "STV Anton", Impact, "Arial Narrow", sans-serif;
+}
+:root[data-template-id="c69-51"] body {
+  font-family: "STV Inter", Inter, system-ui, -apple-system, sans-serif;
+}
+:root[data-template-id="c69-51"] .marque__nom,
+:root[data-template-id="c69-51"] .heros h1,
+:root[data-template-id="c69-51"] .titre--sec,
+:root[data-template-id="c69-51"] .titre,
+:root[data-template-id="c69-51"] .prix,
+:root[data-template-id="c69-51"] .fiche__prix {
+  font-family: var(--sw-title);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+/* En-tête sombre, fin et stable pendant le défilement. */
+:root[data-template-id="c69-51"] .tete {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  background: rgba(10,10,15,.94);
+  border-bottom: 1px solid var(--sw-line);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+:root[data-template-id="c69-51"] .onglets {
+  border-top: 1px solid var(--sw-line);
+  background: rgba(10,10,15,.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Titres éditoriaux massifs, sans changer les textes ni les données de la boutique. */
+:root[data-template-id="c69-51"] .heros {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: clamp(28px,6vw,58px) 2px 8px;
+  margin-bottom: 24px;
+}
+:root[data-template-id="c69-51"] .heros .oeil {
+  font-size: 11px;
+  letter-spacing: .24em;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  color: var(--c-accent);
+}
+:root[data-template-id="c69-51"] .heros h1 {
+  font-size: clamp(46px,14vw,84px);
+  line-height: .9;
+  letter-spacing: 0;
+  margin: 0 0 18px;
+}
+:root[data-template-id="c69-51"] .heros h1 em {
+  display: block;
+  color: var(--c-accent);
+  font-style: normal;
+}
+:root[data-template-id="c69-51"] .heros p {
+  font-size: 15.5px;
+  line-height: 1.65;
+  max-width: 42ch;
+}
+:root[data-template-id="c69-51"] .preuves {
+  gap: clamp(16px,4vw,28px);
+  padding-top: 18px;
+  margin-top: 22px;
+  border-top: 1px solid var(--sw-line);
+}
+:root[data-template-id="c69-51"] .preuves li {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+:root[data-template-id="c69-51"] .preuves li b {
+  font-family: var(--sw-title);
+  font-size: 27px;
+  color: var(--c-accent);
+}
+
+/* Catalogue : deux colonnes et visuels carrés comme dans le dépôt Jeu. */
+:root[data-template-id="c69-51"] #grille {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 22px 14px;
+  align-items: start;
+}
+:root[data-template-id="c69-51"] #grille .carte {
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-template-id="c69-51"] #grille .carte__media {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  background: #ececef;
+}
+:root[data-template-id="c69-51"] #grille .carte__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: #ececef;
+}
+:root[data-template-id="c69-51"] #grille .carte__corps {
+  min-width: 0;
+  padding: 12px 2px 0;
+  gap: 5px;
+}
+:root[data-template-id="c69-51"] #grille .carte__rayon {
+  display: block;
+  font-size: 10px;
+  letter-spacing: .2em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+:root[data-template-id="c69-51"] #grille .carte__nom {
+  font-family: "STV Inter", Inter, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+:root[data-template-id="c69-51"] #grille .carte__bas {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+:root[data-template-id="c69-51"] #grille .prix {
+  font-size: 21px;
+  white-space: nowrap;
+}
+:root[data-template-id="c69-51"] #grille .carte__format {
+  font-size: 11.5px;
+}
+
+/* Filtres et boutons : formes sobres, accent acide. */
+:root[data-template-id="c69-51"] .puce {
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.16);
+  color: var(--c-texte);
+}
+:root[data-template-id="c69-51"] .puce[aria-pressed="true"] {
+  background: var(--c-accent);
+  color: #0a0a0f;
+  font-weight: 700;
+}
+:root[data-template-id="c69-51"] .champ {
+  background: #111118;
+  border-color: rgba(255,255,255,.14);
+  border-radius: 999px;
+}
+:root[data-template-id="c69-51"] .btn--accent { border-radius: 999px; }
+
+/* Fiche produit : conserver le produit entier dans son cadre. */
+:root[data-template-id="c69-51"] .fiche__media,
+:root[data-template-id="c69-51"] .fiche__visuel { background: #ececef; }
+:root[data-template-id="c69-51"] .fiche__media img,
+:root[data-template-id="c69-51"] .fiche__visuel img {
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Écrans étroits : garder deux colonnes sans écraser les informations. */
+@media (max-width: 380px) {
+  :root[data-template-id="c69-51"] #grille { gap: 16px 10px; }
+  :root[data-template-id="c69-51"] #grille .carte__nom { font-size: 14px; }
+  :root[data-template-id="c69-51"] #grille .prix { font-size: 18px; }
+}
+@media (min-width: 700px) {
+  :root[data-template-id="c69-51"] #grille {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 24px 18px;
+  }
+}
+@media (min-width: 1050px) {
+  :root[data-template-id="c69-51"] #grille {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 28px 20px;
+  }
+}
