@@ -54,3 +54,17 @@
 @media(max-width:380px){
 :root[data-template-id="c69-51"]:not(#_) .mode-section{padding-inline:0}
 }
+
+/* Corrections V245.1 : ancres, contenus conditionnels et appels à l'action du hero. */
+:root[data-template-id="c69-51"]:not(#_) [hidden]{display:none!important}
+:root[data-template-id="c69-51"]:not(#_) .mode-hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+:root[data-template-id="c69-51"]:not(#_) .mode-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:1px solid var(--jeu-bordure);border-radius:999px;font-size:12px;font-weight:700;transition:transform .2s,border-color .2s,background .2s}
+:root[data-template-id="c69-51"]:not(#_) .mode-btn:hover{transform:translateY(-2px)}
+:root[data-template-id="c69-51"]:not(#_) .mode-btn--accent{background:var(--jeu-accent);border-color:var(--jeu-accent);color:#14170a}
+:root[data-template-id="c69-51"]:not(#_) .mode-btn--ghost{color:#fff;background:transparent}
+:root[data-template-id="c69-51"]:not(#_) .mode-btn--ghost:hover{border-color:var(--jeu-accent);color:var(--jeu-accent)}
+:root[data-template-id="c69-51"]:not(#_) .mode-hero-medias[hidden]{display:none!important}
+@media(max-width:700px){
+:root[data-template-id="c69-51"]:not(#_) .mode-hero-cta{gap:8px;margin-top:18px}
+:root[data-template-id="c69-51"]:not(#_) .mode-btn{min-height:42px;padding:0 16px}
+}
