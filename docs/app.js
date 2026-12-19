@@ -567,12 +567,17 @@
     var produits = (ETAT.produits || []).filter(function (p) { return p && p.id; });
     var medias = produits.filter(function (p) { return p.medias && p.medias[0]; }).slice(0, 3);
     var hero = $("#modeHeroMedias");
-    if (hero) hero.innerHTML = medias.map(function (p, i) {
-      return '<button class="mode-hero-media mode-hero-media--' + (i + 1) + '" type="button" data-ouvrir="' + esc(p.id) + '" aria-label="Voir ' + esc(p.nom) + '"><img src="' + esc(p.medias[0]) + '" alt="' + esc(p.nom) + '" loading="' + (i === 0 ? 'eager' : 'lazy') + '"></button>';
-    }).join("");
+    if (hero) {
+      hero.innerHTML = medias.map(function (p, i) {
+        return '<button class="mode-hero-media mode-hero-media--' + (i + 1) + '" type="button" data-ouvrir="' + esc(p.id) + '" aria-label="Voir ' + esc(p.nom) + '"><img src="' + esc(p.medias[0]) + '" alt="' + esc(p.nom) + '" loading="' + (i === 0 ? 'eager' : 'lazy') + '"></button>';
+      }).join("");
+      hero.hidden = !medias.length;
+    }
+    /* Pas de faux « arrivages » : seuls les articles explicitement marqués par le commerçant
+       comme arrivage/précommande apparaissent dans cette section. */
     var arrivees = $("#modeArrivages"), sectionArrivees = $("#arrivages");
     if (arrivees && sectionArrivees) {
-      var selection = produits.slice(0, 4);
+      var selection = produits.filter(function (p) { return /arrivage|précommande|precommande|drop/i.test(String(p.badge || "")); }).slice(0, 4);
       arrivees.innerHTML = selection.map(carteHTML).join("");
       sectionArrivees.hidden = !selection.length;
     }
