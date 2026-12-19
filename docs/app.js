@@ -612,6 +612,12 @@
   /* Sections éditoriales de la référence Jeu : elles utilisent exclusivement les données
      réellement publiées dans le catalogue et les avis du SaaS. */
   function rendreAccueilMode() {
+    /* V248 : ces sections n'existent que dans le modèle Streetwear ; les autres boutiques n'affichent rien de plus. */
+    if (!estStreetwear()) {
+      var hm = $("#modeHeroMedias"); if (hm) { hm.innerHTML = ""; hm.hidden = true; }
+      ["#arrivages", "#modeJournal", "#avis-accueil", "#modePied"].forEach(function (sel) { var el = $(sel); if (el) el.hidden = true; });
+      return;
+    }
     var produits = (ETAT.produits || []).filter(function (p) { return p && p.id; });
     var medias = produits.filter(function (p) { return p.medias && p.medias[0]; }).slice(0, 3);
     var hero = $("#modeHeroMedias");
@@ -648,7 +654,6 @@
       else journal.classList.remove("mode-editorial--sans-image");
     }
     habillerStreetwear();
-    masquerLiensMorts();
     var avis = (ETAT.avis || []).filter(function (a) { return a && String(a.texte || "").trim(); }).slice(0, 3);
     var avisZone = $("#modeAvisAccueil"), avisSection = $("#avis-accueil");
     if (avisZone && avisSection) {
@@ -754,15 +759,6 @@
     }
     initNavStreetwear();
     majNavStreetwear();
-  }
-  /* V246 : un bouton d'accueil qui vise une section absente (ex. « Le mot de la maison » sans texte) n'est pas affiché. */
-  function masquerLiensMorts() {
-    if (estStreetwear()) return;
-    Array.prototype.forEach.call(document.querySelectorAll('.mode-hero-cta a[href^="#"]'), function (lien) {
-      var h = lien.getAttribute("href") || ""; if (h.indexOf("#/") === 0) return;
-      var cible = document.getElementById(h.slice(1));
-      lien.style.display = (cible && cible.hidden) ? "none" : "";
-    });
   }
   var NAV_SW_OK = false;
   function initNavStreetwear() {

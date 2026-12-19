@@ -14,3 +14,6 @@
 - Date d'arrivage à venir : le produit n'est pas vendu avant ce jour, il apparaît dans « Prochains arrivages » (date, nom, marque · tailles) ; la date passée, il rejoint le catalogue.
 - « Me prévenir » : ouvre un message prêt à envoyer à la boutique (WhatsApp, sinon Telegram ou SMS d'après ses contacts).
 - Aucun changement de base de données : les champs sont enregistrés dans le contenu du produit.
+
+## V248 — autres boutiques
+- Les éléments propres au modèle Streetwear (visuels produits de l'accueil, boutons « Voir le catalogue / Le mot de la maison », sections Arrivages, Le mot de la maison, Avis d'accueil, pied de page) ne s'affichent plus dans les autres boutiques. C'était l'origine de la « bannière » apparue partout depuis la V245.2.

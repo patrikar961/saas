@@ -137,3 +137,11 @@
 :root[data-template-id="c69-51"]:not(#_):not(#_) .mode-arrivage__corps strong { display: block; font-size: 15px; line-height: 1.25; }
 :root[data-template-id="c69-51"]:not(#_):not(#_) .mode-arrivage__corps span { display: block; margin-top: 3px; font-size: 12px; color: var(--v246-doux); }
 :root[data-template-id="c69-51"]:not(#_):not(#_) .mode-arrivage__btn { min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--v246-accent); color: #14170a; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+
+/* V248 — éléments propres au modèle Streetwear : jamais visibles dans les autres boutiques. */
+:root:not([data-template-id="c69-51"]) .mode-hero-cta,
+:root:not([data-template-id="c69-51"]) .mode-hero-medias,
+:root:not([data-template-id="c69-51"]) .mode-section,
+:root:not([data-template-id="c69-51"]) .mode-pied,
+:root:not([data-template-id="c69-51"]) .mode-marques,
+:root:not([data-template-id="c69-51"]) .mode-nav { display: none !important; }
