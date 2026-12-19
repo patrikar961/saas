@@ -558,6 +558,45 @@
       ? l.map(carteHTML).join("")
       : '<div class="vide" style="grid-column:1/-1"><p class="vide__ico">🔍</p><p>Aucun produit ne correspond.</p></div>';
     rendreFiltres();
+    rendreAccueilMode();
+  }
+
+  /* Sections éditoriales de la référence Jeu : elles utilisent exclusivement les données
+     réellement publiées dans le catalogue et les avis du SaaS. */
+  function rendreAccueilMode() {
+    var produits = (ETAT.produits || []).filter(function (p) { return p && p.id; });
+    var medias = produits.filter(function (p) { return p.medias && p.medias[0]; }).slice(0, 3);
+    var hero = $("#modeHeroMedias");
+    if (hero) hero.innerHTML = medias.map(function (p, i) {
+      return '<button class="mode-hero-media mode-hero-media--' + (i + 1) + '" type="button" data-ouvrir="' + esc(p.id) + '" aria-label="Voir ' + esc(p.nom) + '"><img src="' + esc(p.medias[0]) + '" alt="' + esc(p.nom) + '" loading="' + (i === 0 ? 'eager' : 'lazy') + '"></button>';
+    }).join("");
+    var arrivees = $("#modeArrivages"), sectionArrivees = $("#arrivages");
+    if (arrivees && sectionArrivees) {
+      var selection = produits.slice(0, 4);
+      arrivees.innerHTML = selection.map(carteHTML).join("");
+      sectionArrivees.hidden = !selection.length;
+    }
+    var journal = $("#modeJournal"), journalTitre = $("#modeJournalTitre"), journalTexte = $("#modeJournalTexte"), journalMedia = $("#modeJournalMedia");
+    var reg = ETAT.reglages || {}, infos = reg.infos || {};
+    var texte = String(reg.accroche || infos.accroche || reg.slogan || "").trim();
+    var imageEditoriale = (reg.catalogue_medias || []).filter(function (m) { return m && m.type === "image" && m.url; })[0];
+    if (journal && journalTitre && journalTexte && journalMedia) {
+      journalTitre.textContent = reg.nom || nomEnregistre() || "La boutique";
+      journalTexte.textContent = texte;
+      journalMedia.innerHTML = imageEditoriale ? '<img src="' + esc(imageEditoriale.url) + '" alt="' + esc(reg.nom || "Visuel de la boutique") + '" loading="lazy">' : "";
+      journal.hidden = !texte;
+      if (!imageEditoriale) journal.classList.add("mode-editorial--sans-image");
+      else journal.classList.remove("mode-editorial--sans-image");
+    }
+    var avis = (ETAT.avis || []).filter(function (a) { return a && String(a.texte || "").trim(); }).slice(0, 3);
+    var avisZone = $("#modeAvisAccueil"), avisSection = $("#avis-accueil");
+    if (avisZone && avisSection) {
+      avisZone.innerHTML = avis.map(function (a) {
+        var n = Math.max(0, Math.min(5, Number(a.note) || 0));
+        return '<article class="mode-avis-card"><div class="mode-avis-card__stars" aria-label="' + n + ' sur 5">' + "★★★★★".slice(0,n) + "☆☆☆☆☆".slice(0,5-n) + '</div><p>' + esc(a.texte) + '</p><span>' + esc(a.auteur || "Client") + '</span></article>';
+      }).join("");
+      avisSection.hidden = !avis.length;
+    }
   }
 
   function rendreFiltres() {

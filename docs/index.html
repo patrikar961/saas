@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="ordinateur.css?v=226">
 <link rel="stylesheet" href="styles-signature.css?v=238">
 <link rel="stylesheet" href="vitrine-mode-v244.css?v=1">
+<link rel="stylesheet" href="vitrine-mode-v245.css?v=1">
 </head>
 <body>
 <a class="evite" href="#contenu">Aller au contenu</a>
@@ -39,6 +40,9 @@
     <span class="marque__nom" id="marqueNom">Shop<b>Tavitrine</b></span>
     <span class="marque__tag" id="marqueTag">Votre boutique en ligne</span>
   </a>
+  <nav class="mode-nav" aria-label="Navigation principale">
+    <a href="#accueil">Accueil</a><a href="#catalogue">Catalogue</a><a href="#arrivages">Arrivages</a><a href="#avis-accueil">Avis</a>
+  </nav>
   <div class="tete__outils">
     <button class="rond" id="btnRecherche" type="button" aria-label="Rechercher">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
@@ -60,7 +64,7 @@
   <!-- ============ VUE : BOUTIQUE ============ -->
   <section class="vue actif" data-vue="boutique">
     <div id="banniere"></div>
-    <div class="heros">
+    <div class="heros" id="accueil">
       <p class="oeil">Torréfié à Lorient</p>
       <h1 id="herosTitre">Le bon grain,<br><em>torréfié</em> pour vous.</h1>
       <p id="herosTexte"></p>
@@ -70,6 +74,7 @@
         <li><b>0 €</b><span>Dès 45 € de panier</span></li>
       </ul>
       <p class="plomb" id="herosNote" style="margin:12px 0 0;font-size:12px"></p>
+      <div class="mode-hero-medias" id="modeHeroMedias" aria-label="Sélection de produits"></div>
     </div>
 
     <section class="sec">
@@ -89,6 +94,18 @@
         <option value="note">Les mieux notés</option>
       </select>
       <div class="produits" id="grille"></div>
+    </section>
+    <section class="mode-section mode-arrivages" id="arrivages" hidden>
+      <div class="sec__tete"><div><p class="oeil">La sélection</p><h2 class="titre--sec">À découvrir</h2></div><a class="mode-text-link" href="#catalogue">Tout le catalogue ↗</a></div>
+      <div class="mode-arrivages__grid" id="modeArrivages"></div>
+    </section>
+    <section class="mode-section mode-editorial" id="modeJournal" hidden>
+      <div class="mode-editorial__media" id="modeJournalMedia"></div>
+      <div class="mode-editorial__copy"><p class="oeil">L’esprit de la boutique</p><h2 class="titre--sec" id="modeJournalTitre"></h2><p class="plomb" id="modeJournalTexte"></p></div>
+    </section>
+    <section class="mode-section mode-avis-accueil" id="avis-accueil" hidden>
+      <div class="sec__tete"><div><p class="oeil">Ils nous font confiance</p><h2 class="titre--sec">Avis clients</h2></div><a class="mode-text-link" href="#/avis" data-aller="avis">Tous les avis ↗</a></div>
+      <div class="mode-avis-accueil__grid" id="modeAvisAccueil"></div>
     </section>
   </section>
 
