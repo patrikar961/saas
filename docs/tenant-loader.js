@@ -18,14 +18,14 @@
     !!cfg.centralPublishableKey &&
     !/VOTRE|YOUR_|CHANGE_ME|PLACEHOLDER/i.test(String(cfg.centralPublishableKey));
   var pagePath = location.pathname.toLowerCase();
-  var common = ["catalog.js?v=226", "config.js?v=226", "supabase.js?v=226", "theme.js?v=226",
+  var common = ["catalog.js?v=226", "config.js?v=226", "supabase.js?v=226", "theme.js?v=232",
     "template-design.js?v=226", "store-config.js?v=226", "parcours-metier.js?v=226", "icones-canaux.js?v=226"];
   var pages = {
     /* Audit synchro démo : la démo utilise la VRAIE console du produit, branchée sur un serveur simulé local. */
-    "gestion.html": ["storefront-templates.js?v=226", "prechargeur.js?v=226", "legal.js?v=226", "demo-serveur.js?v=226", "tenant-central-gestion.js?v=226", "demo-mode.js?v=226"],
+    "gestion.html": ["storefront-templates.js?v=232", "prechargeur.js?v=236", "contacts.js?v=236", "legal.js?v=226", "demo-serveur.js?v=226", "tenant-central-gestion.js?v=232", "demo-mode.js?v=226"],
     "livreur.html": ["nav.js?v=226", "courier-api.js?v=226", "livreur-map.js?v=226", "livreur.js?v=226", "demo-mode.js?v=226"],
     "reglages.html": ["storefront-templates.js?v=226", "reglages.js?v=226", "demo-mode.js?v=226"],
-    "index.html": ["storefront-templates.js?v=226", "notif-push.js?v=226", "contacts.js?v=226", "paiement.js?v=226", "courier-api.js?v=226", "rendez-vous.js?v=226", "legal.js?v=226", "app.js?v=226", "demo-mode.js?v=226"]
+    "index.html": ["storefront-templates.js?v=226", "notif-push.js?v=226", "contacts.js?v=236", "paiement.js?v=226", "courier-api.js?v=226", "rendez-vous.js?v=226", "legal.js?v=226", "app.js?v=236", "demo-mode.js?v=226"]
   };
   var page = Object.keys(pages).find(function (name) {
     return pagePath.endsWith("/" + name) || pagePath === name;
@@ -100,6 +100,8 @@
   /* V183 : les fichiers se téléchargent tous en même temps (plus vite sur téléphone)
      mais s'exécutent toujours dans l'ordre de la liste (async = false). */
   function charger(urls) {
+    /* V236 : theme.js est déjà chargé dans <head> de la vitrine (thème posé avant le premier affichage). */
+    urls = urls.filter(function (u) { return !(/^theme\.js(\?|$)/.test(u) && window.Corner69Theme); });
     return new Promise(function (resolve, reject) {
       if (!urls.length) { resolve(); return; }
       var restants = urls.length, echec = false;
@@ -114,13 +116,17 @@
     });
   }
 
+  function liberer() { if (window.STVAmorce) window.STVAmorce.liberer(); }
+
   function afficherErreur(message, titre) {
+    liberer();
     document.body.innerHTML = '<main style="max-width:620px;margin:12vh auto;padding:24px;font:16px system-ui;color:#f5f5f5;background:#171717;border-radius:16px"><h1>' +
       String(titre || "Boutique indisponible").replace(/[&<>"]/g, "") +
       '</h1><p>' + String(message).replace(/[&<>"]/g, "") + '</p></main>';
   }
 
   function demarrerLocal() {
+    liberer();
     var slug = slugify(requestedSlug || params.get("nom") || "prospect-demo");
     namespaceLocalStorage(slug);
     /* Les liens historiques entre espaces ne connaissent pas le mode local.
@@ -185,6 +191,7 @@
 
   var shouldResolve = !!requestedSlug || (!isLocalHost && !isRootHost);
   if (!shouldResolve) {
+    liberer();
     window.CORNER69_TENANT = null;
     charger(common.concat(pages[page])).catch(function (error) {
       afficherErreur(error.message);
@@ -214,18 +221,28 @@
       throw new Error("Cette boutique n'est pas encore ouverte.");
     }
     window.CORNER69_TENANT = data.boutique;
+    /* V236 : thème publié par le commerçant, appliqué dès la réponse du résolveur (avant les scripts et les réglages).
+       Identique à celui déjà affiché (mémoire de la visite précédente) : on ne touche à rien. */
+    if (page === "index.html" && window.Corner69Theme && typeof data.boutique.theme === "string" &&
+        window.Corner69Theme.palettes[data.boutique.theme] && document.documentElement.getAttribute("data-theme") !== data.boutique.theme) {
+      try { window.Corner69Theme.appliquer(data.boutique.theme); } catch (e) {}
+    }
+    /* Réponse du résolveur reçue : le thème publié (s'il existe) est déjà posé ci-dessus, le préchargeur du
+       commerçant va s'afficher avec ses couleurs. L'affichage, retenu jusque-là sur une toute première visite,
+       peut commencer. Un résolveur ancien (sans thème publié) retombe sur l'ancien comportement jusqu'à son redéploiement. */
+    liberer();
     /* Préchargeur personnalisé du commerçant (logo, style, tailles) dès que la boutique est connue. */
     if (window.STVPrechargeur) { try { window.STVPrechargeur.depuisBoutique(data.boutique); } catch (e) {} }
     /* V220 : icône de l'application installée = logo de la boutique (image du préchargeur). */
     try {
       var pl = data.boutique.prechargeur, ic = pl && pl.image && typeof pl.image.url === "string" ? pl.image.url : "";
       data.boutique.icone = /^https:\/\//i.test(ic) ? ic : "";
-      document.dispatchEvent(new CustomEvent("corner69:boutique", { detail: { icone: data.boutique.icone } }));
+      document.dispatchEvent(new CustomEvent("corner69:boutique", { detail: { nom: data.boutique.nom, icone: data.boutique.icone } }));
     } catch (e) {}
     window.URL_BASE = String(cfg.centralUrl).replace(/\/$/, "");
     window.CLE_PUBLIQUE = cfg.centralPublishableKey;
     document.documentElement.setAttribute("data-corner69-store", data.boutique.slug);
-    document.title = data.boutique.nom + " — SHOPTAVITRINE";
+    document.title = page === "gestion.html" ? data.boutique.nom + " — Espace commerçant" : data.boutique.nom;
 
     /* V118 — checkout central tenant-aware.
        Le garde-fou V58 est levé : la vitrine ne parle plus aux RPC/tables historiques
@@ -233,7 +250,15 @@
        recalculés côté serveur, commande idempotente, suivi par jeton haché). Le module
        tenant-central-storefront.js remplace Corner69API AVANT app.js. */
     if (page === "index.html") {
-      return charger(common.concat(["tenant-central-storefront.js?v=226"], pages["index.html"]));
+      return charger(common.concat(["tenant-central-storefront.js?v=226"], pages["index.html"])).then(function () {
+        /* Le résolveur connaît le tenant avant de charger prechargeur.js :
+           l'appel initial était donc perdu (STVPrechargeur n'existait pas encore).
+           Rejouer l'application après chargement du module pour éviter le flash
+           de fond par défaut lors de la première visite, sans cache local. */
+        if (window.STVPrechargeur) {
+          try { window.STVPrechargeur.depuisBoutique(data.boutique); } catch (e) {}
+        }
+      });
     }
 
     /* V113 : les réglages historiques (mot de passe + RPC globales) n'existent pas sur le
@@ -245,7 +270,7 @@
     }
 
     var centralPageScripts = page === "gestion.html"
-      ? ["storefront-templates.js?v=226", "prechargeur.js?v=226", "notif-push.js?v=226", "tenant-central-gestion.js?v=226"]
+      ? ["storefront-templates.js?v=232", "prechargeur.js?v=236", "contacts.js?v=236", "notif-push.js?v=226", "tenant-central-gestion.js?v=232"]
       : pages[page];
     return charger(common.concat(centralPageScripts));
   }).catch(function (error) {

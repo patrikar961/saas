@@ -27,6 +27,11 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 
 html,body{margin:0;padding:0}
+/* V236 : le fond de la page (et le rebond de défilement) suit le thème de la boutique, jamais le blanc du navigateur. */
+html{background:var(--c-fond,#0b0908)}
+/* Première visite d'une boutique : rien n'est montré avant de connaître ses couleurs (amorce.js). */
+html[data-attente]{background:none}
+html[data-attente] body{visibility:hidden}
 
 body{
   background:var(--c-fond);
@@ -436,7 +441,7 @@ img{max-width:100%;display:block}
 .liens a{text-decoration:underline}
 
 .charge-ecran{
-  position:fixed;inset:0;z-index:60;background:var(--c-fond);
+  position:fixed;inset:0;z-index:60;background:var(--pl-fond,var(--c-fond,#0b0908));
   display:grid;place-items:center;transition:opacity .3s ease;
 }
 .charge-ecran.fini{opacity:0;pointer-events:none}
@@ -1034,3 +1039,48 @@ main > p.liens a{display:inline-flex;align-items:center;min-height:44px;padding:
 .verif-msg{min-height:1em;margin:6px 0;font-weight:700}.verif-msg--ok{color:#3ecf7a}.verif-msg--ko{color:#ff8a7a}
 .verif-prive{font-size:12px;margin-top:8px}
 .verif-boutique--fini .verif-tuile{pointer-events:none}
+
+
+/* Préchargeur personnalisé : l'accent choisi par la boutique pilote aussi
+   le titre et la barre extérieure, pas uniquement l'animation du logo. */
+.charge-ecran.stv-perso .charge-ecran__nom b{color:var(--pl-c,var(--c-accent))}
+.charge-ecran.stv-perso .charge-ecran__barre i{background:var(--pl-c,var(--c-accent))}
+
+
+/* ShopTavitrine — harmonisation catalogue et médias (v235) */
+.banniere img,
+#banniere img,
+.banniere video,
+#banniere video{object-fit:contain!important;object-position:center!important}
+#grille .mini-plus{
+  width:38px;height:38px;min-width:38px;border-radius:12px;
+  display:inline-grid;place-items:center;align-self:center;
+  line-height:1;font-size:21px;font-weight:800;
+  box-shadow:0 3px 10px rgba(0,0,0,.16);
+}
+#grille .carte__bas{align-items:center;gap:12px}
+#grille .carte__bas>span:first-child{min-width:0}
+#grille .carte__bas .prix{display:inline-block;line-height:1.25}
+.c46-option-row .c46-opt-stock,
+#c46-stock-qty{width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:520px){
+  .c46-option-row{grid-template-columns:minmax(0,1fr) 82px 78px 34px!important;gap:6px!important}
+  .c46-option-row label{font-size:11px}
+}
+
+/* V235+ : variantes épuisées — état explicite sans masquer le prix. */
+.option--rupture,
+.option--rupture:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+  text-decoration: line-through;
+  filter: grayscale(.35);
+}
+
+.mini-plus--choisir {
+  width:auto;
+  min-width:62px;
+  padding:0 9px;
+  font-size:11px;
+  letter-spacing:.01em;
+}

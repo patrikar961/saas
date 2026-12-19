@@ -151,7 +151,7 @@
       note: Number(p.note || p.rating || 0),
       nbAvis: Number(p.nbAvis || p.reviews || 0),
       options: options.map(function (o) {
-        return { id: o.id || "std", nom: o.nom || "", prix: Number(o.prix) || 0 };
+        return { id: o.id || "std", nom: o.nom || "", prix: Number(o.prix) || 0, stock: o.stock || "disponible" };
       }),
       medias: (p.medias || []).filter(function (m) { return typeof m === "string"; }),
       video: p.video || "",
@@ -201,11 +201,14 @@
     var templateInitial = (ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.template_id) || modeleAttribue();
     if (window.Corner69Templates) window.Corner69Templates.apply(secteurBoutique, templateInitial);
     appliquerBoutonAjout(ETAT.reglages && ETAT.reglages.infos);
-    var th = (API.central ? null : lire("corner69.theme", null)) || (ETAT.reglages && ETAT.reglages.theme) || ((window.Corner69Theme && window.Corner69Theme.secteurs[secteurBoutique]) || {}).palette;
+    /* V236 : boutique centrale = jamais de palette provisoire. Les couleurs réelles sont déjà posées
+       (mémoire de la visite précédente ou thème publié par le résolveur, voir amorce.js) ; les réglages
+       du serveur les confirment plus bas. Palette de secteur seulement hors central (démo locale). */
+    var th = (API.central ? null : lire("corner69.theme", null)) || (ETAT.reglages && ETAT.reglages.theme) || (API.central ? null : ((window.Corner69Theme && window.Corner69Theme.secteurs[secteurBoutique]) || {}).palette);
     if (th && window.Corner69Theme) window.Corner69Theme.appliquer(th);
     var layoutCatalogue = (API.central ? (ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.catalogue_layout) || null : null) || lire("corner69.catalogue.layout", (ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.catalogue_layout) || ((window.Corner69Theme && window.Corner69Theme.secteurs[secteurBoutique]) || {}).layout || "grid");
     document.documentElement.setAttribute("data-catalog-layout", layoutCatalogue);
-    if (window.Corner69StoreConfig) window.Corner69StoreConfig.apply(ETAT.reglages || {});
+    if (window.Corner69StoreConfig && !API.central) window.Corner69StoreConfig.apply(ETAT.reglages || {});
     ETAT.panier = lire(CLE.panier, []) || [];
     ETAT.mesRefs = lire(CLE.mesRefs, []) || [];
     ETAT.profil = lire(CLE.profil, { nom: "", telephone: "", adresse: "", codePostal: "", ville: "" }) || {};
@@ -253,7 +256,15 @@
         if (tid && !(designsDistant && designsDistant[tid])) { try { localStorage.removeItem("corner69.template.design.v1." + tid); } catch (e) {} }
       }
       if (window.Corner69StoreConfig) window.Corner69StoreConfig.apply(ETAT.reglages || {});
-    }).catch(function () {});
+      /* V236 : les couleurs réellement affichées sont gardées pour la prochaine visite (voir amorce.js). */
+      if (API.central && window.STVAmorce) { try { window.STVAmorce.memoriser(); } catch (e) {} }
+    }).catch(function () {
+      /* Réglages injoignables : sans thème connu, la palette du secteur reste le repli normal d'une boutique. */
+      if (API.central && window.Corner69StoreConfig && !document.documentElement.getAttribute("data-theme")) {
+        try { window.Corner69StoreConfig.apply(ETAT.reglages || {}); } catch (e) {}
+      }
+      if (window.STVAmorce) window.STVAmorce.liberer();
+    });
   }
 
 
@@ -262,7 +273,20 @@
      PRIX ET FRAIS
      ======================================================= */
   function prixDe(p) { return p.promo !== null ? p.promo : p.prix; }
-  function enRupture(p) { return p.stock === "rupture"; }
+  function enRupture(p, optionId) {
+    if (!p) return true;
+    if (optionId) {
+      var opt = optionDe(p, optionId);
+      /* Le statut de variante fait foi lorsqu'il est fourni par l'API :
+         il tient déjà compte du stock dédié ou du stock global de repli. */
+      if (opt && (opt.stock === "rupture" || opt.stock === "disponible")) return opt.stock === "rupture";
+    }
+    /* Avec des variantes suivies individuellement, une seule variante
+       disponible suffit à garder la fiche dans le catalogue. */
+    if (!optionId && p.options && p.options.length && p.options.some(function (o) { return o.stock === "disponible"; })) return false;
+    if (!optionId && p.options && p.options.length && p.options.every(function (o) { return o.stock === "rupture"; })) return true;
+    return p.stock === "rupture" || (p.stock && typeof p.stock === "object" && p.stock.etat === "rupture");
+  }
   function articleDe(id) {
     for (var i = 0; i < ETAT.produits.length; i++) if (ETAT.produits[i].id === id) return ETAT.produits[i];
     return null;
@@ -338,12 +362,17 @@
      PANIER
      ======================================================= */
   function enregistrerPanier() {
+    /* Toute modification du panier invalide l'aperçu de remise :
+       le code sera revérifié avec le nouveau sous-total au checkout. */
+    ETAT.remise = 0;
+    ETAT.remiseInfo = null;
+    ETAT.codeParrain = "";
     ecrire(CLE.panier, ETAT.panier);
     majPastille();
   }
   function ajouter(id, optionId, qte) {
     var p = articleDe(id);
-    if (!p || enRupture(p)) return;
+    if (!p || enRupture(p, optionId || (p.options[0] && p.options[0].id))) return;
     var opt = optionId || (p.options[0] && p.options[0].id);
     var l = null;
     /* Même produit ET même variante : sinon deux variantes se fusionnaient. */
@@ -390,22 +419,28 @@
     var etat = rupture
       ? '<span class="carte__etat carte__etat--rupture">Épuisé</span>'
       : (p.badge ? '<span class="carte__etat carte__etat--badge">' + esc(p.badge) + '</span>' : "");
-    var prix = '<span class="prix">' + euros(prixDe(p)) + '</span>';
+    var infosPrix = (ETAT.reglages && ETAT.reglages.infos) || {};
+    var prefixePrix = infosPrix.prix_prefixe_actif === true
+      ? (infosPrix.prix_prefixe_libelle === "des" ? "Dès " : "À partir de ")
+      : "";
+    var prix = '<span class="prix">' + prefixePrix + euros(prixDe(p)) + '</span>';
     var note = p.note ? '<span class="note"><i>★</i> ' + String(p.note).replace(".", ",") + '</span>' : "";
     var format = p.options[0] ? p.options[0].nom : (p.format || "");
     /* Un produit épuisé n'a pas de bouton « + » : il ne ferait rien, en silence. */
     var plus = rupture ? '' : p.rdv
       ? '<span class="mini-plus" data-reserver="' + esc(p.id) + '" role="button" aria-label="Réserver">📅</span>'
-      : '<span class="mini-plus" data-ajout="' + esc(p.id) + '" role="button" aria-label="Ajouter">+</span>';
+      : (p.options.length > 1
+        ? '<span class="mini-plus mini-plus--choisir" data-choisir="' + esc(p.id) + '" role="button" aria-label="Choisir une variante">Choisir</span>'
+        : '<span class="mini-plus" data-ajout="' + esc(p.id) + '" role="button" aria-label="Ajouter">+</span>');
     var common = '<span class="carte__media">' + visuel + etat + '</span>';
-    var body = '<span class="carte__corps"><span class="carte__rayon">' + esc(cat.nom) + '</span><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(format) + '</span><span class="carte__bas"><span>' + prix + note + '</span>' + plus + '</span></span>';
+    var body = '<span class="carte__corps"><span class="carte__rayon">' + esc(cat.nom) + '</span><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__bas"><span>' + prix + note + '</span>' + plus + '</span></span>';
     var inner;
     if (arch === "menu" || arch === "grocery") {
-      inner = '<span class="carte__media">' + visuel + etat + '</span><span class="carte__corps"><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(p.description || format || cat.nom) + '</span><span class="carte__bas"><span>' + prix + note + '</span>' + plus + '</span></span>';
+      inner = '<span class="carte__media">' + visuel + etat + '</span><span class="carte__corps"><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(p.description || cat.nom) + '</span><span class="carte__bas"><span>' + prix + note + '</span>' + plus + '</span></span>';
     } else if (arch === "service") {
-      inner = '<span class="carte__service-icone">' + (p.medias && p.medias[0] ? visuel : esc(p.emoji || "✦")) + '</span><span class="carte__corps">' + etat + '<span class="carte__rayon">' + esc(cat.nom) + '</span><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(p.description || format || "Prestation sur réservation") + '</span><span class="carte__bas"><span>' + prix + '</span>' + plus + '</span></span>';
+      inner = '<span class="carte__service-icone">' + (p.medias && p.medias[0] ? visuel : esc(p.emoji || "✦")) + '</span><span class="carte__corps">' + etat + '<span class="carte__rayon">' + esc(cat.nom) + '</span><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(p.description || "Prestation sur réservation") + '</span><span class="carte__bas"><span>' + prix + '</span>' + plus + '</span></span>';
     } else if (arch === "floral" || arch === "home" || arch === "artisan") {
-      inner = common + '<span class="carte__corps"><span class="carte__rayon">' + esc(cat.nom) + '</span><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(p.description || format || "Sélection de la boutique") + '</span><span class="carte__bas"><span>' + prix + note + '</span>' + plus + '</span></span>';
+      inner = common + '<span class="carte__corps"><span class="carte__rayon">' + esc(cat.nom) + '</span><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(p.description || "Sélection de la boutique") + '</span><span class="carte__bas"><span>' + prix + note + '</span>' + plus + '</span></span>';
     } else {
       inner = common + body;
     }
@@ -591,7 +626,13 @@
     if (!p) { aller("boutique"); return; }
     var cat = rayonDe(p.rayon);
     var o = optionDe(p, ETAT.option);
-    if (!o) { ETAT.option = p.options[0] && p.options[0].id; o = optionDe(p, ETAT.option); }
+    if (!o) {
+      /* À l'ouverture, sélectionner une variante disponible si possible.
+         Les variantes épuisées restent visibles et désactivées dans la liste. */
+      var premiereDisponible = (p.options || []).find(function (x) { return !enRupture(p, x.id); });
+      ETAT.option = (premiereDisponible || p.options[0]) && (premiereDisponible || p.options[0]).id;
+      o = optionDe(p, ETAT.option);
+    }
     $("#fiche").innerHTML =
       '<button class="btn btn--fantome btn--mini" data-retour type="button">← Retour</button>' +
       blocVisuelFiche(p) +
@@ -602,8 +643,9 @@
       '<p class="fiche__desc">' + esc(p.description) + '</p>' +
       '<div class="choix"><span class="etiquette">Format</span><div class="choix__ligne">' +
         p.options.map(function (x) {
-          return '<button class="option" type="button" data-option="' + esc(x.id) + '" aria-pressed="' +
-            (x.id === ETAT.option ? "true" : "false") + '">' + esc(x.nom) + ' · ' + euros(x.prix) + '</button>';
+          var indisponible = enRupture(p, x.id);
+          return '<button class="option' + (indisponible ? ' option--rupture' : '') + '" type="button" data-option="' + esc(x.id) + '" aria-pressed="' +
+            (x.id === ETAT.option ? "true" : "false") + '"' + (indisponible ? ' disabled aria-disabled="true"' : '') + '>' + esc(x.nom) + ' · ' + euros(x.prix) + (indisponible ? ' · Épuisé' : '') + '</button>';
         }).join("") +
       '</div></div>' +
       '<div class="quantite"><span class="etiquette" style="margin:0">Quantité</span>' +
@@ -613,12 +655,12 @@
       (p.rdv
         ? '<p class="plomb">📅 Prestation sur rendez-vous · ' + esc(window.STVRendezVous ? window.STVRendezVous.libDuree(p.rdv.duree) : p.rdv.duree + " min") + '</p>' +
           '<div class="btn__groupe"><button class="btn btn--accent btn--large" type="button" data-reserver="' + esc(p.id) + '">📅 Réserver un créneau</button></div>'
-        : enRupture(p)
-        ? '<div class="bandeau bandeau--alerte">Produit épuisé. Revenez bientôt, nous torréfions chaque semaine.</div>' +
+        : enRupture(p, ETAT.option || (p.options[0] && p.options[0].id))
+        ? '<div class="bandeau bandeau--alerte">Cette variante est épuisée. Choisissez une autre disponibilité.</div>' +
           '<button class="btn btn--fantome btn--large" type="button" data-me-prevenir>Me prévenir du retour</button>'
         : '<div class="btn__groupe"><button class="btn btn--accent btn--large" type="button" data-ajouter-fiche>Ajouter au panier</button></div>');
 
-    if (enRupture(p)) {
+    if (enRupture(p, ETAT.option || (p.options[0] && p.options[0].id))) {
       var b = $("[data-me-prevenir]", $("#fiche"));
       if (b) b.addEventListener("click", function () {
         dire("Nous vous préviendrons dès le retour en stock.", "ok");
@@ -646,11 +688,9 @@
     host.innerHTML =
       (manque > 0
         ? '<div class="bandeau bandeau--accent">Encore ' + euros(manque) + " pour atteindre le minimum de commande (" + euros(l.minimum) + ").</div>"
-        : (l.seuil <= 0
-          ? ""
-          : (sous >= l.seuil
-            ? '<div class="bandeau bandeau--ok">Livraison offerte 🎉</div>'
-            : '<div class="bandeau">Plus que ' + euros(l.seuil - sous) + " pour la livraison offerte.</div>"))) +
+        : ((l.frais <= 0 || (l.seuil > 0 && sous >= l.seuil))
+          ? '<div class="bandeau bandeau--ok">Livraison offerte 🎉</div>'
+          : (l.seuil <= 0 ? "" : '<div class="bandeau">Plus que ' + euros(l.seuil - sous) + " pour la livraison offerte.</div>"))) +
       '<div class="cmd-grille"><div class="cmd-col cmd-col--infos">' +
       ETAT.panier.map(function (x, i) {
         var p = articleDe(x.id);
@@ -1368,6 +1408,8 @@
     capturerSaisie();
     var p = ETAT.profil || {};
     var sous = totalPanier();
+    var remiseCommande = Math.min(sous, Math.max(0, Number(ETAT.remise) || 0));
+    var fraisCommande = modeInfos().frais ? frais(sous) : 0;
     /* Seulement d'après les coordonnées ENREGISTRÉES (commande précédente), jamais pendant la première saisie. */
     var habitue = clientHabitue(lire(CLE.profil, null)) && clientHabitue(p) && !ETAT.coordsOuvert;
     $("#commandeContenu").innerHTML = '<div class="cmd-grille"><div class="cmd-col cmd-col--infos">' +
@@ -1411,10 +1453,13 @@
       '<div class="totaux" style="margin-bottom:14px">' +
         '<div class="total-ligne"><span>Sous-total</span><b>' + euros(sous) + '</b></div>' +
         (modeInfos().frais
-          ? '<div class="total-ligne"><span>' + (modeInfos().cle === "envoi" ? "Frais de port" : "Livraison à domicile") + '</span><b>' + (frais(sous) === 0 ? "Offerte" : euros(frais(sous))) + '</b></div>'
+          ? '<div class="total-ligne"><span>' + (modeInfos().cle === "envoi" ? "Frais de port" : "Livraison à domicile") + '</span><b>' + (fraisCommande === 0 ? "Offerte" : euros(fraisCommande)) + '</b></div>'
+          : '') +
+        (remiseCommande > 0
+          ? '<div class="total-ligne"><span>Remise parrainage</span><b>−' + euros(remiseCommande) + '</b></div>'
           : '') +
         '<div class="total-ligne total-ligne--grand"><span>Total</span><b>' +
-          euros(sous + (modeInfos().frais ? frais(sous) : 0)) + '</b></div>' +
+          euros(Math.max(0, sous + fraisCommande - remiseCommande)) + '</b></div>' +
       '</div>' +
       blocMode() +
       blocContactClient() +
@@ -3017,6 +3062,13 @@
       if (ra2) { annulerRdv(ra2.getAttribute("data-rdv-annuler")); return; }
       if (t.closest("[data-rdv-autre]")) { ETAT.rdv = { prestationId: "" }; rendreRdv(); return; }
 
+      var choisir = t.closest("[data-choisir]");
+      if (choisir) {
+        e.preventDefault(); e.stopPropagation();
+        ETAT.ficheId = choisir.getAttribute("data-choisir");
+        ETAT.quantite = 1; ETAT.option = null;
+        aller("fiche"); return;
+      }
       var plus = t.closest("[data-ajout]");
       if (plus) { e.preventDefault(); e.stopPropagation(); ajouter(plus.getAttribute("data-ajout"), null, 1); return; }
 
@@ -3284,8 +3336,14 @@
     placerNavigation();
     var secteurInitial = (CFG.identite && CFG.identite.infos && CFG.identite.infos.secteur) || "cafe";
     var profilInitial = window.Corner69Theme.secteurs[secteurInitial] || window.Corner69Theme.secteurs.cafe;
-    var theme = lire("corner69.theme", null) || (CFG.identite && CFG.identite.theme) || profilInitial.palette || "nuit-cafe";
-    window.Corner69Theme.appliquer(theme);
+    /* Boutique centrale : ne jamais appliquer le thème générique cafe/nuit-cafe
+       avant le retour des réglages du tenant. Le vrai thème est appliqué dans
+       charger() dès que API.reglages() a répondu, pendant que le préchargeur
+       couvre encore l'écran. En local, conserver le comportement historique. */
+    if (!API.central) {
+      var theme = lire("corner69.theme", null) || (CFG.identite && CFG.identite.theme) || profilInitial.palette || "nuit-cafe";
+      window.Corner69Theme.appliquer(theme);
+    }
     document.documentElement.setAttribute("data-sector", secteurInitial);
 
     if (tg) {

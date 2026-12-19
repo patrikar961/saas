@@ -102,7 +102,9 @@
     "@keyframes stv-halo{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pl-c) 55%,transparent)}50%{box-shadow:0 0 0 calc(16px*var(--pl-s)) color-mix(in srgb,var(--pl-c) 0%,transparent),0 0 calc(34px*var(--pl-s)) color-mix(in srgb,var(--pl-c) 40%,transparent)}}",
     "@keyframes stv-onde{from{transform:scale(1);opacity:.8}to{transform:scale(1.6);opacity:0}}",
     "@media (prefers-reduced-motion:reduce){.stv-pl *,.stv-pl *::after{animation-duration:3s!important}}",
-    ".charge-ecran.stv-perso{background:var(--pl-fond,var(--c-fond))}"
+    ".charge-ecran.stv-perso{background:var(--pl-fond,var(--c-fond))}",
+    ".charge-ecran.stv-perso .charge-ecran__nom b{color:var(--pl-c,var(--c-accent))}",
+    ".charge-ecran.stv-perso .charge-ecran__barre i{background:var(--pl-c,var(--c-accent))}"
   ].join("\n");
 
   function injecterCss(doc) {
@@ -136,6 +138,9 @@
     if (!el || !c.actif) return false;
     injecterCss();
     if (c.fond) el.style.setProperty("--pl-fond", c.fond);
+    else { el.style.removeProperty("--pl-fond"); document.documentElement.style.removeProperty("--pl-fond"); }
+    if (c.couleur) el.style.setProperty("--pl-c", c.couleur);
+    else el.style.removeProperty("--pl-c");
     el.classList.add("stv-perso");
     el.innerHTML = html(c, nom);
     if (!PERSO) { PERSO = true; DEBUT = Date.now(); }
@@ -147,7 +152,7 @@
     var c = b.prechargeur ? normaliser(b.prechargeur) : null;
     var nom = (b.prechargeur && b.prechargeur.titre) || b.nom || "";
     if (c && c.actif) { ecrireCache({ cfg: c, nom: nom }); appliquer(c, nom); }
-    else ecrireCache(null);
+    else { ecrireCache(null); document.documentElement.style.removeProperty("--pl-fond"); }
   }
   /* Masque l'écran ; un préchargeur personnalisé reste visible au moins 0,35 s pour que le logo soit vu. */
   function masquer(el) {
