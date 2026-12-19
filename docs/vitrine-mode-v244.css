@@ -1,0 +1,227 @@
+/* ShopTavitrine V244 — transposition structurelle de la direction artistique du dépôt Jeu.
+   Cible exclusive : c69-51. Aucun changement de HTML/JS ou de logique métier. */
+:root[data-template-id="c69-51"]:not(#_) {
+  --jeu-fond:#0a0a0f;
+  --jeu-fond-2:#0f0f16;
+  --jeu-carte:#14141c;
+  --jeu-accent:#d4f24a;
+  --jeu-doux:#a0a6b4;
+  --jeu-bordure:rgba(255,255,255,.10);
+  --jeu-marge:clamp(18px,4vw,42px);
+  --jeu-max:1440px;
+}
+:root[data-template-id="c69-51"]:not(#_) body {
+  background:var(--jeu-fond);
+  color:#fff;
+  font-family:"STV Inter",Inter,Arial,sans-serif;
+  font-size:15px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+:root[data-template-id="c69-51"]:not(#_) .page {
+  width:min(100%,var(--jeu-max));
+  margin-inline:auto;
+  padding-inline:var(--jeu-marge);
+}
+:root[data-template-id="c69-51"]:not(#_) .tete {
+  min-height:68px;
+  padding-inline:var(--jeu-marge);
+  background:rgba(10,10,15,.92);
+  border-bottom:1px solid var(--jeu-bordure);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+}
+:root[data-template-id="c69-51"]:not(#_) .marque__nom,
+:root[data-template-id="c69-51"]:not(#_) .heros h1,
+:root[data-template-id="c69-51"]:not(#_) .titre,
+:root[data-template-id="c69-51"]:not(#_) .titre--sec,
+:root[data-template-id="c69-51"]:not(#_) .prix,
+:root[data-template-id="c69-51"]:not(#_) .fiche__prix {
+  font-family:"STV Anton",Impact,"Arial Narrow",sans-serif;
+  font-weight:400;
+  text-transform:uppercase;
+}
+:root[data-template-id="c69-51"]:not(#_) .marque__nom {font-size:23px;letter-spacing:.01em}
+:root[data-template-id="c69-51"]:not(#_) .marque__tag {
+  color:var(--jeu-doux);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+}
+:root[data-template-id="c69-51"]:not(#_) .rond {
+  width:42px;height:42px;border-radius:50%;background:transparent;
+  border:1px solid rgba(255,255,255,.14);color:#fff;
+}
+:root[data-template-id="c69-51"]:not(#_) .rond svg {
+  width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+:root[data-template-id="c69-51"]:not(#_) .demo-bande {
+  min-height:38px;background:var(--jeu-fond-2);border-bottom:1px solid var(--jeu-bordure);
+  color:var(--jeu-doux);font-size:12px;
+}
+:root[data-template-id="c69-51"]:not(#_) .heros {
+  position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+  grid-template-rows:auto;column-gap:clamp(28px,4vw,64px);align-items:center;
+  min-height:min(78vh,720px);margin:0 auto 30px;padding:clamp(34px,5vw,72px) 0 0;
+  overflow:visible;background:none;border:0;border-radius:0;box-shadow:none;
+}
+:root[data-template-id="c69-51"]:not(#_) .heros::after {
+  content:"";grid-column:2;grid-row:1 / span 5;align-self:center;justify-self:stretch;
+  min-height:clamp(330px,44vw,610px);border-radius:24px;
+  background:
+    linear-gradient(180deg,rgba(10,10,15,.02),rgba(10,10,15,.12)),
+    url("https://patrikar961.github.io/Jeu/photos/asics-1.jpg") center 52%/cover no-repeat;
+  box-shadow:0 24px 60px -30px rgba(0,0,0,.9);
+  position:relative;z-index:0;
+}
+:root[data-template-id="c69-51"]:not(#_) .heros .oeil,
+:root[data-template-id="c69-51"]:not(#_) .heros h1,
+:root[data-template-id="c69-51"]:not(#_) .heros p,
+:root[data-template-id="c69-51"]:not(#_) .heros .preuves {
+  grid-column:1;position:relative;z-index:1;
+}
+:root[data-template-id="c69-51"]:not(#_) .heros .oeil {
+  align-self:end;margin:0 0 14px;color:var(--jeu-accent);
+  font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
+}
+:root[data-template-id="c69-51"]:not(#_) .heros h1 {
+  margin:0 0 22px;font-size:clamp(48px,8.2vw,102px);
+  line-height:.9;letter-spacing:-.015em;
+}
+:root[data-template-id="c69-51"]:not(#_) .heros h1 em {
+  display:block;color:var(--jeu-accent);font-style:normal;
+}
+:root[data-template-id="c69-51"]:not(#_) .heros > p:not(.oeil):not(.plomb) {
+  max-width:46ch;margin:0 0 22px;color:var(--jeu-doux);
+  font-size:clamp(15px,1.3vw,17px);line-height:1.7;
+}
+:root[data-template-id="c69-51"]:not(#_) .heros .preuves {
+  display:flex;flex-wrap:wrap;gap:clamp(18px,3vw,40px);
+  margin:0;padding:20px 0 0;list-style:none;border-top:1px solid var(--jeu-bordure);
+}
+:root[data-template-id="c69-51"]:not(#_) .heros .preuves li {
+  display:flex;flex-direction:column;gap:3px;padding:0;border:0;background:none;
+  color:var(--jeu-doux);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+}
+:root[data-template-id="c69-51"]:not(#_) .heros .preuves b {
+  color:var(--jeu-accent);font-family:"STV Anton",Impact,sans-serif;
+  font-size:clamp(21px,2.6vw,30px);font-weight:400;line-height:1;
+}
+:root[data-template-id="c69-51"]:not(#_) .heros .plomb {grid-column:1;color:var(--jeu-doux)}
+:root[data-template-id="c69-51"]:not(#_) .sec {
+  max-width:var(--jeu-max);margin:0 auto;padding:clamp(54px,8vw,112px) 0;
+}
+:root[data-template-id="c69-51"]:not(#_) .sec__tete {
+  display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+  flex-wrap:wrap;margin-bottom:clamp(24px,3vw,38px);
+}
+:root[data-template-id="c69-51"]:not(#_) .oeil {
+  color:var(--jeu-accent);font-size:11px;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;
+}
+:root[data-template-id="c69-51"]:not(#_) .titre--sec,
+:root[data-template-id="c69-51"]:not(#_) .titre {
+  margin:0;font-size:clamp(32px,5.2vw,58px);line-height:.98;
+}
+:root[data-template-id="c69-51"]:not(#_) .sec__compte {
+  color:var(--jeu-doux);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+}
+:root[data-template-id="c69-51"]:not(#_) .filtres {
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid var(--jeu-bordure);
+}
+:root[data-template-id="c69-51"]:not(#_) .puce {
+  padding:8px 17px;border:1px solid var(--jeu-bordure);border-radius:999px;
+  background:transparent;color:var(--jeu-doux);font-size:13px;font-weight:500;
+}
+:root[data-template-id="c69-51"]:not(#_) .puce[aria-pressed="true"],
+:root[data-template-id="c69-51"]:not(#_) .puce.actif {
+  border-color:var(--jeu-accent);background:var(--jeu-accent);color:#14170a;font-weight:700;
+}
+:root[data-template-id="c69-51"]:not(#_) .etiquette {
+  color:var(--jeu-doux);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+}
+:root[data-template-id="c69-51"]:not(#_) .champ {
+  min-height:42px;border:1px solid var(--jeu-bordure);border-radius:999px;
+  background:var(--jeu-carte);color:#fff;font:inherit;
+}
+:root[data-template-id="c69-51"]:not(#_) #grille.produits {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(16px,2vw,28px);align-items:start;
+}
+:root[data-template-id="c69-51"]:not(#_) #grille .carte {
+  display:flex;min-width:0;flex-direction:column;padding:0;
+  border:0;border-radius:16px;background:transparent;box-shadow:none;text-align:left;
+}
+:root[data-template-id="c69-51"]:not(#_) #grille .carte__media {
+  position:relative;width:100%;height:auto;min-height:0;aspect-ratio:1/1;
+  overflow:hidden;border:0;border-radius:16px;background:var(--jeu-carte);
+}
+:root[data-template-id="c69-51"]:not(#_) #grille .carte__media img {
+  display:block;width:100%;height:100%;object-fit:cover;object-position:center;
+  transition:transform .7s cubic-bezier(.22,1,.36,1);
+}
+:root[data-template-id="c69-51"]:not(#_) #grille .carte:hover .carte__media img {transform:scale(1.05)}
+:root[data-template-id="c69-51"]:not(#_) #grille .carte__corps {
+  display:flex;min-width:0;flex-direction:column;gap:5px;padding:14px 3px 0;
+}
+:root[data-template-id="c69-51"]:not(#_) #grille .carte__rayon {
+  color:var(--jeu-doux);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+}
+:root[data-template-id="c69-51"]:not(#_) #grille .carte__nom {
+  color:#fff;font-family:"STV Inter",Arial,sans-serif;font-size:15px;font-weight:600;line-height:1.35;
+}
+:root[data-template-id="c69-51"]:not(#_) #grille .carte__bas {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px;
+}
+:root[data-template-id="c69-51"]:not(#_) #grille .prix {
+  color:#fff;font-family:"STV Anton",Impact,sans-serif;font-size:20px;font-weight:400;
+}
+:root[data-template-id="c69-51"]:not(#_) #grille .carte__format {
+  color:var(--jeu-doux);font-size:11px;
+}
+:root[data-template-id="c69-51"]:not(#_) .btn--accent {
+  border:1px solid var(--jeu-accent);border-radius:999px;
+  background:var(--jeu-accent);color:#14170a;font-weight:700;
+}
+:root[data-template-id="c69-51"]:not(#_) .btn--fantome {
+  border:1px solid rgba(255,255,255,.18);border-radius:999px;background:transparent;color:#fff;
+}
+:root[data-template-id="c69-51"]:not(#_) .liens {
+  display:flex;flex-wrap:wrap;gap:18px;padding:24px 0;
+  border-top:1px solid var(--jeu-bordure);color:var(--jeu-doux);font-size:12px;
+}
+:root[data-template-id="c69-51"]:not(#_) .info-bloc {
+  border:1px solid var(--jeu-bordure);border-radius:16px;background:var(--jeu-carte);padding:22px;
+}
+@media (max-width:900px) {
+  :root[data-template-id="c69-51"]:not(#_) #grille.produits {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:700px) {
+  :root[data-template-id="c69-51"]:not(#_) .heros {
+    display:flex;flex-direction:column;align-items:stretch;gap:0;
+    min-height:0;padding-top:30px;margin-bottom:8px;
+  }
+  :root[data-template-id="c69-51"]:not(#_) .heros::after {
+    order:5;width:100%;min-height:0;height:auto;aspect-ratio:4/5;
+    margin:24px 0 0;border-radius:18px;
+  }
+  :root[data-template-id="c69-51"]:not(#_) .heros h1 {font-size:clamp(48px,14vw,76px)}
+  :root[data-template-id="c69-51"]:not(#_) .heros .preuves {gap:16px;justify-content:space-between}
+  :root[data-template-id="c69-51"]:not(#_) .sec {padding:56px 0}
+  :root[data-template-id="c69-51"]:not(#_) #grille.produits {
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 13px;
+  }
+  :root[data-template-id="c69-51"]:not(#_) #grille .carte__nom {font-size:14px}
+  :root[data-template-id="c69-51"]:not(#_) #grille .prix {font-size:19px}
+}
+@media (max-width:380px) {
+  :root[data-template-id="c69-51"]:not(#_) .page {padding-inline:15px}
+  :root[data-template-id="c69-51"]:not(#_) #grille.produits {gap:17px 10px}
+  :root[data-template-id="c69-51"]:not(#_) #grille .carte__nom {font-size:13px}
+}
+@media (prefers-reduced-motion:reduce) {
+  :root[data-template-id="c69-51"]:not(#_) *,
+  :root[data-template-id="c69-51"]:not(#_) *::before,
+  :root[data-template-id="c69-51"]:not(#_) *::after {
+    animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important;
+  }
+}
