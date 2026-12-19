@@ -315,7 +315,7 @@
     var l = r.livraison || {};
     var i = r.infos || {};
     var mo = r.modes || { meetup: true, livraison: true, envoi: false, lieu_meetup: "" };
-    var ac = r.accueil || { actif: true, telegram: true, potato: false, delai: 3 };
+    var ac = r.accueil || { actif: true, telegram: true, potato: false, snapchat: false, whatsapp: false, tiktok: false, delai: 3 };
 
     $("#gCorpsReglages").innerHTML =
       /* --- Identité ------------------------------------------- */
@@ -411,12 +411,15 @@
           champ("aTitre", "Titre", ac.titre || "Ajouter à l’écran d’accueil", "Ajouter à l’écran d’accueil") +
           '<div class="bloc-champ"><label class="etiquette" for="aCommentaire">Commentaire explicatif modifiable</label><textarea class="champ" id="aCommentaire" rows="3" placeholder="Installez la boutique sur votre écran d’accueil pour y accéder en un clic.">' + esc(ac.commentaire || "Installez la boutique sur votre écran d’accueil pour y accéder en un clic, afin d’y accéder rapidement et de l’ouvrir directement depuis votre écran d’accueil.") + '</textarea></div>' +
           '<span class="etiquette">Canaux cités</span>' +
-          '<label class="pr-inter"><span>Telegram</span><input type="checkbox" id="aTelegram" ' + (ac.telegram !== false ? 'checked' : '') + '></label>' +
+          '<label class="pr-inter"><span>Snapchat</span><input type="checkbox" id="aSnapchat" ' + (ac.snapchat ? 'checked' : '') + '></label>' +
+          '<label class="pr-inter"><span>WhatsApp</span><input type="checkbox" id="aWhatsapp" ' + (ac.whatsapp ? 'checked' : '') + '></label>' +
           '<label class="pr-inter"><span>Potato</span><input type="checkbox" id="aPotato" ' + ((ac.potato !== undefined ? ac.potato : ac.pota) ? 'checked' : '') + '></label>' +
+          '<label class="pr-inter"><span>TikTok</span><input type="checkbox" id="aTiktok" ' + (ac.tiktok ? 'checked' : '') + '></label>' +
+          '<label class="pr-inter"><span>Telegram</span><input type="checkbox" id="aTelegram" ' + (ac.telegram !== false ? 'checked' : '') + '></label>' +
         '</div></details>' +
         '<details class="r-accord" open><summary>Design et dimensions</summary><div class="r-accord__corps">' +
           '<label class="etiquette" for="aStyle">Variante graphique</label><select class="champ" id="aStyle">' +
-            [["gold","Classique premium — bleu nuit et or"],["neon","Néon premium"],["minimal","Minimaliste"],["glass","Verre dépoli"],["midnight","Midnight élégant"],["compact","Compact"],["editorial","Éditorial"],["contrast","Contraste renforcé"]].map(function(v){return '<option value="'+v[0]+'" '+((ac.style||"gold")===v[0]?'selected':'')+'>'+v[1]+'</option>';}).join("") +
+            [["theme","Thème de la boutique (automatique)"],["gold","Classique premium — bleu nuit et or"],["neon","Néon premium"],["minimal","Minimaliste"],["glass","Verre dépoli"],["midnight","Midnight élégant"],["compact","Compact"],["editorial","Éditorial"],["contrast","Contraste renforcé"]].map(function(v){return '<option value="'+v[0]+'" '+((ac.style||"theme")===v[0]?'selected':'')+'>'+v[1]+'</option>';}).join("") +
           '</select>' +
           '<label class="etiquette" for="aTaille">Taille de la fenêtre</label><select class="champ" id="aTaille">' +
             [["compact","Compacte"],["standard","Standard"],["large","Grande"],["fullscreen","Plein écran"]].map(function(v){return '<option value="'+v[0]+'" '+((ac.taille||"standard")===v[0]?'selected':'')+'>'+v[1]+'</option>';}).join("") +
@@ -427,7 +430,7 @@
           '<label class="etiquette" for="aIcone">Icône du message</label><select class="champ" id="aIcone">' +
             [["＋","Installation +"],["▣","Téléphone"],["🏠","Accueil"],["🛍️","Boutique"],["✦","Étoile"],["↗","Partager"]].map(function(v){return '<option value="'+esc(v[0])+'" '+((ac.icone||"＋")===v[0]?'selected':'')+'>'+v[1]+'</option>';}).join("") +
           '</select>' +
-          '<div class="r-install-colors"><label>Fond <input type="color" id="aFond" value="'+esc(ac.fond||"#15141b")+'"></label><label>Bordure <input type="color" id="aBordure" value="'+esc(ac.bordure||"#c69a50")+'"></label><label>Accent <input type="color" id="aAccent" value="'+esc(ac.accent||"#e9a83b")+'"></label></div>' +
+          '<div class="r-install-colors"><label>Fond <input type="color" id="aFond" value="'+esc(ac.fond||"")+'"></label><label>Bordure <input type="color" id="aBordure" value="'+esc(ac.bordure||"")+'"></label><label>Accent <input type="color" id="aAccent" value="'+esc(ac.accent||"")+'"></label></div>' +
         '</div></details>' +
         '<details class="r-accord" open><summary>Affichage et fréquence</summary><div class="r-accord__corps">' +
           '<label class="etiquette" for="aDelai">Délai avant apparition</label><select class="champ" id="aDelai">' + [0,3,5,10,15,30].map(function(v){return '<option value="'+v+'" '+(Number(ac.delai===undefined?3:ac.delai)===v?'selected':'')+'>'+v+' seconde'+(v>1?'s':'')+'</option>';}).join("") + '</select>' +
@@ -682,10 +685,13 @@
       actif: !!(document.getElementById("aActif") || {}).checked,
       telegram: !!(document.getElementById("aTelegram") || {}).checked,
       potato: !!(document.getElementById("aPotato") || {}).checked,
+      snapchat: !!(document.getElementById("aSnapchat") || {}).checked,
+      whatsapp: !!(document.getElementById("aWhatsapp") || {}).checked,
+      tiktok: !!(document.getElementById("aTiktok") || {}).checked,
       delai: Math.max(0, Math.min(30, parseFloat((document.getElementById("aDelai") || {}).value || 3))),
       titre: val("#aTitre"), commentaire: val("#aCommentaire"), bouton: val("#aBouton"),
-      style: val("#aStyle") || "gold", taille: val("#aTaille") || "standard", cadre: val("#aCadre") || "round",
-      fond: val("#aFond") || "#15141b", bordure: val("#aBordure") || "#c69a50", accent: val("#aAccent") || "#e9a83b",
+      style: val("#aStyle") || "theme", taille: val("#aTaille") || "standard", cadre: val("#aCadre") || "round",
+      fond: val("#aFond"), bordure: val("#aBordure"), accent: val("#aAccent"),
       duree: val("#aDuree") || "0", frequence: val("#aFrequence") || "once", icone: val("#aIcone") || "＋"
     };
 
@@ -845,9 +851,9 @@
   function apercuAccueil() {
     var box=$("#aApercu"); if(!box)return;
     var titre=val("#aTitre")||"Ajouter à l’écran d’accueil", commentaire=val("#aCommentaire"), bouton=val("#aBouton")||"J’ai compris";
-    var style=val("#aStyle")||"gold", taille=val("#aTaille")||"standard", cadre=val("#aCadre")||"round";
+    var style=val("#aStyle")||"theme", taille=val("#aTaille")||"standard", cadre=val("#aCadre")||"round";
     box.className="a-apercu a-apercu--"+style+" a-apercu--"+taille+" a-apercu--"+cadre;
-    box.style.setProperty("--a-fond",val("#aFond")||"#15141b");box.style.setProperty("--a-bordure",val("#aBordure")||"#c69a50");box.style.setProperty("--a-accent",val("#aAccent")||"#e9a83b");
+    box.style.setProperty("--a-fond",val("#aFond")||"var(--c-carte)");box.style.setProperty("--a-bordure",val("#aBordure")||"var(--c-bordure)");box.style.setProperty("--a-accent",val("#aAccent")||"var(--c-accent)");
     var t=$("#aApercuTitre"),c=$("#aApercuTexte"),b=$("#aApercuBouton"),ic=box.querySelector(".a-apercu__icone");if(t)t.textContent=titre;if(c)c.textContent=commentaire;if(b)b.textContent=bouton;if(ic)ic.textContent=val("#aIcone")||"＋";
   }
 

@@ -110,8 +110,13 @@
   function produit(p, i) {
     var c = p.contenu || {};
     var toutes = Array.isArray(c.options) ? c.options : [];
-    var options = toutes.filter(function (o) { return o && o.stock !== "rupture"; })
-      .map(function (o) { return { id: String(o.id), nom: String(o.nom || ""), prix: Number(o.prix) || 0 }; });
+    /* Conserver toutes les variantes : les variantes épuisées restent visibles
+       dans la fiche et sont désactivées par app.js. */
+    var options = toutes.filter(function (o) { return o && o.id !== undefined && o.id !== null; })
+      .map(function (o) {
+        return { id: String(o.id), nom: String(o.nom || ""), prix: Number(o.prix) || 0,
+          stock: o.stock === "rupture" ? "rupture" : "disponible" };
+      });
     var galerie = Array.isArray(c.media_gallery) ? c.media_gallery : [];
     return {
       id: p.id, nom: p.nom, rayon: p.rayon || "divers",
@@ -120,6 +125,7 @@
       promo: null, /* le serveur facture le prix catalogue : aucune promo non portée côté serveur */
       stock: (p.stock === "rupture" || (toutes.length && !options.length)) ? "rupture" : "disponible",
       description: c.description || "",
+      options_label: c.options_label || "Variante",
       options: options,
       medias: galerie.filter(function (m) { return m && m.type === "image" && typeof m.url === "string"; }).map(function (m) { return m.url; }),
       video: (galerie.filter(function (m) { return m && m.type === "video" && typeof m.url === "string"; })[0] || {}).url || "",

@@ -621,7 +621,7 @@ html:not([data-corner69-mode="local"]) .charge-ecran__logo,html:not([data-corner
 }
 .banniere:active{transform:scale(.985)}
 .banniere{min-height:180px;aspect-ratio:16/7;background:radial-gradient(80% 100% at 50% 40%,color-mix(in srgb,var(--c-accent) 13%,transparent),transparent 75%),var(--c-carte2)}
-.banniere img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+.banniere img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .banniere--statique{cursor:default}
 .banniere__voile{pointer-events:none}
 .banniere__voile{
@@ -1049,9 +1049,9 @@ main > p.liens a{display:inline-flex;align-items:center;min-height:44px;padding:
 
 /* ShopTavitrine — harmonisation catalogue et médias (v235) */
 .banniere img,
-#banniere img,
+#banniere img{object-fit:cover!important;object-position:center!important}
 .banniere video,
-#banniere video{object-fit:contain!important;object-position:center!important}
+#banniere video{object-fit:cover!important;object-position:center!important}
 #grille .mini-plus{
   width:38px;height:38px;min-width:38px;border-radius:12px;
   display:inline-grid;place-items:center;align-self:center;
@@ -1084,3 +1084,10 @@ main > p.liens a{display:inline-flex;align-items:center;min-height:44px;padding:
   font-size:11px;
   letter-spacing:.01em;
 }
+
+/* V237 — le libellé « Choisir » reste entièrement visible dans les cartes produit. */
+#grille .mini-plus.mini-plus--choisir{width:auto;min-width:72px;max-width:100%;height:38px;padding:0 12px;white-space:nowrap;font-size:12px;letter-spacing:0;line-height:1}
+/* V237 — la fenêtre d’installation hérite du thème marchand, sans palette or imposée. */
+.accueil-invite--theme{--accueil-fond:var(--c-carte,#15141b);--accueil-bordure:var(--c-bordure,rgba(255,255,255,.16));--accueil-accent:var(--c-accent,#b8ff45)}
+.accueil-invite--theme .accueil-invite__boite{background:var(--accueil-fond);border-color:var(--accueil-bordure)}
+.accueil-invite--theme .accueil-invite__ok{background:var(--accueil-accent);color:var(--c-accent-texte,#111)}

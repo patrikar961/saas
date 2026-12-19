@@ -318,7 +318,7 @@
   function shell(content) {
     root.innerHTML =
       '<section class="c46">' +
-        '<header class="c46-head"><div><p class="c46-kicker">SHOPTAVITRINE · ESPACE COMMERÇANT</p>' +
+        '<header class="c46-head"><div><p class="c46-kicker">ESPACE COMMERÇANT</p>' +
         '<h1>' + escapeHtml(tenant.nom || tenant.slug || "Ma boutique") + '</h1>' +
         '<p class="c46-muted">Espace sécurisé · boutique ' + escapeHtml(tenant.slug || "") + '</p>' +
         (modeAssistance() ? '<p class="c46-assistance-bandeau" role="status">🛟 Mode assistance ShopTavitrine — accès accordé par le commerçant jusqu’au ' + escapeHtml(dateHeureFr(state.assistance.fin)) + '. Chaque modification apparaît dans son journal.</p>' : '') + '</div>' +
@@ -503,7 +503,7 @@
       '.c46-sheet-bar{height:7px;border-radius:9px;background:var(--p-carte2);margin:10px 0 4px;overflow:hidden}.c46-sheet-bar i{display:block;height:100%;border-radius:9px;background:var(--p-accent)}.c46-sheet-note{display:block;color:var(--p-doux);font-size:11px;margin-top:6px}' +
       '.c46-sheet-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.c46-sheet-chips span{padding:5px 10px;border-radius:99px;border:1px solid rgba(127,127,127,.35);font-size:11.5px}.c46-sheet-chips span.on{background:var(--p-accent);color:var(--p-atexte);border-color:transparent}' +
       '.c46-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.c46-mode{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:10px 4px;border-radius:14px;background:var(--p-carte2);border:2px solid transparent}.c46-mode i{font-style:normal;font-size:22px}.c46-mode small{color:var(--p-doux);font-size:10px}.c46-mode.sel{border-color:var(--p-accent)}.c46-mode.off{opacity:.35;filter:grayscale(1)}' +
-      '.c46-contacts{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.c46-contact{display:flex;flex-direction:column;gap:1px;padding:9px 10px;border-radius:12px;background:var(--p-carte2);min-width:0}.c46-contact i{font-style:normal;font-size:18px}.c46-contact small{color:var(--p-doux);font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '.c46-contacts{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.c46-contact{display:flex;flex-direction:column;gap:1px;padding:9px 10px;border-radius:12px;background:var(--p-carte2);min-width:0}.c46-contact i{font-style:normal;font-size:18px;display:inline-flex;align-items:center}.c46-contact i svg{display:block;width:22px;height:22px}.c46-contact small{color:var(--p-doux);font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '.c46-gift{text-align:center;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--p-accent) 25%,var(--p-carte)),var(--p-carte) 70%)}.c46-gift p{margin:6px 0;color:var(--p-texte);font-size:12.5px;line-height:1.45}.c46-gift b{color:var(--p-accent)}.c46-gift-ico{font-size:34px}.c46-gift.off{opacity:.45;filter:grayscale(.8)}' +
       '.c46-phone-short{height:230px}.c46-phone.off{opacity:.45;filter:grayscale(.8)}.c46-ph-dim{position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(0,0,0,.55))}' +
       '.c46-ph-popup{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:14px 12px;border-radius:18px;background:var(--p-carte);box-shadow:0 -6px 24px rgba(0,0,0,.35)}.c46-ph-popup small{color:var(--p-doux);font-size:11px}' +
@@ -580,7 +580,7 @@
   function renderLogin(errorText, okText) {
     root.innerHTML =
       '<section class="c46 c46-login">' +
-        '<p class="c46-kicker">SHOPTAVITRINE · ESPACE COMMERÇANT</p>' +
+        '<p class="c46-kicker">ESPACE COMMERÇANT</p>' +
         '<h1>Connexion à votre boutique</h1>' +
         (tenant.localDemo
           ? '<p class="c46-message" data-type="info">Démonstration : e-mail au choix, mot de passe <b>shoptavitrine</b>. Tout reste sur cet appareil.</p>'
@@ -617,7 +617,7 @@
   function renderForgot(info, email) {
     root.innerHTML =
       '<section class="c46 c46-login">' +
-        '<p class="c46-kicker">SHOPTAVITRINE · ESPACE COMMERÇANT</p>' +
+        '<p class="c46-kicker">ESPACE COMMERÇANT</p>' +
         '<h1>Mot de passe oublié</h1>' +
         '<p class="c46-muted">Saisissez l’adresse e-mail de votre compte. Vous recevrez un lien pour choisir un nouveau mot de passe.</p>' +
         (info ? '<p class="c46-message" data-type="' + escapeHtml(info.type) + '">' + escapeHtml(info.text) + '</p>' : '') +
@@ -642,7 +642,7 @@
   function renderReset(token, errorText) {
     root.innerHTML =
       '<section class="c46 c46-login">' +
-        '<p class="c46-kicker">SHOPTAVITRINE · ESPACE COMMERÇANT</p>' +
+        '<p class="c46-kicker">ESPACE COMMERÇANT</p>' +
         '<h1>Nouveau mot de passe</h1>' +
         '<p class="c46-muted">Choisissez un mot de passe d’au moins 8 caractères.</p>' +
         (errorText ? '<p class="c46-message" data-type="error">' + escapeHtml(errorText) + '</p>' : '') +
@@ -792,9 +792,12 @@
   }
   function optionRowHtml(o) {
     o = o && typeof o === "object" ? o : {};
-    return '<div class="c46-option-row" data-id="' + escapeHtml(o.id || "") + '" style="display:grid;grid-template-columns:1fr 110px auto;gap:8px;align-items:end;margin:8px 0">' +
+    var stockOptions = state && state.editingProductId ? (state.products.find(function (p) { return p.id === state.editingProductId; }) || {}).stock : null;
+    var qStock = stockOptions && stockOptions.options && stockOptions.options[o.id] !== undefined ? stockOptions.options[o.id] : "";
+    return '<div class="c46-option-row" data-id="' + escapeHtml(o.id || "") + '" style="display:grid;grid-template-columns:minmax(0,1fr) 100px 92px auto;gap:8px;align-items:end;margin:8px 0">' +
       '<div><label>Nom de la variante</label><input class="c46-opt-nom" maxlength="100" placeholder="ex. Grande taille" value="' + escapeHtml(o.nom || "") + '"></div>' +
       '<div><label>Prix (€)</label><input class="c46-opt-prix" inputmode="decimal" placeholder="0,00" value="' + (o.prix === undefined || o.prix === null || o.prix === "" ? "" : escapeHtml(String(o.prix).replace(".", ","))) + '"></div>' +
+      '<div><label>Stock</label><input class="c46-opt-stock" type="number" min="0" max="10000000" step="1" inputmode="numeric" placeholder="Illimité" value="' + escapeHtml(qStock === "" ? "" : String(qStock)) + '"></div>' +
       '<button type="button" data-c46="remove-option" aria-label="Retirer cette variante">✕</button></div>';
   }
   function slugVariante(texte) {
@@ -913,6 +916,7 @@
       '<input type="hidden" id="c46-pid" value="' + escapeHtml(editing ? editing.id : '') + '">' +
       '<label for="c46-pname">Nom du produit</label><input id="c46-pname" required maxlength="160" placeholder="ex. Café noisette" value="' + escapeHtml(editing ? editing.nom : '') + '">' +
       '<label for="c46-price">Prix (€)</label><input id="c46-price" type="number" inputmode="decimal" min="0" max="10000000" step="0.01" required placeholder="0,00" value="' + escapeHtml(editing ? editing.prix : '') + '">' +
+      '<label for="c46-stock-qty">Stock global (facultatif)</label><input id="c46-stock-qty" type="number" min="0" max="10000000" step="1" inputmode="numeric" placeholder="Vide = stock non suivi" value="' + escapeHtml(editing && editing.stock && editing.stock.quantite !== undefined ? String(editing.stock.quantite) : '') + '"><p class="c46-muted">Pour gérer chaque taille ou variante séparément, indiquez le stock dans sa ligne. Une case vide signifie stock non suivi.</p>' +
       '<label for="c46-category">Catégorie</label><div class="c46-inline"><select id="c46-category">' + optionsListe(catOptions, rayon) + '</select><button type="button" data-tab="categories" title="Gérer les catégories">＋</button></div>' +
       '<label for="c46-description">Description</label><textarea id="c46-description" class="c46-texte" rows="3" placeholder="Ce qui rend ce produit unique…">' + escapeHtml(content.description || '') + '</textarea>' +
       champRdvProduit(content) +
@@ -920,7 +924,8 @@
       '<div class="c46-upload"><label class="c46-upload-btn" for="c46-product-media">📷 Ajouter des photos</label><input id="c46-product-media" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif" multiple>' +
       '<label class="c46-upload-btn" for="c46-product-video">🎬 Ajouter une vidéo</label><input id="c46-product-video" class="c46-file" type="file" accept="video/mp4,video/webm,video/quicktime"></div>' +
       '<div class="c46-media-grid" id="c46-product-media-list">' + mediaCards(currentMedia, "product", editing ? editing.id : "") + '</div>' +
-      '<h3>Variantes (facultatif)</h3><p class="c46-muted">Taille, parfum, contenance… Une ligne par choix proposé au client, avec son prix.</p>' +
+      '<h3>Variantes (facultatif)</h3><p class="c46-muted">Choisissez le nom affiché au client : taille, quantité, couleur, pointure, etc. Chaque choix peut avoir son prix et son stock.</p>' +
+      '<label for="c46-options-label">Nom de la variante</label><select id="c46-options-label">' + optionsListe([["Variante","Variante"],["Taille","Taille"],["Pointure","Pointure"],["Quantité","Quantité / lot"],["Contenance","Contenance"],["Poids","Poids"],["Couleur","Couleur"],["Modèle","Modèle"],["Parfum","Parfum"],["Format","Format"]], content.options_label || "Variante") + '</select>' +
       selecteurVariantes() +
       '<div id="c46-options-list">' + options.map(optionRowHtml).join("") + '</div>' +
       '<div class="c46-actions"><button type="button" class="c46-secondary" data-c46="add-option">+ Ajouter une variante</button></div>' +
@@ -1441,7 +1446,11 @@
     var R = document.documentElement.style, p = COULEURS_TDB[cle];
     var clair = !!(p && p.clair);
     if (!p || !p.fond) {
-      var T = window.Corner69Theme, th = T && T.palettes && T.palettes[(state.settings || {}).theme || "nuit-cafe"];
+      var T = window.Corner69Theme, st = state.settings || {};
+      var secteur = st.infos && st.infos.secteur || "cafe";
+      var profil = T && T.secteurs && (T.secteurs[secteur] || T.secteurs.cafe);
+      var themeCle = T && T.palettes && T.palettes[st.theme] ? st.theme : (profil && profil.palette) || "nuit-cafe";
+      var th = T && T.palettes && T.palettes[themeCle];
       var m = th && /^#([0-9a-f]{6})$/i.exec(th.fond || "");
       if (m) { var n = parseInt(m[1], 16); clair = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 150; }
     }
@@ -1464,7 +1473,14 @@
   function appliquerApparence(st) {
     st = st || {};
     var T = window.Corner69Theme, R = document.documentElement;
-    if (T && st.theme && T.palettes[st.theme]) T.appliquer(st.theme);
+    /* La console reprend le même thème effectif que la vitrine.
+       Si aucun thème explicite n'est enregistré, utiliser la palette du secteur,
+       comme le fait app.js côté boutique publique. */
+    var secteur = st.infos && st.infos.secteur || "cafe";
+    var profilSecteur = T && T.secteurs && (T.secteurs[secteur] || T.secteurs.cafe);
+    var themeEffectif = T && T.palettes && T.palettes[st.theme] ? st.theme :
+      (profilSecteur && profilSecteur.palette) || "nuit-cafe";
+    if (T && T.palettes && T.palettes[themeEffectif]) T.appliquer(themeEffectif);
     var dispo = DISPOSITIONS.some(function (o) { return o[0] === st.dashboard_layout; }) ? st.dashboard_layout : "classic";
     R.setAttribute("data-dashboard-layout", dispo);
     /* V177 : présentation « Pro » (option ajoutée, jamais imposée). */
@@ -1482,7 +1498,8 @@
     ["whatsapp", "WhatsApp", "notif", "33612345678"], ["telegram", "Telegram (pseudo)", "vitrine", "@maboutique"],
     ["phone", "Téléphone", "vitrine", "+33 6 12 34 56 78"], ["mail", "E-mail", "notif", "boutique@exemple.fr"],
     ["site", "Site web", "vitrine", "https://maboutique.fr"], ["instagram", "Instagram", "vitrine", "@maboutique"],
-    ["facebook", "Facebook", "vitrine", "maboutique"], ["tiktok", "TikTok", "vitrine", "@maboutique"]
+    ["facebook", "Facebook", "vitrine", "maboutique"], ["tiktok", "TikTok", "vitrine", "@maboutique"],
+    ["snapchat", "Snapchat (pseudo)", "vitrine", "maboutique"]
   ];
   var CANAUX_CLIENT = [["telegram", "Telegram"], ["whatsapp", "WhatsApp"], ["sms", "SMS"], ["phone", "Appel téléphonique"]];
   var LIMITE_REGLAGES = 11500; /* le serveur refuse au-delà de 12000 octets */
@@ -1758,6 +1775,10 @@
       '<h3>Règlement des envois de colis</h3><p class="c46-muted">Affiché au client après sa commande d’envoi (crypto, virement). Un champ vide n’est pas affiché : le client est alors invité à vous contacter.</p>' +
       champ46("c46-r-crypto-adresse", "Adresse crypto de réception", st.crypto_adresse) + champ46("c46-r-crypto-reseau", "Réseau (ex. USDT TRC20)", st.crypto_reseau) +
       champ46("c46-r-iban", "IBAN pour virement", st.iban) + champ46("c46-r-titulaire", "Titulaire du compte", st.titulaire) +
+      '<h3>Affichage des prix du catalogue</h3><p class="c46-muted">Ajoute un libellé devant le prix affiché sur les cartes produits. Le prix réel, les variantes et le total de commande restent inchangés.</p>' +
+      coche("c46-r-prix-prefixe", "Afficher un préfixe de prix", infos.prix_prefixe_actif === true) +
+      '<label for="c46-r-prix-prefixe-libelle">Libellé du préfixe</label><select id="c46-r-prix-prefixe-libelle">' +
+        optionsListe([["a-partir-de", "À partir de"], ["des", "Dès"]], infos.prix_prefixe_libelle === "des" ? "des" : "a-partir-de") + '</select>' +
       studio +
       '<h3>Parrainage</h3><div class="c46-live" data-live="parrainage" aria-label="Aperçu du parrainage"></div><p class="c46-muted">Le filleul (nouveau client) reçoit une remise sur sa première commande ; le gain du parrain est acquis à la livraison et reste visible dans l’onglet « Avis et parrainage ». Les montants sont toujours recalculés automatiquement.</p>' +
       coche("c46-r-p-actif", "Activer le parrainage", pa.actif === true) +
@@ -2067,6 +2088,10 @@
     if (ptype === "pct" && (pfil > 100 || ppar > 100)) return "Un pourcentage de parrainage ne peut pas dépasser 100.";
     d.parrainage = { actif: ck46("c46-r-p-actif"), type: ptype, filleul: pfil, parrain: ppar, minimum: num46("c46-r-p-minimum"), max_remise: num46("c46-r-p-max"), avoir_jours: Math.min(3650, Math.trunc(num46("c46-r-p-jours"))) };
     d.infos = collecterStudio(Object.assign({}, d.infos || {}, { canaux_client: CANAUX_CLIENT.filter(function (c) { return ck46("c46-r-cc-" + c[0]); }).map(function (c) { return c[0]; }) }));
+    if (document.getElementById("c46-r-prix-prefixe")) {
+      d.infos.prix_prefixe_actif = ck46("c46-r-prix-prefixe");
+      d.infos.prix_prefixe_libelle = txt46("c46-r-prix-prefixe-libelle") === "des" ? "des" : "a-partir-de";
+    }
     if (document.getElementById("c46-r-vocab")) d.vocabulaire = txt46("c46-r-vocab") || "auto";
     collecterMessagesBot(d);
     var errRdv = collecterRendezVous(d); if (errRdv) return errRdv;
@@ -2082,6 +2107,7 @@
       if (c[0] === "whatsapp") { v = tel(v); if (/^0[1-9]\d{8}$/.test(v)) v = "33" + v.slice(1); else if (/^00\d{8,15}$/.test(v)) v = v.slice(2); } /* V183 : 06… → 336… pour que WhatsApp ouvre la bonne conversation */
       else if (c[0] === "phone") v = v.replace(/[^\d+ ]/g, "").trim();
       else if (c[0] === "telegram") v = v.replace(/^https?:\/\/(www\.)?t\.me\//i, "").replace(/^@/, "").replace(/\/+$/, "");
+      else if (c[0] === "snapchat") v = v.replace(/^https?:\/\/(www\.)?snapchat\.com\/add\//i, "").replace(/^@/, "").replace(/\/+$/, "");
       return { cle: c[0], nom: c[1].replace(/ \(.*\)/, ""), famille: c[2], valeur: v, actif: v.length > 0, type: c[0] };
     }).filter(function (c) { return c.valeur; });
     var url = d.contact.filter(function (c) { return c.cle === "site"; })[0];
@@ -2549,15 +2575,16 @@
         h = '<div class="c46-sheet c46-pcard" style="' + style + '"><div class="c46-pcard-img">' + (imgEl ? '<img src="' + escapeHtml(imgEl.getAttribute("src")) + '" alt="">' : '<span>📷</span>') + '</div>' +
           '<div class="c46-pcard-body"><small>' + escapeHtml(catTxt || "Sans catégorie") + '</small><b>' + vide(nomPr, "Nom du produit") + '</b>' +
           (descPr ? '<p>' + escapeHtml(descPr.slice(0, 110)) + (descPr.length > 110 ? "…" : "") + '</p>' : '') +
-          (vars.length ? '<div class="c46-sheet-chips">' + vars.slice(0, 5).map(function (v, i) { return '<span' + (i === 0 ? ' class="on"' : '') + '>' + escapeHtml(v.n) + '</span>'; }).join("") + '</div>' : '') +
-          '<div class="c46-pcard-foot"><span class="c46-pcard-prix">' + (Number.isFinite(prixMin) && prixMin !== Infinity ? "dès " + prixMin.toFixed(2).replace(".", ",") + " €" : (prixPr || '<em class="c46-auto">Prix</em>')) + '</span><span class="c46-ph-cta">Ajouter</span></div></div></div>' +
+          '<div class="c46-pcard-foot"><span class="c46-pcard-prix">' + (Number.isFinite(prixMin) && prixMin !== Infinity ? prixMin.toFixed(2).replace(".", ",") + " €" : (prixPr || '<em class="c46-auto">Prix</em>')) + '</span><span class="c46-ph-cta">Ajouter</span></div></div></div>' +
           '<p class="c46-live-legend">Votre fiche telle que le client la verra</p>';
       } else if (k === "contact") {
-        var ICO = { whatsapp: "💬", telegram: "✈️", phone: "📞", mail: "✉️", site: "🌐", instagram: "📸", facebook: "👍", tiktok: "🎵" };
+        var ICO = { whatsapp: "💬", telegram: "✈️", phone: "📞", mail: "✉️", site: "🌐", instagram: "📸", facebook: "👍", tiktok: "🎵", snapchat: "👻" };
         var remplis = CANAUX_PUBLICS.filter(function (c) { return valChamp("c46-r-c-" + c[0]); });
         h = '<div class="c46-sheet" style="' + style + '"><div class="c46-sheet-h">Nous contacter</div>' +
           (remplis.length ? '<div class="c46-contacts">' + remplis.map(function (c) {
-            return '<span class="c46-contact" data-k="c-' + c[0] + '"><i>' + (ICO[c[0]] || "•") + '</i><b>' + escapeHtml(c[1].replace(/ \(.*\)$/, "")) + '</b><small>' + escapeHtml(valChamp("c46-r-c-" + c[0])) + '</small></span>';
+            var logo = window.Corner69Contacts && window.Corner69Contacts.logo
+              ? window.Corner69Contacts.logo(c[0], 22) : (ICO[c[0]] || "•");
+            return '<span class="c46-contact" data-k="c-' + c[0] + '"><i>' + logo + '</i><b>' + escapeHtml(c[1].replace(/ \(.*\)$/, "")) + '</b><small>' + escapeHtml(valChamp("c46-r-c-" + c[0])) + '</small></span>';
           }).join("") + '</div>' : '<small class="c46-sheet-note">Aucune coordonnée pour l’instant : remplissez un champ ci-dessous, le bouton apparaît ici.</small>') +
           '</div><p class="c46-live-legend">La page Infos de votre boutique</p>';
       } else if (k === "canaux") {
@@ -3461,11 +3488,26 @@
     var category = document.getElementById("c46-category").value.trim() || "divers";
     var description = document.getElementById("c46-description").value.trim();
     var existing = state.products.find(function (p) { return p.id === id; }) || null;
-    var stock = existing && existing.stock && typeof existing.stock === "object" ? existing.stock : {};
+    var stock = existing && existing.stock && typeof existing.stock === "object" ? Object.assign({}, existing.stock) : {};
     var contenu = existing && existing.contenu && typeof existing.contenu === "object" ? Object.assign({}, existing.contenu) : {};
     var options;
     try {
       options = lireVariantes();
+      var stockGlobalRaw = document.getElementById("c46-stock-qty").value.trim();
+      if (stockGlobalRaw !== "" && (!/^\\d+$/.test(stockGlobalRaw) || Number(stockGlobalRaw) > 10000000)) throw new Error("Le stock global doit être un nombre entier positif.");
+      var stockParOption = {};
+      Array.prototype.forEach.call(document.querySelectorAll("#c46-options-list .c46-option-row"), function (row, index) {
+        var nom = row.querySelector(".c46-opt-nom").value.trim();
+        var idOption = options[index] && options[index].id;
+        var q = row.querySelector(".c46-opt-stock").value.trim();
+        if (q !== "" && idOption) {
+          if (!/^\\d+$/.test(q) || Number(q) > 10000000) throw new Error("Le stock de « " + nom + " » doit être un nombre entier positif.");
+          stockParOption[idOption] = Number(q);
+        }
+      });
+      if (stockGlobalRaw === "") delete stock.quantite; else stock.quantite = Number(stockGlobalRaw);
+      if (Object.keys(stockParOption).length) stock.options = stockParOption; else delete stock.options;
+      if (stockGlobalRaw !== "" || Object.keys(stockParOption).length) delete stock.etat;
       if (description.length > 5000) { message("La description est limitée à 5 000 caractères.", "error"); return; }
     } catch (e) { message(e.message, "error"); return; }
     if (!id || !name || !Number.isFinite(price) || price < 0 || price > 10000000 || Math.round(price * 100) !== price * 100) {
@@ -3474,6 +3516,7 @@
     }
     contenu.description = description;
     contenu.options = options;
+    contenu.options_label = (document.getElementById("c46-options-label") || {}).value || "Variante";
     var rdvOn = document.getElementById("c46-rdv-on");
     if (rdvOn && rdvOn.checked) contenu.rdv = { actif: true, duree: Math.min(480, Math.max(5, parseInt(document.getElementById("c46-rdv-duree").value, 10) || 30)) };
     else delete contenu.rdv;

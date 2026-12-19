@@ -143,6 +143,7 @@
       rayon: p.rayon || p.category || "divers",
       emoji: p.emoji || "🛒",
       format: p.format || (options[0] && options[0].nom) || "",
+      options_label: p.options_label || "Variante",
       prix: Number(p.prix) || 0,
       promo: (p.promo === null || p.promo === undefined) ? null : Number(p.promo),
       stock: p.stock || "disponible",
@@ -514,8 +515,8 @@
       var seuilHero = livraison().seuil, bHero = preuveFrais.querySelector("b"), sHero = preuveFrais.querySelector("span");
       if (bHero && sHero && isFinite(seuilHero)) {
         /* 0 = pas de franchise : les frais s'appliquent à toute commande. */
-        bHero.textContent = seuilHero > 0 ? "0 €" : euros(livraison().frais);
-        sHero.textContent = seuilHero > 0 ? "Dès " + String(Math.round(seuilHero * 100) / 100).replace(".", ",") + " € de panier" : "Frais de livraison";
+        bHero.textContent = seuilHero > 0 ? "0 €" : (livraison().frais <= 0 ? "Offerte" : euros(livraison().frais));
+        sHero.textContent = seuilHero > 0 ? "Dès " + String(Math.round(seuilHero * 100) / 100).replace(".", ",") + " € de panier" : (livraison().frais <= 0 ? "Livraison" : "Frais de livraison");
       }
     }
     /* V115 : « 48 h Expédition » et « 5 étapes » étaient figés, même sans envoi de colis. */
@@ -641,7 +642,7 @@
       '<p class="plomb" style="margin-bottom:0">' + (p.note ? "<i style='color:var(--c-accent)'>★</i> " + String(p.note).replace(".", ",") + " · " + p.nbAvis + " avis" : "Nouveau") + '</p>' +
       '<p class="fiche__prix">' + euros(o ? o.prix : prixDe(p)) + '</p>' +
       '<p class="fiche__desc">' + esc(p.description) + '</p>' +
-      '<div class="choix"><span class="etiquette">Format</span><div class="choix__ligne">' +
+      '<div class="choix"><span class="etiquette">' + esc(p.options_label || "Variante") + '</span><div class="choix__ligne">' +
         p.options.map(function (x) {
           var indisponible = enRupture(p, x.id);
           return '<button class="option' + (indisponible ? ' option--rupture' : '') + '" type="button" data-option="' + esc(x.id) + '" aria-pressed="' +
@@ -779,11 +780,12 @@
       actif: r.actif !== false,
       telegram: r.telegram !== false,
       potato: r.potato !== undefined ? !!r.potato : !!r.pota,
+      snapchat: !!r.snapchat, whatsapp: !!r.whatsapp, tiktok: !!r.tiktok,
       delai: r.delai === undefined ? 3 : r.delai,
       titre: r.titre || "Ajouter à l’écran d’accueil",
       commentaire: r.commentaire || "Installez la boutique sur votre écran d’accueil pour y accéder en un clic, afin d’y accéder rapidement et de l’ouvrir directement depuis votre écran d’accueil.",
-      bouton: r.bouton || "J’ai compris", style: r.style || "gold", taille: r.taille || "standard", cadre: r.cadre || "round",
-      fond: r.fond || "#15141b", bordure: r.bordure || "#c69a50", accent: r.accent || "#e9a83b", icone: r.icone || "＋",
+      bouton: r.bouton || "J’ai compris", style: r.style || "theme", taille: r.taille || "standard", cadre: r.cadre || "round",
+      fond: r.fond || (getComputedStyle(document.documentElement).getPropertyValue("--c-carte").trim() || "#15141b"), bordure: r.bordure || (getComputedStyle(document.documentElement).getPropertyValue("--c-bordure").trim() || "#45404b"), accent: r.accent || (getComputedStyle(document.documentElement).getPropertyValue("--c-accent").trim() || "#b8ff45"), icone: r.icone || "＋",
       duree: r.duree || "0", frequence: r.frequence || "once"
     };
   }
@@ -809,11 +811,14 @@
 
   function phraseCanaux(a) {
     var l = [];
-    if (a.telegram) l.push("Telegram");
+    if (a.snapchat) l.push("Snapchat");
+    if (a.whatsapp) l.push("WhatsApp");
     if (a.potato !== undefined ? a.potato : a.pota) l.push("Potato");
+    if (a.tiktok) l.push("TikTok");
+    if (a.telegram) l.push("Telegram");
     if (!l.length) return "";
     if (l.length === 1) return "Plus besoin de rouvrir " + l[0] + " pour nous retrouver.";
-    return "Plus besoin de rouvrir " + l[0] + " ou " + l[1] + " pour nous retrouver.";
+    return "Plus besoin de rouvrir " + l.slice(0, -1).join(", ") + " ou " + l[l.length - 1] + " pour nous retrouver.";
   }
 
   /* Le nom du commerce vient des Réglages : « SHOPTAVITRINE » aujourd'hui,
@@ -883,7 +888,7 @@
       var perso = String(a.commentaire || "").trim();
       if (perso && perso.indexOf("Installez la boutique sur votre écran d’accueil pour y accéder en un clic") !== 0) avantages.push(["💬", perso]);
       if (phraseCanaux(a)) avantages.push(["✈️", phraseCanaux(a)]);
-      z.classList.add("accueil-invite--v220", "accueil-invite--" + (a.style || "gold"), "accueil-invite--" + (a.taille || "standard"), "accueil-invite--" + (a.cadre || "round"));
+      z.classList.add("accueil-invite--v220", "accueil-invite--" + (a.style || "theme"), "accueil-invite--" + (a.taille || "standard"), "accueil-invite--" + (a.cadre || "round"));
       z.style.setProperty("--accueil-fond", a.fond || "#15141b");
       z.style.setProperty("--accueil-bordure", a.bordure || "#c69a50");
       z.style.setProperty("--accueil-accent", a.accent || "#e9a83b");
