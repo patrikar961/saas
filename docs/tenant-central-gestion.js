@@ -790,6 +790,24 @@
     });
     return html + '</select><p class="c46-muted">Vous ne trouvez pas la vôtre ? Utilisez « Ajouter une variante » pour la saisir librement.</p>';
   }
+  /* V239 : photos du produit en cours d'édition (déjà enregistrées + ajoutées pas encore enregistrées). */
+  function photosEdition() {
+    var id = state && state.editingProductId ? state.editingProductId : "";
+    var p = id ? (state.products.find(function (x) { return x.id === id; }) || null) : null;
+    var g = p && p.contenu && Array.isArray(p.contenu.media_gallery) ? p.contenu.media_gallery : [];
+    return g.concat(state.pendingProductMedia[id] || []).filter(function (m) { return m && m.type !== "video" && typeof m.path === "string" && m.path; });
+  }
+  /* Liste « Photo de cette variante » : aucune, ou l'une des photos du produit (repérée par son chemin de stockage). */
+  function optionsPhotosHtml(optionId, choisi) {
+    var photos = photosEdition();
+    if (!choisi && optionId) {
+      var lie = photos.filter(function (m) { return m.option === optionId; })[0];
+      if (lie) choisi = lie.path;
+    }
+    return '<option value="">Aucune photo liée</option>' + photos.map(function (m, i) {
+      return '<option value="' + escapeHtml(m.path) + '"' + (m.path === choisi ? " selected" : "") + '>Photo ' + (i + 1) + (m.name ? " · " + escapeHtml(String(m.name).slice(0, 28)) : "") + '</option>';
+    }).join("");
+  }
   function optionRowHtml(o) {
     o = o && typeof o === "object" ? o : {};
     var stockOptions = state && state.editingProductId ? (state.products.find(function (p) { return p.id === state.editingProductId; }) || {}).stock : null;
@@ -798,7 +816,8 @@
       '<div><label>Nom de la variante</label><input class="c46-opt-nom" maxlength="100" placeholder="ex. Grande taille" value="' + escapeHtml(o.nom || "") + '"></div>' +
       '<div><label>Prix (€)</label><input class="c46-opt-prix" inputmode="decimal" placeholder="0,00" value="' + (o.prix === undefined || o.prix === null || o.prix === "" ? "" : escapeHtml(String(o.prix).replace(".", ","))) + '"></div>' +
       '<div><label>Stock</label><input class="c46-opt-stock" type="number" min="0" max="10000000" step="1" inputmode="numeric" placeholder="Illimité" value="' + escapeHtml(qStock === "" ? "" : String(qStock)) + '"></div>' +
-      '<button type="button" data-c46="remove-option" aria-label="Retirer cette variante">✕</button></div>';
+      '<button type="button" data-c46="remove-option" aria-label="Retirer cette variante">✕</button>' +
+      '<div style="grid-column:1/-1"><label>Photo de cette variante (ex. la photo de la couleur)</label><select class="c46-opt-photo">' + optionsPhotosHtml(o.id, o.photo) + '</select></div></div>';
   }
   function slugVariante(texte) {
     var base = String(texte || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
@@ -806,11 +825,13 @@
   }
   /* Lit les lignes de variantes du formulaire. Les identifiants existants sont conservés
      (les commandes passées y font référence) ; les nouveaux sont créés à partir du nom. */
+  var photosChoisies = Object.create(null);
   function lireVariantes() {
     var rows = Array.prototype.slice.call(document.querySelectorAll("#c46-options-list .c46-option-row"));
     var used = Object.create(null);
     rows.forEach(function (row) { var id = row.getAttribute("data-id"); if (id) used[id] = true; });
     var out = [];
+    photosChoisies = Object.create(null);
     rows.forEach(function (row, index) {
       var nom = row.querySelector(".c46-opt-nom").value.trim();
       var brut = row.querySelector(".c46-opt-prix").value.trim().replace(",", ".");
@@ -828,6 +849,8 @@
         used[id] = true;
       }
       out.push({ id: id, nom: nom, prix: prix });
+      var selPhoto = row.querySelector(".c46-opt-photo");
+      photosChoisies[id] = selPhoto && selPhoto.value ? selPhoto.value : "";
     });
     if (out.length > 100) throw new Error("100 variantes maximum par produit.");
     return out;
@@ -1276,7 +1299,7 @@
           var qty = Number(line.quantite || line.quantity || line.qte || 1);
           var price = Number(line.prix || line.price || line.prix_unitaire || 0);
           return '<div class="c46-oline"><span class="c46-oqty">' + escapeHtml(Number.isFinite(qty) ? qty : 1) + '×</span><span class="c46-oname">' + escapeHtml(line.nom || line.name || line.produit || "Article") +
-            (line.variation || line.taille || line.pointure ? '<small>' + escapeHtml(line.variation || line.taille || line.pointure) + '</small>' : '') +
+            (line.option_nom || line.variation || line.taille || line.pointure ? '<small class="c46-ovariante">' + escapeHtml(line.option_nom || line.variation || line.taille || line.pointure) + '</small>' : '') +
             '</span><span>' + escapeHtml(Number.isFinite(price) ? price.toFixed(2).replace(".", ",") + ' €' : '—') + '</span></div>';
         }).join("");
         var totals = selected.totaux && typeof selected.totaux === "object" ? selected.totaux : {};
@@ -1775,10 +1798,12 @@
       '<h3>Règlement des envois de colis</h3><p class="c46-muted">Affiché au client après sa commande d’envoi (crypto, virement). Un champ vide n’est pas affiché : le client est alors invité à vous contacter.</p>' +
       champ46("c46-r-crypto-adresse", "Adresse crypto de réception", st.crypto_adresse) + champ46("c46-r-crypto-reseau", "Réseau (ex. USDT TRC20)", st.crypto_reseau) +
       champ46("c46-r-iban", "IBAN pour virement", st.iban) + champ46("c46-r-titulaire", "Titulaire du compte", st.titulaire) +
-      '<h3>Affichage des prix du catalogue</h3><p class="c46-muted">Ajoute un libellé devant le prix affiché sur les cartes produits. Le prix réel, les variantes et le total de commande restent inchangés.</p>' +
-      coche("c46-r-prix-prefixe", "Afficher un préfixe de prix", infos.prix_prefixe_actif === true) +
-      '<label for="c46-r-prix-prefixe-libelle">Libellé du préfixe</label><select id="c46-r-prix-prefixe-libelle">' +
-        optionsListe([["a-partir-de", "À partir de"], ["des", "Dès"]], infos.prix_prefixe_libelle === "des" ? "des" : "a-partir-de") + '</select>' +
+      '<h3>Affichage du catalogue</h3><p class="c46-muted">Ajoute une mention devant le prix des cartes produits. Le prix réel, les variantes et le total de commande restent inchangés.</p>' +
+      '<label for="c46-r-prix-prefixe-mode">Mention devant les prix du catalogue</label><select id="c46-r-prix-prefixe-mode">' +
+        optionsListe([["", "Aucune mention"], ["a-partir-de", "« À partir de » devant le prix"], ["des", "« Dès » devant le prix"]], infos.prix_prefixe_actif === true ? (infos.prix_prefixe_libelle === "des" ? "des" : "a-partir-de") : "") + '</select>' +
+      '<label for="c46-r-bouton-variantes">Bouton des produits à variantes (catalogue)</label><select id="c46-r-bouton-variantes">' +
+        optionsListe([["choisir", "Choisir"], ["voir", "Voir produit"], ["fiche", "Fiche produit"]], (["voir", "fiche"].indexOf(infos.bouton_variantes) >= 0) ? infos.bouton_variantes : "choisir") + '</select>' +
+      '<p class="c46-muted">Un produit à plusieurs variantes (couleur, taille…) ouvre sa fiche produit : choisissez le texte de son bouton.</p>' +
       studio +
       '<h3>Parrainage</h3><div class="c46-live" data-live="parrainage" aria-label="Aperçu du parrainage"></div><p class="c46-muted">Le filleul (nouveau client) reçoit une remise sur sa première commande ; le gain du parrain est acquis à la livraison et reste visible dans l’onglet « Avis et parrainage ». Les montants sont toujours recalculés automatiquement.</p>' +
       coche("c46-r-p-actif", "Activer le parrainage", pa.actif === true) +
@@ -2088,9 +2113,14 @@
     if (ptype === "pct" && (pfil > 100 || ppar > 100)) return "Un pourcentage de parrainage ne peut pas dépasser 100.";
     d.parrainage = { actif: ck46("c46-r-p-actif"), type: ptype, filleul: pfil, parrain: ppar, minimum: num46("c46-r-p-minimum"), max_remise: num46("c46-r-p-max"), avoir_jours: Math.min(3650, Math.trunc(num46("c46-r-p-jours"))) };
     d.infos = collecterStudio(Object.assign({}, d.infos || {}, { canaux_client: CANAUX_CLIENT.filter(function (c) { return ck46("c46-r-cc-" + c[0]); }).map(function (c) { return c[0]; }) }));
-    if (document.getElementById("c46-r-prix-prefixe")) {
-      d.infos.prix_prefixe_actif = ck46("c46-r-prix-prefixe");
-      d.infos.prix_prefixe_libelle = txt46("c46-r-prix-prefixe-libelle") === "des" ? "des" : "a-partir-de";
+    if (document.getElementById("c46-r-prix-prefixe-mode")) {
+      var modePrefixe = txt46("c46-r-prix-prefixe-mode");
+      d.infos.prix_prefixe_actif = modePrefixe === "des" || modePrefixe === "a-partir-de";
+      d.infos.prix_prefixe_libelle = modePrefixe === "des" ? "des" : "a-partir-de";
+    }
+    if (document.getElementById("c46-r-bouton-variantes")) {
+      var bv = txt46("c46-r-bouton-variantes");
+      d.infos.bouton_variantes = bv === "voir" || bv === "fiche" ? bv : "choisir";
     }
     if (document.getElementById("c46-r-vocab")) d.vocabulaire = txt46("c46-r-vocab") || "auto";
     collecterMessagesBot(d);
@@ -3327,6 +3357,15 @@
     if (sms) sms.href = "sms:" + (num ? "+" + num : "") + "?&body=" + encodeURIComponent(msg);
     e.target.classList.toggle("c46-ok", !!num);
   });
+  /* V239 : la liste des photos d'une variante se remet à jour à l'ouverture (photos ajoutées ou retirées depuis). */
+  function rafraichirPhotoVariante(e) {
+    var sel = e.target && e.target.classList && e.target.classList.contains("c46-opt-photo") ? e.target : null;
+    if (!sel) return;
+    var courant = sel.value, row = sel.closest(".c46-option-row");
+    sel.innerHTML = optionsPhotosHtml(row ? row.getAttribute("data-id") : "", courant);
+    if (courant) sel.value = courant;
+  }
+  root.addEventListener("focusin", rafraichirPhotoVariante);
   root.addEventListener("input", function (e) { if (e.target && e.target.id === "c46-osearch") { state.ordersQuery = e.target.value; filtrerCommandes(); } });
   root.addEventListener("change", function (event) {
     if (event.target && event.target.id === "c46-opt-pick") {
@@ -3523,6 +3562,15 @@
     var payload = { id: id, nom: name, prix: price, rayon: category, actif: existing ? existing.actif !== false : true, stock: stock, contenu: contenu };
     var pendingMedia = state.pendingProductMedia[id] || [];
     contenu.media_gallery = (Array.isArray(contenu.media_gallery) ? contenu.media_gallery : []).concat(pendingMedia);
+    /* V239 : chaque photo garde l'identifiant de la variante qu'elle illustre (absent = photo générale). */
+    contenu.media_gallery = contenu.media_gallery.map(function (m) {
+      if (!m || typeof m !== "object") return m;
+      var copie = Object.assign({}, m); delete copie.option;
+      for (var k = 0; k < options.length; k++) {
+        if (photosChoisies[options[k].id] && photosChoisies[options[k].id] === copie.path) { copie.option = options[k].id; break; }
+      }
+      return copie;
+    });
     payload.contenu = contenu;
     call("products", "save", { id: id, data: payload })
       .then(function () { delete state.pendingProductMedia[id]; state.editingProductId = ""; return loadAll(); })

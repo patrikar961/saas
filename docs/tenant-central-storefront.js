@@ -128,6 +128,8 @@
       options_label: c.options_label || "Variante",
       options: options,
       medias: galerie.filter(function (m) { return m && m.type === "image" && typeof m.url === "string"; }).map(function (m) { return m.url; }),
+      /* V239 : variante illustrée par chaque photo (même ordre que « medias »), vide si photo générale. */
+      mediasOption: galerie.filter(function (m) { return m && m.type === "image" && typeof m.url === "string"; }).map(function (m) { return typeof m.option === "string" ? m.option : ""; }),
       video: (galerie.filter(function (m) { return m && m.type === "video" && typeof m.url === "string"; })[0] || {}).url || "",
       /* V171 : prestation sur rendez-vous */
       rdv: c.rdv && c.rdv.actif === true ? { actif: true, duree: Number(c.rdv.duree) || 30 } : null,

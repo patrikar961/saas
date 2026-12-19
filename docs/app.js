@@ -44,6 +44,7 @@
     tri: "populaire",
     ficheId: null,
     option: null,
+    photoIndex: 0,
     quantite: 1,
     mode: "",
     paiement: "especes",
@@ -155,6 +156,8 @@
         return { id: o.id || "std", nom: o.nom || "", prix: Number(o.prix) || 0, stock: o.stock || "disponible" };
       }),
       medias: (p.medias || []).filter(function (m) { return typeof m === "string"; }),
+      /* V239 : variante illustrée par chaque photo (même ordre que « medias »). */
+      mediasOption: Array.isArray(p.mediasOption) ? p.mediasOption.map(function (o) { return typeof o === "string" ? o : ""; }) : [],
       video: p.video || "",
       /* V171 : prestation sur rendez-vous */
       rdv: p.rdv && p.rdv.actif === true ? { actif: true, duree: Math.min(480, Math.max(5, Number(p.rdv.duree) || 30)) } : null,
@@ -428,14 +431,20 @@
     var prefixePrix = infosPrix.prix_prefixe_actif === true
       ? (infosPrix.prix_prefixe_libelle === "des" ? "Dès " : "À partir de ")
       : "";
-    var prix = '<span class="prix">' + prefixePrix + euros(prixDe(p)) + '</span>';
+    var prixCarte = prixDe(p);
+    /* « À partir de » : le prix affiché est celui de la variante la moins chère. */
+    if (prefixePrix && p.options && p.options.length > 1) {
+      prixCarte = p.options.reduce(function (m, o) { return o.prix < m ? o.prix : m; }, p.options[0].prix);
+    }
+    var prix = '<span class="prix">' + prefixePrix + euros(prixCarte) + '</span>';
+    var libVariantes = infosPrix.bouton_variantes === "voir" ? "Voir produit" : (infosPrix.bouton_variantes === "fiche" ? "Fiche produit" : "Choisir");
     var note = p.note ? '<span class="note"><i>★</i> ' + String(p.note).replace(".", ",") + '</span>' : "";
     var format = p.options[0] ? p.options[0].nom : (p.format || "");
     /* Un produit épuisé n'a pas de bouton « + » : il ne ferait rien, en silence. */
     var plus = rupture ? '' : p.rdv
       ? '<span class="mini-plus" data-reserver="' + esc(p.id) + '" role="button" aria-label="Réserver">📅</span>'
       : (p.options.length > 1
-        ? '<span class="mini-plus mini-plus--choisir" data-choisir="' + esc(p.id) + '" role="button" aria-label="Choisir une variante">Choisir</span>'
+        ? '<span class="mini-plus mini-plus--choisir" data-choisir="' + esc(p.id) + '" role="button" aria-label="' + esc(libVariantes) + '">' + esc(libVariantes) + '</span>'
         : '<span class="mini-plus" data-ajout="' + esc(p.id) + '" role="button" aria-label="Ajouter">+</span>');
     var common = '<span class="carte__media">' + visuel + etat + '</span>';
     var body = '<span class="carte__corps"><span class="carte__rayon">' + esc(cat.nom) + '</span><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__bas"><span>' + prix + note + '</span>' + plus + '</span></span>';
@@ -584,14 +593,20 @@
       '</div>';
   }
 
+  /* V239 : index de la photo liée à une variante (-1 si aucune). */
+  function indexPhotoDe(p, optionId) {
+    if (!p || !optionId || !p.mediasOption) return -1;
+    return p.mediasOption.indexOf(optionId);
+  }
   function blocVisuelFiche(p) {
     var medias = mediasFiche(p);
+    var debut = Math.max(0, Math.min(medias.length - 1, ETAT.photoIndex || 0));
     if (!medias.length) return '<div class="fiche__visuel fiche__visuel--vide">' + esc(p.emoji || "🛒") + '</div>';
     var html = '<div class="fiche-carrousel" id="ficheCarrousel" data-total="' + medias.length + '">' +
-      contenuMediaFiche(medias[0], 0, medias.length);
+      contenuMediaFiche(medias[debut], debut, medias.length);
     if (medias.length > 1) {
       html += '<div class="carrousel__vignettes" aria-label="Choisir un média">' + medias.map(function (m, i) {
-        return '<button class="carrousel__vignette" type="button" data-carrousel-go="' + i + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '">' +
+        return '<button class="carrousel__vignette" type="button" data-carrousel-go="' + i + '" aria-pressed="' + (i === debut ? 'true' : 'false') + '">' +
           (m.type === 'video' ? '<span class="carrousel__video-ico">▶</span>' : '<img src="' + esc(m.src) + '" alt="">') +
         '</button>';
       }).join('') + '</div>';
@@ -629,13 +644,18 @@
     var p = articleDe(ETAT.ficheId);
     if (!p) { aller("boutique"); return; }
     var cat = rayonDe(p.rayon);
-    var o = optionDe(p, ETAT.option);
-    if (!o) {
+    /* V239 : optionDe() renvoie la 1re variante quand rien n'est choisi, donc la variante par défaut n'était
+       jamais sélectionnée (aucune pastille active, choix client non visible). On cherche la variante réellement choisie. */
+    var o = ETAT.option ? ((p.options || []).filter(function (x) { return x.id === ETAT.option; })[0] || null) : null;
+    if (!o && p.options && p.options.length) {
       /* À l'ouverture, sélectionner une variante disponible si possible.
          Les variantes épuisées restent visibles et désactivées dans la liste. */
       var premiereDisponible = (p.options || []).find(function (x) { return !enRupture(p, x.id); });
       ETAT.option = (premiereDisponible || p.options[0]) && (premiereDisponible || p.options[0]).id;
       o = optionDe(p, ETAT.option);
+      /* V239 : à l'ouverture, la photo affichée est celle de la variante présélectionnée. */
+      var ipOuverture = indexPhotoDe(p, ETAT.option);
+      if (ipOuverture >= 0) ETAT.photoIndex = ipOuverture;
     }
     $("#fiche").innerHTML =
       '<button class="btn btn--fantome btn--mini" data-retour type="button">← Retour</button>' +
@@ -645,7 +665,7 @@
       '<p class="plomb" style="margin-bottom:0">' + (p.note ? "<i style='color:var(--c-accent)'>★</i> " + String(p.note).replace(".", ",") + " · " + p.nbAvis + " avis" : "Nouveau") + '</p>' +
       '<p class="fiche__prix">' + euros(o ? o.prix : prixDe(p)) + '</p>' +
       '<p class="fiche__desc">' + esc(p.description) + '</p>' +
-      '<div class="choix"><span class="etiquette">' + esc(p.options_label || "Variante") + '</span><div class="choix__ligne">' +
+      '<div class="choix"><span class="etiquette">' + esc(p.options_label || "Variante") + (o && p.options.length > 1 ? ' : <b class="choix__courant">' + esc(o.nom) + '</b>' : '') + '</span><div class="choix__ligne">' +
         p.options.map(function (x) {
           var indisponible = enRupture(p, x.id);
           return '<button class="option' + (indisponible ? ' option--rupture' : '') + '" type="button" data-option="' + esc(x.id) + '" aria-pressed="' +
@@ -3074,7 +3094,7 @@
       if (choisir) {
         e.preventDefault(); e.stopPropagation();
         ETAT.ficheId = choisir.getAttribute("data-choisir");
-        ETAT.quantite = 1; ETAT.option = null;
+        ETAT.quantite = 1; ETAT.option = null; ETAT.photoIndex = 0;
         aller("fiche"); return;
       }
       var plus = t.closest("[data-ajout]");
@@ -3084,7 +3104,7 @@
       if (ouvrir) {
         ETAT.ficheId = ouvrir.getAttribute("data-ouvrir");
         ETAT.quantite = 1;
-        ETAT.option = null;
+        ETAT.option = null; ETAT.photoIndex = 0;
         aller("fiche");
         return;
       }
@@ -3092,7 +3112,13 @@
       if (filtre) { ETAT.filtre = filtre.getAttribute("data-filtre"); rendreBoutique(); return; }
 
       var opt = t.closest("[data-option]");
-      if (opt) { ETAT.option = opt.getAttribute("data-option"); rendreFiche(); return; }
+      if (opt) {
+        ETAT.option = opt.getAttribute("data-option");
+        /* V239 : choisir une couleur montre sa photo. */
+        var ipChoix = indexPhotoDe(articleDe(ETAT.ficheId), ETAT.option);
+        if (ipChoix >= 0) ETAT.photoIndex = ipChoix;
+        rendreFiche(); return;
+      }
 
       if (t.closest("[data-plus]")) { ETAT.quantite = Math.min(20, ETAT.quantite + 1); rendreFiche(); return; }
       if (t.closest("[data-moins]")) { ETAT.quantite = Math.max(1, ETAT.quantite - 1); rendreFiche(); return; }
@@ -3150,6 +3176,12 @@
         var suivant = galerie.hasAttribute("data-carrousel-prev") ? (actuel - 1 + mediasCourants.length) % mediasCourants.length
           : (galerie.hasAttribute("data-carrousel-next") ? (actuel + 1) % mediasCourants.length : Number(galerie.getAttribute("data-carrousel-go")));
         suivant = Math.max(0, Math.min(mediasCourants.length - 1, suivant));
+        ETAT.photoIndex = suivant;
+        /* V239 : passer sur la photo d'une couleur sélectionne cette variante (si elle est disponible). */
+        var optionDePhoto = produitCourant && produitCourant.mediasOption ? produitCourant.mediasOption[suivant] : "";
+        if (optionDePhoto && optionDePhoto !== ETAT.option && !enRupture(produitCourant, optionDePhoto)) {
+          ETAT.option = optionDePhoto; rendreFiche(); return;
+        }
         zoneActive.outerHTML = contenuMediaFiche(mediasCourants[suivant], suivant, mediasCourants.length);
         car.querySelectorAll("[data-carrousel-go]").forEach(function (b, i) { b.setAttribute("aria-pressed", i === suivant ? "true" : "false"); });
         return;

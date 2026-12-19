@@ -22,10 +22,10 @@
     "template-design.js?v=226", "store-config.js?v=226", "parcours-metier.js?v=226", "icones-canaux.js?v=226"];
   var pages = {
     /* Audit synchro démo : la démo utilise la VRAIE console du produit, branchée sur un serveur simulé local. */
-    "gestion.html": ["storefront-templates.js?v=232", "prechargeur.js?v=236", "contacts.js?v=236", "legal.js?v=226", "demo-serveur.js?v=226", "tenant-central-gestion.js?v=237", "demo-mode.js?v=226"],
+    "gestion.html": ["storefront-templates.js?v=232", "prechargeur.js?v=236", "contacts.js?v=236", "legal.js?v=226", "demo-serveur.js?v=226", "tenant-central-gestion.js?v=239", "demo-mode.js?v=226"],
     "livreur.html": ["nav.js?v=226", "courier-api.js?v=226", "livreur-map.js?v=226", "livreur.js?v=226", "demo-mode.js?v=226"],
     "reglages.html": ["storefront-templates.js?v=226", "reglages.js?v=237", "demo-mode.js?v=226"],
-    "index.html": ["storefront-templates.js?v=226", "notif-push.js?v=226", "contacts.js?v=236", "paiement.js?v=226", "courier-api.js?v=226", "rendez-vous.js?v=226", "legal.js?v=226", "app.js?v=238", "demo-mode.js?v=226"]
+    "index.html": ["storefront-templates.js?v=226", "notif-push.js?v=226", "contacts.js?v=236", "paiement.js?v=226", "courier-api.js?v=226", "rendez-vous.js?v=226", "legal.js?v=226", "app.js?v=239", "demo-mode.js?v=226"]
   };
   var page = Object.keys(pages).find(function (name) {
     return pagePath.endsWith("/" + name) || pagePath === name;
@@ -250,7 +250,7 @@
        recalculés côté serveur, commande idempotente, suivi par jeton haché). Le module
        tenant-central-storefront.js remplace Corner69API AVANT app.js. */
     if (page === "index.html") {
-      return charger(common.concat(["tenant-central-storefront.js?v=237"], pages["index.html"])).then(function () {
+      return charger(common.concat(["tenant-central-storefront.js?v=239"], pages["index.html"])).then(function () {
         /* Le résolveur connaît le tenant avant de charger prechargeur.js :
            l'appel initial était donc perdu (STVPrechargeur n'existait pas encore).
            Rejouer l'application après chargement du module pour éviter le flash
@@ -270,7 +270,7 @@
     }
 
     var centralPageScripts = page === "gestion.html"
-      ? ["storefront-templates.js?v=232", "prechargeur.js?v=236", "contacts.js?v=236", "notif-push.js?v=226", "tenant-central-gestion.js?v=237"]
+      ? ["storefront-templates.js?v=232", "prechargeur.js?v=236", "contacts.js?v=236", "notif-push.js?v=226", "tenant-central-gestion.js?v=239"]
       : pages[page];
     return charger(common.concat(centralPageScripts));
   }).catch(function (error) {
