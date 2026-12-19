@@ -1,0 +1,28 @@
+# Dézipper saas-main-V245_2.zip sur GitHub depuis l'iPhone
+
+1. Envoie le zip sur https://github.com/patrikar961/saas/upload/main puis *Commit changes*.
+2. Ouvre https://github.com/patrikar961/saas/new/main?filename=.github/workflows/dezip.yml , colle le texte ci-dessous, puis *Commit changes*.
+3. Attends environ une minute et regarde l'onglet *Actions* : une coche verte veut dire que c'est réussi.
+
+```yaml
+name: Dezipper
+on:
+  push:
+    paths: ['.github/workflows/dezip.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  dezip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o 'saas-main-V245_2.zip' -x '.github/*'
+          rm -- 'saas-main-V245_2.zip'
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Dezippage"
+          git push
+```
