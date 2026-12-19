@@ -484,6 +484,8 @@
   }
 
   function blocBandeauBoutique() {
+    /* V245.3 : le modèle Streetwear affiche déjà ses visuels dans l'accueil (sélection de produits) : pas de seconde bannière. */
+    if (modeleAttribue() === "c69-51") return "";
     var b = bandeauReglages();
     if (!b.actif) return "";
     var p = b.produit ? articleDe(b.produit) : null;
@@ -597,6 +599,8 @@
       if (!imageEditoriale) journal.classList.add("mode-editorial--sans-image");
       else journal.classList.remove("mode-editorial--sans-image");
     }
+    /* V245.3 : « Le mot de la maison » (bouton et menu) n'est proposé que si la section existe. */
+    Array.prototype.forEach.call(document.querySelectorAll('a[href="#modeJournal"]'), function (lien) { lien.style.display = texte ? "" : "none"; });
     var avis = (ETAT.avis || []).filter(function (a) { return a && String(a.texte || "").trim(); }).slice(0, 3);
     var avisZone = $("#modeAvisAccueil"), avisSection = $("#avis-accueil");
     if (avisZone && avisSection) {
