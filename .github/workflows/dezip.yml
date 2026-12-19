@@ -11,8 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          unzip -o 'saas-main-V245_2.zip' -x '.github/*'
-          rm -- 'saas-main-V245_2.zip'
+          unzip -o '*.zip' -x '.github/*'
+          rm -- *.zip
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add -A
