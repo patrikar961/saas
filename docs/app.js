@@ -230,6 +230,10 @@
       /* Central : un catalogue vide est une réponse valide, pas un échec à masquer par la démo. */
       if (r[0] && (r[0].length || API.central)) ETAT.produits = r[0].map(normaliser);
       if (r[1]) ETAT.reglages = Object.assign({}, ETAT.reglages, r[1]);
+      /* V238 : les réglages du bouton sont distants en boutique centrale.
+         Les appliquer après le retour API (et non seulement avant le chargement),
+         sinon le CSS conserve le modèle par défaut et ignore le choix marchand. */
+      appliquerBoutonAjout(ETAT.reglages && ETAT.reglages.infos);
       if (r[2]) ETAT.avis = r[2];
       if (r[1] && r[1].infos) {
         var secteurEnLigne = r[1].infos.secteur || "cafe";
@@ -478,7 +482,6 @@
     var contenu = (photo ? '<img src="' + esc(photo) + '" alt="' + esc(titre) + '" loading="eager">' : '') +
       '<span class="banniere__voile"></span>' +
       '<span class="banniere__txt">' +
-        '<span class="banniere__titre">' + esc(String((ETAT.reglages && ETAT.reglages.nom) || nomEnregistre() || "").toUpperCase()) + ((ETAT.reglages && ETAT.reglages.nom) || nomEnregistre() ? " · " : "") + 'À LA UNE</span>' +
         '<span class="banniere__nom">' + esc(titre) + '</span>' +
         (b.texte ? '<span class="banniere__accroche">' + esc(b.texte) + '</span>' : '') +
         (p ? '<span class="banniere__prix">' + euros(prixDe(p)) + '</span>' : '') +
