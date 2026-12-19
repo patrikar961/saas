@@ -40,6 +40,7 @@
     profil: { nom: "", telephone: "", adresse: "", codePostal: "", ville: "" },
     vue: "boutique",
     filtre: "",
+    taille: "",
     recherche: "",
     tri: "populaire",
     ficheId: null,
@@ -408,6 +409,8 @@
     var q = sansAccents(ETAT.recherche);
     var l = ETAT.produits.filter(function (p) {
       if (ETAT.filtre && p.rayon !== ETAT.filtre) return false;
+      /* V245.2 : filtre Taille du modèle c69-51, fondé sur les options réellement publiées et non épuisées. */
+      if (ETAT.taille && !(p.options || []).some(function (o) { return o.nom === ETAT.taille && o.stock !== "rupture"; })) return false;
       if (!q) return true;
       return sansAccents(p.nom + " " + p.description + " " + rayonDe(p.rayon).nom).indexOf(q) !== -1;
     });
@@ -558,6 +561,7 @@
       ? l.map(carteHTML).join("")
       : '<div class="vide" style="grid-column:1/-1"><p class="vide__ico">🔍</p><p>Aucun produit ne correspond.</p></div>';
     rendreFiltres();
+    rendreFiltreTaille();
     rendreAccueilMode();
   }
 
@@ -601,6 +605,27 @@
         return '<article class="mode-avis-card"><div class="mode-avis-card__stars" aria-label="' + n + ' sur 5">' + "★★★★★".slice(0,n) + "☆☆☆☆☆".slice(0,5-n) + '</div><p>' + esc(a.texte) + '</p><span>' + esc(a.auteur || "Client") + '</span></article>';
       }).join("");
       avisSection.hidden = !avis.length;
+    }
+  }
+
+  /* V245.2 : liste des tailles issue des options « Taille / Pointure » des produits publiés (modèle c69-51 uniquement). */
+  function rendreFiltreTaille() {
+    var zone = $("#modeFiltreTailleZone"), sel = $("#modeFiltreTaille");
+    if (!zone || !sel) return;
+    var tailles = [];
+    if (modeleAttribue() === "c69-51") {
+      ETAT.produits.forEach(function (p) {
+        if (!/taille|pointure/i.test(String(p.options_label || ""))) return;
+        (p.options || []).forEach(function (o) { if (o.nom && o.stock !== "rupture" && tailles.indexOf(o.nom) < 0) tailles.push(o.nom); });
+      });
+      tailles.sort(function (x, y) { return (parseFloat(x) || 0) - (parseFloat(y) || 0) || String(x).localeCompare(String(y)); });
+    }
+    if (tailles.indexOf(ETAT.taille) < 0) ETAT.taille = "";
+    sel.innerHTML = '<option value="">Toutes</option>' + tailles.map(function (t) { return '<option value="' + esc(t) + '"' + (ETAT.taille === t ? " selected" : "") + ">" + esc(t) + "</option>"; }).join("");
+    zone.hidden = !tailles.length;
+    if (!sel.dataset.lie) {
+      sel.dataset.lie = "1";
+      sel.addEventListener("change", function () { ETAT.taille = sel.value; rendreBoutique(); });
     }
   }
 

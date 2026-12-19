@@ -68,3 +68,22 @@
 :root[data-template-id="c69-51"]:not(#_) .mode-hero-cta{gap:8px;margin-top:18px}
 :root[data-template-id="c69-51"]:not(#_) .mode-btn{min-height:42px;padding:0 16px}
 }
+
+/* V245.2 — correctif d'isolation : le menu Jeu ne doit apparaître que dans le modèle c69-51 (il s'affichait sur les autres modèles). */
+.mode-nav{display:none}
+
+/* V245.2 — menu de la référence Jeu : visible sur mobile (ligne défilante sous l'en-tête) et sans doublon sur ordinateur.
+   Toujours limité au modèle c69-51 ; les liens Panier, Suivi, Avis et Compte restent accessibles. */
+:root[data-template-id="c69-51"]:not(#_) .mode-nav a.actif{color:#fff}
+:root[data-template-id="c69-51"]:not(#_) .mode-nav a.actif::after{width:100%}
+@media(max-width:700px){
+:root[data-template-id="c69-51"]:not(#_) .tete{flex-wrap:wrap;row-gap:0}
+:root[data-template-id="c69-51"]:not(#_) .mode-nav{display:flex;order:3;flex:0 0 100%;margin:0 calc(var(--marge,16px) * -1);padding:0 var(--marge,16px);gap:22px;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--jeu-bordure)}
+:root[data-template-id="c69-51"]:not(#_) .mode-nav::-webkit-scrollbar{display:none}
+:root[data-template-id="c69-51"]:not(#_) .mode-nav a{padding:11px 0;font-size:13px}
+:root[data-template-id="c69-51"]:not(#_) .mode-nav a::after{bottom:0}
+}
+@media(min-width:1024px){
+:root[data-template-id="c69-51"]:not(#_) .tete .onglets{display:none}
+:root[data-template-id="c69-51"]:not(#_) .mode-nav{margin-left:auto;margin-right:12px}
+}
