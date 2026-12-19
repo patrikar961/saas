@@ -41,7 +41,7 @@
     <span class="marque__tag" id="marqueTag">Votre boutique en ligne</span>
   </a>
   <nav class="mode-nav" aria-label="Navigation principale">
-    <a href="#accueil">Accueil</a><a href="#catalogue">Catalogue</a><a href="#arrivages">Arrivages</a><a href="#avis-accueil">Avis</a>
+    <a href="#accueil">Accueil</a><a href="#catalogue">Catalogue</a><a href="#modeJournal">La maison</a><a href="#avis-accueil">Avis</a>
   </nav>
   <div class="tete__outils">
     <button class="rond" id="btnRecherche" type="button" aria-label="Rechercher">
@@ -73,11 +73,12 @@
         <li><b>5 étapes</b><span>Suivi en direct</span></li>
         <li><b>0 €</b><span>Dès 45 € de panier</span></li>
       </ul>
+      <div class="mode-hero-cta"><a class="mode-btn mode-btn--accent" href="#catalogue">Voir le catalogue</a><a class="mode-btn mode-btn--ghost" href="#modeJournal">Le mot de la maison</a></div>
       <p class="plomb" id="herosNote" style="margin:12px 0 0;font-size:12px"></p>
       <div class="mode-hero-medias" id="modeHeroMedias" aria-label="Sélection de produits"></div>
     </div>
 
-    <section class="sec">
+    <section class="sec" id="catalogue">
       <div class="sec__tete">
         <div>
           <p class="oeil">Le catalogue</p>
@@ -101,7 +102,7 @@
     </section>
     <section class="mode-section mode-editorial" id="modeJournal" hidden>
       <div class="mode-editorial__media" id="modeJournalMedia"></div>
-      <div class="mode-editorial__copy"><p class="oeil">L’esprit de la boutique</p><h2 class="titre--sec" id="modeJournalTitre"></h2><p class="plomb" id="modeJournalTexte"></p></div>
+      <div class="mode-editorial__copy"><p class="oeil">Le mot de la maison</p><h2 class="titre--sec" id="modeJournalTitre"></h2><p class="plomb" id="modeJournalTexte"></p></div>
     </section>
     <section class="mode-section mode-avis-accueil" id="avis-accueil" hidden>
       <div class="sec__tete"><div><p class="oeil">Ils nous font confiance</p><h2 class="titre--sec">Avis clients</h2></div><a class="mode-text-link" href="#/avis" data-aller="avis">Tous les avis ↗</a></div>
