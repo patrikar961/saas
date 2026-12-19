@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="styles-signature.css?v=238">
 <link rel="stylesheet" href="vitrine-mode-v244.css?v=1">
 <link rel="stylesheet" href="vitrine-mode-v245.css?v=3">
+<link rel="stylesheet" href="vitrine-mode-v246.css?v=1">
 </head>
 <body>
 <a class="evite" href="#contenu">Aller au contenu</a>
@@ -41,7 +42,7 @@
     <span class="marque__tag" id="marqueTag">Votre boutique en ligne</span>
   </a>
   <nav class="mode-nav" aria-label="Navigation principale">
-    <a href="#accueil">Accueil</a><a href="#catalogue">Catalogue</a><a href="#modeJournal">La maison</a><a href="#avis-accueil">Avis</a><a href="#/suivi" data-aller="suivi">Suivi</a><a href="#/compte" data-aller="compte">Compte</a>
+    <a href="#accueil">Accueil</a><a href="#catalogue">Catalogue</a><a href="#arrivages">Arrivages</a><a href="#modeJournal">La maison</a><a href="#avis-accueil">Avis</a><a href="#/suivi" data-aller="suivi">Suivi</a><a href="#/compte" data-aller="compte">Compte</a>
   </nav>
   <div class="tete__outils">
     <button class="rond" id="btnRecherche" type="button" aria-label="Rechercher">
@@ -87,6 +88,10 @@
         <span class="sec__compte" id="compteProduits">0 référence</span>
       </div>
       <div class="filtres" id="filtres" role="group" aria-label="Filtrer par rayon"></div>
+      <div class="mode-filtre-taille" id="modeFiltreMarqueZone" hidden>
+        <label class="etiquette" for="modeFiltreMarque">Marque</label>
+        <select class="champ" id="modeFiltreMarque"><option value="">Toutes</option></select>
+      </div>
       <div class="mode-filtre-taille" id="modeFiltreTailleZone" hidden>
         <label class="etiquette" for="modeFiltreTaille">Taille</label>
         <select class="champ" id="modeFiltreTaille"><option value="">Toutes</option></select>
@@ -112,6 +117,7 @@
       <div class="sec__tete"><div><p class="oeil">Ils nous font confiance</p><h2 class="titre--sec">Avis clients</h2></div><a class="mode-text-link" href="#/avis" data-aller="avis">Tous les avis ↗</a></div>
       <div class="mode-avis-accueil__grid" id="modeAvisAccueil"></div>
     </section>
+    <footer class="mode-pied" id="modePied" hidden></footer>
   </section>
 
   <!-- ============ VUE : FICHE PRODUIT ============ -->
@@ -246,7 +252,7 @@
 
   
 <script src="tenant-config.js?v=226"></script>
-<script src="tenant-loader.js?v=246"></script>
+<script src="tenant-loader.js?v=248"></script>
 <script src="info-cookies.js?v=226" data-legal="confidentialite"></script>
 </body>
 </html>

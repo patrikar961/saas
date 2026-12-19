@@ -907,6 +907,7 @@
       .finally(function () { bouton.disabled = false; });
   }
   function categorieDe(id) { return state.categories.find(function (c) { return c.id === id; }) || null; }
+  function modeleStreetwearActif() { var inf = (state.settings && state.settings.infos) || {}; return inf.template_id === "c69-51"; }
   function productsView() {
     var editing = state.products.find(function (p) { return p.id === state.editingProductId; }) || null;
     var content = editing && editing.contenu && typeof editing.contenu === "object" ? editing.contenu : {};
@@ -942,6 +943,8 @@
       '<label for="c46-stock-qty">Stock global (facultatif)</label><input id="c46-stock-qty" type="number" min="0" max="10000000" step="1" inputmode="numeric" placeholder="Vide = stock non suivi" value="' + escapeHtml(editing && editing.stock && editing.stock.quantite !== undefined ? String(editing.stock.quantite) : '') + '"><p class="c46-muted">Pour gérer chaque taille ou variante séparément, indiquez le stock dans sa ligne. Une case vide signifie stock non suivi.</p>' +
       '<label for="c46-category">Catégorie</label><div class="c46-inline"><select id="c46-category">' + optionsListe(catOptions, rayon) + '</select><button type="button" data-tab="categories" title="Gérer les catégories">＋</button></div>' +
       '<label for="c46-description">Description</label><textarea id="c46-description" class="c46-texte" rows="3" placeholder="Ce qui rend ce produit unique…">' + escapeHtml(content.description || '') + '</textarea>' +
+      (modeleStreetwearActif() ? '<label for="c46-marque">Marque (facultatif)</label><input id="c46-marque" maxlength="40" placeholder="ex. Salomon" value="' + escapeHtml(content.marque || '') + '">' +
+        '<label for="c46-arrivage">Date d’arrivage (produit à venir)</label><input id="c46-arrivage" type="date" value="' + escapeHtml(content.arrivage_date || '') + '"><p class="c46-muted">Avec une date à venir, le produit est annoncé dans « Prochains arrivages » et n’est pas vendu avant ce jour. Vide = en vente tout de suite.</p>' : '') +
       champRdvProduit(content) +
       '<h3>Photos et vidéos</h3><p class="c46-muted">La première photo sert de vignette. Les photos sont réduites automatiquement ; vidéo : 50 Mo maximum.</p>' +
       '<div class="c46-upload"><label class="c46-upload-btn" for="c46-product-media">📷 Ajouter des photos</label><input id="c46-product-media" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif" multiple>' +
@@ -1702,7 +1705,7 @@
       (d.workflowPosition === "before" ? parcours : "") + grille + (d.workflowPosition === "after" ? parcours : "") + '</div>';
   }
   function collecterStudio(infos) {
-    if (document.getElementById("c46-r-hero-titre")) { infos.hero_titre = txt46("c46-r-hero-titre").slice(0, 60); infos.pastilles = [0, 1, 2].map(function (k) { return { b: txt46("c46-r-pa" + k + "-b").slice(0, 14), s: txt46("c46-r-pa" + k + "-s").slice(0, 34) }; }); infos.hero_accent = txt46("c46-r-hero-accent").slice(0, 60); }
+    if (document.getElementById("c46-r-hero-titre")) { infos.hero_titre = txt46("c46-r-hero-titre").slice(0, 60); infos.pastilles = [0, 1, 2].map(function (k) { return { b: txt46("c46-r-pa" + k + "-b").slice(0, 14), s: txt46("c46-r-pa" + k + "-s").slice(0, 34) }; }); infos.hero_accent = txt46("c46-r-hero-accent").slice(0, 60); var cbBandeau = document.getElementById("c46-r-bandeau"); if (cbBandeau) infos.bandeau_actif = !!cbBandeau.checked; }
     if (!document.getElementById("c46-r-tpl")) return infos;
     var TD = window.Corner69TemplateDesign, tid = txt46("c46-r-tpl");
     var avant = typeof infos.template_id === "string" ? infos.template_id : "";
@@ -1785,6 +1788,7 @@
       champ46("c46-r-accroche", "Accroche d’accueil", st.accroche) +
       champ46("c46-r-hero-titre", "Titre de la page d’accueil (1re ligne)", (st.infos || {}).hero_titre, "text", "Vide = texte proposé selon votre activité.") +
       champ46("c46-r-hero-accent", "Titre de la page d’accueil (2e ligne, en couleur)", (st.infos || {}).hero_accent) +
+      '<label for="c46-r-bandeau" style="display:flex;gap:10px;align-items:flex-start;margin:14px 0"><input id="c46-r-bandeau" type="checkbox"' + (((st.infos || {}).bandeau_actif === true) ? " checked" : "") + ' style="width:auto;margin-top:3px"><span>Afficher mes médias du catalogue en bannière sur l’accueil<br><small class="c46-muted">Décoché : aucune bannière n’est ajoutée automatiquement.</small></span></label>' +
       '<h4>Pastilles de la page d’accueil</h4><p class="c46-muted">Trois petites cartes sous le titre. Laissez vide pour un texte automatique selon vos modes de service.</p>' +
       [0, 1, 2].map(function (k) { var pa = ((st.infos || {}).pastilles || [])[k] || {}; return champ46("c46-r-pa" + k + "-b", "Pastille " + (k + 1) + " : valeur (ex. 24 h)", pa.b) + champ46("c46-r-pa" + k + "-s", "Pastille " + (k + 1) + " : texte (ex. Livraison rapide)", pa.s); }).join("") +
       '<h3>Livraison</h3>' + '<div class="c46-live" data-live="livraison" aria-label="Aperçu du panier client"></div>' +
@@ -3556,6 +3560,10 @@
     contenu.description = description;
     contenu.options = options;
     contenu.options_label = (document.getElementById("c46-options-label") || {}).value || "Variante";
+    var champMarque = document.getElementById("c46-marque");
+    if (champMarque) { var vMarque = champMarque.value.trim().slice(0, 40); if (vMarque) contenu.marque = vMarque; else delete contenu.marque; }
+    var champArrivage = document.getElementById("c46-arrivage");
+    if (champArrivage) { var vArr = champArrivage.value.trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(vArr)) contenu.arrivage_date = vArr; else delete contenu.arrivage_date; }
     var rdvOn = document.getElementById("c46-rdv-on");
     if (rdvOn && rdvOn.checked) contenu.rdv = { actif: true, duree: Math.min(480, Math.max(5, parseInt(document.getElementById("c46-rdv-duree").value, 10) || 30)) };
     else delete contenu.rdv;

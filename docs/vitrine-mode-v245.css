@@ -88,10 +88,6 @@
 :root[data-template-id="c69-51"]:not(#_) .mode-nav{margin-left:auto;margin-right:12px}
 }
 
-/* V245.3 — une seule navigation : le menu du haut est masqué quand la barre du bas est affichée (moins de 1024 px). */
-@media(max-width:1023px){
-:root[data-template-id="c69-51"]:not(#_) .mode-nav{display:none!important}
-}
 /* V245.3 — cartes produit : le bouton Ajouter passe sous le prix. */
 :root[data-template-id="c69-51"]:not(#_) #grille .carte__bas{flex-direction:column!important;align-items:stretch!important;gap:10px!important}
 :root[data-template-id="c69-51"]:not(#_) #grille .carte__bas>span:first-child{width:100%}

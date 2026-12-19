@@ -125,6 +125,8 @@
       promo: null, /* le serveur facture le prix catalogue : aucune promo non portée côté serveur */
       stock: (p.stock === "rupture" || (toutes.length && !options.length)) ? "rupture" : "disponible",
       description: c.description || "",
+      marque: String(c.marque || "").trim().slice(0, 40),
+      arrivage: /^\d{4}-\d{2}-\d{2}$/.test(String(c.arrivage_date || "")) ? String(c.arrivage_date) : "",
       options_label: c.options_label || "Variante",
       options: options,
       medias: galerie.filter(function (m) { return m && m.type === "image" && typeof m.url === "string"; }).map(function (m) { return m.url; }),
