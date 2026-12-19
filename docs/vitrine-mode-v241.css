@@ -1,0 +1,102 @@
+/* ShopTavitrine V241 — finition du modèle Streetwear c69-51.
+   Styles strictement limités au modèle ; aucune donnée métier ni logique panier modifiée. */
+:root[data-template-id="c69-51"] {
+  --sw-surface: #14141b;
+  --sw-line: rgba(255,255,255,.10);
+}
+
+/* En-tête et navigation */
+:root[data-template-id="c69-51"] .tete {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+:root[data-template-id="c69-51"] .onglets {
+  border-top: 1px solid var(--sw-line);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Catalogue : grille lisible, visuels complets et proportions éditoriales */
+:root[data-template-id="c69-51"] #grille {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 3.8vw, 26px) clamp(10px, 3vw, 18px);
+  align-items: start;
+}
+:root[data-template-id="c69-51"] #grille .carte {
+  min-width: 0;
+  overflow: hidden;
+}
+:root[data-template-id="c69-51"] #grille .carte__media {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  min-height: 0;
+  height: auto;
+  display: grid;
+  place-items: center;
+  background: #f0f0f2;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 14px;
+}
+:root[data-template-id="c69-51"] #grille .carte__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: #f0f0f2;
+}
+:root[data-template-id="c69-51"] #grille .carte__corps {
+  min-width: 0;
+  padding: 11px 1px 0;
+  gap: 5px;
+}
+:root[data-template-id="c69-51"] #grille .carte__nom {
+  overflow-wrap: anywhere;
+  line-height: 1.22;
+}
+:root[data-template-id="c69-51"] #grille .carte__bas {
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+:root[data-template-id="c69-51"] #grille .prix {
+  white-space: nowrap;
+}
+
+/* Fiche produit : image non rognée, largeur contenue */
+:root[data-template-id="c69-51"] .fiche__media,
+:root[data-template-id="c69-51"] .fiche__visuel {
+  background: #f0f0f2;
+}
+:root[data-template-id="c69-51"] .fiche__media img,
+:root[data-template-id="c69-51"] .fiche__visuel img {
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Petits écrans : éviter les débordements et garder deux colonnes */
+@media (max-width: 360px) {
+  :root[data-template-id="c69-51"] #grille {
+    gap: 14px 9px;
+  }
+  :root[data-template-id="c69-51"] #grille .carte__nom {
+    font-size: 14px;
+  }
+  :root[data-template-id="c69-51"] #grille .prix {
+    font-size: 18px;
+  }
+}
+@media (min-width: 700px) {
+  :root[data-template-id="c69-51"] #grille {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px 18px;
+  }
+}
+@media (min-width: 1050px) {
+  :root[data-template-id="c69-51"] #grille {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px 20px;
+  }
+}
