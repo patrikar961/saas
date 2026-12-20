@@ -259,6 +259,9 @@
       /* Central : un catalogue vide est une réponse valide, pas un échec à masquer par la démo. */
       if (r[0] && (r[0].length || API.central)) { ETAT.produits = r[0].map(normaliser); ETAT.produitsTous = ETAT.produits.slice(); }
       if (r[1]) ETAT.reglages = Object.assign({}, ETAT.reglages, r[1]);
+      /* V257 : actualiser les liens du pied de page dès que les options admin arrivent du serveur. */
+      majLiensLegaux();
+      if (ETAT.vue === "legal") rendreLegal();
       /* V238 : les réglages du bouton sont distants en boutique centrale.
          Les appliquer après le retour API (et non seulement avant le chargement),
          sinon le CSS conserve le modèle par défaut et ignore le choix marchand. */
