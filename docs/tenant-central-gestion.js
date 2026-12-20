@@ -3321,12 +3321,16 @@
             return r;
           });
         }
+        var reglagesGenerauxEnregistres = false;
         call("settings", "save", { data: parsed }).then(function () {
+          reglagesGenerauxEnregistres = true;
           return enregistrerTelegram;
         }).then(loadAll).then(function () {
           message("Tous vos réglages ont été enregistrés.", "success");
         }).catch(function (e) {
-          message("Les réglages généraux ont été enregistrés, mais Telegram ou une autre étape a échoué : " + e.message, "error");
+          message((reglagesGenerauxEnregistres
+            ? "Réglages généraux enregistrés, mais l’enregistrement Telegram ou le rechargement a échoué : "
+            : "Échec de l’enregistrement des réglages : ") + e.message, "error");
         });
       } catch (e) { message("Enregistrement impossible : " + e.message, "error"); }
     }
