@@ -273,7 +273,7 @@
     }
     if (res === "telegram") {
       var tg = lire(K.telegram, { mode: "off", chat_id: "" });
-      var vue = { mode: tg.mode, chat_id: tg.chat_id || "", token_enregistre: false, bot_username: "", partage_disponible: true, partage_bot: "Shopetavitrinebot", demo: true };
+      var vue = { mode: tg.mode, chat_id: tg.chat_id || "", token_enregistre: false, bot_username: "", partage_disponible: true, partage_bot: "Shopetavitrinebot", demo: true, garde: (tg && tg.garde) || {} };
       if (act === "get") return rep({ telegram: vue });
       if (act === "save") {
         if (d.bot_token) return refus("Démonstration : aucun token n’est enregistré ici. Dans votre vraie boutique, le token est chiffré sur le serveur.", 400);
@@ -281,7 +281,7 @@
         if (["off", "own", "shared"].indexOf(d.mode) === -1) return refus("Mode de notification invalide.", 400);
         /* Même règle que le vrai serveur : pas de nettoyage silencieux. */
         if (chat && !/^-?[0-9]{5,20}$/.test(chat)) return refus("L'identifiant de chat est un nombre (négatif pour un groupe).", 400);
-        tg = { mode: d.mode, chat_id: chat };
+        tg = { mode: d.mode, chat_id: chat, garde: d.garde && typeof d.garde === "object" ? { captcha: d.garde.captcha === true, canal: String(d.garde.canal || "").slice(0, 40), lien: String(d.garde.lien || "").slice(0, 100) } : (tg.garde || {}) };
         ecrire(K.telegram, tg); return rep({ telegram: Object.assign(vue, tg) });
       }
       if (act === "link-code") return refus("Démonstration : la liaison Telegram demande votre vraie boutique. En vrai, Telegram s’ouvre, vous touchez « Démarrer » et l’identifiant se remplit tout seul.");
