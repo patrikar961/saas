@@ -352,3 +352,17 @@ html[data-banniere-logo] .heros .oeil{display:none !important}
 .hb-txt b{font-size:18px;font-weight:800;letter-spacing:-.03em;line-height:1.15;color:var(--c-texte);overflow-wrap:anywhere}
 .hb-txt small{font-size:12.5px;line-height:1.3;color:var(--c-doux-txt,var(--c-doux))}
 @media (prefers-reduced-motion:reduce){.heros-banniere::after{animation:none;display:none}}
+
+/* ======================================================================
+   V256 — Mini app plein écran dans Telegram (Bot API 8.0, téléphones).
+   Telegram pose --tg-safe-area-inset-* (encoche, barre d'état) et --tg-content-safe-area-inset-* (ses propres boutons Fermer / Menu).
+   La page garde la même disposition, décalée de la somme des deux en haut.
+   ====================================================================== */
+html[data-tg-plein]{
+  --safe-haut:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));
+  --safe-bas:max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px));
+  overscroll-behavior-y:none;
+}
+html[data-tg-plein] .tete{padding-top:calc(var(--safe-haut) + 8px)}
+html[data-tg-plein] #zoneRecherche{scroll-margin-top:calc(var(--safe-haut) + 70px)}
+html[data-tg-plein] .accueil-invite,html[data-tg-plein] .tg-feuille{padding-bottom:calc(16px + var(--safe-bas))}

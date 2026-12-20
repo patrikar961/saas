@@ -3670,7 +3670,29 @@
     if (tg) {
       tg.ready();
       try { tg.expand(); } catch (e) {}
-      if (tg.setHeaderColor) { try { tg.setHeaderColor("secondary_bg_color"); } catch (e) {} }
+      /* V256 : plein écran dans Telegram (Bot API 8.0+, téléphones seulement). Le CSS décale alors l'en-tête et la barre du bas
+         sous les boutons de Telegram grâce aux marges de sécurité qu'il fournit (--tg-safe-area-inset-*). */
+      var versionTg = function (v) { try { return !!(tg.isVersionAtLeast && tg.isVersionAtLeast(v)); } catch (e) { return false; } };
+      var marquerPlein = function () { try { document.documentElement.toggleAttribute("data-tg-plein", tg.isFullscreen === true); } catch (e) {} };
+      try {
+        if (tg.onEvent) { tg.onEvent("fullscreenChanged", marquerPlein); tg.onEvent("fullscreenFailed", marquerPlein); }
+        if (versionTg("8.0") && /^(ios|android)/i.test(String(tg.platform || "")) && typeof tg.requestFullscreen === "function" && tg.isFullscreen !== true) tg.requestFullscreen();
+        marquerPlein();
+      } catch (e) {}
+      /* Barres de Telegram aux couleurs de la boutique (fond de la palette), et à jour si la palette change. */
+      var couleursTelegram = function () {
+        var f = ""; try { f = getComputedStyle(document.documentElement).getPropertyValue("--c-fond").trim(); } catch (e) {}
+        if (!/^#[0-9a-f]{6}$/i.test(f)) return;
+        try { if (versionTg("6.9") && tg.setHeaderColor) tg.setHeaderColor(f); } catch (e) {}
+        try { if (versionTg("6.1") && tg.setBackgroundColor) tg.setBackgroundColor(f); } catch (e) {}
+        try { if (versionTg("7.10") && tg.setBottomBarColor) tg.setBottomBarColor(f); } catch (e) {}
+      };
+      couleursTelegram();
+      try {
+        var minuterieTg = 0;
+        new MutationObserver(function () { clearTimeout(minuterieTg); minuterieTg = setTimeout(couleursTelegram, 120); })
+          .observe(document.documentElement, { attributes: true, attributeFilter: ["style", "data-theme"] });
+      } catch (e) {}
       if (tg.disableVerticalSwipes) { try { tg.disableVerticalSwipes(); } catch (e) {} }
     }
 
