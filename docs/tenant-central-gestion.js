@@ -975,9 +975,9 @@
       return '<div class="c46-catcard"><span class="c46-cat-emoji">' + escapeHtml(c.emoji || "🏷️") + '</span><div><b>' + escapeHtml(c.nom) + '</b><small>' + n + ' produit' + (n > 1 ? 's' : '') + '</small></div>' +
         '<button data-c46="delete-category" data-id="' + escapeHtml(c.id) + '" title="Supprimer">🗑️</button></div>';
     }).join("");
-    return '<div class="c46-card"><h2>Mes catégories <small>(' + state.categories.length + ')</small></h2><p class="c46-muted">Les rayons de votre boutique, dans l’ordre où vos clients les voient.</p>' +
+    return '<div class="c46-card"><h2>Mes catégories <small>(' + state.categories.length + ')</small></h2><p class="c46-muted">Organisez vos produits par rayon pour aider vos clients à trouver rapidement ce qu’ils cherchent. L’ordre défini ici est celui affiché dans votre boutique.</p>' +
       (cartes ? '<div class="c46-catgrid">' + cartes + '</div>' : '<div class="c46-empty">Aucune catégorie pour l’instant.</div>') + '</div>' +
-      '<div class="c46-card"><h2>Nouvelle catégorie</h2><form id="c46-category"><input type="hidden" id="c46-cid" value="">' +
+      '<div class="c46-card"><h2>Ajouter une catégorie</h2><p class="c46-muted">Choisissez un nom simple, puis une icône pour la reconnaître facilement. Vous pourrez ensuite y rattacher vos produits.</p><form id="c46-category"><input type="hidden" id="c46-cid" value="">' +
       '<label for="c46-cname">Nom</label><input id="c46-cname" required maxlength="100" placeholder="ex. Boissons chaudes">' +
       '<label for="c46-cemoji">Icône</label><input id="c46-cemoji" maxlength="8" placeholder="Touchez une icône ci-dessous">' +
       '<div class="c46-emojis">' + EMOJIS_CATEGORIES.map(function (e) { return '<button type="button" data-c46-emoji="' + e + '">' + e + '</button>'; }).join("") + '</div>' +
@@ -1928,9 +1928,9 @@
         '</div>';
     }).join("");
     var off = !(state.settings && state.settings.rendez_vous && state.settings.rendez_vous.actif === true);
-    return '<div class="c46-card"><h2>Rendez-vous</h2>' +
+    return '<div class="c46-card"><h2>Mes rendez-vous</h2><p class="c46-muted">Consultez les demandes, confirmez les créneaux et tenez vos clients informés. Commencez par les demandes à valider.</p>' +
       (off ? '<p class="c46-message" data-type="info">La prise de rendez-vous est coupée : vos clients ne peuvent pas réserver. Activez-la dans Réglages → Rendez-vous.</p>' : '') +
-      '<div class="c46-chips" style="margin-top:6px">' + chips + '</div>' +
+      '<p class="c46-muted" style="margin:8px 0 4px">Afficher :</p><div class="c46-chips" style="margin-top:6px">' + chips + '</div>' +
       (cartes ? '<div class="c46-orders">' + cartes + '</div>' : '<div class="c46-empty">' + (choix === "attente" ? "Aucune demande à valider. 🎉" : "Aucun rendez-vous ce jour-là.") + '</div>') + '</div>';
   }
   /* V172 : vérification d'identité des nouveaux clients (pièce d'identité + selfie vidéo envoyés à la boutique). */
