@@ -166,7 +166,8 @@
   /* V181 : adresse de la plateforme sans boutique précisée (lien du site, bouton « Espace commerçant »).
      Ce n'est pas l'adresse d'une boutique : la vitrine renvoie vers la présentation, la gestion vers
      la connexion commerçant qui retrouve la boutique depuis le compte. */
-  var isPlatformHost = isRootHost || /\.github\.io$/.test(host);
+  var isPreviewHost = /^shoptavitrine-ux-preview(?:-|\.).*\.vercel\.app$/.test(host) || host === "shoptavitrine-ux-preview.vercel.app";
+  var isPlatformHost = isRootHost || isPreviewHost || /\.github\.io$/.test(host);
   if (!requestedSlug && isPlatformHost) {
     if ("index.html" === page) {
       /* V185 : application installée ouverte sans adresse de boutique → la dernière boutique visitée. */
