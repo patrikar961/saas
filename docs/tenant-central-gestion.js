@@ -508,7 +508,7 @@
       '.c46-sheet{max-width:340px;margin:0 auto;border-radius:20px;padding:14px;background:var(--p-carte);color:var(--p-texte);border:1px solid rgba(127,127,127,.22);box-shadow:0 14px 34px rgba(0,0,0,.3);font-size:13px}' +
       '.c46-sheet-h{font-weight:800;margin-bottom:8px}.c46-sheet-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed rgba(127,127,127,.25)}.c46-sheet-row span{color:var(--p-doux)}' +
       '.c46-sheet-bar{height:7px;border-radius:9px;background:var(--p-carte2);margin:10px 0 4px;overflow:hidden}.c46-sheet-bar i{display:block;height:100%;border-radius:9px;background:var(--p-accent)}.c46-sheet-note{display:block;color:var(--p-doux);font-size:11px;margin-top:6px}' +
-      '.c46-sheet-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.c46-sheet-chips span{padding:5px 10px;border-radius:99px;border:1px solid rgba(127,127,127,.35);font-size:11.5px}.c46-sheet-chips span.on{background:var(--p-accent);color:var(--p-atexte);border-color:transparent}' +
+      '.c46-sheet-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.c46-sheet-chips span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;border:1px solid rgba(127,127,127,.35);font-size:11.5px}.c46-sheet-chips span i{display:inline-flex;align-items:center;justify-content:center;font-style:normal}.c46-sheet-chips span i svg{display:block;width:16px;height:16px}.c46-sheet-chips span.on{background:var(--p-accent);color:var(--p-atexte);border-color:transparent}' +
       '.c46-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.c46-mode{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:10px 4px;border-radius:14px;background:var(--p-carte2);border:2px solid transparent}.c46-mode i{font-style:normal;font-size:22px}.c46-mode small{color:var(--p-doux);font-size:10px}.c46-mode.sel{border-color:var(--p-accent)}.c46-mode.off{opacity:.35;filter:grayscale(1)}' +
       '.c46-contacts{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.c46-contact{display:flex;flex-direction:column;gap:1px;padding:9px 10px;border-radius:12px;background:var(--p-carte2);min-width:0}.c46-contact i{font-style:normal;font-size:18px;display:inline-flex;align-items:center}.c46-contact i svg{display:block;width:22px;height:22px}.c46-contact small{color:var(--p-doux);font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '.c46-gift{text-align:center;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--p-accent) 25%,var(--p-carte)),var(--p-carte) 70%)}.c46-gift p{margin:6px 0;color:var(--p-texte);font-size:12.5px;line-height:1.45}.c46-gift b{color:var(--p-accent)}.c46-gift-ico{font-size:34px}.c46-gift.off{opacity:.45;filter:grayscale(.8)}' +
@@ -1465,12 +1465,16 @@
     var T = window.Corner69Theme, st = state.settings || {};
     var ordre = T ? T.ordre.filter(function (k) { return k.indexOf("neon-") !== 0; }).concat(T.ordre.filter(function (k) { return k.indexOf("neon-") === 0; })) : [];
     var palettes = ordre.map(function (k) { return { v: k, titre: (T.palettes[k] && T.palettes[k].nom) || k, mock: mockPalette(T.palettes[k]) }; });
-    var tdb = Object.keys(COULEURS_TDB).map(function (k) { return { v: k, titre: COULEURS_TDB[k].nom, desc: k === "boutique" ? "Mêmes couleurs que la vitrine" : (COULEURS_TDB[k].clair ? "Sobre, clair" : "Sobre, sombre"), mock: mockTdb(COULEURS_TDB[k]) }; });
+    var secteurActuel = st.infos && st.infos.secteur || "cafe";
+    var profilActuel = T && T.secteurs && (T.secteurs[secteurActuel] || T.secteurs.cafe);
+    var themeActuel = T && T.palettes && T.palettes[st.theme] ? st.theme : (profilActuel && profilActuel.palette) || "nuit-cafe";
+    var paletteBoutique = T && T.palettes && T.palettes[themeActuel];
+    var tdb = Object.keys(COULEURS_TDB).map(function (k) { return { v: k, titre: k === "boutique" ? "Suivre ma vitrine" : COULEURS_TDB[k].nom, desc: k === "boutique" ? "Automatique · suit chaque changement de couleurs du site" : (COULEURS_TDB[k].clair ? "Palette indépendante, claire" : "Palette indépendante, sombre"), mock: mockTdb(k === "boutique" ? paletteBoutique : COULEURS_TDB[k]) }; });
     var dispos = DISPOSITIONS.map(function (o) { var inf = INFOS_DISPOSITIONS[o[0]] || [o[1], ""]; return { v: o[0], titre: inf[0], desc: inf[1], mock: mockDispo(o[0]) }; });
     var cats = CATALOGUES.map(function (o) { return { v: o[0], titre: INFOS_CATALOGUES[o[0]] || o[1], mock: mockCatalogue(o[0]) }; });
     return '<h3>Apparence</h3><p class="c46-muted">Faites défiler et touchez un aperçu : il s’applique tout de suite à cet écran. Pensez à enregistrer pour le conserver.</p>' +
       '<label>Présentation du tableau de bord (boutons et accueil)</label>' + carrousel("c46-dash", "dashboard_layout", DISPOSITIONS.some(function (o) { return o[0] === st.dashboard_layout; }) ? st.dashboard_layout : "classic", dispos) +
-      '<label>Couleurs du tableau de bord</label>' + carrousel("c46-dash-col", "dashboard_palette", COULEURS_TDB[st.dashboard_palette] ? st.dashboard_palette : "boutique", tdb) +
+      '<label>Couleurs du tableau de bord</label><p class="c46-muted">Par défaut, le tableau de bord suit les couleurs de votre vitrine. Choisissez une palette indépendante si vous préférez.</p>' + carrousel("c46-dash-col", "dashboard_palette", COULEURS_TDB[st.dashboard_palette] ? st.dashboard_palette : "boutique", tdb) +
       '<label>Palette de couleurs de la boutique (vitrine)</label>' + (palettes.length ? carrousel("c46-theme", "theme", st.theme || "nuit-cafe", palettes) : "") +
       '<label>Présentation du catalogue</label>' + carrousel("c46-cat", "catalogue_layout", CATALOGUES.some(function (o) { return o[0] === st.catalogue_layout; }) ? st.catalogue_layout : "grid", cats);
   }
@@ -2705,9 +2709,12 @@
           '</div><p class="c46-live-legend">La page Infos de votre boutique</p>';
       } else if (k === "canaux") {
         var choix = CANAUX_CLIENT.filter(function (c) { return valChamp("c46-r-cc-" + c[0]); });
-        var ICO2 = { telegram: "✈️", whatsapp: "💬", sms: "📱", phone: "📞" };
+        var COULEUR_CANAL = { telegram: "#229ED9", whatsapp: "#25D366", sms: "#4A90E2", phone: "var(--p-texte)" };
         h = '<div class="c46-sheet" style="' + style + '"><div class="c46-sheet-h">Comment voulez-vous être prévenu ?</div>' +
-          (choix.length ? '<div class="c46-sheet-chips">' + choix.map(function (c, i) { return '<span' + (i === 0 ? ' class="on"' : '') + '>' + (ICO2[c[0]] || "") + " " + escapeHtml(c[1]) + '</span>'; }).join("") + '</div>'
+          (choix.length ? '<div class="c46-sheet-chips">' + choix.map(function (c, i) {
+            var logo = window.Corner69Contacts && window.Corner69Contacts.logo ? window.Corner69Contacts.logo(c[0], 16) : "";
+            return '<span' + (i === 0 ? ' class="on"' : '') + '><i style="color:' + (COULEUR_CANAL[c[0]] || "currentColor") + '">' + logo + '</i>' + escapeHtml(c[1]) + '</span>';
+          }).join("") + '</div>'
             : '<small class="c46-sheet-note">Aucun canal coché : le client ne pourra pas choisir comment être prévenu.</small>') +
           '</div><p class="c46-live-legend">Le choix proposé au client pendant sa commande</p>';
       } else if (k === "prechargeur" || k === "prechargeur-styles") {
