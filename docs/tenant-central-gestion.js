@@ -2226,9 +2226,17 @@
   /* V203 : icônes personnelles des rubriques. Un fichier déposé dans docs/icones/ (ex. ma-boutique.svg ou identite.png)
      remplace l'émoji de la rubrique du même nom ; sans fichier, l'émoji reste. Les essais sont gardés en mémoire le temps de la page. */
   var ICONES_PERSO = {};
+  /* V263 : normalise les libellés avant de chercher les fichiers de docs/icones/. */
+  function nomIcone(nom) {
+    var cle = String(nom || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (cle.indexOf("telegram") >= 0) return "telegram";
+    if (cle.indexOf("whatsapp") >= 0 || cle === "wa") return "whatsapp";
+    if (cle.indexOf("coordonnees") >= 0 || cle.indexOf("appel") >= 0 || cle === "telephone") return "appel";
+    return cle;
+  }
   function trouverIcone(nom) {
     if (!ICONES_PERSO[nom]) ICONES_PERSO[nom] = new Promise(function (ok) {
-      var ext = ["svg", "png", "webp", "jpg"], k = 0;
+      var ext = ["svg", "png", "webp", "jpg", "jpeg"], k = 0;
       (function essai() {
         if (k >= ext.length) { ok(""); return; }
         var src = new URL("/icones/" + nom + "." + ext[k++], location.origin).href, im = new Image();
