@@ -1546,6 +1546,23 @@
     for (var i = 0; i < l.length; i++) if (l[i] && l[i].cle === cle) return l[i].valeur || "";
     return "";
   }
+  /* Un lien peut rester enregistré tout en étant masqué de la vitrine.
+     Les anciennes coordonnées sans indicateur actif restent visibles par compatibilité. */
+  function canalActif(st, cle) {
+    var l = Array.isArray(st.contact) ? st.contact : [];
+    for (var i = 0; i < l.length; i++) {
+      if (l[i] && l[i].cle === cle) return l[i].actif !== false && !!String(l[i].valeur || "").trim();
+    }
+    return false;
+  }
+  function contactPublicHtml(st, c) {
+    var cle = c[0], valeur = valeurCanal(st, cle);
+    return '<div class="c46-contact-config">' +
+      champ46("c46-r-c-" + cle, c[1], valeur) +
+      '<label class="c46-gps-optin"><input id="c46-r-c-actif-' + cle + '" type="checkbox"' +
+      (canalActif(st, cle) ? " checked" : "") + (valeur ? "" : " disabled") +
+      '> Afficher ce lien sur ma boutique</label></div>';
+  }
   function champ46(id, label, valeur, type, aide) {
     return '<label for="' + id + '">' + escapeHtml(label) + '</label><input id="' + id + '" type="' + (type === "number" ? "text" : (type || "text")) + '"' + (type === "number" ? ' inputmode="decimal"' : "") + ' value="' + escapeHtml(valeur == null ? "" : valeur) + '">' +
       (aide ? '<p class="c46-muted">' + escapeHtml(aide) + '</p>' : "");
@@ -1837,7 +1854,7 @@
       CANAUX_CLIENT.map(function (c) { return coche("c46-r-cc-" + c[0], c[1], actifs.indexOf(c[0]) !== -1); }).join("") +
       questionsView(st) + vocabulaireView(st) + messagesBotView(st) + rendezVousView(st) + verificationView(st) +
       '<h3>Coordonnées affichées au client</h3><div class="c46-live" data-live="contact" aria-label="Aperçu de la page Infos"></div><p class="c46-muted">Un champ vide n’est pas affiché.</p>' +
-      CANAUX_PUBLICS.map(function (c) { return champ46("c46-r-c-" + c[0], c[1], valeurCanal(st, c[0])); }).join("") +
+      CANAUX_PUBLICS.map(function (c) { return contactPublicHtml(st, c); }).join("") +
       legalView(st) +
       prechargeurView(st) +
       '<h3>Fenêtre « Ajouter à l’écran d’accueil »</h3>' + '<div class="c46-live" data-live="accueil" aria-label="Aperçu de la fenêtre"></div>' +
@@ -2159,14 +2176,15 @@
       else if (c[0] === "phone") v = v.replace(/[^\d+ ]/g, "").trim();
       else if (c[0] === "telegram") v = v.replace(/^https?:\/\/(www\.)?t\.me\//i, "").replace(/^@/, "").replace(/\/+$/, "");
       else if (c[0] === "snapchat") v = v.replace(/^https?:\/\/(www\.)?snapchat\.com\/add\//i, "").replace(/^@/, "").replace(/\/+$/, "");
-      return { cle: c[0], nom: c[1].replace(/ \(.*\)/, ""), famille: c[2], valeur: v, actif: v.length > 0, type: c[0] };
+      return { cle: c[0], nom: c[1].replace(/ \(.*\)/, ""), famille: c[2], valeur: v,
+        actif: !!v && ck46("c46-r-c-actif-" + c[0]), type: c[0] };
     }).filter(function (c) { return c.valeur; });
     var url = d.contact.filter(function (c) { return c.cle === "site"; })[0];
-    if (url && !/^https?:\/\//i.test(url.valeur)) return "Le site web doit commencer par http:// ou https://.";
+    if (url && url.actif && !/^https?:\/\//i.test(url.valeur)) return "Le site web doit commencer par http:// ou https://.";
     var mail = d.contact.filter(function (c) { return c.cle === "mail"; })[0];
-    if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.valeur)) return "L’adresse e-mail n’est pas valide.";
+    if (mail && mail.actif && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.valeur)) return "L’adresse e-mail n’est pas valide.";
     var wa = d.contact.filter(function (c) { return c.cle === "whatsapp"; })[0];
-    if (wa && (wa.valeur.length < 8 || wa.valeur.length > 15)) return "Le numéro WhatsApp doit comporter 8 à 15 chiffres (indicatif compris).";
+    if (wa && wa.actif && (wa.valeur.length < 8 || wa.valeur.length > 15)) return "Le numéro WhatsApp doit comporter 8 à 15 chiffres (indicatif compris).";
     if (document.getElementById("c46-r-pl-style")) d.prechargeur = cfgPrechargeurForm();
     if (document.getElementById("c46-r-logo-fond")) {
       d.infos = Object.assign({}, d.infos || {});
