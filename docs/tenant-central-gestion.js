@@ -3034,8 +3034,8 @@
       if (data.mode === "own" && document.getElementById("c46-tg-captcha")) data.garde = { captcha: ck46("c46-tg-captcha"), canal: txt46("c46-tg-canal"), lien: txt46("c46-tg-lien") };
       call("telegram", "save", { data: data }).then(function (r) {
         state.telegram = r.telegram; render();
-        message(r.bot_branche === true ? "Bot enregistré et branché ✅ Touchez « Relier mon bot en un geste »." : r.bot_branche === false
-          ? "Token enregistré, mais Telegram n’a pas accepté le branchement. Réessayez dans un instant." : "Notifications enregistrées.", r.bot_branche === false ? "error" : "success");
+        message(r.garde_avertissement || (r.bot_branche === true ? "Bot enregistré et branché ✅ Touchez « Relier mon bot en un geste »." : r.bot_branche === false
+          ? "Token enregistré, mais Telegram n’a pas accepté le branchement. Réessayez dans un instant." : "Notifications enregistrées."), r.bot_branche === false ? "error" : "success");
       })
         .catch(function (e) { message(e.message, "error"); });
       return;
