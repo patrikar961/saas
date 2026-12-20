@@ -92,7 +92,7 @@ const REASONS: Record<string, [number, string]> = {
 };
 
 // Sous-ensemble PUBLIC des réglages (liste blanche) : jamais de GPS, ni de clés internes.
-function publicSettings(d: Record<string, unknown>) {
+function publicSettings(d: Record<string, unknown>, liensLegaux: unknown = null) {
   const liv = isObj(d.livraison) ? d.livraison : {};
   const modes = isObj(d.modes) ? d.modes : {};
   const livOk = typeof liv.frais === "number" && typeof liv.gratuiteAPartirDe === "number";
@@ -104,7 +104,9 @@ function publicSettings(d: Record<string, unknown>) {
   };
   // V134 : le lieu de rendez-vous du meet-up (texte public) était saisi par le commerçant mais jamais transmis au client.
   const lieu = typeof modes.lieu_meetup === "string" ? modes.lieu_meetup.trim().slice(0, 120) : "";
-  const out: Record<string, unknown> = { livraison: liv, modes: pub, modes_publics: lieu ? { ...pub, lieu_meetup: lieu } : pub };
+  const ll = isObj(liensLegaux) ? liensLegaux : {};
+  const out: Record<string, unknown> = { livraison: liv, modes: pub, modes_publics: lieu ? { ...pub, lieu_meetup: lieu } : pub,
+    liens_legaux: { mentions: ll.mentions !== false, cgv: ll.cgv !== false, confidentialite: ll.confidentialite !== false } };
   // V120 : coordonnées de règlement affichées au client après une commande d'envoi (destinations publiques par nature).
   for (const k of ["crypto_adresse", "crypto_reseau", "iban", "titulaire"]) {
     if (typeof d[k] === "string" && d[k]) out[k] = (d[k] as string).slice(0, 120);
@@ -229,7 +231,7 @@ Deno.serve(async (req) => {
       "booking-slots", "create-booking", "track-booking", "cancel-booking"].includes(action)) return fail("Action non autorisée.", 400, origin);
 
     const { data: boutique, error: be } = await db.from("platform_boutiques")
-      .select("id,nom,statut,central_runtime_status").eq("slug", slug).maybeSingle();
+      .select("id,nom,statut,central_runtime_status,liens_legaux").eq("slug", slug).maybeSingle();
     if (be) throw be;
     if (!boutique || boutique.statut !== "active") return fail("Boutique indisponible.", 404, origin);
     if (boutique.central_runtime_status !== "ready") return fail("La boutique n'est pas encore ouverte.", 409, origin);
@@ -261,7 +263,7 @@ Deno.serve(async (req) => {
         })) : [];
         return { id: p.id, nom: p.nom, rayon: p.rayon, prix: p.prix, stock: stockEtat(p.stock), contenu: { ...contenu, options } };
       });
-      const reglages = publicSettings(isObj(st?.donnees) ? st!.donnees as Record<string, unknown> : {});
+      const reglages = publicSettings(isObj(st?.donnees) ? st!.donnees as Record<string, unknown> : {}, boutique.liens_legaux);
       reglages.nom = reglages.nom ?? boutique.nom;
       // V121 : seuls les avis PUBLIÉS par le commerçant sortent, avec trois champs.
       const avis = (rv ?? []).map((r: Record<string, unknown>) => {
