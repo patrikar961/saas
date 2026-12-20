@@ -18,3 +18,27 @@
 .legal-switches>b{width:100%;font-size:13px;color:var(--muted,#aaa)}
 .legal-switches .checkline{display:flex;align-items:center;gap:7px;margin:0;font-size:13px}
 .legal-switches input{accent-color:var(--accent,#e58b32)}
+
+
+/* V258 — poste de pilotage et accès rapide aux boutiques */
+.store-command{margin:0 0 18px;padding:20px}
+.store-command__top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.store-command__top h2{margin:4px 0}
+.store-command__top p:not(.eyebrow){margin:0;font-size:13px}
+.store-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.store-metric{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#0b0f19;border:1px solid var(--line);color:#f4f6fb;padding:13px;border-radius:12px;min-width:0}
+.store-metric span{font-size:12px;color:var(--muted)}
+.store-metric b{font-size:25px;line-height:1.1}
+.store-metric small{font-size:11px}
+.store-metric--attention{border-color:#765b35;background:#21190f}
+.store-finder{display:grid;grid-template-columns:1.15fr 1fr .8fr;gap:12px;align-items:end}
+.store-finder label{margin:0;font-size:12px}
+.store-finder input,.store-finder select{margin-top:6px;min-height:46px}
+.store-command__bottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
+.store-health{border-left:3px solid #7d9d4b;padding:7px 10px;background:#a5dc4510;border-radius:0 8px 8px 0}
+.store-health--attention{border-color:#d49a49;background:#d49a4912}
+.store--selected{border-color:var(--accent);box-shadow:0 0 0 1px #b8ff4530}
+.store-empty{padding:24px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+.store-empty p{margin:6px 0 14px}
+.store-command button:focus-visible,.store-finder input:focus-visible,.store-finder select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:800px){.store-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.store-finder{grid-template-columns:1fr}.store-command__top{align-items:flex-start}.store-command__top .secondary{white-space:nowrap}.store-command__bottom{flex-direction:column;gap:4px}}
