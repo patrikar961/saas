@@ -3529,6 +3529,29 @@
     var isProductVideo = t.id === "c46-product-video";
     var isCatalogPhoto = t.id === "c46-catalog-media";
     var isCatalogVideo = t.id === "c46-catalog-video";
+    var isCategoryIcon = t.id === "c46-category-icon";
+    if (isCategoryIcon) {
+      var iconFile = (t.files || [])[0];
+      var categoryNameForIcon = (document.getElementById("c46-cname") || {}).value || "";
+      if (!iconFile) return;
+      if (!categoryNameForIcon.trim()) { message("Indiquez d’abord le nom de la catégorie.", "error"); t.value = ""; return; }
+      var categoryIdForIcon = (document.getElementById("c46-cid") || {}).value.trim() || idUnique(categoryNameForIcon.trim(), state.categories.map(function (c) { return c.id; }).concat(["divers"]));
+      document.getElementById("c46-cid").value = categoryIdForIcon;
+      t.disabled = true;
+      message("Préparation et envoi de l’icône…");
+      preparerPhoto(iconFile).then(function (prepared) {
+        if (prepared.size > PHOTO_MAX_OCTETS) throw new Error("Icône trop lourde : 8 Mo maximum.");
+        return mediaCall("upload", { scope: "category", category_id: categoryIdForIcon }, prepared);
+      }).then(function (r) {
+        if (!r || !r.media) throw new Error("L’icône n’a pas pu être enregistrée.");
+        document.getElementById("c46-cicon").value = JSON.stringify(r.media);
+        var preview = document.getElementById("c46-category-icon-preview");
+        if (preview) preview.innerHTML = '<div class="c46-media-item"><img src="' + escapeHtml(r.media.url) + '" alt="Aperçu de l’icône"><small>Icône personnalisée enregistrée</small></div>';
+        var remove = root.querySelector('[data-c46="category-icon-remove"]'); if (remove) remove.hidden = false;
+        message("Icône déposée. Enregistrez la catégorie pour la publier.", "success");
+      }).catch(function (e) { message(e.message, "error"); }).finally(function () { t.disabled = false; t.value = ""; });
+      return;
+    }
     if (isProductPhoto || isProductVideo || isCatalogPhoto || isCatalogVideo) {
       var files = Array.prototype.slice.call(t.files || []);
       if (!files.length) return;
@@ -3642,9 +3665,18 @@
         message("Indiquez un nom et un ordre d’affichage (nombre entier).", "error");
         return;
       }
+      var iconRaw = (document.getElementById("c46-cicon") || {}).value || "";
+      var categoryIcon = null;
+      try { categoryIcon = iconRaw ? JSON.parse(iconRaw) : null; } catch (_) { message("L’icône sélectionnée est invalide.", "error"); return; }
+      var previousCategory = state.categories.find(function (c) { return c.id === categoryId; });
       call("categories", "save", { id: categoryId, data: {
-        id: categoryId, nom: categoryName, emoji: categoryEmoji, position: categoryPosition
-      }}).then(loadAll).catch(function (e) { message(e.message, "error"); });
+        id: categoryId, nom: categoryName, emoji: categoryEmoji, position: categoryPosition,
+        icon_path: categoryIcon && categoryIcon.path || "", icon_url: categoryIcon && categoryIcon.url || ""
+      }}).then(function () {
+        if (previousCategory && previousCategory.icon_path && (!categoryIcon || previousCategory.icon_path !== categoryIcon.path)) {
+          return mediaCall("delete", { path: previousCategory.icon_path }).catch(function () {});
+        }
+      }).then(loadAll).catch(function (e) { message(e.message, "error"); });
       return;
     }
     if (event.target.id !== "c46-product") return;
