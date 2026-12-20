@@ -66,11 +66,12 @@
 /* V222 : « Où arrivent vos nouvelles commandes ? » en haut des réglages, et « Comment vos clients sont prévenus ». */
 .c46-alertes-etat{margin:0 0 14px;padding:14px 16px;border-radius:16px;border:1px solid var(--c-accent,#d7a86e);background:color-mix(in srgb,var(--c-accent,#d7a86e) 8%,transparent)}
 .c46-alertes-etat__titre{margin:0 0 8px;font-weight:800;font-size:16px}
-.c46-alertes-etat__ligne{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}
-.c46-alertes-etat__ligne span{flex:1;font-weight:600;white-space:nowrap}
-.c46-alertes-etat__ligne b{font-weight:600;font-size:14px;opacity:.75;text-align:right}
+/* Sur mobile, libellé et état s'empilent à gauche ; l'action reste dans sa propre colonne. */
+.c46-alertes-etat__ligne{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;row-gap:3px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08);min-width:0}
+.c46-alertes-etat__ligne span{grid-column:1;grid-row:1;font-weight:600;white-space:normal;min-width:0;overflow-wrap:anywhere}
+.c46-alertes-etat__ligne b{grid-column:1;grid-row:2;min-width:0;font-weight:600;font-size:14px;opacity:.75;text-align:left;overflow-wrap:anywhere}
 .c46-alertes-etat__ligne b.ok{opacity:1;color:#57d37f}
-.c46-alertes-etat__ligne button{min-height:38px;padding:0 14px;border-radius:999px;font-weight:700;background:var(--c-accent,#d7a86e);color:#151008;border:0}
+.c46-alertes-etat__ligne button{grid-column:2;grid-row:1 / span 2;justify-self:end;min-width:0;max-width:100%;min-height:38px;padding:0 12px;border-radius:999px;font-weight:700;white-space:nowrap;box-sizing:border-box;background:var(--c-accent,#d7a86e);color:#151008;border:0}
 .c46-prevenus{display:grid;gap:10px;margin:6px 0 10px}
 .c46-prevenus>div{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05)}
 .c46-prevenus span{font-size:20px;line-height:1.2}
