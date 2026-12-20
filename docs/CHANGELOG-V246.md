@@ -1,23 +1,23 @@
-# V246 — modèle Streetwear (c69-51) aligné sur la boutique de référence
+# V246 — garde d'entrée du bot Telegram propre (captcha + canal à rejoindre)
 
-- Marque sans émoji, numéro en couleur ; un seul menu (celui du haut, avec Arrivages, souligné actif au défilement) ; barre du bas retirée.
-- Accueil : pastille « N modèles en stock » sur le visuel, chiffres clés sur une ligne, un seul visuel sur mobile, 2e bouton « Prochains arrivages ».
-- Catalogue : filtres en pastilles sans émoji, listes (Taille, Trier) avec libellé sur la même ligne.
-- Cartes : « Aperçu rapide », « N tailles » / « Épuisé », bouton Ajouter sous le prix, texte aligné à gauche.
-- Arrivages : en-tête « Calendrier / Prochains arrivages » ; pied de page avec livraison et lien de suivi.
-- Toutes les boutiques : la bannière n'est plus ajoutée automatiquement. Case « Afficher mes médias du catalogue en bannière » dans Réglages (décochée par défaut).
-- Autres boutiques : le bouton « Le mot de la maison » de l'accueil n'est plus affiché quand la boutique n'a pas de texte d'accueil.
+Pour chaque boutique en mode « Mon propre bot » (token), la gestion propose une « Protection d'entrée » :
+- **Captcha** : un calcul simple à 4 boutons. 3 erreurs = pause de 10 min. Un défi vaut 5 min. Une fois réussi, acquis pour ce client.
+- **Canal à rejoindre** : bouton « Rejoindre le canal » (lien public ou lien d'invitation) puis « J'ai rejoint », vérifié par Telegram. Revérifié au plus une fois par 24 h.
+- Les deux se cumulent : captcha puis canal, puis la vitrine de la boutique (menu d'accueil).
+- Le commerçant n'est jamais soumis à sa propre garde (pour l'essayer : un autre compte Telegram).
+- Si Telegram ne permet pas de vérifier le canal (bot retiré de l'administration…), le client n'est pas bloqué.
 
-## V247 — marque, arrivages, « Me prévenir » (modèle Streetwear)
-- Nouveaux champs produit (Gestion → Produits, modèle Streetwear uniquement) : « Marque » et « Date d'arrivage ».
-- Marque : affichée au-dessus du nom, filtre Marque (si 2 marques ou plus) et bandeau défilant des marques.
-- Date d'arrivage à venir : le produit n'est pas vendu avant ce jour, il apparaît dans « Prochains arrivages » (date, nom, marque · tailles) ; la date passée, il rejoint le catalogue.
-- « Me prévenir » : ouvre un message prêt à envoyer à la boutique (WhatsApp, sinon Telegram ou SMS d'après ses contacts).
-- Aucun changement de base de données : les champs sont enregistrés dans le contenu du produit.
+## Fichiers
+- `supabase/migrations/20261220_corner69_v246_garde_bot.sql` : colonne `platform_boutiques.telegram_garde` + table `platform_telegram_garde` (RLS, accès serveur uniquement).
+- `supabase/functions/telegram-link/garde.ts` (logique), `index.ts` (branchement), `garde.test.mjs` (8 scénarios).
+- `supabase/functions/tenant-business-api/garde.ts` (copie de la logique de validation) et `index.ts` (lecture/enregistrement, vérifie que le bot est administrateur du canal).
+- `docs/tenant-central-gestion.js` (bloc « Protection d'entrée »), `docs/demo-serveur.js` (démo), `docs/tenant-loader.js` (cache).
 
-## V248 — autres boutiques
-- Les éléments propres au modèle Streetwear (visuels produits de l'accueil, boutons « Voir le catalogue / Le mot de la maison », sections Arrivages, Le mot de la maison, Avis d'accueil, pied de page) ne s'affichent plus dans les autres boutiques. C'était l'origine de la « bannière » apparue partout depuis la V245.2.
+## Ordre de mise en ligne
+1. Appliquer la migration. 2. Déployer `telegram-link` puis `tenant-business-api`. 3. Publier `docs/`.
+Rien n'est déployé par ce paquet.
 
-## V249 — style épuré (boutiques qui le choisissent)
-- Deux nouvelles palettes dans Réglages : « Épuré clair » et « Épuré sombre ». Quand l'une est choisie, la boutique passe à un style minimal : accueil à plat, pastilles sobres, cartes produits en grille (photo carrée, nom, description, prix, bouton rond), filtres sans émoji, barre du bas allégée.
-- Aucun changement pour les boutiques qui gardent leur palette actuelle.
+## Contrôles effectués
+- 8 scénarios de la logique (captcha, erreurs, pause, expiration, canal, captcha + canal, vérification impossible, validation des réglages) avec un Telegram simulé : tous réussis.
+- Vérification de syntaxe des fichiers TypeScript modifiés ; rendu du bloc dans la gestion (démo locale), valeurs lues par le formulaire correctes.
+- NON testé : un vrai bot Telegram, un vrai canal, la migration sur la base, l'exécution Deno.

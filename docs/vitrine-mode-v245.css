@@ -88,7 +88,15 @@
 :root[data-template-id="c69-51"]:not(#_) .mode-nav{margin-left:auto;margin-right:12px}
 }
 
-/* V245.3 — cartes produit : le bouton Ajouter passe sous le prix. */
-:root[data-template-id="c69-51"]:not(#_) #grille .carte__bas{flex-direction:column!important;align-items:stretch!important;gap:10px!important}
-:root[data-template-id="c69-51"]:not(#_) #grille .carte__bas>span:first-child{width:100%}
-:root[data-template-id="c69-51"]:not(#_) #grille .carte__bas .mini-plus{width:100%!important;min-width:0!important;max-width:none!important;align-self:stretch!important}
+/* V245.2 — bandeau des marques et filtres Marque / Taille (c69-51). Les marques viennent du champ « marque » des produits publiés. */
+.mode-marques{display:none}
+:root[data-template-id="c69-51"]:not(#_) .mode-marques:not([hidden]){display:block;overflow:hidden;border-block:1px solid var(--jeu-bordure);padding:18px 0;margin:6px 0 0}
+:root[data-template-id="c69-51"]:not(#_) .mode-marques__piste{display:flex;width:max-content;animation:modeMarques 32s linear infinite}
+:root[data-template-id="c69-51"]:not(#_) .mode-marques__piste>div{display:flex;align-items:center;flex-shrink:0;gap:clamp(22px,4vw,44px);padding-right:clamp(22px,4vw,44px)}
+:root[data-template-id="c69-51"]:not(#_) .mode-marques span{font-family:"STV Anton",Impact,sans-serif;font-size:clamp(15px,2vw,22px);letter-spacing:.06em;text-transform:uppercase;color:var(--jeu-doux);white-space:nowrap}
+:root[data-template-id="c69-51"]:not(#_) .mode-marques i{font-style:normal;color:var(--jeu-doux);opacity:.5}
+@keyframes modeMarques{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){:root[data-template-id="c69-51"]:not(#_) .mode-marques__piste{animation:none;flex-wrap:wrap;width:auto}:root[data-template-id="c69-51"]:not(#_) .mode-marques__piste>div[aria-hidden="true"]{display:none}}
+:root[data-template-id="c69-51"]:not(#_) .mode-filtre-marque,:root[data-template-id="c69-51"]:not(#_) .mode-filtre-taille{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:10px;margin-bottom:10px}
+:root[data-template-id="c69-51"]:not(#_) .mode-filtre-marque[hidden],:root[data-template-id="c69-51"]:not(#_) .mode-filtre-taille[hidden]{display:none!important}
+@media(min-width:1024px){:root[data-template-id="c69-51"]:not(#_) .mode-filtre-marque,:root[data-template-id="c69-51"]:not(#_) .mode-filtre-taille{grid-template-columns:72px 260px}}

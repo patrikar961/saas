@@ -23,18 +23,6 @@
 
   var PALETTES = {
 
-    /* ---------------- Épuré : fonds neutres, un seul vert, aucun halo ---------------- */
-    "epure-clair": {
-      nom: "Épuré clair", fond: "#f6f7f4", carte: "#ffffff", carte2: "#eceee9",
-      texte: "#161a17", doux: "#6a726c", accent: "#1f7a4d", aTexte: "#ffffff",
-      degrade: "#1f7a4d", lueur: "rgba(31,122,77,.08)"
-    },
-    "epure-sombre": {
-      nom: "Épuré sombre", fond: "#0d0f0e", carte: "#151816", carte2: "#1e221f",
-      texte: "#f3f6f3", doux: "#98a39b", accent: "#6fd39c", aTexte: "#07150e",
-      degrade: "#6fd39c", lueur: "rgba(111,211,156,.08)"
-    },
-
     /* ---------------- Les 6 d'origine ---------------- */
     "nuit-cafe": {
       nom: "Nuit café", fond: "#0b0908", carte: "#171310", carte2: "#201a15",
@@ -202,7 +190,6 @@
   };
 
   var ORDRE = [
-    "epure-clair", "epure-sombre",
     "nuit-cafe", "neon-rose", "neon-magenta", "neon-fuchsia",
     "neon-rouge", "neon-corail", "neon-orange", "neon-jaune",
     "neon-lime", "neon-emeraude", "neon-jade", "neon-menthe",

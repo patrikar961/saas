@@ -32,14 +32,11 @@ async function prechargeurPublic(db: any, id: string, nomBoutique: string) {
     const { data } = await db.from("tenant_settings").select("donnees").eq("boutique_id", id).maybeSingle();
     const d = data && typeof data.donnees === "object" && data.donnees ? data.donnees : {};
     const p = d.prechargeur && typeof d.prechargeur === "object" ? d.prechargeur : null;
-    if (!p) return { pl: null, logo: null };
+    if (!p || p.actif !== true) return null;
     const chemin = p.image && typeof p.image === "object" ? String(p.image.path ?? "") : "";
     const okImage = new RegExp("^" + id + "/catalog/[0-9a-f-]{36}\\.(jpg|jpeg|png|webp|gif|avif)$", "i").test(chemin);
     const image = okImage ? { url: db.storage.from("corner69-tenant-media").getPublicUrl(chemin).data.publicUrl } : null;
-    // V252 : le logo déposé reste utilisable (logo en fond, couleurs du site) même si le préchargeur n'est pas activé.
-    const logo = image;
-    if (p.actif !== true) return { pl: null, logo };
-    const pl = {
+    return {
       actif: true,
       style: STYLES_PL.includes(p.style) ? p.style : "anneau",
       forme: FORMES_PL.includes(p.forme) ? p.forme : "arrondi",
@@ -51,8 +48,7 @@ async function prechargeurPublic(db: any, id: string, nomBoutique: string) {
       nom: p.nom !== false,
       titre: String((typeof d.nom === "string" && d.nom.trim()) || nomBoutique || "").slice(0, 60),
     };
-    return { pl, logo };
-  } catch { return { pl: null, logo: null }; }
+  } catch { return null; }
 }
 
 // V210 : nom public du bot Telegram qui écrira au client (bouton « Trouver mon ID » du formulaire de commande).
@@ -127,10 +123,9 @@ Deno.serve(async (req) => {
     let modeles = null;
     try { const { data } = await db.rpc("platform_modeles_boutique_v189", { p_boutique_id: boutique.id }); modeles = data ?? null; } catch { modeles = null; }
     const bot = complete && boutique.exemple !== true ? await botClient(boutique) : "";
-    const plPublic = await prechargeurPublic(db, boutique.id, boutique.nom);
     return json({
       boutique: { id: boutique.id, slug: boutique.slug, nom: boutique.nom, secteur: boutique.secteur, template_id: boutique.template_id,
-        prechargeur: plPublic.pl, ...(plPublic.logo ? { logo: plPublic.logo } : {}), fonctions: { bot: complete, notifications: complete }, modeles,
+        prechargeur: await prechargeurPublic(db, boutique.id, boutique.nom), fonctions: { bot: complete, notifications: complete }, modeles,
         ...(boutique.exemple === true ? { exemple: true } : {}),
         ...(boutique.bouton_ajout ? { bouton_ajout: boutique.bouton_ajout } : {}),
         ...(bot ? { telegram_bot: bot } : {}) },
