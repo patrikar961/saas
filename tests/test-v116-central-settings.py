@@ -18,6 +18,7 @@ ok = {
  "aperçu des coordonnées respecte l’interrupteur « Afficher ce lien »": 'valChamp("c46-r-c-actif-" + c[0])' in g,
  "horaires des jours fermés conservés séparément": "horaires_inactifs" in g and "delete horairesInactifs[j[0]]" in g,
  "médias supprimés uniquement après suppression confirmée du produit": g.indexOf("if (ressource === \"products\")") < g.indexOf("galerie.forEach(function (m) { if (m && m.path) chemins.push(m.path); })") and "produits.forEach(function (p)" not in g,
+ "suppression unitaire : médias nettoyés uniquement après suppression du produit": g.includes('var deleteGallery = deleteProduct && deleteProduct.contenu && Array.isArray(deleteProduct.contenu.media_gallery)') and g.indexOf('call("products", "delete", { id: deleteProductId })') < g.indexOf('mediaCall("delete", { path: m.path })', g.indexOf('call("products", "delete", { id: deleteProductId })')) and "n’ont pas pu être nettoyés du stockage" in g,
  "horaires archivés validés même quand le jour est fermé": 'erreur = erreur || (j[1] + " : l’heure de fin doit suivre l’heure de début.")' in g and 'erreur = erreur || (j[1] + " : la seconde plage doit commencer après la première.")' in g,
 }
 bad = [k for k, v in ok.items() if not v]
