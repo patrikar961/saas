@@ -489,6 +489,8 @@
       '.c46-pcard-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px}.c46-pcard-body small{color:var(--p-doux);font-size:11px}.c46-pcard-body p{margin:3px 0;color:var(--p-doux);font-size:11.5px;line-height:1.4}.c46-pcard-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.c46-pcard-prix{color:var(--p-accent);font-weight:800}.c46-pcard .c46-ph-cta{margin:0}' +
       '.c46-catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}.c46-catcard{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--c46-bord,#443a31);border-radius:14px;background:var(--c-carte2,#28221d)}.c46-catcard div{flex:1;display:flex;flex-direction:column}.c46-catcard small{color:var(--c-doux,#b8aea4)}.c46-cat-emoji{font-size:28px;width:42px;height:42px;object-fit:contain;border-radius:10px}.c46-catcard button{min-height:38px;padding:6px 10px}' +
       '.c46-cat-colors{display:flex;align-items:center;gap:12px;margin:8px 0 14px}.c46-cat-colors input{width:58px;height:48px;padding:3px;border-radius:12px}.c46-category-live{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid rgba(255,255,255,.18);border-radius:16px;margin:10px 0 16px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2)}.c46-category-live span{font-size:28px;display:grid;place-items:center;width:44px;height:44px}.c46-category-live img{width:38px;height:38px;object-fit:contain}.c46-category-live strong{flex:1}.c46-category-live small{opacity:.75}' +
+      /* V264 : les actions « Activer » restent dans leur ligne sur petit écran. */
+      '.c46-alertes-etat{display:grid;gap:10px;min-width:0}.c46-alertes-etat__ligne{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;min-width:0;padding:10px 0;border-bottom:1px solid var(--c46-bord,#443a31)}.c46-alertes-etat__ligne>span{min-width:0;overflow-wrap:anywhere}.c46-alertes-etat__ligne>b{font-size:13px;white-space:nowrap}.c46-alertes-etat__ligne>button{width:auto!important;max-width:100%;min-width:76px;min-height:40px;padding:7px 12px!important;white-space:normal;overflow-wrap:anywhere}@media(max-width:420px){.c46-alertes-etat__ligne{grid-template-columns:minmax(0,1fr) auto;gap:7px}.c46-alertes-etat__ligne>b{grid-column:1;grid-row:2}.c46-alertes-etat__ligne>button{grid-column:2;grid-row:1/3;min-width:68px;padding:7px 9px!important}}' +
       '[data-c46="category-icon-remove"][hidden]{display:none!important}.c46-emojis{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.c46 .c46-emojis button{min-height:42px;width:42px;padding:0;font-size:20px;box-shadow:none}.c46 .c46-emojis button.on{border-color:var(--c-accent,#e8a33d);background:color-mix(in srgb,var(--c-accent,#e8a33d) 20%,transparent)}' +
       /* V145 : aperçus en direct (téléphone, panier, modes, fenêtre). */
       '.c46-live{margin:8px 0 14px}.c46-live-sticky{position:sticky;top:6px;z-index:6}.c46-live-legend{margin:6px 0 0;text-align:center;font-size:11.5px;color:var(--c-doux,#b8aea4)}' +
@@ -2229,9 +2231,9 @@
   /* V263 : normalise les libellés avant de chercher les fichiers de docs/icones/. */
   function nomIcone(nom) {
     var cle = String(nom || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    if (cle.indexOf("telegram") >= 0) return "telegram";
-    if (cle.indexOf("whatsapp") >= 0 || cle === "wa") return "whatsapp";
-    if (cle.indexOf("coordonnees") >= 0 || cle.indexOf("appel") >= 0 || cle === "telephone") return "appel";
+    if (cle.indexOf("telegram") >= 0 || cle === "tg") return "telegram";
+    if (cle.indexOf("whatsapp") >= 0 || cle === "wa" || cle.indexOf("what-s-app") >= 0) return "whatsapp";
+    if (cle.indexOf("coordonnees") >= 0 || cle.indexOf("appel") >= 0 || cle.indexOf("telephone") >= 0 || cle === "phone" || cle === "tel" || cle === "call") return "appel";
     return cle;
   }
   function trouverIcone(nom) {
