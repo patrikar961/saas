@@ -131,3 +131,27 @@
   #pileLivreur .lv-carte__zone{min-height:260px}
   #pileLivreur .lv-arret .g-cmd__etat{gap:7px}
 }
+
+
+/* Cinquième passe — connexion et navigation du livreur sur petit écran. */
+#pileLivreur .g-connexion{
+  box-sizing:border-box;width:min(100%,460px);margin:clamp(22px,7vh,72px) auto;
+  padding:clamp(20px,5vw,30px);border:1px solid var(--c-bordure);
+  border-radius:22px;background:var(--c-carte);box-shadow:0 16px 42px rgba(0,0,0,.2);
+}
+#pileLivreur .g-connexion .titre{line-height:1.25}
+#pileLivreur .g-connexion .plomb{line-height:1.55}
+#pileLivreur .g-connexion .bloc-champ{margin:20px 0 14px}
+#pileLivreur .g-connexion .etiquette{display:block;margin-bottom:8px;font-weight:700}
+#pileLivreur .g-connexion .champ{box-sizing:border-box;width:100%;min-height:54px;padding:12px 14px;font-size:18px;letter-spacing:.08em}
+#pileLivreur .g-connexion #lEntrer{width:100%;min-height:56px;font-size:17px}
+#pileLivreur .lv-astuce{padding:12px;border-radius:12px;background:var(--c-carte2);line-height:1.5}
+#pileLivreur .g-onglets{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;padding:3px 1px 10px}
+#pileLivreur .g-onglets::-webkit-scrollbar{display:none}
+#pileLivreur .g-onglet{flex:1 0 calc(50% - 8px);scroll-snap-align:start}
+@media(max-width:600px){
+  #pileLivreur .g-connexion{margin:24px auto;padding:20px 17px;border-radius:18px}
+  #pileLivreur .g-connexion .champ{min-height:56px;font-size:18px}
+  #pileLivreur .g-onglets{position:sticky;top:0;z-index:8;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:var(--c-fond)}
+  #pileLivreur .g-onglet{min-width:0;min-height:48px;white-space:normal}
+}
