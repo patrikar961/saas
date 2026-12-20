@@ -1755,10 +1755,11 @@
       '<input id="c46-pl-file" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif">' +
       '<button type="button" class="c46-upload-btn" data-c46="pl-retirer"' + (img ? '' : ' hidden') + '>🗑️ Retirer l’image</button></div>' +
       '<p class="c46-muted">Sans image, l’initiale de votre boutique est affichée. Une image carrée donne le meilleur rendu.</p>' +
-      '<h4>Logo sur la boutique</h4><p class="c46-muted">Ces deux interrupteurs utilisent le logo déposé ci-dessus. Ils sont désactivés tant que vous ne les cochez pas.</p>' +
+      '<h4>Logo sur la boutique</h4><p class="c46-muted">Ces trois interrupteurs utilisent le logo déposé ci-dessus. Ils sont désactivés tant que vous ne les cochez pas.</p>' +
       cochePl("c46-r-logo-fond", "Mettre mon logo en arrière-plan de la boutique", ((st.infos || {}).logo_fond === true)) +
       cochePl("c46-r-logo-theme", "Adapter les couleurs du site à mon logo", ((st.infos || {}).theme_logo === true)) +
-      '<p class="c46-muted">Le fond affiche votre logo en filigrane discret. L’adaptation reprend la couleur dominante de votre logo pour les boutons, les prix et les fonds, en gardant votre choix clair ou sombre. Pensez à enregistrer.</p>' +
+      cochePl("c46-r-logo-banniere", "Afficher une bannière avec mon logo en haut de l’accueil", ((st.infos || {}).banniere_logo === true)) +
+      '<p class="c46-muted">Le fond affiche votre logo en filigrane discret. La bannière montre votre logo, le nom et le slogan de la boutique dans la carte d’accueil. L’adaptation reprend la couleur dominante de votre logo pour les boutons, les prix et les fonds, en gardant votre choix clair ou sombre. Pensez à enregistrer.</p>' +
       '<h4>Animation</h4><input type="hidden" id="c46-r-pl-style" value="' + escapeHtml(c.style) + '">' +
       '<div class="c46-pickrow c46-pl-styles" data-live="prechargeur-styles" role="listbox" aria-label="Styles de préchargeur"></div>' +
       '<label for="c46-r-pl-forme">Forme du logo</label><select id="c46-r-pl-forme">' + optionsListe(P.FORMES, c.forme) + '</select>' +
@@ -2159,6 +2160,7 @@
       d.infos = Object.assign({}, d.infos || {});
       d.infos.logo_fond = ck46("c46-r-logo-fond");
       d.infos.theme_logo = ck46("c46-r-logo-theme");
+      d.infos.banniere_logo = ck46("c46-r-logo-banniere");
     }
     d.accueil = Object.assign({}, d.accueil || {}, {
       actif: ck46("c46-r-a-actif"), titre: txt46("c46-r-a-titre"), commentaire: txt46("c46-r-a-commentaire"), bouton: txt46("c46-r-a-bouton"),

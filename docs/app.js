@@ -235,7 +235,7 @@
     var th = (API.central ? null : lire("corner69.theme", null)) || (ETAT.reglages && ETAT.reglages.theme) || (API.central ? null : ((window.Corner69Theme && window.Corner69Theme.secteurs[secteurBoutique]) || {}).palette);
     if (th && window.Corner69Theme) window.Corner69Theme.appliquer(th);
     /* V252 : logo en fond / couleurs tirées du logo (options du commerçant). */
-    if (window.STVLogoTheme) { try { window.STVLogoTheme.definir(ETAT.reglages && ETAT.reglages.infos); } catch (e) {} }
+    if (window.STVLogoTheme) { try { window.STVLogoTheme.definir(ETAT.reglages && ETAT.reglages.infos, ETAT.reglages); } catch (e) {} }
     var layoutCatalogue = (API.central ? (ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.catalogue_layout) || null : null) || lire("corner69.catalogue.layout", (ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.catalogue_layout) || ((window.Corner69Theme && window.Corner69Theme.secteurs[secteurBoutique]) || {}).layout || "grid");
     document.documentElement.setAttribute("data-catalog-layout", layoutCatalogue);
     if (window.Corner69StoreConfig && !API.central) window.Corner69StoreConfig.apply(ETAT.reglages || {});
@@ -268,7 +268,7 @@
         var secteurEnLigne = r[1].infos.secteur || "cafe";
         document.documentElement.setAttribute("data-sector", secteurEnLigne);
         if (window.Corner69Theme && r[1].theme) window.Corner69Theme.appliquer(r[1].theme);
-        if (window.STVLogoTheme) { try { window.STVLogoTheme.definir(r[1].infos); } catch (e) {} }
+        if (window.STVLogoTheme) { try { window.STVLogoTheme.definir(r[1].infos, r[1]); } catch (e) {} }
         if (r[1].infos.catalogue_layout) document.documentElement.setAttribute("data-catalog-layout", r[1].infos.catalogue_layout);
       }
       if (r[1] && r[1].infos && r[1].infos.catalogue_layout) {

@@ -8,7 +8,7 @@
   "use strict";
   var RACINE = document.documentElement;
   var HTTPS = /^https:\/\/[a-z0-9.-]+\/[^\s"'<>]{1,500}$/i;
-  var ETAT = { fond: false, theme: false, url: "", palette: null, enCours: "" };
+  var ETAT = { fond: false, theme: false, banniere: false, url: "", palette: null, enCours: "" };
   var APPLIQUER_ORIGINE = null;
 
   /* ---------- Logo de la boutique ---------- */
@@ -34,6 +34,33 @@
     }
     el.style.backgroundImage = 'url("' + ETAT.url.replace(/"/g, "%22") + '")';
     RACINE.setAttribute("data-logo-fond", "1");
+  }
+
+  /* ---------- Mini bannière avec logo, en tête de la carte d'accueil ---------- */
+  function poserBanniere(reglages) {
+    var hero = document.querySelector(".heros");
+    var el = document.getElementById("stv-banniere");
+    if (!hero || !ETAT.banniere || !ETAT.url) {
+      if (el) el.parentNode.removeChild(el);
+      RACINE.removeAttribute("data-banniere-logo");
+      return;
+    }
+    var r = reglages && typeof reglages === "object" ? reglages : {};
+    var T = window.CORNER69_TENANT || {};
+    var nom = String(r.nom || T.nom || "").trim().slice(0, 60);
+    var slogan = String(r.slogan || "").trim().slice(0, 80);
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "stv-banniere"; el.className = "heros-banniere";
+      el.innerHTML = '<span class="hb-logo" aria-hidden="true"></span><span class="hb-txt"><b></b><small></small></span>';
+      hero.insertBefore(el, hero.firstChild);
+    }
+    var u = 'url("' + ETAT.url.replace(/"/g, "%22") + '")';
+    el.style.setProperty("--hb-img", u);
+    el.querySelector("b").textContent = nom;
+    el.querySelector("small").textContent = slogan;
+    el.querySelector("small").hidden = !slogan;
+    RACINE.setAttribute("data-banniere-logo", "1");
   }
 
   /* ---------- Couleurs tirées du logo ---------- */
@@ -188,7 +215,7 @@
   }
 
   /* Point d'entrée : appelé avec les réglages de la boutique (infos.logo_fond, infos.theme_logo). */
-  function definir(infos) {
+  function definir(infos, reglages) {
     envelopper();
     infos = infos && typeof infos === "object" ? infos : {};
     var u = urlLogo();
@@ -196,6 +223,8 @@
     ETAT.fond = infos.logo_fond === true && !!u;
     var avant = ETAT.theme;
     ETAT.theme = infos.theme_logo === true && !!u;
+    ETAT.banniere = infos.banniere_logo === true && !!u;
+    if (document.body) poserBanniere(reglages);
     if (document.body) poserFond(); else document.addEventListener("DOMContentLoaded", poserFond, { once: true });
     if (ETAT.theme) appliquerTheme();
     else if (avant) retirerTheme();
