@@ -2976,6 +2976,18 @@
       if (champ) { champ.value = pick.getAttribute("data-pick"); champ.dispatchEvent(new Event("change", { bubbles: true })); }
       return;
     }
+    var removeCategoryIcon = event.target.closest('[data-c46="category-icon-remove"]');
+    if (removeCategoryIcon) {
+      var iconRawToRemove = (document.getElementById("c46-cicon") || {}).value || "";
+      var iconToRemove = null;
+      try { iconToRemove = iconRawToRemove ? JSON.parse(iconRawToRemove) : null; } catch (_) {}
+      if (iconToRemove && iconToRemove.path) mediaCall("delete", { path: iconToRemove.path }).catch(function () {});
+      var iconField = document.getElementById("c46-cicon"); if (iconField) iconField.value = "";
+      var iconPreview = document.getElementById("c46-category-icon-preview"); if (iconPreview) iconPreview.innerHTML = "";
+      removeCategoryIcon.hidden = true;
+      message("Icône retirée. L’emoji sera utilisé.", "success");
+      return;
+    }
     var emo = event.target.closest("[data-c46-emoji]");
     if (emo) { var ce = document.getElementById("c46-cemoji"); if (ce) ce.value = emo.getAttribute("data-c46-emoji"); Array.prototype.forEach.call(emo.parentNode.children, function (b) { b.classList.toggle("on", b === emo); }); return; }
     var np = event.target.closest("[data-c46=\"new-product\"]");
