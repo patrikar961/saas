@@ -1687,7 +1687,8 @@
     var infos = st.infos || {}, tid = infos.template_id || "";
     var modeles = TP ? TP.list.filter(function (t) { return !t.custom; }).map(function (t) { return [t.id, t.name]; }) : [];
     var enreg = infos.template_designs && tid && infos.template_designs[tid];
-    var d = TD.normalize(enreg || null);
+    var enregInactif = infos.template_designs_inactifs && tid && infos.template_designs_inactifs[tid];
+    var d = TD.normalize(enreg || enregInactif || null);
     return '<h3>Modèle et studio visuel</h3><p class="c46-muted">Choisissez le modèle de votre vitrine, puis personnalisez-le. Sans personnalisation cochée, la vitrine garde la palette et le style du modèle.</p>' +
       '<div id="c46-studio-preview" class="c46-studio-preview" style="margin:10px 0 14px" aria-label="Aperçu de la vitrine" role="img"></div>' +
       '<label>Modèle de la vitrine</label><input type="hidden" id="c46-r-tpl" data-c46-apparence="template" value="' + escapeHtml(tid) + '">' + choixModeles(tid, infos.secteur) + retourModele(infos, tid) + choixBoutonAjout(typeof infos.bouton_ajout === "string" ? infos.bouton_ajout : "") +
@@ -1745,6 +1746,7 @@
       if (BOUTONS_AJOUT.some(function (b) { return b[0] === bt; })) infos.bouton_ajout = bt;
     }
     var designs = Object.assign({}, infos.template_designs || {});
+    var designsInactifs = Object.assign({}, infos.template_designs_inactifs || {});
     if (tid && TD && ck46("c46-r-d-actif")) {
       var v = {};
       COULEURS_STUDIO.forEach(function (c) { v[c[0]] = txt46("c46-r-d-" + c[0]); });
@@ -1752,8 +1754,14 @@
       v.font = txt46("c46-r-d-font"); v.buttonStyle = txt46("c46-r-d-buttonStyle"); v.productColumns = txt46("c46-r-d-productColumns");
       v.showWorkflow = ck46("c46-r-d-showWorkflow"); v.workflowPosition = txt46("c46-r-d-workflowPosition");
       designs[tid] = TD.normalize(v);
-    } else if (tid) { delete designs[tid]; }
+      delete designsInactifs[tid];
+    } else if (tid && designs[tid]) {
+      /* Désactiver masque le design sans le supprimer : il pourra être réactivé. */
+      designsInactifs[tid] = designs[tid];
+      delete designs[tid];
+    }
     infos.template_designs = designs;
+    infos.template_designs_inactifs = designsInactifs;
     return infos;
   }
   /* V161 : préchargeur personnalisé (logo ou photo du commerçant, style d'animation, tailles, couleurs). */
