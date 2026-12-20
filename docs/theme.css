@@ -257,3 +257,4 @@ html[data-logo-fond] body{background:transparent}
 
 /* V253 — pas de menu « Enregistrer l'image » à l'appui long, pas de sélection ni de glisser sur les médias de la vitrine. */
 img,video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+html[data-protege] img{pointer-events:none}

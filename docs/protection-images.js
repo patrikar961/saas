@@ -17,6 +17,8 @@
   }
   document.addEventListener("contextmenu", function (e) { if (surMedia(e.target)) e.preventDefault(); }, true);
   document.addEventListener("dragstart", function (e) { if (surMedia(e.target)) e.preventDefault(); }, true);
+  /* Chrome et Safari sur iPhone : l'appui long ne doit pas viser l'image (le menu « Enregistrer l'image » vient de là). */
+  document.documentElement.setAttribute("data-protege", "1");
   marquer(document);
   try {
     new MutationObserver(function (ms) {
