@@ -65,10 +65,16 @@ async function inviterCanal(d: Deps, g: Garde, intro = "") {
   const url = lienCanal(g);
   const rangs: Any[][] = [];
   if (url) rangs.push([{ text: "📢 Rejoindre le canal", url }]);
-  rangs.push([{ text: "✅ J'ai rejoint", callback_data: "g:j" }]);
+  // Le bouton de confirmation rouvre le bot avec un /start dédié :
+  // l'entrée repasse dans gardeBot, qui revérifie l'adhésion avant d'ouvrir la vitrine.
+  const me = await d.tg("getMe", {});
+  const username = me?.ok && /^[A-Za-z0-9_]{5,32}$/.test(String(me.result?.username ?? ""))
+    ? String(me.result.username) : "";
+  if (username) rangs.push([{ text: "✅ J'ai rejoint", url: `https://t.me/${username}?start=retour_canal` }]);
+  else rangs.push([{ text: "✅ J'ai rejoint", callback_data: "g:j" }]);
   await d.tg("sendMessage", {
     chat_id: d.chat, parse_mode: "HTML",
-    text: `${intro}📢 <b>Dernière étape</b>\nRejoignez notre canal, puis touchez « J'ai rejoint » pour accéder à la boutique.`,
+    text: `${intro}📢 <b>Dernière étape</b>\nRejoignez notre canal, puis touchez « J'ai rejoint » pour revenir au bot. Votre accès sera vérifié automatiquement.`,
     reply_markup: { inline_keyboard: rangs },
   });
 }
