@@ -847,8 +847,11 @@
     var sw = estStreetwear() || estEpure();
     var cats = [{ id: "", nom: sw ? "Tous" : "Tout", emoji: sw ? "" : "✦" }].concat(window.CORNER69_CATEGORIES || []);
     $("#filtres").innerHTML = cats.map(function (c) {
+      var ico = !sw && c.icon_url
+        ? '<img src="' + esc(c.icon_url) + '" alt="" style="width:18px;height:18px;object-fit:contain;vertical-align:middle;margin-right:5px">'
+        : (sw ? "" : esc(c.emoji || "") + " ");
       return '<button class="puce" type="button" data-filtre="' + esc(c.id) + '" aria-pressed="' +
-        (ETAT.filtre === c.id ? "true" : "false") + '">' + (sw ? "" : esc(c.emoji || "") + " ") + esc(c.nom) + '</button>';
+        (ETAT.filtre === c.id ? "true" : "false") + '">' + ico + esc(c.nom) + '</button>';
     }).join("");
   }
 
