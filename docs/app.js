@@ -3047,7 +3047,16 @@
     });
     var inst = $("[data-installer]");
     if (inst) inst.addEventListener("click", function () {
-      if (tg && tg.addToHomeScreen) { tg.addToHomeScreen(); return; }
+      /* Dans Telegram, ne pas créer un raccourci Telegram qui rouvre le bot.
+         On guide le client vers Safari / son navigateur pour enregistrer la vraie vitrine. */
+      if (tg) {
+        if (window.STVGuideInstall && typeof window.STVGuideInstall.ouvrir === "function") {
+          window.STVGuideInstall.ouvrir();
+        } else {
+          dire("Ouvrez d’abord cette boutique dans Safari, puis choisissez Partager → Sur l’écran d’accueil.", "");
+        }
+        return;
+      }
       /* V185 : Android / Chrome / Edge — la vraie fenêtre d'installation quand le navigateur la propose. */
       if (window.STVPwa && window.STVPwa.estInstallee()) { dire("La boutique est déjà installée sur cet appareil.", ""); return; }
       if (window.STVPwa && window.STVPwa.peutInstaller()) {
