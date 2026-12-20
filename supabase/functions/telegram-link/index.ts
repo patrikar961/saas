@@ -601,9 +601,6 @@ Deno.serve(async (req) => {
       return ok();
     }
 
-    // V246 : la liaison par code à usage unique passe avant la garde ; le commerçant doit pouvoir relier son bot sans captcha.
-    if (prive && propre && await gardeBot(c, String(msg.from?.id ?? chat), { type: "entree" })) return ok();
-
     // V246 : garde d’entrée du bot propre : avant toute vitrine, tout suivi ou toute vérification.
     if (prive && propre && await gardeBot(c, String(msg.from?.id ?? chat), { type: "entree" })) return ok();
     // V211 : le commerçant répond en citant un message de client relayé.
