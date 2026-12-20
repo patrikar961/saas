@@ -58,3 +58,27 @@
 @media(prefers-reduced-motion:reduce){
   #pileLivreur *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+/* Deuxième passe — lecture immédiate de l'étape et actions de livraison. */
+#pileLivreur .lv-arret{display:flex;flex-direction:column;gap:0}
+#pileLivreur .lv-arret__adr{padding:10px 12px;border-radius:12px;background:var(--c-carte2);font-weight:600}
+#pileLivreur .lv-arret .g-cmd__etat{margin:10px 0 4px}
+#pileLivreur .lv-attente{
+  border:1px solid var(--c-bordure);text-align:left;line-height:1.45;
+  background:color-mix(in srgb,var(--c-carte2) 82%,var(--c-accent) 18%);
+}
+#pileLivreur .lv-fini{border:1px solid color-mix(in srgb,var(--c-accent) 55%,var(--c-bordure));line-height:1.45}
+#pileLivreur .lv-actions{margin-top:16px}
+#pileLivreur .lv-action{box-shadow:0 5px 16px color-mix(in srgb,var(--c-accent) 22%,transparent)}
+#pileLivreur .lv-duo{min-width:0;line-height:1.3}
+#pileLivreur .lv-arret .bloc-champ{
+  padding-top:13px;border-top:1px solid var(--c-bordure);
+}
+#pileLivreur .lv-arret .bloc-champ .r-aide{display:block;line-height:1.45;margin-top:8px}
+#pileLivreur .lv-pager__centre{min-width:0}
+#pileLivreur .lv-pager__txt{font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+  #pileLivreur .lv-arret__adr{font-size:16px;padding:11px 12px}
+  #pileLivreur .lv-action{min-height:64px;font-size:17px!important}
+  #pileLivreur .lv-arret .bloc-champ{margin-top:15px;padding-top:12px}
+  #pileLivreur .lv-actions__duo .lv-duo{min-height:52px}
+}
