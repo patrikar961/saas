@@ -2672,7 +2672,7 @@
           '<p class="c46-live-legend">Votre fiche telle que le client la verra</p>';
       } else if (k === "contact") {
         var ICO = { whatsapp: "💬", telegram: "✈️", phone: "📞", mail: "✉️", site: "🌐", instagram: "📸", facebook: "👍", tiktok: "🎵", snapchat: "👻" };
-        var remplis = CANAUX_PUBLICS.filter(function (c) { return valChamp("c46-r-c-" + c[0]); });
+        var remplis = CANAUX_PUBLICS.filter(function (c) { return valChamp("c46-r-c-" + c[0]) && valChamp("c46-r-c-actif-" + c[0]); });
         h = '<div class="c46-sheet" style="' + style + '"><div class="c46-sheet-h">Nous contacter</div>' +
           (remplis.length ? '<div class="c46-contacts">' + remplis.map(function (c) {
             var logo = window.Corner69Contacts && window.Corner69Contacts.logo
