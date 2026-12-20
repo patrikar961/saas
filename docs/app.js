@@ -1115,6 +1115,13 @@
        dans une Mini App Telegram. */
     return !!(tg && typeof tg.initData === "string" && tg.initData.length > 0);
   }
+  /* Un lien ouvert dans le navigateur intégré Telegram n'est pas une Mini App :
+     il ne peut pas installer la PWA directement et ne doit pas recevoir la fenêtre
+     promotionnelle « Ajouter à l'écran d'accueil ». */
+  function navigateurTelegramIntegre() {
+    var ua = navigator.userAgent || "";
+    return !!(window.TelegramWebviewProxy || window.TelegramWebviewProxyProto) || /Telegram/i.test(ua);
+  }
 
   function surIOS() {
     var ua = navigator.userAgent || "";
@@ -1167,7 +1174,7 @@
     var a = accueilReglages();
     if (!a.actif) return;
     /* Ne pas afficher dans Telegram, où l'application est déjà intégrée. */
-    if (contexteTelegramActif()) return;
+    if (contexteTelegramActif() || navigateurTelegramIntegre()) return;
     /* Ne pas proposer l'installation si la boutique est déjà installée. */
     var dejaInstallee = navigator.standalone === true ||
       (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
@@ -1198,7 +1205,7 @@
       /* Le panneau d'installation est distinct du guide de gestion. Dans les webviews
          iOS (Telegram, Instagram, Snapchat, TikTok, Facebook), il faut d'abord ouvrir Safari. */
       var uaInstallation = navigator.userAgent || "";
-      var navigateurIntegreIOS = ios && (/Telegram|Instagram|Snapchat|TikTok|FBAN|FBAV|Messenger|ChatGPT|GSA|LinkedInApp/i.test(uaInstallation) || !/Safari/i.test(uaInstallation));
+      var navigateurIntegreIOS = ios && (!!(window.TelegramWebviewProxy || window.TelegramWebviewProxyProto) || /Telegram|Instagram|Snapchat|TikTok|FBAN|FBAV|Messenger|ChatGPT|GSA|LinkedInApp/i.test(uaInstallation) || !/Safari/i.test(uaInstallation));
       var etapes = android ? "" : ios
         ? (navigateurIntegreIOS
           ? '<li><i>' + icoMenu + '</i><span>1. Touchez la <b>boussole en bas à droite</b> pour ouvrir cette page dans Safari.</span></li>' +
