@@ -2038,12 +2038,14 @@
   var HORAIRES_RDV_DEFAUT = { "1": [["09:00", "12:00"], ["14:00", "19:00"]], "2": [["09:00", "12:00"], ["14:00", "19:00"]], "3": [["09:00", "12:00"], ["14:00", "19:00"]],
     "4": [["09:00", "12:00"], ["14:00", "19:00"]], "5": [["09:00", "12:00"], ["14:00", "19:00"]], "6": [["09:00", "12:00"], ["14:00", "18:00"]], "7": [] };
   function rendezVousView(st) {
-    var r = st.rendez_vous && typeof st.rendez_vous === "object" ? st.rendez_vous : {}, h = r.horaires && typeof r.horaires === "object" ? r.horaires : null;
+    var r = st.rendez_vous && typeof st.rendez_vous === "object" ? st.rendez_vous : {}, h = r.horaires && typeof r.horaires === "object" ? r.horaires : null, hi = r.horaires_inactifs && typeof r.horaires_inactifs === "object" ? r.horaires_inactifs : {};
     var heure = function (id, v) { return '<input id="' + id + '" type="time" step="300" value="' + escapeHtml(v || "") + '" style="flex:1;min-width:0">'; };
     var jours = JOURS_RDV.map(function (j) {
-      var plages = h ? (Array.isArray(h[j[0]]) ? h[j[0]].map(function (p) { return [p.debut, p.fin]; }) : []) : HORAIRES_RDV_DEFAUT[j[0]];
+      var plagesActives = h ? (Array.isArray(h[j[0]]) ? h[j[0]].map(function (p) { return [p.debut, p.fin]; }) : []) : HORAIRES_RDV_DEFAUT[j[0]];
+      var plagesMemo = Array.isArray(hi[j[0]]) ? hi[j[0]].map(function (p) { return [p.debut, p.fin]; }) : [];
+      var plages = plagesActives.length ? plagesActives : (plagesMemo.length ? plagesMemo : plagesActives);
       var p1 = plages[0] || ["", ""], p2 = plages[1] || ["", ""], id = "c46-r-rdv-j" + j[0];
-      return '<div class="c46-rdv-jour" style="border-top:1px solid var(--c46-bord,#443a31);padding:8px 0">' + cochePl(id + "-on", j[1], plages.length > 0) +
+      return '<div class="c46-rdv-jour" style="border-top:1px solid var(--c46-bord,#443a31);padding:8px 0">' + cochePl(id + "-on", j[1], plagesActives.length > 0) +
         '<div class="c46-inline" style="gap:6px;align-items:center">' + heure(id + "-d1", p1[0]) + '<span>→</span>' + heure(id + "-f1", p1[1]) + '</div>' +
         '<div class="c46-inline" style="gap:6px;align-items:center;margin-top:4px"><small class="c46-muted" style="flex:0 0 auto">puis</small>' + heure(id + "-d2", p2[0]) + '<span>→</span>' + heure(id + "-f2", p2[1]) + '</div></div>';
     }).join("");
@@ -2069,28 +2071,31 @@
   /* Lit la rubrique Rendez-vous ; renvoie un message d'erreur ou "". */
   function collecterRendezVous(d) {
     if (!document.getElementById("c46-r-rdv-actif")) return "";
-    var horaires = {}, erreur = "";
+    var horaires = {}, horairesInactifs = Object.assign({}, (d.rendez_vous && d.rendez_vous.horaires_inactifs) || {}), erreur = "";
     var mn = function (v) { var m = /^([01][0-9]|2[0-3]):([0-5][0-9])$/.exec(v || ""); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; };
     JOURS_RDV.forEach(function (j) {
       var id = "c46-r-rdv-j" + j[0], l = [];
+      [["-d1", "-f1"], ["-d2", "-f2"]].forEach(function (p, i) {
+        var a = txt46(id + p[0]), b = txt46(id + p[1]);
+        if (!a && !b) return;
+        if (mn(a) < 0 || mn(b) < 0 || mn(b) <= mn(a)) { if (ck46(id + "-on")) erreur = erreur || (j[1] + " : l’heure de fin doit suivre l’heure de début."); return; }
+        if (i === 1 && l.length && mn(a) < mn(l[0].fin)) { if (ck46(id + "-on")) erreur = erreur || (j[1] + " : la seconde plage doit commencer après la première."); return; }
+        l.push({ debut: a, fin: b });
+      });
       if (ck46(id + "-on")) {
-        [["-d1", "-f1"], ["-d2", "-f2"]].forEach(function (p, i) {
-          var a = txt46(id + p[0]), b = txt46(id + p[1]);
-          if (!a && !b) return;
-          if (mn(a) < 0 || mn(b) < 0 || mn(b) <= mn(a)) { erreur = erreur || (j[1] + " : l’heure de fin doit suivre l’heure de début."); return; }
-          if (i === 1 && l.length && mn(a) < mn(l[0].fin)) { erreur = erreur || (j[1] + " : la seconde plage doit commencer après la première."); return; }
-          l.push({ debut: a, fin: b });
-        });
         if (!l.length) erreur = erreur || (j[1] + " : indiquez au moins une plage horaire, ou décochez le jour.");
+        horaires[j[0]] = l; delete horairesInactifs[j[0]];
+      } else {
+        horaires[j[0]] = [];
+        if (l.length) horairesInactifs[j[0]] = l;
       }
-      horaires[j[0]] = l;
     });
     if (erreur) return erreur;
     d.rendez_vous = {
       actif: ck46("c46-r-rdv-actif"), confirmation: txt46("c46-r-rdv-confirmation") === "manuelle" ? "manuelle" : "auto",
       capacite: parseInt(txt46("c46-r-rdv-capacite"), 10) || 1, pas: parseInt(txt46("c46-r-rdv-pas"), 10) || 30,
       delai_max_jours: parseInt(txt46("c46-r-rdv-max"), 10) || 30, delai_min_heures: parseInt(txt46("c46-r-rdv-min"), 10) || 0,
-      annulation_client: ck46("c46-r-rdv-annul"), annulation_heures: parseInt(txt46("c46-r-rdv-annul-h"), 10) || 24, horaires: horaires
+      annulation_client: ck46("c46-r-rdv-annul"), annulation_heures: parseInt(txt46("c46-r-rdv-annul-h"), 10) || 24, horaires: horaires, horaires_inactifs: horairesInactifs
     };
     return "";
   }
