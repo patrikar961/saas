@@ -101,7 +101,26 @@
     aboCall({action:"traiter",id:tr.getAttribute("data-traiter")}).then(function(){say("Demande marquée comme traitée.",false);return chargerAbos();}).catch(function(err){tr.disabled=false;say(err.message||"Action impossible.",true);});});
   stores.addEventListener("click",function(e){var bt=e.target.closest("[data-prolonger]");if(!bt)return;var slug=bt.getAttribute("data-prolonger"),sel=stores.querySelector('[data-jours="'+slug+'"]'),jours=sel?Number(sel.value):14;
     bt.disabled=true;say("Ouverture gratuite…");aboCall({action:"prolonger",slug:slug,jours:jours}).then(function(d){say(slug+" : formule Complète offerte jusqu'au "+dateFr(d.essai_fin)+".",false);return chargerAbos();}).catch(function(err){bt.disabled=false;say(err.message,true);});});
-  stores.addEventListener("change",function(e){var input=e.target.closest("[data-legal-link]");if(!input)return;var slug=input.getAttribute("data-slug"),key=input.getAttribute("data-legal"),b=cache.find(function(x){return x.slug===slug;});if(!b)return;var avant=!b.liens_legaux||b.liens_legaux[key]!==false;input.disabled=true;var next=Object.assign({mentions:true,cgv:true,confidentialite:true},b.liens_legaux||{});next[key]=input.checked;admin({action:"liens_legaux",slug:slug,liens_legaux:next}).then(function(d){b.liens_legaux=d.liens_legaux||next;say("Liens légaux mis à jour pour "+slug+".",false);}).catch(function(err){input.checked=avant;say(err.message,true);}).finally(function(){input.disabled=false;});});
+  stores.addEventListener("change",function(e){
+    var input=e.target.closest("[data-legal-link]");if(!input)return;
+    var slug=input.getAttribute("data-slug"),key=input.getAttribute("data-legal-link");
+    var b=cache.find(function(x){return x.slug===slug;});
+    if(!b)return;
+    if(["mentions","cgv","confidentialite"].indexOf(key)<0){input.checked=true;say("Réglage légal non reconnu : aucune modification enregistrée.",true);return;}
+    var avant=(!b.liens_legaux||b.liens_legaux[key]!==false),next=Object.assign({mentions:true,cgv:true,confidentialite:true},b.liens_legaux||{});
+    next[key]=input.checked;input.disabled=true;
+    admin({action:"liens_legaux",slug:slug,liens_legaux:next}).then(function(d){
+      var saved=d&&d.liens_legaux;
+      if(!saved||["mentions","cgv","confidentialite"].some(function(k){return typeof saved[k]!=="boolean";}))throw new Error("Le serveur n'a pas confirmé les trois réglages. Réessaie.");
+      b.liens_legaux={mentions:saved.mentions,cgv:saved.cgv,confidentialite:saved.confidentialite};
+      return admin().then(function(fresh){
+        var all=fresh.boutiques||[],confirmed=all.find(function(x){return x.slug===slug;});
+        if(!confirmed||!confirmed.liens_legaux||confirmed.liens_legaux[key]!==input.checked)throw new Error("La relecture serveur ne confirme pas ce réglage. Vérifie à nouveau avant de quitter.");
+        cache=all;mettreAJourSelectBoutiques(cache);afficher(cache);
+        say("Réglage « "+({mentions:"Mentions légales",cgv:"CGV",confidentialite:"Confidentialité"}[key])+" » enregistré et relu depuis le serveur pour "+slug+".",false);
+      }).catch(function(err){say("Le réglage a été envoyé, mais sa relecture de confirmation a échoué : "+err.message,true);});
+    }).catch(function(err){input.checked=avant;say("Enregistrement refusé : "+err.message,true);}).finally(function(){input.disabled=false;});
+  });
   $("storeSearch").addEventListener("input",function(){selectedStoreSlug="";$("storeSelect").value="";afficher(cache);});
   $("storeSelect").addEventListener("change",function(){selectedStoreSlug=this.value;$("storeSearch").value="";afficher(cache);if(this.value){var card=stores.querySelector('[data-store-card="'+CSS.escape(this.value)+'"]');if(card)card.scrollIntoView({behavior:"smooth",block:"start"});}});
   $("storeStatus").addEventListener("change",function(){afficher(cache);});
