@@ -13,6 +13,7 @@ ok = {
  "validation : e-mail, site web, WhatsApp": all(k in g for k in ["adresse e-mail n’est pas valide", "doit commencer par http", "8 à 15 chiffres"]),
  "taille contrôlée avant envoi (limite serveur 12000 octets)": "LIMITE_REGLAGES = 11500" in g and (not srv or "12000" in srv),
  "enregistrement : le formulaire passe avant l'envoi": g.index("collecterBoutique(parsed)") < g.index('call("settings", "save", { data: parsed })', g.index("collecterBoutique(parsed)")),
+ "message d'échec fidèle : ne prétend pas que les réglages sont enregistrés si la première sauvegarde échoue": "var reglagesGenerauxEnregistres = false" in g and "Échec de l’enregistrement des réglages :" in g and "Réglages généraux enregistrés, mais l’enregistrement Telegram" in g,
  "montants saisis avec virgule acceptés (champ texte décimal)": 'inputmode="decimal"' in g,
 }
 bad = [k for k, v in ok.items() if not v]
