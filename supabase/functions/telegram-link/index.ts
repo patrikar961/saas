@@ -11,6 +11,7 @@
 // Secrets : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TELEGRAM_SHARED_TOKEN, TELEGRAM_WEBHOOK_SECRET,
 //           ADMIN_ORIGIN, PLATFORM_ENCRYPTION_KEY (bots propres).
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { type Action, appliquerGarde, gardeActive, lireGarde, stockSupabase } from "./garde.ts";
 import { activer, bouton as boutonVitrine, BOUTON_VITRINE, demarrerVerif, etapeVerif, lierSuivi, mesCommandesClient, relaisClient, reponseMarchand, START_SUIVI, START_VERIF, START_VITRINE, vitrine, type VCtx } from "./vitrine.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -496,6 +497,25 @@ async function accueilClient(c: Ctx, msg: Any) {
   return await dire(c, lignes.join("\n"));
 }
 
+// V246 : garde d'entrée du bot PROPRE d'une boutique (captcha, puis canal à rejoindre), réglée dans la gestion.
+// true = la garde a répondu (ou vient d'accueillir le client) : l'appelant s'arrête là. false = on continue normalement.
+async function gardeBot(c: Ctx, userId: string, action: Action): Promise<boolean> {
+  if (!c.propre || !/^[0-9]{1,20}$/.test(userId)) return false;
+  const { data: b } = await c.db.from("platform_boutiques").select("telegram_garde,telegram_mode").eq("id", c.propre).maybeSingle();
+  if (!b || b.telegram_mode !== "own") return false;
+  const g = lireGarde(b.telegram_garde);
+  if (!gardeActive(g)) return false;
+  if ((await mesBoutiques(c)).length) return false; // le commerçant n'est jamais soumis à sa propre garde
+  const r = await appliquerGarde({
+    tg: (m, corps) => tg(c.token, m, corps), chat: c.chat, userId, ...stockSupabase(c.db, c.propre, userId),
+    maintenant: () => Date.now(), hasard: (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n,
+  }, g, action);
+  if (r.bloque) return true;
+  if (r.valide) { await vitrine(vc(c), { id: c.propre }, userId); return true; }
+  return false;
+}
+
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return ok();
   const secret = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
@@ -529,6 +549,9 @@ Deno.serve(async (req) => {
       if (cq.message?.chat?.type !== "private" || String(cq.from?.id) !== chat) return ok();
       const c: Ctx = { db: base(), token, chat, propre: propre || null };
       const data = String(cq.data ?? "");
+      // V246 : réponses de la garde d'entrée (captcha, « J'ai rejoint »), puis garde sur les anciens boutons de la vitrine.
+      if (/^g:(c:\d{1,3}|j)$/.test(data)) { await gardeBot(c, String(cq.from?.id ?? ""), { type: "bouton", data }); return ok(); }
+      if (propre && BOUTON_VITRINE.test(data) && await gardeBot(c, String(cq.from?.id ?? ""), { type: "entree" })) return ok();
       // V211 : boutons de la vitrine d'une boutique (clients).
       if (BOUTON_VITRINE.test(data)) { await boutonVitrine(vc(c), data, String(cq.from?.id ?? "")); return ok(); }
       // V211 : décision du commerçant sur une vérification d'identité reçue dans le bot.
@@ -557,6 +580,8 @@ Deno.serve(async (req) => {
     if (!/^-?[0-9]{4,20}$/.test(chat)) return ok();
     const c: Ctx = { db: base(), token, chat, propre: propre || null };
     const prive = msg.chat?.type === "private";
+    // V246 : garde d’entrée du bot propre : avant toute vitrine, tout suivi ou toute vérification.
+    if (prive && propre && await gardeBot(c, String(msg.from?.id ?? chat), { type: "entree" })) return ok();
     const lien = /^\/start(?:@\w+)?\s+([A-Fa-f0-9]{10})$/.exec(texte);
 
     if (lien) {
