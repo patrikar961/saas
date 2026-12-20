@@ -270,7 +270,7 @@
     }
 
     var centralPageScripts = page === "gestion.html"
-      ? ["storefront-templates.js?v=232", "prechargeur.js?v=236", "contacts.js?v=236", "notif-push.js?v=226", "tenant-central-gestion.js?v=255"]
+      ? ["storefront-templates.js?v=232", "prechargeur.js?v=236", "contacts.js?v=236", "notif-push.js?v=226", "tenant-central-gestion.js?v=256"]
       : pages[page];
     return charger(common.concat(centralPageScripts));
   }).catch(function (error) {
