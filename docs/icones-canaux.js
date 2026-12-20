@@ -78,6 +78,7 @@
     var st = document.createElement("style"); st.id = "stv-icones-style";
     st.textContent = ".stv-ico{width:1.15em;height:1.15em;display:block;flex:none}" +
       ".stv-ico-pastille{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;flex:none}.stv-ico-pastille .stv-ico{width:17px;height:17px}" +
+      ".stv-ico-w{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0}.stv-ico-w .stv-ico-perso{width:100%;height:100%}"+
       ".stv-ico-perso{width:100%;height:100%;object-fit:contain;display:block}.stv-ico-pastille.stv-ico--perso{background:none!important;overflow:hidden}";
     (document.head || document.documentElement).appendChild(st);
   }

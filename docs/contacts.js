@@ -228,9 +228,15 @@
     var c = PAR_CLE[cle];
     var d = LOGOS[c ? c.type : cle] || LOGOS.site;
     var t = taille || 22;
-    return '<svg viewBox="0 0 24 24" width="' + t + '" height="' + t + '" ' +
+    var dessin = '<svg viewBox="0 0 24 24" width="' + t + '" height="' + t + '" ' +
       'fill="none" stroke="currentColor" stroke-width="1.7" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+    /* V270 : l'icône Telegram déposée dans docs/icones/ (telegram.png ou .svg) remplace l'avion dessiné, comme ailleurs
+       sur le site (voir icones-canaux.js). Sans fichier, ou tant qu'il charge, l'avion dessiné reste affiché. */
+    if ((c ? c.type : cle) === "telegram") {
+      return '<span class="stv-ico-w" data-ico-perso="telegram" style="width:' + t + 'px;height:' + t + 'px">' + dessin + '</span>';
+    }
+    return dessin;
   }
 
   /* ---------- Le rang de logos pour l'onglet Infos ---------- */
