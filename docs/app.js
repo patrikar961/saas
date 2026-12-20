@@ -850,8 +850,16 @@
       var ico = !sw && c.icon_url
         ? '<img src="' + esc(c.icon_url) + '" alt="" style="width:18px;height:18px;object-fit:contain;vertical-align:middle;margin-right:5px">'
         : (sw ? "" : esc(c.emoji || "") + " ");
+      var fond = /^#[0-9a-f]{6}$/i.test(c.bg_color || "") ? c.bg_color : "";
+      var texte = "#fff";
+      if (fond) {
+        var rgb = fond.slice(1).match(/.{2}/g).map(function (v) { return parseInt(v, 16); });
+        var lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+        texte = lum > 0.62 ? "#17120d" : "#fff";
+      }
+      var styleFond = fond && !sw ? ' style="background:' + fond + ';border-color:' + fond + ';color:' + texte + '"' : "";
       return '<button class="puce" type="button" data-filtre="' + esc(c.id) + '" aria-pressed="' +
-        (ETAT.filtre === c.id ? "true" : "false") + '">' + ico + esc(c.nom) + '</button>';
+        (ETAT.filtre === c.id ? "true" : "false") + '"' + styleFond + '>' + ico + esc(c.nom) + '</button>';
     }).join("");
   }
 
@@ -1189,7 +1197,8 @@
       var icoMenu = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/></svg>';
       /* Le panneau d'installation est distinct du guide de gestion. Dans les webviews
          iOS (Telegram, Instagram, Snapchat, TikTok, Facebook), il faut d'abord ouvrir Safari. */
-      var navigateurIntegreIOS = ios && /Telegram|Instagram|Snapchat|TikTok|FBAN|FBAV|Messenger/i.test(navigator.userAgent || "");
+      var uaInstallation = navigator.userAgent || "";
+      var navigateurIntegreIOS = ios && (/Telegram|Instagram|Snapchat|TikTok|FBAN|FBAV|Messenger|ChatGPT|GSA|LinkedInApp/i.test(uaInstallation) || !/Safari/i.test(uaInstallation));
       var etapes = android ? "" : ios
         ? (navigateurIntegreIOS
           ? '<li><i>' + icoMenu + '</i><span>1. Touchez la <b>boussole en bas à droite</b> pour ouvrir cette page dans Safari.</span></li>' +
