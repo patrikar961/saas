@@ -16,6 +16,7 @@ ok = {
  "message d'échec fidèle : ne prétend pas que les réglages sont enregistrés si la première sauvegarde échoue": "var reglagesGenerauxEnregistres = false" in g and "Échec de l’enregistrement des réglages :" in g and "Réglages généraux enregistrés, mais l’enregistrement Telegram" in g,
  "montants saisis avec virgule acceptés (champ texte décimal)": 'inputmode="decimal"' in g,
  "aperçu des coordonnées respecte l’interrupteur « Afficher ce lien »": 'valChamp("c46-r-c-actif-" + c[0])' in g,
+ "horaires des jours fermés conservés séparément": "horaires_inactifs" in g and "delete horairesInactifs[j[0]]" in g,
 }
 bad = [k for k, v in ok.items() if not v]
 for k, v in ok.items(): print(("OK   " if v else "FAIL ") + k)
