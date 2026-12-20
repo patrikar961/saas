@@ -75,9 +75,15 @@ assert.equal(r.status, 200); assert.deepEqual(rpcs[0], ["tenant_order_verify_cli
 assert.equal(rpcs.some(x => x[0] === "tenant_business_order_set_status_atomic_v99"), false); assert.match(sent.find(m => m.chat_id === "123456789").text, /Identité vérifiée/);
 ok("« Identité vérifiée » : décision enregistrée, le client Telegram est prévenu, aucune annulation");
 rpcRep.tenant_order_verify_client_v172 = { ok: true, verification: "refusee" };
+rpcRep.tenant_business_order_set_status_atomic_v99 = { reason: "invalid_transition", previous: "livree" };
 r = await gestion({ action: "verif-client", id: ID, data: { verifie: false } });
-assert.deepEqual(rpcs.find(x => x[0] === "tenant_business_order_set_status_atomic_v99")[1], { p_boutique_id: "b1", p_order_id: ID, p_new_status: "annulee" });
-assert.match(sent.find(m => m.chat_id === "123456789").text, /refusée : la commande est annulée/); ok("refus : la commande est annulée par la transition habituelle et le client prévenu");
+assert.equal(r.status, 409); assert.equal(rpcs.some(x => x[0] === "tenant_order_verify_client_v172"), false);
+assert.equal(sent.length, 0); ok("refus impossible : aucun statut de vérification modifié et aucune fausse notification");
+rpcRep.tenant_business_order_set_status_atomic_v99 = { item: { id: ID, statut: "annulee" } };
+r = await gestion({ action: "verif-client", id: ID, data: { verifie: false } });
+assert.equal(r.status, 200);
+assert.ok(rpcs.findIndex(x => x[0] === "tenant_business_order_set_status_atomic_v99") < rpcs.findIndex(x => x[0] === "tenant_order_verify_client_v172"));
+assert.match(sent.find(m => m.chat_id === "123456789").text, /refusée : la commande est annulée/); ok("refus : annulation confirmée d'abord, puis refus enregistré et client prévenu");
 for (const corps of [{ id: "x", data: { verifie: true } }, { id: ID, data: { verifie: "oui" } }]) {
   r = await gestion({ action: "verif-client", ...corps }); assert.equal(r.status, 400); assert.equal(rpcs.length, 0);
 }
