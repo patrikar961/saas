@@ -1187,9 +1187,16 @@
       var icoPartage = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
       var icoAjout = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
       var icoMenu = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/></svg>';
+      /* Le panneau d'installation est distinct du guide de gestion. Dans les webviews
+         iOS (Telegram, Instagram, Snapchat, TikTok, Facebook), il faut d'abord ouvrir Safari. */
+      var navigateurIntegreIOS = ios && /Telegram|Instagram|Snapchat|TikTok|FBAN|FBAV|Messenger/i.test(navigator.userAgent || "");
       var etapes = android ? "" : ios
-        ? '<li><i>' + icoPartage + '</i><span>Touchez <b>Partager</b> dans Safari (ou <b>•••</b> puis Partager)</span></li>' +
-          '<li><i>' + icoAjout + '</i><span>Choisissez <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b></span></li>'
+        ? (navigateurIntegreIOS
+          ? '<li><i>' + icoMenu + '</i><span>1. Touchez la <b>boussole en bas à droite</b> pour ouvrir cette page dans Safari.</span></li>' +
+            '<li><i>' + icoPartage + '</i><span>2. Dans Safari, touchez <b>Partager</b>.</span></li>' +
+            '<li><i>' + icoAjout + '</i><span>3. Choisissez <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</span></li>'
+          : '<li><i>' + icoPartage + '</i><span>1. Touchez <b>Partager</b> dans Safari (ou <b>•••</b> puis Partager).</span></li>' +
+            '<li><i>' + icoAjout + '</i><span>2. Choisissez <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</span></li>')
         : '<li><i>' + icoMenu + '</i><span>Ouvrez le <b>menu</b> du navigateur</span></li>' +
           '<li><i>' + icoAjout + '</i><span>Touchez <b>Ajouter à l’écran d’accueil</b></span></li>';
       var avantages = [];
@@ -1211,7 +1218,7 @@
           '</div>' +
           '<p class="accueil-invite__titre" id="accueilInviteTitre">' + esc(a.titre) + '</p>' +
           '<ul class="ai-plus">' + avantages.map(function (v) { return '<li><span aria-hidden="true">' + v[0] + '</span>' + esc(v[1]) + '</li>'; }).join("") + '</ul>' +
-          (etapes ? '<p class="ai-comment">' + (ios ? "Sur iPhone, en 2 gestes :" : "En 2 gestes :") + '</p><ol class="ai-etapes">' + etapes + '</ol>' : '') +
+          (etapes ? '<p class="ai-comment">' + (navigateurIntegreIOS ? "D’abord, ouvrez Safari :" : ios ? "Sur iPhone, en 2 gestes :" : "En 2 gestes :") + '</p><ol class="ai-etapes">' + etapes + '</ol>' : '') +
           '<div class="ai-actions">' +
             (android
               ? '<button class="btn btn--accent accueil-invite__ok" type="button" data-accueil-installer>Installer maintenant</button><button class="btn btn--fantome ai-plus-tard" type="button" data-accueil-ok>Plus tard</button>'
