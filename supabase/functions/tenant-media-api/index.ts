@@ -43,6 +43,7 @@ Deno.serve(async (req) => {
     const action = str(form.get("action"), 16);
     const scope = str(form.get("scope"), 16);
     const productId = str(form.get("product_id"), 120);
+    const categoryId = str(form.get("category_id"), 120);
     if (!/^[a-z0-9][a-z0-9-]{1,48}$/.test(slug)) return fail("Identifiant de boutique invalide.", 400, origin);
     const { data: boutique, error: boutiqueError } = await db.from("platform_boutiques")
       .select("id,statut,central_runtime_status").eq("slug", slug).maybeSingle();
@@ -71,9 +72,10 @@ Deno.serve(async (req) => {
       if (error) throw error;
       return json({ deleted: true }, 200, origin);
     }
-    if (!["upload", "sign"].includes(action) || !["product", "catalog"].includes(scope)) return fail("Action média invalide.", 400, origin);
+    if (!["upload", "sign"].includes(action) || !["product", "catalog", "category"].includes(scope)) return fail("Action média invalide.", 400, origin);
     if (scope === "product" && !validId(productId)) return fail("Identifiant produit invalide.", 400, origin);
-    const folder = scope === "product" ? `products/${productId}` : "catalog";
+    if (scope === "category" && !validId(categoryId)) return fail("Identifiant de catégorie invalide.", 400, origin);
+    const folder = scope === "product" ? `products/${productId}` : scope === "category" ? `categories/${categoryId}` : "catalog";
     /* V181 : les gros fichiers (vidéos de téléphone) partent directement vers le stockage avec une
        autorisation d'envoi à usage unique, limitée à ce chemin de la boutique. Le stockage applique
        lui-même la taille maximale et les formats autorisés du dossier. */
