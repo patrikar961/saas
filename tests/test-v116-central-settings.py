@@ -15,6 +15,7 @@ ok = {
  "enregistrement : le formulaire passe avant l'envoi": g.index("collecterBoutique(parsed)") < g.index('call("settings", "save", { data: parsed })', g.index("collecterBoutique(parsed)")),
  "message d'échec fidèle : ne prétend pas que les réglages sont enregistrés si la première sauvegarde échoue": "var reglagesGenerauxEnregistres = false" in g and "Échec de l’enregistrement des réglages :" in g and "Réglages généraux enregistrés, mais l’enregistrement Telegram" in g,
  "montants saisis avec virgule acceptés (champ texte décimal)": 'inputmode="decimal"' in g,
+ "aperçu des coordonnées respecte l’interrupteur « Afficher ce lien »": 'valChamp("c46-r-c-actif-" + c[0])' in g,
 }
 bad = [k for k, v in ok.items() if not v]
 for k, v in ok.items(): print(("OK   " if v else "FAIL ") + k)
