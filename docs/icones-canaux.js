@@ -34,12 +34,22 @@
   /* V226 : icônes personnelles. Un fichier déposé dans docs/icones/ (whatsapp.png, telegram.svg, cloche.png, sms.png…)
      remplace le pictogramme du même nom partout où il est marqué data-ico-perso ; sans fichier, rien ne change. */
   var TROUVEES = {};
+  /* Les fichiers déposés dans docs/icones sont servis depuis la racine du site.
+     Quelques noms historiques sont acceptés : appel.jpg correspond au canal phone. */
+  var FICHIERS = {
+    whatsapp: ["whatsapp.svg", "whatsapp.png", "whatsapp.webp", "whatsapp.jpg"],
+    telegram: ["telegram.svg", "telegram.png", "telegram.webp", "telegram.jpg"],
+    phone: ["appel.svg", "appel.png", "appel.webp", "appel.jpg", "phone.svg", "phone.png", "phone.webp", "phone.jpg"],
+    sms: ["sms.svg", "sms.png", "sms.webp", "sms.jpg"],
+    maps: ["maps.svg", "maps.png", "maps.webp", "maps.jpg"],
+    waze: ["waze.svg", "waze.png", "waze.webp", "waze.jpg"]
+  };
   function trouver(nom) {
     if (!TROUVEES[nom]) TROUVEES[nom] = new Promise(function (ok) {
-      var ext = ["svg", "png", "webp", "jpg"], k = 0;
+      var fichiers = FICHIERS[nom] || [nom + ".svg", nom + ".png", nom + ".webp", nom + ".jpg"], k = 0;
       (function essai() {
-        if (k >= ext.length) { ok(""); return; }
-        var src = "icones/" + nom + "." + ext[k++], im = new Image();
+        if (k >= fichiers.length) { ok(""); return; }
+        var src = new URL("/icones/" + fichiers[k++], location.origin).href, im = new Image();
         im.onload = function () { ok(src); }; im.onerror = essai; im.src = src;
       })();
     });
