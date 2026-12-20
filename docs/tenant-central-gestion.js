@@ -750,7 +750,7 @@
         ? '<video controls preload="metadata" src="' + escapeHtml(m.url) + '"></video>'
         : '<img loading="lazy" src="' + escapeHtml(m.url) + '" alt="Visuel ' + (index + 1) + '">';
       return '<div class="c46-media-item">' + preview + '<div><small>' + (m.type === "video" ? "Vidéo" : "Photo") + ' · ' + escapeHtml(m.name || "Média") + '</small>' +
-        '<button type="button" data-c46="remove-media" data-scope="' + scope + '" data-id="' + escapeHtml(productId || "") + '" data-path="' + escapeHtml(m.path) + '">Retirer</button></div></div>';
+        '<button type="button" data-c46="remove-media" data-scope="' + scope + '" data-id="' + escapeHtml(productId || "") + '" data-path="' + escapeHtml(m.path) + '" aria-label="Retirer ' + escapeHtml(m.name || (m.type === "video" ? "la vidéo" : "la photo")) + '">Retirer</button></div></div>';
     }).join("");
   }
   function saveProductMedia(productId, nextMedia) {
@@ -932,8 +932,8 @@
         '<div class="c46-prod-body"><small>' + escapeHtml(cat ? cat.nom : "Sans catégorie") + '</small><b>' + escapeHtml(p.nom) + '</b><span class="c46-prod-prix">' + euros(p.prix) +
           (p.contenu && p.contenu.rdv && p.contenu.rdv.actif === true ? ' · 📅 ' + escapeHtml(libDuree(p.contenu.rdv.duree)) : '') + '</span></div>' +
         '<div class="c46-prod-actions"><button class="c46-primary" data-c46="edit-product" data-id="' + escapeHtml(p.id) + '">Modifier</button>' +
-        '<button data-c46="toggle-product" data-id="' + escapeHtml(p.id) + '" data-active="' + (!p.actif) + '" title="' + (p.actif ? "Masquer aux clients" : "Afficher aux clients") + '">' + (p.actif ? "🙈" : "👁️") + '</button>' +
-        '<button data-c46="delete-product" data-id="' + escapeHtml(p.id) + '" title="Supprimer">🗑️</button></div></div>';
+        '<button data-c46="toggle-product" data-id="' + escapeHtml(p.id) + '" data-active="' + (!p.actif) + '" title="' + (p.actif ? "Masquer aux clients" : "Afficher aux clients") + '" aria-label="' + (p.actif ? "Masquer " : "Afficher ") + escapeHtml(p.nom) + '">' + (p.actif ? "🙈" : "👁️") + '</button>' +
+        '<button data-c46="delete-product" data-id="' + escapeHtml(p.id) + '" title="Supprimer" aria-label="Supprimer ' + escapeHtml(p.nom) + '">🗑️</button></div></div>';
     }).join("");
     var catOptions = [["divers", "Sans catégorie"]].concat(state.categories.map(function (c) { return [c.id, ((c.emoji ? c.emoji + " " : "") + c.nom)]; }));
     var rayon = editing ? (editing.rayon || "divers") : (state.lastRayon || "divers");
@@ -980,7 +980,7 @@
     var cartes = state.categories.slice().sort(function (x, y) { return Number(x.position || 0) - Number(y.position || 0); }).map(function (c) {
       var n = state.products.filter(function (p) { return p.rayon === c.id; }).length;
       return '<div class="c46-catcard"><span class="c46-cat-emoji">' + escapeHtml(c.emoji || "🏷️") + '</span><div><b>' + escapeHtml(c.nom) + '</b><small>' + n + ' produit' + (n > 1 ? 's' : '') + '</small></div>' +
-        '<button data-c46="delete-category" data-id="' + escapeHtml(c.id) + '" title="Supprimer">🗑️</button></div>';
+        '<button data-c46="delete-category" data-id="' + escapeHtml(c.id) + '" title="Supprimer" aria-label="Supprimer la catégorie ' + escapeHtml(c.nom) + '">🗑️</button></div>';
     }).join("");
     return '<div class="c46-card"><h2>Mes catégories <small>(' + state.categories.length + ')</small></h2><p class="c46-muted">Organisez vos produits par rayon pour aider vos clients à trouver rapidement ce qu’ils cherchent. L’ordre défini ici est celui affiché dans votre boutique.</p>' +
       (cartes ? '<div class="c46-catgrid">' + cartes + '</div>' : '<div class="c46-empty">Aucune catégorie pour l’instant.</div>') + '</div>' +
