@@ -3,9 +3,8 @@
 // Règles :
 //  - le captcha est un calcul simple à 4 boutons ; 3 erreurs = pause de 10 minutes ; un défi vaut 5 minutes ;
 //  - une fois validé, le captcha est acquis pour ce client ;
-//  - l'appartenance au canal est revérifiée au plus une fois par 24 h, et à chaque appui sur « J'ai rejoint » ;
-//  - si Telegram ne permet pas de vérifier (bot non administrateur du canal…), le client n'est PAS bloqué : une boutique
-//    mal réglée ne doit pas perdre ses clients. L'anomalie est journalisée.
+//  - l'appartenance au canal est vérifiée à chaque entrée et à chaque appui sur « J'ai rejoint » ;
+//  - si Telegram ne permet pas de vérifier, l'accès reste bloqué et le client reçoit une explication exploitable.
 // deno-lint-ignore no-explicit-any
 type Any = any;
 
@@ -25,7 +24,7 @@ export type Deps = {
 };
 export type Resultat = { bloque: boolean; valide: boolean }; // valide = vient d'être accepté via un bouton
 
-const DEFI_MS = 5 * 60_000, PAUSE_MS = 10 * 60_000, CANAL_MS = 24 * 3600_000, ESSAIS_MAX = 3;
+const DEFI_MS = 5 * 60_000, PAUSE_MS = 10 * 60_000, ESSAIS_MAX = 3;
 const RE_CANAL = /^(@[A-Za-z][A-Za-z0-9_]{4,31}|-100[0-9]{5,16})$/;
 const RE_LIEN = /^https:\/\/t\.me\/(\+|joinchat\/)?[A-Za-z0-9_-]{5,64}$/;
 
@@ -116,14 +115,21 @@ export async function appliquerGarde(d: Deps, g: Garde, action: Action): Promise
   }
 
   if (g.canal) {
-    const frais = !!etat.canal_ok_le && maintenant - Date.parse(etat.canal_ok_le) < CANAL_MS;
-    if (!frais || bouton === "g:j") {
-      const membre = await estMembre(d, g);
-      if (membre === false) { await inviterCanal(d, g, bouton === "g:j" ? "🙁 Nous ne vous voyons pas encore dans le canal.\n\n" : valide ? "✅ Vérification réussie.\n\n" : ""); return { bloque: true, valide: false }; }
-      if (membre === true) { await d.ecrire({ canal_ok_le: new Date(maintenant).toISOString() }); if (bouton) valide = true; }
-      // null : vérification impossible → on laisse entrer (voir en-tête).
-      else if (bouton) valide = true;
+    // Ne jamais se fier à une ancienne validation : le client peut avoir quitté le canal depuis.
+    const membre = await estMembre(d, g);
+    if (membre === false) {
+      await inviterCanal(d, g, bouton === "g:j" ? "🙁 Nous ne vous voyons pas encore dans le canal.\\n\\n" : valide ? "✅ Vérification réussie.\\n\\n" : "");
+      return { bloque: true, valide: false };
     }
+    if (membre === null) {
+      await inviterCanal(
+        d, g,
+        "⚠️ Vérification impossible pour le moment. Le bot de la boutique doit être administrateur du canal pour contrôler l'abonnement. Prévenez la boutique, puis réessayez.\\n\\n",
+      );
+      return { bloque: true, valide: false };
+    }
+    await d.ecrire({ canal_ok_le: new Date(maintenant).toISOString() });
+    if (bouton) valide = true;
   }
   return { bloque: false, valide: valide && !!bouton };
 }
