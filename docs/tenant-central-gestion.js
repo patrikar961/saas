@@ -3592,6 +3592,7 @@
         var preview = document.getElementById("c46-category-icon-preview");
         if (preview) preview.innerHTML = '<div class="c46-media-item"><img src="' + escapeHtml(r.media.url) + '" alt="Aperçu de l’icône"><small>Icône personnalisée enregistrée</small></div>';
         var remove = root.querySelector('[data-c46="category-icon-remove"]'); if (remove) remove.hidden = false;
+        actualiserApercuCategorie();
         message("Icône déposée. Enregistrez la catégorie pour la publier.", "success");
       }).catch(function (e) { message(e.message, "error"); }).finally(function () { t.disabled = false; t.value = ""; });
       return;
@@ -3716,8 +3717,8 @@
       call("categories", "save", { id: categoryId, data: {
         id: categoryId, nom: categoryName, emoji: categoryEmoji, position: categoryPosition,
         bg_color: (document.getElementById("c46-cbg") || {}).value || "#28221d",
-        icon_path: categoryIcon && categoryIcon.path || (previousCategory && previousCategory.icon_path) || "",
-        icon_url: categoryIcon && categoryIcon.url || (previousCategory && previousCategory.icon_url) || ""
+        icon_path: categoryIcon && categoryIcon.path || "",
+        icon_url: categoryIcon && categoryIcon.url || ""
       }}).then(function () {
         if (previousCategory && previousCategory.icon_path && (!categoryIcon || previousCategory.icon_path !== categoryIcon.path)) {
           return mediaCall("delete", { path: previousCategory.icon_path }).catch(function () {});
