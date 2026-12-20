@@ -347,13 +347,14 @@
     function b(tab, ico, lab, extra) {
       return '<button type="button" data-tab="' + tab + '" class="' + (state.tab === tab ? "active" : "") + '"><span class="c46-barre__ico" aria-hidden="true">' + ico + '</span><span>' + lab + '</span>' + (extra || "") + '</button>';
     }
-    var plus = [["categories", "🗂️", "Catégories"]].concat(rdvVisible() ? [["bookings", "📅", "Rendez-vous" + (rdvEnAttente() ? " (" + rdvEnAttente() + ")" : "")]] : [])
-      .concat([["couriers", "🚚", "Livreurs et tournées"], ["business", "⭐", "Avis et parrainage"], ["settings", "⚙️", "Réglages"]]);
+    var plus = [["categories", "🗂️", "Catégories", "Classez vos produits par rayon"]].concat(rdvVisible() ? [["bookings", "📅", "Rendez-vous" + (rdvEnAttente() ? " (" + rdvEnAttente() + ")" : ""), "Confirmez les demandes et consultez le planning"]] : [])
+      .concat([["couriers", "🚚", "Livraisons", "Gérez les livreurs et l’ordre des arrêts"], ["business", "⭐", "Avis & fidélité", "Consultez les avis et le parrainage"], ["settings", "⚙️", "Réglages", "Personnalisez la boutique et ses options"]]);
     return '<nav class="c46-barre" aria-label="Navigation principale">' + b("home", "⌂", "Accueil") +
       b("orders", "📦", "Commandes", todo ? '<span class="c46-barre__badge">' + todo + '</span>' : "") + b("products", "🛍️", "Produits") +
       '<button type="button" data-c46="plus" class="' + (dansPlus ? "active" : "") + '" aria-expanded="false" aria-controls="c46-plus"><span class="c46-barre__ico" aria-hidden="true">☰</span><span>Plus</span></button></nav>' +
       '<div class="c46-plus" id="c46-plus" hidden><div class="c46-plus__fond" data-c46="plus-fermer"></div><div class="c46-plus__feuille" role="dialog" aria-label="Plus">' +
-      plus.map(function (x) { return '<button type="button" data-tab="' + x[0] + '" class="' + (state.tab === x[0] ? "active" : "") + '"><span aria-hidden="true">' + x[1] + '</span>' + escapeHtml(x[2]) + '</button>'; }).join("") +
+      '<p class="c46-muted">Retrouvez ici les autres outils de gestion de votre boutique.</p>' +
+      plus.map(function (x) { return '<button type="button" data-tab="' + x[0] + '" class="' + (state.tab === x[0] ? "active" : "") + '"><span aria-hidden="true">' + x[1] + '</span><span>' + escapeHtml(x[2]) + (x[3] ? '<small>' + escapeHtml(x[3]) + '</small>' : '') + '</span></button>'; }).join("") +
       '<a href="' + escapeHtml(urlVitrine()) + '" target="_blank" rel="noopener"><span aria-hidden="true">↗</span>Voir ma boutique</a>' +
       '<button type="button" data-c46="logout"><span aria-hidden="true">⎋</span>Déconnexion</button></div></div>';
   }
