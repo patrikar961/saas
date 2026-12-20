@@ -13,7 +13,7 @@
       '</ul><p class="a-encaisser__aide">Le bouton « Offrir la Complète » de sa fiche ouvre la boutique (7 à 90 jours). Chaque nouvel ajout s’ajoute à la date déjà prévue.</p></section>';}
   var selectedStoreSlug="";
   function normaliserRecherche(v){return String(v||"").toLocaleLowerCase("fr").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim();}
-  function etatAttention(b){return b.statut!=="active"||b.central_runtime_status!=="ready"||(b.domains||[]).some(function(d){return d.statut!=="verified";});}
+  function etatAttention(b){return b.statut!=="active"||b.central_runtime_status!=="ready"||(b.domains||[]).some(function(d){return d.kind==="custom_domain"&&d.statut!=="verified";});}
   function mettreAJourSelectBoutiques(items){
     var sel=$("storeSelect"),current=selectedStoreSlug;
     var ordered=(items||[]).slice().sort(function(a,b){return String(a.nom||a.slug).localeCompare(String(b.nom||b.slug),"fr");});
@@ -32,13 +32,15 @@
       }
       if(status==="active"&&b.statut!=="active")return false;
       if(status==="attention"&&!etatAttention(b))return false;
+      if(status==="a_encaisser"){var pa=abos[b.slug];if(!pa||pa.offre!=="aucune"||b.statut==="archivee"||b.statut==="suspendue")return false;}
+      if(status==="impayee"){var pi=abos[b.slug];if(!pi||pi.statut!=="impayee")return false;}
       if(status==="suspendue"&&b.statut!=="suspendue")return false;
       if(status==="brouillon"&&b.statut!=="brouillon")return false;
       if(status==="archivee"&&b.statut!=="archivee")return false;
       return true;
     });
-    var total=(items||[]).length,active=(items||[]).filter(function(b){return b.statut==="active";}).length,attention=(items||[]).filter(etatAttention).length,archives=(items||[]).filter(function(b){return b.statut==="archivee";}).length;
-    $("storeMetrics").innerHTML='<button type="button" class="store-metric" data-store-filter=""><span>Portefeuille</span><b>'+total+'</b><small>Toutes les boutiques</small></button><button type="button" class="store-metric" data-store-filter="active"><span>Actives</span><b>'+active+'</b><small>En service</small></button><button type="button" class="store-metric store-metric--attention" data-store-filter="attention"><span>À vérifier</span><b>'+attention+'</b><small>Statut ou domaine à contrôler</small></button><button type="button" class="store-metric" data-store-filter="archivee"><span>Archivées</span><b>'+archives+'</b><small>Hors portefeuille actif</small></button>';
+    var total=(items||[]).length,active=(items||[]).filter(function(b){return b.statut==="active";}).length,attention=(items||[]).filter(etatAttention).length,archives=(items||[]).filter(function(b){return b.statut==="archivee";}).length,encaisser=(items||[]).filter(function(b){var a=abos[b.slug];return a&&a.offre==="aucune"&&b.statut!=="archivee"&&b.statut!=="suspendue";}).length,impayees=(items||[]).filter(function(b){return abos[b.slug]&&abos[b.slug].statut==="impayee";}).length;
+    $("storeMetrics").innerHTML='<button type="button" class="store-metric" data-store-filter=""><span>Portefeuille</span><b>'+total+'</b><small>Toutes les boutiques</small></button><button type="button" class="store-metric" data-store-filter="active"><span>Actives</span><b>'+active+'</b><small>En service</small></button><button type="button" class="store-metric store-metric--attention" data-store-filter="attention"><span>À vérifier</span><b>'+attention+'</b><small>Statut ou domaine à contrôler</small></button><button type="button" class="store-metric" data-store-filter="archivee"><span>Archivées</span><b>'+archives+'</b><small>Hors portefeuille actif</small></button><button type="button" class="store-metric" data-store-filter="a_encaisser"><span>À encaisser</span><b>'+encaisser+'</b><small>Offre non réglée</small></button><button type="button" class="store-metric store-metric--attention" data-store-filter="impayee"><span>Paiement en retard</span><b>'+impayees+'</b><small>Abonnement impayé</small></button>';
     $("storeResultCount").textContent=filtered.length+" boutique(s) affichée(s) sur "+total;
     stores.innerHTML=aEncaisser(filtered)+(filtered.length?filtered.map(function(b){
       var domains=(b.domains||[]).map(function(d){return esc(d.hostname)+" · "+esc(d.statut)+(d.is_primary?" · principal":"");}).join("<br>");
