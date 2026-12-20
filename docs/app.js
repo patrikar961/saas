@@ -37,6 +37,11 @@
     var t = (r.infos && r.infos.template_id) || document.documentElement.getAttribute("data-template-id") || modeleAttribue();
     return t === "c69-51";
   }
+  /* V249 : palettes « Épuré clair / sombre » — même sobriété (pas d'émoji dans les filtres). */
+  function estEpure() {
+    var t = (ETAT.reglages && ETAT.reglages.theme) || document.documentElement.getAttribute("data-theme") || "";
+    return /^epure-/.test(String(t));
+  }
   function sansEmoji(txt) {
     return String(txt || "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
   }
@@ -833,7 +838,7 @@
   }
 
   function rendreFiltres() {
-    var sw = estStreetwear();
+    var sw = estStreetwear() || estEpure();
     var cats = [{ id: "", nom: sw ? "Tous" : "Tout", emoji: sw ? "" : "✦" }].concat(window.CORNER69_CATEGORIES || []);
     $("#filtres").innerHTML = cats.map(function (c) {
       return '<button class="puce" type="button" data-filtre="' + esc(c.id) + '" aria-pressed="' +

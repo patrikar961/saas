@@ -17,3 +17,7 @@
 
 ## V248 — autres boutiques
 - Les éléments propres au modèle Streetwear (visuels produits de l'accueil, boutons « Voir le catalogue / Le mot de la maison », sections Arrivages, Le mot de la maison, Avis d'accueil, pied de page) ne s'affichent plus dans les autres boutiques. C'était l'origine de la « bannière » apparue partout depuis la V245.2.
+
+## V249 — style épuré (boutiques qui le choisissent)
+- Deux nouvelles palettes dans Réglages : « Épuré clair » et « Épuré sombre ». Quand l'une est choisie, la boutique passe à un style minimal : accueil à plat, pastilles sobres, cartes produits en grille (photo carrée, nom, description, prix, bouton rond), filtres sans émoji, barre du bas allégée.
+- Aucun changement pour les boutiques qui gardent leur palette actuelle.
