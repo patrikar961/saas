@@ -20,8 +20,21 @@
     ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.5"/></svg>',
     boussole: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>'
   };
+  function urlPourSafari() {
+    try {
+      var u = new URL(location.href);
+      u.hash = "";
+      Array.from(u.searchParams.keys()).forEach(function (k) { if (/^tgWebApp/i.test(k)) u.searchParams.delete(k); });
+      return u.href;
+    } catch (e) { return location.origin + location.pathname + location.search; }
+  }
+  function ouvrirDansSafari() {
+    var webApp = window.Telegram && window.Telegram.WebApp;
+    if (!webApp || typeof webApp.openLink !== "function") return false;
+    try { webApp.openLink(urlPourSafari()); return true; } catch (e) { return false; }
+  }
   function etapes() {
-    if (dansAppli) return { fleche: "", titre: "Ouvrez d’abord la page dans Safari", liste: [
+    if (dansAppli) return { fleche: "", titre: "Ouvrez d’abord la page dans Safari", ouvrirSafari: !!(window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openLink === "function"), liste: [
       [ICO.points, "Touchez le menu <b>•••</b> en haut de l’écran"],
       [ICO.boussole, "Choisissez <b>Ouvrir dans le navigateur</b> (ou « Ouvrir dans Safari »)"],
       [ICO.ajouter, "Dans Safari, touchez de nouveau <b>Installer l’application</b>"]] };
@@ -50,7 +63,8 @@
     ".stv-gi li{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;background:#0c101b;border:1px solid #232a3a;font-size:14.5px;line-height:1.35}" +
     ".stv-gi li b{color:#fff}.stv-gi__n{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#b8ff45;color:#10150a;font-weight:800;font-size:13px}" +
     ".stv-gi li svg{flex:none;width:22px;height:22px;fill:none;stroke:#b8ff45;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
-    ".stv-gi__ok{display:block;width:100%;margin-top:14px;min-height:48px;border:0;border-radius:14px;background:#b8ff45;color:#10150a;font:inherit;font-weight:800;font-size:15.5px;cursor:pointer}" +
+    ".stv-gi__browser{display:block;width:100%;margin-top:14px;min-height:50px;padding:10px 14px;border:0;border-radius:14px;background:#b8ff45;color:#10150a;font:inherit;font-weight:800;font-size:15.5px;cursor:pointer}" +
+    ".stv-gi__ok{display:block;width:100%;margin-top:10px;min-height:48px;border:0;border-radius:14px;background:#b8ff45;color:#10150a;font:inherit;font-weight:800;font-size:15.5px;cursor:pointer}" +
     ".stv-gi__fleche{position:fixed;z-index:10000;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#b8ff45;color:#10150a;box-shadow:0 10px 30px rgba(184,255,69,.45);pointer-events:none}" +
     ".stv-gi__fleche svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}" +
     ".stv-gi__fleche--bas{left:calc(50% - 23px);bottom:max(14px,env(safe-area-inset-bottom));animation:stvGiBas 1s ease-in-out infinite}" +
@@ -65,8 +79,11 @@
     d.className = "stv-gi"; d.id = "stvGuideInstall"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "stvGiTitre");
     d.innerHTML = '<div class="stv-gi__carte"><div class="stv-gi__tete"><img src="logo/icon-192.png" alt=""><h2 id="stvGiTitre">' + e.titre + '</h2></div><ol>' +
       e.liste.map(function (x, i) { return '<li><span class="stv-gi__n">' + (i + 1) + '</span>' + x[0] + '<span>' + x[1] + '</span></li>'; }).join("") +
-      '</ol><button type="button" class="stv-gi__ok">J’ai compris</button></div>';
-    d.addEventListener("click", function (ev) { if (ev.target === d || ev.target.closest(".stv-gi__ok")) fermer(); });
+      '</ol>' + (e.ouvrirSafari ? '<button type="button" class="stv-gi__browser">Ouvrir cette boutique dans Safari</button>' : '') + '<button type="button" class="stv-gi__ok">J’ai compris</button></div>';
+    d.addEventListener("click", function (ev) {
+      if (ev.target.closest(".stv-gi__browser")) { ouvrirDansSafari(); return; }
+      if (ev.target === d || ev.target.closest(".stv-gi__ok")) fermer();
+    });
     document.body.appendChild(d);
     if (e.fleche) {
       var f = document.createElement("div"); f.id = "stvGuideFleche"; f.className = "stv-gi__fleche stv-gi__fleche--" + e.fleche; f.setAttribute("aria-hidden", "true");
