@@ -52,3 +52,34 @@
 @media(prefers-reduced-motion:reduce){
   #pileGestion .c46 *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+/* Deuxième passe — hiérarchie des formulaires et repères de saisie. */
+#pileGestion .c46-form-section{
+  min-width:0;margin:18px 0 0;padding:16px 0 4px;
+  border-top:1px solid var(--c-bordure);
+}
+#pileGestion .c46-form-section:first-of-type{margin-top:10px;border-top:0;padding-top:0}
+#pileGestion .c46-form-section>h3{
+  display:flex;align-items:center;gap:8px;margin:0 0 6px;
+  font-size:16px;line-height:1.35;font-weight:800;
+}
+#pileGestion .c46-form-section>.c46-muted{margin:4px 0 12px;line-height:1.5}
+#pileGestion .c46-form-section>label{margin-top:13px}
+#pileGestion .c46-form-section .c46-inline{gap:8px;align-items:stretch}
+#pileGestion .c46-form-section .c46-inline select{flex:1;min-width:0}
+#pileGestion .c46-form-section .c46-upload{gap:9px}
+#pileGestion .c46-form-section .c46-upload-btn{
+  display:flex;align-items:center;justify-content:center;min-height:48px;
+  padding:10px 12px;border:1px dashed var(--c-accent);border-radius:12px;
+  background:color-mix(in srgb,var(--c-accent) 7%,var(--c-carte));
+  text-align:center;line-height:1.35;
+}
+#pileGestion .c46-form-section .c46-media-grid{margin-top:12px}
+#pileGestion .c46-form-section input::placeholder,
+#pileGestion .c46-form-section textarea::placeholder{opacity:.68}
+#pileGestion .c46-form-section .c46-muted{max-width:72ch}
+@media(max-width:760px){
+  #pileGestion .c46-form-section{margin-top:15px;padding-top:14px}
+  #pileGestion .c46-form-section>h3{font-size:15.5px}
+  #pileGestion .c46-form-section .c46-upload{display:grid;grid-template-columns:1fr}
+  #pileGestion .c46-form-section .c46-upload-btn{width:100%;box-sizing:border-box}
+}
