@@ -922,6 +922,8 @@
     var content = editing && editing.contenu && typeof editing.contenu === "object" ? editing.contenu : {};
     var options = Array.isArray(content.options) ? content.options : [];
     var currentMedia = (Array.isArray(content.media_gallery) ? content.media_gallery : []).concat(state.pendingProductMedia[(editing && editing.id) || ""] || []);
+    var produitsActifs = state.products.filter(function (p) { return p.actif; }).length;
+    var produitsMasques = state.products.length - produitsActifs;
     var cartes = state.products.map(function (p) {
       var img = premiereImage(p), cat = categorieDe(p.rayon);
       return '<div class="c46-prod' + (p.actif ? "" : " off") + '">' +
@@ -938,6 +940,7 @@
     if (!catOptions.some(function (o) { return o[0] === rayon; })) catOptions.push([rayon, rayon]);
     var liste = '<div class="c46-card"><div class="c46-titre-ligne"><h2>Mes produits <small>(' + state.products.length + ')</small></h2>' +
       '<button class="c46-primary" data-c46="new-product">+ Ajouter un produit</button></div>' +
+      '<p class="c46-muted">' + produitsActifs + ' visible' + (produitsActifs > 1 ? 's' : '') + ' dans votre boutique' + (produitsMasques ? ' · ' + produitsMasques + ' masqué' + (produitsMasques > 1 ? 's' : '') : '') + '.</p>' +
       (cartes ? '<div class="c46-prodgrid">' + cartes + '</div>' : '<div class="c46-empty">Aucun produit pour l’instant. Touchez « Ajouter un produit » pour créer le premier.</div>') +
       /* V181 : repartir de zéro en un geste (catalogue d'essai, changement d'activité…). */
       ((state.products.length || state.categories.length) ? '<details class="c46-vider"><summary>Vider le catalogue</summary>' +
@@ -1351,8 +1354,8 @@
         detail + '</div>';
     }).join("");
     return '<div class="c46-card"><h2>Mes commandes</h2><p class="c46-muted">Retrouvez une commande, vérifiez les informations du client et faites avancer son statut au fil de la préparation.</p>' +
-      '<input id="c46-osearch" type="search" placeholder="🔎 Rechercher : référence, nom, téléphone" aria-label="Rechercher une commande par référence, nom ou téléphone" value="' + escapeHtml(state.ordersQuery || "") + '">' +
-      '<div class="c46-chips" style="margin-top:10px">' + chips + '</div>' +
+      '<label for="c46-osearch">Rechercher une commande</label><input id="c46-osearch" type="search" placeholder="🔎 Rechercher : référence, nom, téléphone" aria-label="Rechercher une commande par référence, nom ou téléphone" value="' + escapeHtml(state.ordersQuery || "") + '">' +
+      '<p class="c46-muted" style="margin:10px 0 4px">Filtrer les commandes :</p><div class="c46-chips" style="margin-top:4px">' + chips + '</div>' +
       (cartes ? '<div class="c46-orders">' + cartes + '</div>' : '<div class="c46-empty">' + (f === "todo" ? "Rien à traiter pour le moment. 🎉" : "Aucune commande dans cette liste.") + '</div>') +
       '<p class="c46-muted" style="margin-top:12px">Les 200 commandes les plus récentes.</p></div>';
   }
@@ -2229,11 +2232,11 @@
   /* V222 : rangement pensé pour le commerçant — « être prévenu » (moi) et « prévenir mes clients » sont séparés,
      et tout ce qui touche au bot Telegram et à WhatsApp est au même endroit. */
   var GROUPES_REGLAGES = [
-    ["boutique", "🏪", "Ma boutique", "Nom, présentation, couleurs, écran de chargement, assistance", ["Identité", "Modèle", "Apparence", "Préchargeur", "Fenêtre", "Assistance"]],
-    ["prevenu", "🔔", "Être prévenu de mes commandes", "Sur ce téléphone et sur Telegram", ["Sur ce téléphone", "Sur Telegram"]],
-    ["clients", "💬", "Prévenir mes clients", "Telegram, WhatsApp, SMS : messages et bot de la boutique", ["Comment vos clients", "Canaux", "Messages envoyés", "Votre bot", "Noms des étapes", "Coordonnées"]],
-    ["ventes", "🛒", "Ventes et livraison", "Livraison, retrait, paiements, rendez-vous, parrainage, GPS", ["Livraison", "Modes de service", "Règlement", "Rendez-vous", "Parrainage", "Suivi GPS"]],
-    ["securite", "🪪", "Clients et informations légales", "Questions, vérification d’identité, mentions légales", ["Questions", "Vérification", "Informations légales"]]
+    ["boutique", "🏪", "Ma boutique", "Modifiez les informations, le style et l’accueil de votre vitrine.", ["Identité", "Modèle", "Apparence", "Préchargeur", "Fenêtre", "Assistance"]],
+    ["prevenu", "🔔", "Être prévenu de mes commandes", "Choisissez où recevoir une alerte quand une commande arrive.", ["Sur ce téléphone", "Sur Telegram"]],
+    ["clients", "💬", "Prévenir mes clients", "Choisissez les canaux et les messages envoyés automatiquement ou manuellement.", ["Comment vos clients", "Canaux", "Messages envoyés", "Votre bot", "Noms des étapes", "Coordonnées"]],
+    ["ventes", "🛒", "Ventes et livraison", "Configurez les modes de commande, les paiements, les rendez-vous et le suivi GPS.", ["Livraison", "Modes de service", "Règlement", "Rendez-vous", "Parrainage", "Suivi GPS"]],
+    ["securite", "🪪", "Clients et informations légales", "Gérez les demandes d’informations et les protections liées aux clients.", ["Questions", "Vérification", "Informations légales"]]
   ];
   function reglagesGroupes(html) {
     var sections = html.split("<h3>").slice(1).map(function (m) { return "<h3>" + m; });
