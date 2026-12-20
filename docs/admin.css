@@ -11,3 +11,10 @@
 .g-apercu{height:74px;border-radius:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:8px;background:linear-gradient(135deg,#1c2233,#0b0f19)}.g-apercu i{border-radius:5px;background:#ffffff1f}.g-apercu--editorial i:first-child{grid-column:span 3}.g-apercu--immersive{background:linear-gradient(170deg,#7151ff,#0b0f19)}.g-apercu--masonry i:nth-child(2){grid-row:span 2}.g-apercu--minimal{background:#0b0f19;border:1px solid var(--line)}.g-apercu--premium{background:linear-gradient(135deg,#3a3129,#14100c);border:1px solid #c9a25a}
 .g-carte b{font-size:14px}.g-carte small{font-size:12px}.g-carte .checkline{margin:0;font-size:12px}.g-usage{font-size:11px;color:var(--accent)}
 .a-encaisser{border:1px solid #8a6a2a;border-radius:12px;padding:14px;background:#ffbd7012}.a-encaisser h3{margin:0 0 6px;font-size:16px;color:#ffcf7a}.a-encaisser p{font-size:12px;margin:4px 0}.a-encaisser ul{margin:8px 0;padding-left:18px;display:grid;gap:8px;font-size:13px}.a-encaisser a{color:#ffcf7a}
+
+
+/* V257 — interrupteurs des liens légaux dans la console plateforme. */
+.legal-switches{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:12px 0;padding:12px;border:1px solid var(--line,#34362f);border-radius:12px}
+.legal-switches>b{width:100%;font-size:13px;color:var(--muted,#aaa)}
+.legal-switches .checkline{display:flex;align-items:center;gap:7px;margin:0;font-size:13px}
+.legal-switches input{accent-color:var(--accent,#e58b32)}

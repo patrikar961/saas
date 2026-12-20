@@ -1776,8 +1776,10 @@
       blocMoyens() +
       noticeVerification() +
       '<button class="btn btn--accent btn--large" type="button" data-envoyer-commande>Confirmer la commande</button>' +
-      '<p class="plomb" style="margin-top:10px;text-align:center;font-size:12px">En confirmant, vous acceptez les <a href="#/legal" data-aller="legal" data-legal="cgv">conditions générales de vente</a> ' +
-        'et la <a href="#/legal" data-aller="legal" data-legal="confidentialite">politique de confidentialité</a> de la boutique.</p>' +
+      (legalActif("cgv") || legalActif("confidentialite") ? '<p class="plomb" style="margin-top:10px;text-align:center;font-size:12px">En confirmant, vous acceptez ' +
+        (legalActif("cgv") ? 'les <a href="#/legal" data-aller="legal" data-legal="cgv">conditions générales de vente</a>' : '') +
+        (legalActif("cgv") && legalActif("confidentialite") ? ' et ' : '') +
+        (legalActif("confidentialite") ? 'la <a href="#/legal" data-aller="legal" data-legal="confidentialite">politique de confidentialité</a>' : '') + ' de la boutique.</p>' : '') +
       '<p class="plomb" style="margin-top:12px;text-align:center;font-size:12px">' +
         (API.enLigne ? "Commande enregistrée : la boutique est prévenue tout de suite." : "Mode démo : la commande reste dans ce navigateur.") + '</p>' +
       '</div></div>';
@@ -3050,15 +3052,21 @@
      rédigées à partir des informations légales du commerçant.
      ======================================================= */
   var PAGES_LEGALES = [["mentions", "Mentions légales"], ["cgv", "CGV"], ["confidentialite", "Confidentialité"]];
+  function legalActif(k) { var l=(ETAT.reglages||{}).liens_legaux||{}; return l[k] !== false; }
+  function majLiensLegaux() {
+    document.querySelectorAll("[data-legal-link]").forEach(function(a){var k=a.getAttribute("data-legal-link");a.hidden=!legalActif(k);});
+  }
   function rendreLegal() {
     var host = $("#legalContenu"); if (!host) return;
     var L = window.STVLegal, r = ETAT.reglages || {};
-    var cle = PAGES_LEGALES.some(function (p) { return p[0] === ETAT.legal; }) ? ETAT.legal : "mentions";
+    var pagesActives=PAGES_LEGALES.filter(function(p){return legalActif(p[0]);});
+    if (!pagesActives.length) { host.innerHTML = ""; return; }
+    var cle = pagesActives.some(function (p) { return p[0] === ETAT.legal; }) ? ETAT.legal : pagesActives[0][0];
     ETAT.legal = cle;
     if (!L) { host.innerHTML = '<p class="plomb">Page indisponible pour le moment.</p>'; return; }
     var m = r.mentions_legales || {}, manque = L.manquants(m);
     host.innerHTML =
-      '<div class="filtres" role="tablist" aria-label="Pages légales">' + PAGES_LEGALES.map(function (p) {
+      '<div class="filtres" role="tablist" aria-label="Pages légales">' + pagesActives.map(function (p) {
         return '<button class="puce" type="button" role="tab" data-aller="legal" data-legal="' + p[0] + '" aria-pressed="' + (p[0] === cle) + '" aria-selected="' + (p[0] === cle) + '">' + esc(p[1]) + '</button>';
       }).join("") + '</div>' +
       (manque.length ? '<div class="bandeau" style="margin-bottom:13px">Certaines informations légales de la boutique ne sont pas encore renseignées. Pour toute question, contactez la boutique.</div>' : '') +
@@ -3309,6 +3317,7 @@
     if (VUES.indexOf(vue) === -1) vue = "boutique";
     ETAT.vue = vue;
     if (vue !== "fiche") ETAT.ficheId = ETAT.ficheId;
+    majLiensLegaux();
     afficher();
     var racine = window.location.href.split("#")[0];
     try { history.replaceState(null, "", racine + (vue === "boutique" ? "" : "#/" + vue)); } catch (e) {}
@@ -3321,6 +3330,7 @@
       v.classList.toggle("actif", v.getAttribute("data-vue") === ETAT.vue);
       if (etaitActive && !v.classList.contains("actif")) couperVideos(v); /* V228 : on quitte cette page */
     });
+    majLiensLegaux();
     var onglet = ETAT.vue === "fiche" ? "boutique" : ETAT.vue;
     $$(".onglet").forEach(function (a) {
       a.classList.toggle("actif", a.getAttribute("data-aller") === onglet);
