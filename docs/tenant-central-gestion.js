@@ -288,14 +288,17 @@
       '<div class="c46-card"><div class="c46-titre-ligne"><h2>Organiser les livraisons</h2></div><p class="c46-muted">En 3 étapes : 1. Ajoutez vos livreurs. 2. Affectez chaque commande. 3. Ajustez l’ordre des arrêts. Le livreur retrouve sa tournée sur son téléphone.</p>' +
       ((tournees + aAffecter) || '<div class="c46-empty">Aucune livraison en cours. 🎉</div>') + '</div>' +
       '<div class="c46-card"><h2>Mes livreurs <small>(' + state.couriers.length + ')</small></h2>' +
-      (cartes ? '<div class="c46-couriers">' + cartes + '</div>' : '<div class="c46-empty">Aucun livreur pour l’instant.</div>') +
+      '<p class="c46-muted">Chaque livreur dispose de son propre accès. Vous pouvez choisir les informations visibles et désactiver son accès à tout moment.</p>' +
+      (cartes ? '<div class="c46-couriers">' + cartes + '</div>' : '<div class="c46-empty">Aucun livreur pour l’instant. Ajoutez votre premier livreur ci-dessous pour lui attribuer des commandes.</div>') +
       '<details class="c46-acc" data-acc="' + cleForm + '"' + (ouvertForm ? " open" : "") + '><summary><span>➕</span> Ajouter un livreur</summary><div class="c46-acc-body"><form id="c46-courier">' +
-      '<label for="c46-lname">Nom ou prénom</label><input id="c46-lname" required maxlength="80" placeholder="ex. Karim">' +
-      '<label for="c46-lmode">Comment se connecte-t-il ?</label><select id="c46-lmode">' + Object.keys(MODES_ACCES).map(function (m) {
+      '<label for="c46-lname">Nom ou prénom du livreur</label><input id="c46-lname" required maxlength="80" placeholder="ex. Karim">' +
+      '<label for="c46-lmode">Choisir son mode de connexion</label><select id="c46-lmode">' + Object.keys(MODES_ACCES).map(function (m) {
         return '<option value="' + m + '">' + escapeHtml(MODES_ACCES[m]) + '</option>'; }).join("") + '</select>' +
-      '<label for="c46-lcode">Code choisi (facultatif, 4 à 12 chiffres)</label><input id="c46-lcode" inputmode="numeric" maxlength="12" placeholder="Laissez vide pour un code automatique">' +
-      '<label class="c46-switch"><input type="checkbox" id="c46-lm"><span>Peut voir les montants</span></label>' +
-      '<label class="c46-switch"><input type="checkbox" id="c46-la"><span>Peut voir les articles</span></label>' +
+      '<p class="c46-muted">Choisissez comment il ouvrira son espace de livraison. Vous pourrez lui transmettre son accès juste après sa création.</p>' +
+      '<label for="c46-lcode">Code personnel (facultatif)</label><input id="c46-lcode" inputmode="numeric" maxlength="12" placeholder="4 à 12 chiffres · vide = code automatique">' +
+      '<p class="c46-muted">Définissez ce qu’il peut consulter pendant ses livraisons :</p>' +
+      '<label class="c46-switch"><input type="checkbox" id="c46-lm"><span>Autoriser l’affichage des montants</span></label>' +
+      '<label class="c46-switch"><input type="checkbox" id="c46-la"><span>Autoriser l’affichage des articles</span></label>' +
       '<div class="c46-actions"><button class="c46-primary" type="submit">Créer le livreur</button></div></form>' +
       '<p class="c46-muted">Pas besoin d’adresse e-mail : vous lui transmettez simplement son accès.</p></div></details></div>';
   }
