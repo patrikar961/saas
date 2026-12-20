@@ -82,3 +82,25 @@
   #pileLivreur .lv-arret .bloc-champ{margin-top:15px;padding-top:12px}
   #pileLivreur .lv-actions__duo .lv-duo{min-height:52px}
 }
+
+/* Troisième passe — parcours des arrêts et repères de tournée sur mobile. */
+#pileLivreur .lv-stops{
+  scroll-snap-type:x mandatory;overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;
+}
+#pileLivreur .lv-stops>.g-cmd{scroll-snap-align:start;min-width:0}
+#pileLivreur .lv-pager{position:relative;z-index:1}
+#pileLivreur .lv-pager__btn{min-width:46px;min-height:46px}
+#pileLivreur .lv-pager__points{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+#pileLivreur .lv-pager__points i{width:7px;height:7px;border-radius:50%;background:var(--c-bordure);opacity:.7}
+#pileLivreur .lv-pager__points i.actif{background:var(--c-accent);opacity:1;transform:scale(1.25)}
+#pileLivreur .lv-maj-ligne{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#pileLivreur .lv-maj-ligne [data-rafraichir]{flex:0 0 auto;min-height:42px}
+#pileLivreur #lvCarteSlot{scroll-margin-top:16px}
+#pileLivreur .lv-arret__tete{align-items:flex-start;gap:9px}
+#pileLivreur .lv-arret__nom{overflow-wrap:anywhere}
+@media(max-width:600px){
+  #pileLivreur .lv-pager{gap:10px}
+  #pileLivreur .lv-pager__centre{flex:1}
+  #pileLivreur .lv-maj-ligne{position:sticky;top:0;padding:7px 0;background:var(--c-fond);z-index:4}
+}

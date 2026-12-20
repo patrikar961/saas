@@ -83,3 +83,31 @@
   #pileGestion .c46-form-section .c46-upload{display:grid;grid-template-columns:1fr}
   #pileGestion .c46-form-section .c46-upload-btn{width:100%;box-sizing:border-box}
 }
+
+/* Troisième passe — commandes : recherche, filtres et lecture du détail. */
+#pileGestion #c46-osearch{
+  width:100%;min-height:50px;margin:6px 0 12px;padding:12px 14px;
+  border:1px solid var(--c46-bord,#66594d);border-radius:13px;
+  background:var(--c46-fond,transparent);font-size:16px;
+}
+#pileGestion .c46-chips{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 9px;scrollbar-width:thin}
+#pileGestion .c46-chip{flex:0 0 auto;min-height:42px;padding:9px 13px;border-radius:999px;white-space:nowrap}
+#pileGestion .c46-count{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;margin-left:4px;padding:0 5px;border-radius:999px;background:color-mix(in srgb,currentColor 12%,transparent);font-size:12px;font-weight:800}
+#pileGestion .c46-orders{display:grid;gap:11px;margin-top:12px}
+#pileGestion .c46-order{min-width:0;border-radius:15px;overflow:hidden}
+#pileGestion .c46-otop,#pileGestion .c46-omid{gap:10px}
+#pileGestion .c46-oact{display:flex;flex-wrap:wrap;gap:8px}
+#pileGestion .c46-oact>*{min-height:42px}
+#pileGestion .c46-order.open{box-shadow:0 0 0 1px color-mix(in srgb,var(--c-accent) 30%,transparent)}
+#pileGestion .c46-odetail{padding-top:14px}
+#pileGestion .c46-ocontact{gap:12px;align-items:center}
+#pileGestion .c46-olines{display:grid;gap:7px}
+#pileGestion .c46-oline{gap:9px;align-items:start}
+@media(max-width:600px){
+  #pileGestion .c46-chips{margin-right:-4px;padding-bottom:10px}
+  #pileGestion .c46-omid{align-items:flex-start}
+  #pileGestion .c46-oprix{white-space:nowrap}
+  #pileGestion .c46-oact{display:grid;grid-template-columns:1fr}
+  #pileGestion .c46-oact>*{width:100%;min-height:46px}
+  #pileGestion .c46-ocontact{align-items:flex-start;flex-wrap:wrap}
+}
