@@ -241,23 +241,31 @@ Deno.serve(async (req) => {
           catch { return fail("L'enregistrement du token est indisponible pour le moment. Réessayez plus tard ou utilisez le bot de la plateforme.", 503, origin); }
           patch.telegram_bot_username = str(me.result?.username, 64); patch.telegram_active = true;
         }
-        // V246 : protection d'entrée du bot propre (captcha, canal à rejoindre). Le canal exige que le bot en soit administrateur.
+        // V247 : un canal non vérifié ne doit pas empêcher l'enregistrement du CAPTCHA.
+        // Le canal reste désactivé tant que Telegram ne confirme pas que le bot est administrateur.
+        let gardeAvertissement = "";
         if (d.garde !== undefined) {
           if (mode !== "own") return fail("La protection d'entrée est réservée à votre propre bot.", 400, origin);
           const v = validerGarde(d.garde);
           if (!v.ok) return fail(v.erreur, 400, origin);
+          let gardeEnregistree = v.garde;
           if (v.garde.canal) {
             const tokenVerif = token || (await resolveBot(db, boutique.id))?.token || "";
-            if (!tokenVerif) return fail("Enregistrez d'abord le token de votre bot.", 409, origin);
-            const r = await fetch(`https://api.telegram.org/bot${tokenVerif}/getChatMember`, {
-              method: "POST", headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ chat_id: v.garde.canal, user_id: Number(tokenVerif.split(":")[0]) }),
-            }).then((x) => x.json()).catch(() => null);
-            if (!r?.ok || !["administrator", "creator"].includes(String(r.result?.status))) {
-              return fail("Telegram ne permet pas de vérifier ce canal : ajoutez votre bot comme administrateur du canal, puis réessayez.", 400, origin);
+            if (!tokenVerif) {
+              gardeEnregistree = { captcha: v.garde.captcha, canal: "", lien: "" };
+              gardeAvertissement = "CAPTCHA enregistré. Canal non activé : enregistrez le token du bot puis vérifiez à nouveau le canal.";
+            } else {
+              const r = await fetch(`https://api.telegram.org/bot${tokenVerif}/getChatMember`, {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ chat_id: v.garde.canal, user_id: Number(tokenVerif.split(":")[0]) }),
+              }).then((x) => x.json()).catch(() => null);
+              if (!r?.ok || !["administrator", "creator"].includes(String(r.result?.status))) {
+                gardeEnregistree = { captcha: v.garde.captcha, canal: "", lien: "" };
+                gardeAvertissement = "CAPTCHA enregistré. Canal non activé : Telegram ne confirme pas encore les droits administrateur du bot.";
+              }
             }
           }
-          patch.telegram_garde = v.garde;
+          patch.telegram_garde = gardeEnregistree;
         }
         if (mode === "own" && !token && !b.telegram_token_cipher) return fail("Le mode « Mon propre bot » demande le token de votre bot.", 400, origin);
         if (mode === "shared" && !(sharedAvailable && b.telegram_shared_allowed !== false)) return fail("Le bot partagé n'est pas disponible pour cette boutique.", 409, origin);
@@ -266,7 +274,7 @@ Deno.serve(async (req) => {
         if (error) throw error;
         // V188 : un nouveau token de bot propre → le bot est branché tout de suite (commandes, suivi, messages clients).
         const branche = mode === "own" && token ? await brancherBotPropre(token, boutique.id) : undefined;
-        return json({ telegram: vue(nb), ...(branche === undefined ? {} : { bot_branche: branche }) }, 200, origin);
+        return json({ telegram: vue(nb), ...(branche === undefined ? {} : { bot_branche: branche }), ...(gardeAvertissement ? { garde_avertissement: gardeAvertissement } : {}) }, 200, origin);
       }
       if (action === "link-code") {
         // V188 : le code sert aussi à relier son PROPRE bot (« /start CODE » envoyé à ce bot).
