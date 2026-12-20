@@ -26,9 +26,10 @@
       [ICO.boussole, "Choisissez <b>Ouvrir dans le navigateur</b> (ou « Ouvrir dans Safari »)"],
       [ICO.ajouter, "Dans Safari, touchez de nouveau <b>Installer l’application</b>"]] };
     if (ios) return { fleche: chromeIOS ? "haut" : "bas", titre: "Ajoutez ShopTavitrine à votre écran d’accueil", liste: [
-      [ICO.partager, chromeIOS ? "Touchez <b>Partager</b> en haut à droite, dans la barre d’adresse"
-        : firefoxIOS ? "Touchez le menu <b>≡</b> en bas, puis <b>Partager</b>"
-        : "Touchez <b>Partager</b> en bas de l’écran (ou <b>•••</b> puis <b>Partager</b>)"],
+      [ICO.boussole, "Si cette page est ouverte dans Telegram, touchez la <b>boussole en bas à droite</b> pour l’ouvrir dans Safari."],
+      [ICO.partager, chromeIOS ? "Dans Safari, touchez <b>Partager</b> en haut à droite"
+        : firefoxIOS ? "Dans Safari, touchez <b>Partager</b> en bas"
+        : "Dans Safari, touchez <b>Partager</b> en bas de l’écran"],
       [ICO.ajouter, "Faites défiler et choisissez <b>Sur l’écran d’accueil</b>"],
       [ICO.ok, "Touchez <b>Ajouter</b> : l’icône ShopTavitrine apparaît sur votre téléphone"]] };
     if (android) return { fleche: "haut", titre: "Ajoutez ShopTavitrine à votre écran d’accueil", liste: [
