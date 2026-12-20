@@ -569,6 +569,8 @@
       '.c46-raccourcis button span{font-size:22px;line-height:1}' +
       '.c46-accueil-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px;padding:20px}' +
       '.c46-accueil-intro h2{margin:4px 0 6px;font-size:clamp(20px,3vw,26px)}.c46-accueil-intro p{margin:4px 0}.c46-accueil-kicker{font-size:10px;font-weight:800;letter-spacing:.13em;color:var(--c-accent,#e8a33d)}.c46-accueil-action{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px}.c46-accueil-action span{font-size:20px}' +
+      '.c46-form-section{margin:18px 0 0;padding:16px;border:1px solid var(--c-bordure,#443a31);border-radius:14px;background:color-mix(in srgb,var(--c-carte2,#211c18) 45%,transparent)}.c46-form-section>h3{margin:0 0 6px;font-size:16px}.c46-form-section>.c46-muted{margin:0 0 10px;line-height:1.45}' +
+      '@media(max-width:600px){.c46-form-section{padding:12px;margin-top:12px}}' +
       '@media(max-width:600px){.c46-accueil-intro{align-items:stretch;flex-direction:column;gap:10px;padding:16px}.c46-accueil-action{width:100%}}' +
       /* Réglages regroupés en 4 familles : moins de rubriques à faire défiler. */
       '.c46-groupe{margin:12px 0;border-width:1.5px}.c46-groupe>summary{padding:18px 16px;font-size:18px}.c46-groupe>summary .c46-gico{font-size:24px}' +
@@ -939,7 +941,7 @@
         '<label class="c46-check"><input type="checkbox" id="c46-vider-cats"> Supprimer aussi les ' + state.categories.length + ' catégorie' + (state.categories.length > 1 ? 's' : '') + '</label>' +
         '<button type="button" class="c46-danger" data-c46="vider-catalogue">🗑️ Vider tout le catalogue</button></details>' : '') + '</div>';
     var form = '<div class="c46-card" id="c46-product-card"><h2>' + (editing ? 'Modifier « ' + escapeHtml(editing.nom) + ' »' : 'Nouveau produit') + '</h2><form id="c46-product">' +
-      '<div class="c46-live" data-live="produit" aria-label="Aperçu de la fiche produit"></div>' +
+      '<div class="c46-form-section"><h3>1. Informations essentielles</h3><p class="c46-muted">Commencez par le nom et le prix. Vous pourrez compléter la fiche ensuite.</p><div class="c46-live" data-live="produit" aria-label="Aperçu de la fiche produit"></div>' +
       '<input type="hidden" id="c46-pid" value="' + escapeHtml(editing ? editing.id : '') + '">' +
       '<label for="c46-pname">Nom du produit</label><input id="c46-pname" required maxlength="160" placeholder="ex. Café noisette" value="' + escapeHtml(editing ? editing.nom : '') + '">' +
       '<label for="c46-price">Prix (€)</label><input id="c46-price" type="number" inputmode="decimal" min="0" max="10000000" step="0.01" required placeholder="0,00" value="' + escapeHtml(editing ? editing.prix : '') + '">' +
@@ -949,15 +951,14 @@
       (modeleStreetwearActif() ? '<label for="c46-marque">Marque (facultatif)</label><input id="c46-marque" maxlength="40" placeholder="ex. Salomon" value="' + escapeHtml(content.marque || '') + '">' +
         '<label for="c46-arrivage">Date d’arrivage (produit à venir)</label><input id="c46-arrivage" type="date" value="' + escapeHtml(content.arrivage_date || '') + '"><p class="c46-muted">Avec une date à venir, le produit est annoncé dans « Prochains arrivages » et n’est pas vendu avant ce jour. Vide = en vente tout de suite.</p>' : '') +
       champRdvProduit(content) +
-      '<h3>Photos et vidéos</h3><p class="c46-muted">La première photo sert de vignette. Les photos sont réduites automatiquement ; vidéo : 50 Mo maximum.</p>' +
+      '</div><div class="c46-form-section"><h3>2. Photos et vidéos</h3><p class="c46-muted">La première photo sert de vignette. Les photos sont réduites automatiquement ; vidéo : 50 Mo maximum.</p>' +
       '<div class="c46-upload"><label class="c46-upload-btn" for="c46-product-media">📷 Ajouter des photos</label><input id="c46-product-media" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif" multiple>' +
       '<label class="c46-upload-btn" for="c46-product-video">🎬 Ajouter une vidéo</label><input id="c46-product-video" class="c46-file" type="file" accept="video/mp4,video/webm,video/quicktime"></div>' +
-      '<div class="c46-media-grid" id="c46-product-media-list">' + mediaCards(currentMedia, "product", editing ? editing.id : "") + '</div>' +
-      '<h3>Variantes (facultatif)</h3><p class="c46-muted">Choisissez le nom affiché au client : taille, quantité, couleur, pointure, etc. Chaque choix peut avoir son prix et son stock.</p>' +
+      '<div class="c46-media-grid" id="c46-product-media-list">' + mediaCards(currentMedia, "product", editing ? editing.id : "") + '</div></div><div class="c46-form-section"><h3>3. Variantes (facultatif)</h3><p class="c46-muted">Choisissez le nom affiché au client : taille, quantité, couleur, pointure, etc. Chaque choix peut avoir son prix et son stock.</p>' +
       '<label for="c46-options-label">Nom de la variante</label><select id="c46-options-label">' + optionsListe([["Variante","Variante"],["Taille","Taille"],["Pointure","Pointure"],["Quantité","Quantité / lot"],["Contenance","Contenance"],["Poids","Poids"],["Couleur","Couleur"],["Modèle","Modèle"],["Parfum","Parfum"],["Format","Format"]], content.options_label || "Variante") + '</select>' +
       selecteurVariantes() +
       '<div id="c46-options-list">' + options.map(optionRowHtml).join("") + '</div>' +
-      '<div class="c46-actions"><button type="button" class="c46-secondary" data-c46="add-option">+ Ajouter une variante</button></div>' +
+      '<div class="c46-actions"><button type="button" class="c46-secondary" data-c46="add-option">+ Ajouter une variante</button></div></div>' +
       '<div class="c46-actions c46-sticky"><button class="c46-primary" type="submit">' + (editing ? 'Enregistrer les modifications' : 'Enregistrer le produit') + '</button>' +
       (editing ? ' <button type="button" data-c46="cancel-product-edit">Annuler</button>' : '') + '</div></form></div>';
     var visuels = '<details class="c46-acc" data-acc="Visuels du catalogue"' + (state.accOpen["Visuels du catalogue"] ? " open" : "") + '><summary><span>🖼️</span> Bannières du catalogue</summary><div class="c46-acc-body">' +
