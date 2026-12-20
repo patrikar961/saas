@@ -45,7 +45,15 @@ Ces icônes remplacent les pictogrammes dessinés par ShopTavitrine, partout sur
 |---|---|---|
 | 🔔 | Bouton « Activer les notifications » | `cloche.png` (ou `.svg`) |
 | ✈️ | Boutons Telegram | `telegram.png` |
-| 🟢 | Boutons WhatsApp | `whatsapp.png` |
+| 🟢 | Boutons WhatsApp | `whatsapp.svg` (ou `.png`, `.webp`, `.jpg`) |
 | 💬 | Boutons SMS | `sms.png` |
-| 📞 | Boutons d’appel | `phone.png` |
+| 📞 | Boutons d’appel | `phone.png` ou `appel.jpg` (nom historique déjà reconnu) |
 Carré, fond transparent, 256 × 256 px. Le fichier est affiché tel quel (sans pastille de couleur autour).
+
+
+## Fichiers déjà présents dans le dépôt
+- `telegram.png` : reconnu pour Telegram.
+- `whatsapp.svg` : version web compatible créée à partir du besoin d'affichage ; le fichier source `whatsapp.ai` est conservé mais le format Illustrator n'est pas affichable directement dans tous les navigateurs.
+- `appel.jpg` : reconnu automatiquement comme icône du téléphone (`phone`).
+
+Les chemins sont résolus depuis la racine du site : les icônes restent donc accessibles même depuis une page située dans un sous-dossier.
