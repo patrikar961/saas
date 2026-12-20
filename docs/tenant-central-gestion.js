@@ -2867,6 +2867,14 @@
   });
   root.addEventListener("input", function (e) {
     var t = e.target; if (!t) return;
+    if (/^c46-r-c-(whatsapp|telegram|phone|mail|site|instagram|facebook|tiktok|snapchat)$/.test(t.id)) {
+      var cleContact = t.id.slice("c46-r-c-".length);
+      var interrupteurContact = document.getElementById("c46-r-c-actif-" + cleContact);
+      if (interrupteurContact) {
+        interrupteurContact.disabled = !String(t.value || "").trim();
+        if (interrupteurContact.disabled) interrupteurContact.checked = false;
+      }
+    }
     if (t.id === "c46-pl-couleur-perso" || t.id === "c46-pl-fond-perso") {
       var cible = document.getElementById("c46-r-pl-" + t.getAttribute("data-pl-cible")); if (cible) cible.value = t.value;
       Array.prototype.forEach.call(t.closest(".c46-pl-pastilles").querySelectorAll("[data-pl-val]"), function (x) { x.setAttribute("aria-pressed", "false"); });
