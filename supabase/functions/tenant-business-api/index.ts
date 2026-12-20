@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { lireGarde, validerGarde } from "./garde.ts";
 import { boutonsSuivi, esc, messagePerso, notifyClient, prenomClient, reglagesBot, resolveBot, sendTelegram, signatureBot } from "./notify.ts";
 
 const configuredOrigin = (Deno.env.get("ADMIN_ORIGIN") ?? "").trim().replace(/\/$/, "");
@@ -208,13 +209,14 @@ Deno.serve(async (req) => {
     /* ---------- V122 : notifications Telegram de la boutique (propriétaire uniquement) ---------- */
     if (resource === "telegram") {
       const sharedAvailable = !!(Deno.env.get("TELEGRAM_SHARED_TOKEN"));
-      const colonnes = "telegram_mode,telegram_active,telegram_chat_id,telegram_bot_username,telegram_token_cipher,telegram_shared_allowed";
+      const colonnes = "telegram_mode,telegram_active,telegram_chat_id,telegram_bot_username,telegram_token_cipher,telegram_shared_allowed,telegram_garde";
       const { data: b, error: be } = await db.from("platform_boutiques").select(colonnes).eq("id", boutique.id).single();
       if (be) throw be;
       const vue = (x: Record<string, unknown>) => ({
         mode: x.telegram_mode, chat_id: x.telegram_chat_id || "", token_enregistre: !!x.telegram_token_cipher,
         bot_username: x.telegram_bot_username || "", partage_disponible: sharedAvailable && x.telegram_shared_allowed !== false,
         partage_bot: Deno.env.get("TELEGRAM_SHARED_BOT_USERNAME") ?? "",
+        garde: lireGarde(x.telegram_garde),
       });
       // V187 : bot et notifications réservés à la formule Complète (la consultation reste possible).
       const { data: offreTg } = await db.rpc("platform_offre_v187", { p_boutique_id: boutique.id });
@@ -238,6 +240,24 @@ Deno.serve(async (req) => {
           try { const e = await encryptToken(token); patch.telegram_token_cipher = e.cipher; patch.telegram_token_iv = e.iv; }
           catch { return fail("L'enregistrement du token est indisponible pour le moment. Réessayez plus tard ou utilisez le bot de la plateforme.", 503, origin); }
           patch.telegram_bot_username = str(me.result?.username, 64); patch.telegram_active = true;
+        }
+        // V246 : protection d'entrée du bot propre (captcha, canal à rejoindre). Le canal exige que le bot en soit administrateur.
+        if (d.garde !== undefined) {
+          if (mode !== "own") return fail("La protection d'entrée est réservée à votre propre bot.", 400, origin);
+          const v = validerGarde(d.garde);
+          if (!v.ok) return fail(v.erreur, 400, origin);
+          if (v.garde.canal) {
+            const tokenVerif = token || (await resolveBot(db, boutique.id))?.token || "";
+            if (!tokenVerif) return fail("Enregistrez d'abord le token de votre bot.", 409, origin);
+            const r = await fetch(`https://api.telegram.org/bot${tokenVerif}/getChatMember`, {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ chat_id: v.garde.canal, user_id: Number(tokenVerif.split(":")[0]) }),
+            }).then((x) => x.json()).catch(() => null);
+            if (!r?.ok || !["administrator", "creator"].includes(String(r.result?.status))) {
+              return fail("Telegram ne permet pas de vérifier ce canal : ajoutez votre bot comme administrateur du canal, puis réessayez.", 400, origin);
+            }
+          }
+          patch.telegram_garde = v.garde;
         }
         if (mode === "own" && !token && !b.telegram_token_cipher) return fail("Le mode « Mon propre bot » demande le token de votre bot.", 400, origin);
         if (mode === "shared" && !(sharedAvailable && b.telegram_shared_allowed !== false)) return fail("Le bot partagé n'est pas disponible pour cette boutique.", 409, origin);
