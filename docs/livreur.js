@@ -364,6 +364,7 @@
       (API.enLigne ? '<div class="lv-maj-ligne"><span id="lvStatutMaj" class="lv-maj" role="status"></span>' +
         '<button class="btn btn--fantome btn--mini" type="button" data-rafraichir>↻ Actualiser</button></div>' : "") +
       bandeauTournee(enCours) +
+      aideTournee(enCours) +
       (liste.length
         ? (ETAT.onglet === "tournee" && liste.length > 1
             /* V182 : un arrêt par écran, on passe au suivant d'un glissement, dans l'ordre de la tournée. */
@@ -387,6 +388,36 @@
     majStatut();
     monterCarte(enCours);
     brancherArrets();
+    retouchesErgonomie(enCours);
+  }
+
+  /* V273 : mode d'emploi en trois gestes, ouvert à la première visite puis replié. */
+  function aideTournee(enCours) {
+    if (ETAT.onglet !== "tournee" || !enCours.length) return "";
+    var vu = false; try { vu = localStorage.getItem("corner69.livreur.aide.vue") === "1"; } catch (e) {}
+    return '<details class="lv-aide" id="lvAide"' + (vu ? "" : " open") + '><summary>❓ Comment ça marche ?</summary>' +
+      '<ol><li><b>Partir vers ce client</b> : touchez le bouton quand vous quittez la boutique avec la commande.</li>' +
+      '<li><b>Y aller</b> : touchez Google Maps ou Waze, l’adresse du client est déjà remplie.</li>' +
+      '<li><b>Livrée</b> : une fois la commande remise (et payée si c’est en espèces), touchez « Livrée ». Le client est prévenu et l’arrêt suivant s’affiche.</li></ol>' +
+      '<p>Besoin de prévenir le client ? Les boutons « J’arrive » et « Je suis devant » préparent le message pour vous.</p></details>';
+  }
+  /* V273 : écran maintenu allumé pendant la tournée + libellé clair sur les boutons de navigation. */
+  var verrouEcran = null;
+  function garderEcranAllume(actif) {
+    try {
+      if (!actif) { if (verrouEcran) { verrouEcran.release(); verrouEcran = null; } return; }
+      if (verrouEcran || !navigator.wakeLock || document.hidden) return;
+      navigator.wakeLock.request("screen").then(function (v) {
+        verrouEcran = v; v.addEventListener("release", function () { if (verrouEcran === v) verrouEcran = null; });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && ETAT.visibles && ETAT.visibles.length) garderEcranAllume(true); });
+  function retouchesErgonomie(enCours) {
+    $$(".nav-apps:not(.nav-apps--tournee) .nav-apps__titre").forEach(function (t) { t.textContent = "🧭 Y aller avec"; });
+    /* Le mode d'emploi s'ouvre une seule fois ; ensuite il reste replié (le livreur peut le rouvrir). */
+    if ($("#lvAide") && $("#lvAide").open) { try { localStorage.setItem("corner69.livreur.aide.vue", "1"); } catch (e) {} }
+    garderEcranAllume(ETAT.onglet === "tournee" && !!(enCours && enCours.length));
   }
 
   /* V182 : défilement des arrêts — position gardée entre deux actualisations, points et compteur à jour. */
@@ -565,6 +596,40 @@
 
   /* V201 : carte d'arrêt pensée pour le livreur pressé — le client et l'adresse d'abord, puis l'action
      principale en grand (Partir / Livrée), Appeler et l'itinéraire, et seulement ensuite le message au client. */
+  /* V273 : feuille de confirmation avant de valider une livraison (évite le faux appui) ; rappelle d'encaisser en espèces. */
+  function fermerConfirmation() {
+    var d = document.getElementById("lvConfirm");
+    if (d && d.parentNode) d.parentNode.removeChild(d);
+    document.documentElement.classList.remove("lv-confirm-ouverte");
+  }
+  function confirmerLivraison(ref) {
+    var c = ETAT.commandes.filter(function (x) { return x.ref === ref; })[0];
+    if (!c) return;
+    fermerConfirmation();
+    var adresse = [c.adresse, c.code_postal, c.ville].filter(Boolean).join(", ");
+    var cash = c.paiement === "especes" && !c.montant_masque && c.total !== undefined && c.total !== null;
+    var d = document.createElement("div");
+    d.id = "lvConfirm"; d.className = "lv-confirm"; d.setAttribute("data-ref", ref);
+    d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "lvConfirmTitre");
+    d.innerHTML = '<div class="lv-confirm__fond" data-confirm-non></div>' +
+      '<div class="lv-confirm__feuille">' +
+        '<h2 id="lvConfirmTitre">Confirmer la livraison ?</h2>' +
+        '<p class="lv-confirm__qui"><b>' + esc(c.client_nom) + '</b><br>' + esc(adresse) + '</p>' +
+        (cash ? '<p class="lv-confirm__cash">💶 Encaissez <b>' + euros(c.total) + '</b> avant de confirmer.</p>' : '') +
+        '<p class="lv-confirm__aide">Le client sera prévenu que sa commande est livrée.</p>' +
+        '<button class="btn btn--accent lv-action" type="button" data-confirm-oui>✓ Oui, c’est livré</button>' +
+        '<button class="btn btn--fantome lv-duo" type="button" data-confirm-non>Pas encore</button>' +
+      '</div>';
+    document.body.appendChild(d);
+    document.documentElement.classList.add("lv-confirm-ouverte");
+    var oui = d.querySelector("[data-confirm-oui]"); if (oui) oui.focus();
+  }
+  /* V273 : messages tout faits pour prévenir le client d'un geste. */
+  var MESSAGES_RAPIDES = [
+    ["🛵 J’arrive", "Bonjour, je suis votre livreur, j’arrive dans quelques minutes."],
+    ["📍 Je suis devant", "Bonjour, je suis devant chez vous avec votre commande."],
+    ["📞 Rappelez-moi", "Bonjour, je n’arrive pas à vous joindre. Pouvez-vous me rappeler ?"]
+  ];
   function actionPrincipale(c, i) {
     if (i < 2) return '<p class="lv-attente">⏳ En attente de préparation par la boutique</p>';
     if (i === 2) return '<button class="btn btn--accent lv-action" type="button" data-livre="' + esc(c.ref) + '" data-etape="3">🛵 Partir vers ce client</button>';
@@ -614,7 +679,10 @@
       '</div>' +
       (window.Corner69Nav ? window.Corner69Nav.boutons(c) : "") +
       '<div class="bloc-champ" style="margin-top:11px">' +
-        '<label class="etiquette" for="noteClient-' + esc(c.ref) + '">Contacter le client · ' + esc(nomCanal(c)) + '</label>' +
+        '<label class="etiquette" for="noteClient-' + esc(c.ref) + '">Prévenir le client · ' + esc(nomCanal(c)) + '</label>' +
+        '<div class="lv-rapides" role="group" aria-label="Messages rapides">' + MESSAGES_RAPIDES.map(function (m, k) {
+          return '<button class="lv-rapide" type="button" data-msg-rapide="' + k + '" data-ref-msg="' + esc(c.ref) + '">' + esc(m[0]) + '</button>';
+        }).join("") + '</div>' +
         '<textarea class="champ" id="noteClient-' + esc(c.ref) + '" rows="2" maxlength="400" ' +
           'placeholder="Bonjour, je suis votre livreur…">' + esc(ETAT.brouillons[c.ref] || "") + '</textarea>' +
         ((notesDe(c)).length ? '<div class="g-notes">' + notesDe(c).slice(-5).map(function (n) {
@@ -653,6 +721,17 @@
   /* =======================================================
      ACTIONS
      ======================================================= */
+  /* V273 : après « Livrée », on reste sur la tournée tant qu'il reste des arrêts (au lieu de sauter sur « Livrées »). */
+  function ongletApresLivraison() {
+    return ETAT.commandes.some(function (x) { return Number(x.etape) < 4; }) ? "tournee" : "finies";
+  }
+  function apresMarquage(etape) {
+    if (Number(etape) >= 4) { try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); } }
+  }
+  function messageApresMarquage(ref, etape) {
+    if (Number(etape) < 4) return ref + " en route";
+    return ETAT.onglet === "tournee" ? ref + " livrée ✓ — voici l’arrêt suivant." : ref + " livrée ✓ — tournée terminée, bravo !";
+  }
   function marquer(ref, etape) {
     var c = null;
     for (var i = 0; i < ETAT.commandes.length; i++) if (ETAT.commandes[i].ref === ref) c = ETAT.commandes[i];
@@ -672,9 +751,10 @@
       else { loc[ref] = { etape: etape, cree_le: c.cree_le }; }
       try { localStorage.setItem(CLE_DEMO, JSON.stringify(loc)); } catch (e) {}
       c.etape = etape;
-      if (etape >= 4) ETAT.onglet = "finies";
+      if (etape >= 4) ETAT.onglet = ongletApresLivraison();
       rendre();
-      dire(ref + (etape >= 4 ? " livrée ✓" : " en route"), "ok");
+      apresMarquage(etape);
+      dire(messageApresMarquage(ref, etape), "ok");
       return;
     }
 
@@ -682,9 +762,10 @@
       if (!r || !r.ok) throw new Error((r && r.erreur) || "Refusé.");
       c.etape = Number(r.etape);
       c.statut = r.statut;
-      if (c.etape >= 4) ETAT.onglet = "finies";
+      if (c.etape >= 4) ETAT.onglet = ongletApresLivraison();
       rendre();
-      dire(ref + (c.etape >= 4 ? " livrée ✓" : " en route"), "ok");
+      apresMarquage(c.etape);
+      dire(messageApresMarquage(ref, c.etape), "ok");
       /* V152 : au départ, la position part tout de suite ; si le partage n'est pas activé, on le rappelle. */
       if (c.etape === 3 && ETAT.suiviGpsClient) {
         var carteL = window.Corner69LivreurMap;
@@ -756,9 +837,31 @@
       rafraichir(true);
       return;
     }
+    var oui = e.target.closest("[data-confirm-oui]");
+    if (oui) {
+      var dConf = document.getElementById("lvConfirm"), refConf = dConf && dConf.getAttribute("data-ref");
+      fermerConfirmation();
+      if (refConf) marquer(refConf, 4);
+      return;
+    }
+    if (e.target.closest("[data-confirm-non]")) { fermerConfirmation(); return; }
+    var rapide = e.target.closest("[data-msg-rapide]");
+    if (rapide) {
+      var m = MESSAGES_RAPIDES[Number(rapide.getAttribute("data-msg-rapide"))], refR = rapide.getAttribute("data-ref-msg");
+      var zoneR = rapide.closest(".g-cmd"), champR = zoneR && zoneR.querySelector("textarea");
+      if (m && champR) { champR.value = m[1]; ETAT.brouillons[refR] = m[1]; try { champR.focus({ preventScroll: true }); } catch (e2) {} }
+      return;
+    }
     var lv = e.target.closest("[data-livre]");
-    if (lv) { marquer(lv.getAttribute("data-livre"), Number(lv.getAttribute("data-etape"))); return; }
+    if (lv) {
+      var etapeLv = Number(lv.getAttribute("data-etape"));
+      if (etapeLv >= 4) confirmerLivraison(lv.getAttribute("data-livre"));
+      else marquer(lv.getAttribute("data-livre"), etapeLv);
+      return;
+    }
   });
+
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") fermerConfirmation(); });
 
   document.addEventListener("input", function (e) {
     var t = e.target;

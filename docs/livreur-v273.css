@@ -1,0 +1,22 @@
+/* V273 — ergonomie livreur : feuille de confirmation, messages rapides, mode d'emploi, gros boutons "Y aller". */
+html.lv-confirm-ouverte{overflow:hidden}
+.lv-confirm{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center}
+.lv-confirm__fond{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.lv-confirm__feuille{position:relative;width:100%;max-width:520px;box-sizing:border-box;padding:20px 18px calc(18px + env(safe-area-inset-bottom));background:var(--c-carte,#1c1c22);color:var(--c-texte,#fff);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.45);animation:lvMonte .2s ease-out}
+@keyframes lvMonte{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.lv-confirm h2{margin:0 0 8px;font-size:1.25rem;font-weight:800}
+.lv-confirm__qui{margin:0 0 12px;line-height:1.4;font-size:1rem}
+.lv-confirm__cash{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:rgba(255,190,0,.16);border:1px solid rgba(255,190,0,.5);font-size:1.05rem;font-weight:700}
+.lv-confirm__aide{margin:0 0 16px;font-size:.88rem;color:var(--c-doux,#aaa)}
+
+.lv-confirm button{display:block;width:100%;margin:0 0 10px;min-height:56px;border:0;border-radius:16px;font-size:1.1rem;font-weight:800;cursor:pointer}
+.lv-confirm button[data-confirm-oui]{background:var(--c-accent,#2fbf71);color:var(--c-accent-texte,#fff)}
+.lv-confirm button[data-confirm-non]{background:transparent;color:var(--c-doux,#aaa);border:1px solid var(--c-bordure,rgba(255,255,255,.2))}
+.lv-rapides{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.lv-rapide{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--c-bordure,rgba(255,255,255,.25));background:var(--c-carte2,rgba(255,255,255,.08));color:var(--c-texte,#fff);font-size:.95rem;cursor:pointer}
+.lv-rapide:active{background:var(--c-accent,#2fbf71);color:var(--c-accent-texte,#fff)}
+.lv-aide{margin:10px 0;padding:12px 14px;border-radius:16px;background:var(--c-carte2,rgba(255,255,255,.07));border:1px solid var(--c-bordure,rgba(255,255,255,.15))}
+.lv-aide summary{font-weight:800;cursor:pointer;min-height:32px;display:flex;align-items:center}
+.lv-aide ol,.lv-aide ul{margin:8px 0 0;padding-left:20px;line-height:1.5;font-size:.95rem}
+.nav-apps:not(.nav-apps--tournee) .nav-apps__titre{font-weight:800;font-size:1rem}
+.nav-apps:not(.nav-apps--tournee) a,.nav-apps:not(.nav-apps--tournee) button{min-height:52px;font-size:1.05rem}
