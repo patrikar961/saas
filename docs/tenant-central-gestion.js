@@ -1213,7 +1213,18 @@
       if (r && r.settings && r.settings.donnees) state.settings = r.settings.donnees;
     }).catch(function (e) { message(e.message, "error"); });
   }
-  function urlVitrine() { return location.origin + location.pathname.replace(/[^/]*$/, "") + "index.html?boutique=" + encodeURIComponent(tenant.slug || ""); }
+  function urlVitrine() {
+    var url = new URL("index.html", location.href);
+    url.searchParams.set("boutique", tenant.slug || "");
+    /* En démonstration, conserver le contexte local : sans lui le résolveur cherche
+       une vraie boutique côté serveur et affiche « Boutique indisponible ». */
+    if (tenant.localDemo) {
+      url.searchParams.set("mode", "local");
+      if (tenant.nom) url.searchParams.set("nom", tenant.nom);
+      if (tenant.secteur) url.searchParams.set("secteur", tenant.secteur);
+    }
+    return url.href;
+  }
   function premiersPas() {
     if (drapeau("masque")) return "";
     var infos = (state.settings && state.settings.infos) || {};
