@@ -254,3 +254,6 @@ html[data-logo-fond] body{background:transparent}
 #stv-logo-fond{position:fixed;inset:0;z-index:-1;pointer-events:none;background-repeat:no-repeat;background-position:center 42%;
   background-size:min(78vw,460px) auto;opacity:.09;-webkit-user-select:none;user-select:none}
 @media (min-width:900px){#stv-logo-fond{background-size:min(46vw,520px) auto}}
+
+/* V253 — pas de menu « Enregistrer l'image » à l'appui long, pas de sélection ni de glisser sur les médias de la vitrine. */
+img,video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
