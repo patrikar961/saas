@@ -250,7 +250,7 @@ Deno.serve(async (req) => {
     if (action === "catalogue") {
       const [{ data: prods, error: pe }, { data: cats, error: ce }, { data: st, error: se }, { data: rv }] = await Promise.all([
         db.from("tenant_products").select("id,nom,rayon,prix,stock,contenu").eq("boutique_id", bid).eq("actif", true).order("nom", { ascending: true }).limit(500),
-        db.from("tenant_categories").select("id,nom,emoji,position").eq("boutique_id", bid).order("position", { ascending: true }).limit(100),
+        db.from("tenant_categories").select("id,nom,emoji,icon_url,position").eq("boutique_id", bid).order("position", { ascending: true }).limit(100),
         db.from("tenant_settings").select("donnees").eq("boutique_id", bid).maybeSingle(),
         db.from("tenant_business_records").select("donnees,cree_le").eq("boutique_id", bid).eq("ressource", "reviews")
           .eq("donnees->>statut", "publie").order("cree_le", { ascending: false }).limit(30),
