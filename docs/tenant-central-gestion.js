@@ -3274,9 +3274,23 @@
     } else if (name === "vider-catalogue") {
       viderCatalogue(action);
     } else if (name === "delete-product") {
-      if (!window.confirm("Supprimer ce produit de cette boutique ?")) return;
-      call("products", "delete", { id: action.getAttribute("data-id") })
-        .then(loadAll).catch(function (e) { message(e.message, "error"); });
+      if (!window.confirm("Supprimer ce produit de cette boutique ? Ses photos et vidéos seront également supprimées.")) return;
+      var deleteProductId = action.getAttribute("data-id");
+      var deleteProduct = state.products.find(function (p) { return p.id === deleteProductId; });
+      var deleteGallery = deleteProduct && deleteProduct.contenu && Array.isArray(deleteProduct.contenu.media_gallery)
+        ? deleteProduct.contenu.media_gallery.slice() : [];
+      action.disabled = true;
+      call("products", "delete", { id: deleteProductId })
+        .then(function () {
+          var failedMedia = 0;
+          return Promise.all(deleteGallery.filter(function (m) { return m && m.path; }).map(function (m) {
+            return mediaCall("delete", { path: m.path }).catch(function () { failedMedia++; });
+          })).then(function () { return loadAll(); }).then(function () {
+            message(failedMedia
+              ? "Produit supprimé. " + failedMedia + " média(s) n’ont pas pu être nettoyés du stockage."
+              : "Produit et médias supprimés.", failedMedia ? "error" : "success");
+          });
+        }).catch(function (e) { action.disabled = false; message(e.message, "error"); });
     } else if (name === "toggle-product") {
       var product = state.products.find(function (p) { return p.id === action.getAttribute("data-id"); });
       if (!product) return;
