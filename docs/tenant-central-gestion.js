@@ -3345,7 +3345,7 @@
   root.addEventListener("input", function (e) {
     var t = e.target; if (!t || !t.id) return;
     var miroir = t.getAttribute("data-vc-miroir");
-    if (miroir) { var c = document.getElementById(miroir); if (c) { c.value = t.value; c.dispatchEvent(new Event("change", { bubbles: true })); } return; }
+    if (miroir) { var c = document.getElementById(miroir); if (c) { c.value = t.value; c.dispatchEvent(new Event("change", { bubbles: true })); var cleMiroir = miroir.slice("c46-r-c-".length); var actifMiroir = document.getElementById("c46-r-c-actif-" + cleMiroir); if (actifMiroir) { actifMiroir.disabled = !String(t.value || "").trim(); if (actifMiroir.disabled) actifMiroir.checked = false; } } return; }
     var lie = root.querySelector('[data-vc-miroir="' + t.id + '"]'); if (lie) lie.value = t.value;
   });
   /* Les champs de la vérification n'apparaissent que pour les canaux cochés. */
