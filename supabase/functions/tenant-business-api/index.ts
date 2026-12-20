@@ -216,7 +216,7 @@ Deno.serve(async (req) => {
         mode: x.telegram_mode, chat_id: x.telegram_chat_id || "", token_enregistre: !!x.telegram_token_cipher,
         bot_username: x.telegram_bot_username || "", partage_disponible: sharedAvailable && x.telegram_shared_allowed !== false,
         partage_bot: Deno.env.get("TELEGRAM_SHARED_BOT_USERNAME") ?? "",
-        garde: lireGarde(x.telegram_garde), // V246 : protection d'entrée du bot propre
+        garde: lireGarde(x.telegram_garde),
       });
       // V187 : bot et notifications réservés à la formule Complète (la consultation reste possible).
       const { data: offreTg } = await db.rpc("platform_offre_v187", { p_boutique_id: boutique.id });
@@ -483,9 +483,6 @@ Deno.serve(async (req) => {
       if (contenu.description !== undefined &&
           (typeof contenu.description !== "string" || contenu.description.length > 5000)) {
         return fail("Description invalide (5 000 caractères maximum).", 400, origin);
-      }
-      if (contenu.marque !== undefined && (typeof contenu.marque !== "string" || contenu.marque.length > 60)) {
-        return fail("Marque invalide (60 caractères maximum).", 400, origin);
       }
       if (contenu.media_gallery !== undefined) {
         if (!Array.isArray(contenu.media_gallery) || contenu.media_gallery.length > 30) {

@@ -80,7 +80,7 @@
     return {
       id: p.id, nom: p.nom, rayon: p.rayon || "divers", prix: Number(p.prix) || 0, actif: p.actif !== false,
       stock: { etat: p.stock === "rupture" ? "rupture" : "disponible" },
-      contenu: { description: p.description || "", emoji: p.emoji || "", format: p.format || "", badge: p.badge || "",
+      contenu: { description: p.description || "", emoji: p.emoji || "", format: p.format || "", badge: p.badge || "", marque: p.marque || "", arrivage_date: p.arrivage || p.arrivage_date || "",
         options: (p.options || []).map(function (o) { return { id: String(o.id), nom: o.nom, prix: Number(o.prix) || 0 }; }),
         media_gallery: (p.medias || p.media_gallery || []).filter(function (m) { return m && m.url; }),
         rdv: p.rdv && p.rdv.actif === true ? { actif: true, duree: Number(p.rdv.duree) || 30 } : undefined },
@@ -92,7 +92,7 @@
     return Object.assign({}, ancien || {}, {
       id: d.id, nom: d.nom, rayon: d.rayon || "divers", prix: Number(d.prix) || 0, actif: d.actif !== false,
       stock: s.etat === "rupture" ? "rupture" : "disponible",
-      description: c.description || "", emoji: c.emoji || (ancien && ancien.emoji) || "🛒", format: c.format || "", badge: c.badge || "",
+      description: c.description || "", emoji: c.emoji || (ancien && ancien.emoji) || "🛒", format: c.format || "", badge: c.badge || "", marque: c.marque || "", arrivage: c.arrivage_date || "",
       options: (c.options || []).map(function (o) { return { id: String(o.id), nom: o.nom, prix: Number(o.prix) || 0 }; }),
       medias: c.media_gallery || [], maj_le: maintenant(),
       rdv: c.rdv && c.rdv.actif === true ? { actif: true, duree: Math.min(480, Math.max(5, Number(c.rdv.duree) || 30)) } : undefined
@@ -281,7 +281,7 @@
         if (["off", "own", "shared"].indexOf(d.mode) === -1) return refus("Mode de notification invalide.", 400);
         /* Même règle que le vrai serveur : pas de nettoyage silencieux. */
         if (chat && !/^-?[0-9]{5,20}$/.test(chat)) return refus("L'identifiant de chat est un nombre (négatif pour un groupe).", 400);
-        tg = { mode: d.mode, chat_id: chat, garde: d.garde && typeof d.garde === "object" ? { captcha: d.garde.captcha === true, canal: String(d.garde.canal || "").slice(0, 40), lien: String(d.garde.lien || "").slice(0, 100) } : tg.garde };
+        tg = { mode: d.mode, chat_id: chat, garde: d.garde && typeof d.garde === "object" ? { captcha: d.garde.captcha === true, canal: String(d.garde.canal || "").slice(0, 40), lien: String(d.garde.lien || "").slice(0, 100) } : (tg.garde || {}) };
         ecrire(K.telegram, tg); return rep({ telegram: Object.assign(vue, tg) });
       }
       if (act === "link-code") return refus("Démonstration : la liaison Telegram demande votre vraie boutique. En vrai, Telegram s’ouvre, vous touchez « Démarrer » et l’identifiant se remplit tout seul.");

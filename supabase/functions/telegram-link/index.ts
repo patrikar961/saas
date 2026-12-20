@@ -11,11 +11,10 @@
 // Secrets : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TELEGRAM_SHARED_TOKEN, TELEGRAM_WEBHOOK_SECRET,
 //           ADMIN_ORIGIN, PLATFORM_ENCRYPTION_KEY (bots propres).
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { type Action, appliquerGarde, gardeActive, lireGarde, stockSupabase } from "./garde.ts";
 import { activer, bouton as boutonVitrine, BOUTON_VITRINE, demarrerVerif, etapeVerif, lierSuivi, mesCommandesClient, relaisClient, reponseMarchand, START_SUIVI, START_VERIF, START_VITRINE, vitrine, type VCtx } from "./vitrine.ts";
 
 // deno-lint-ignore no-explicit-any
-import { type Action, appliquerGarde, gardeActive, lireGarde, stockSupabase } from "./garde.ts";
-
 type Any = any;
 // Contexte d'un échange : le bot qui répond, le chat, et (bot propre) la seule boutique autorisée.
 type Ctx = { db: Any; token: string; chat: string; propre: string | null };
@@ -516,6 +515,7 @@ async function gardeBot(c: Ctx, userId: string, action: Action): Promise<boolean
   return false;
 }
 
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return ok();
   const secret = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
@@ -580,6 +580,8 @@ Deno.serve(async (req) => {
     if (!/^-?[0-9]{4,20}$/.test(chat)) return ok();
     const c: Ctx = { db: base(), token, chat, propre: propre || null };
     const prive = msg.chat?.type === "private";
+    // V246 : garde d’entrée du bot propre : avant toute vitrine, tout suivi ou toute vérification.
+    if (prive && propre && await gardeBot(c, String(msg.from?.id ?? chat), { type: "entree" })) return ok();
     const lien = /^\/start(?:@\w+)?\s+([A-Fa-f0-9]{10})$/.exec(texte);
 
     if (lien) {
@@ -601,8 +603,6 @@ Deno.serve(async (req) => {
       return ok();
     }
 
-    // V246 : garde d'entrée du bot propre : avant toute vitrine, tout suivi ou toute vérification, le client passe le captcha / rejoint le canal.
-    if (prive && propre && await gardeBot(c, String(msg.from?.id ?? chat), { type: "entree" })) return ok();
     // V211 : le commerçant répond en citant un message de client relayé.
     if (prive && msg.reply_to_message && await reponseMarchand(vc(c), msg)) return ok();
     // V213 : « Activer le suivi Telegram » après une commande : relie la commande à ce compte, sans identifiant à recopier.

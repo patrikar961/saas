@@ -31,6 +31,25 @@
     return typeof t === "string" && /^c69-\d{2}$/.test(t) ? t : "";
   }
 
+  /* V246 : le modèle Streetwear (c69-51) — détecté aussi avant que le modèle ne soit posé sur la page. */
+  function estStreetwear() {
+    var r = (typeof ETAT !== "undefined" && ETAT.reglages) || {};
+    var t = (r.infos && r.infos.template_id) || document.documentElement.getAttribute("data-template-id") || modeleAttribue();
+    return t === "c69-51";
+  }
+  /* V249 : palettes « Épuré clair / sombre » — même sobriété (pas d'émoji dans les filtres). */
+  function estEpure() {
+    var t = (ETAT.reglages && ETAT.reglages.theme) || document.documentElement.getAttribute("data-theme") || "";
+    return /^epure-/.test(String(t));
+  }
+  function sansEmoji(txt) {
+    return String(txt || "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
+  }
+  function marqueHTML(nom) {
+    var n = estStreetwear() ? sansEmoji(nom).replace(/\s+(\d+)$/, "$1") : String(nom || "");
+    return esc(n).replace(/(\d+)$/, "<b>$1</b>");
+  }
+
   var ETAT = {
     produits: [],
     reglages: null,
@@ -41,7 +60,6 @@
     vue: "boutique",
     filtre: "",
     taille: "",
-    marque: "",
     recherche: "",
     tri: "populaire",
     ficheId: null,
@@ -151,8 +169,10 @@
       promo: (p.promo === null || p.promo === undefined) ? null : Number(p.promo),
       stock: p.stock || "disponible",
       badge: p.badge || "",
+      /* V247 : marque (filtre et bandeau) et date d'arrivage (produit à venir) du modèle Streetwear. */
+      marque: String(p.marque || "").trim().slice(0, 40),
+      arrivage: /^\d{4}-\d{2}-\d{2}$/.test(String(p.arrivage || p.arrivage_date || "")) ? String(p.arrivage || p.arrivage_date) : "",
       description: p.description || "",
-      marque: String(p.marque || "").trim().slice(0, 60),
       note: Number(p.note || p.rating || 0),
       nbAvis: Number(p.nbAvis || p.reviews || 0),
       options: options.map(function (o) {
@@ -186,6 +206,7 @@
     if (API.central) { perso = null; source = []; }
     var depart = source.map(normaliser);
     ETAT.produits = depart;
+    ETAT.produitsTous = depart.slice();
     ETAT.reglages = API.central ? {} : (CFG.identite || window.CORNER69_REGLAGES || null);
 
     /* Les réglages enregistrés depuis la page Réglages vivent dans le
@@ -213,6 +234,8 @@
        du serveur les confirment plus bas. Palette de secteur seulement hors central (démo locale). */
     var th = (API.central ? null : lire("corner69.theme", null)) || (ETAT.reglages && ETAT.reglages.theme) || (API.central ? null : ((window.Corner69Theme && window.Corner69Theme.secteurs[secteurBoutique]) || {}).palette);
     if (th && window.Corner69Theme) window.Corner69Theme.appliquer(th);
+    /* V252 : logo en fond / couleurs tirées du logo (options du commerçant). */
+    if (window.STVLogoTheme) { try { window.STVLogoTheme.definir(ETAT.reglages && ETAT.reglages.infos, ETAT.reglages); } catch (e) {} }
     var layoutCatalogue = (API.central ? (ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.catalogue_layout) || null : null) || lire("corner69.catalogue.layout", (ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.catalogue_layout) || ((window.Corner69Theme && window.Corner69Theme.secteurs[secteurBoutique]) || {}).layout || "grid");
     document.documentElement.setAttribute("data-catalog-layout", layoutCatalogue);
     if (window.Corner69StoreConfig && !API.central) window.Corner69StoreConfig.apply(ETAT.reglages || {});
@@ -234,7 +257,7 @@
     ]).then(function (r) {
       if (ETAT.boutiqueFermee) afficherBoutiqueFermee();
       /* Central : un catalogue vide est une réponse valide, pas un échec à masquer par la démo. */
-      if (r[0] && (r[0].length || API.central)) ETAT.produits = r[0].map(normaliser);
+      if (r[0] && (r[0].length || API.central)) { ETAT.produits = r[0].map(normaliser); ETAT.produitsTous = ETAT.produits.slice(); }
       if (r[1]) ETAT.reglages = Object.assign({}, ETAT.reglages, r[1]);
       /* V238 : les réglages du bouton sont distants en boutique centrale.
          Les appliquer après le retour API (et non seulement avant le chargement),
@@ -245,6 +268,7 @@
         var secteurEnLigne = r[1].infos.secteur || "cafe";
         document.documentElement.setAttribute("data-sector", secteurEnLigne);
         if (window.Corner69Theme && r[1].theme) window.Corner69Theme.appliquer(r[1].theme);
+        if (window.STVLogoTheme) { try { window.STVLogoTheme.definir(r[1].infos, r[1]); } catch (e) {} }
         if (r[1].infos.catalogue_layout) document.documentElement.setAttribute("data-catalog-layout", r[1].infos.catalogue_layout);
       }
       if (r[1] && r[1].infos && r[1].infos.catalogue_layout) {
@@ -411,8 +435,8 @@
     var q = sansAccents(ETAT.recherche);
     var l = ETAT.produits.filter(function (p) {
       if (ETAT.filtre && p.rayon !== ETAT.filtre) return false;
-      if (ETAT.marque && p.marque !== ETAT.marque) return false;
       /* V245.2 : filtre Taille du modèle c69-51, fondé sur les options réellement publiées et non épuisées. */
+      if (ETAT.marque && p.marque !== ETAT.marque) return false;
       if (ETAT.taille && !(p.options || []).some(function (o) { return o.nom === ETAT.taille && o.stock !== "rupture"; })) return false;
       if (!q) return true;
       return sansAccents(p.nom + " " + p.description + " " + rayonDe(p.rayon).nom).indexOf(q) !== -1;
@@ -452,8 +476,14 @@
       : (p.options.length > 1
         ? '<span class="mini-plus mini-plus--choisir" data-choisir="' + esc(p.id) + '" role="button" aria-label="' + esc(libVariantes) + '">' + esc(libVariantes) + '</span>'
         : '<span class="mini-plus" data-ajout="' + esc(p.id) + '" role="button" aria-label="Ajouter">+</span>');
-    var common = '<span class="carte__media">' + visuel + etat + '</span>';
-    var body = '<span class="carte__corps"><span class="carte__rayon">' + esc(cat.nom) + '</span><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__bas"><span>' + prix + note + '</span>' + plus + '</span></span>';
+    var sw = estStreetwear();
+    var apercu = (sw && !rupture) ? '<span class="carte__apercu">Aperçu rapide</span>' : "";
+    var nbOpt = (p.options || []).length;
+    var libTailles = /pointure/i.test(String(p.options_label || "")) ? " pointures" : " tailles";
+    var infoCarte = sw ? (rupture ? "Épuisé" : (nbOpt > 1 ? nbOpt + libTailles : "")) : "";
+    var common = '<span class="carte__media">' + visuel + etat + apercu + '</span>';
+    var ligne = sw ? '<span class="carte__ligne"><span>' + prix + note + '</span>' + (infoCarte ? '<span class="carte__info">' + infoCarte + '</span>' : "") + '</span>' : '<span>' + prix + note + '</span>';
+    var body = '<span class="carte__corps"><span class="carte__rayon">' + esc(sw && p.marque ? p.marque : cat.nom) + '</span><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__bas">' + ligne + plus + '</span></span>';
     var inner;
     if (arch === "menu" || arch === "grocery") {
       inner = '<span class="carte__media">' + visuel + etat + '</span><span class="carte__corps"><span class="carte__nom">' + esc(p.nom) + '</span><span class="carte__format">' + esc(p.description || cat.nom) + '</span><span class="carte__bas"><span>' + prix + note + '</span>' + plus + '</span></span>';
@@ -480,13 +510,17 @@
       var med = (ETAT.reglages && Array.isArray(ETAT.reglages.catalogue_medias)) ? ETAT.reglages.catalogue_medias : [];
       var imgs = med.filter(function (m) { return m && m.type === "image" && typeof m.url === "string" && m.url; }).map(function (m) { return m.url; });
       var vid = med.filter(function (m) { return m && m.type === "video" && typeof m.url === "string" && m.url; })[0];
-      return { actif: !!(imgs.length || vid), medias: imgs, video: vid ? vid.url : "" };
+      /* V246 : jamais de bannière automatique — seulement si le commerçant l'a demandée dans ses réglages. */
+      var voulu = !!(ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.bandeau_actif === true);
+      return { actif: voulu && !!(imgs.length || vid), medias: imgs, video: vid ? vid.url : "" };
     }
     try { return JSON.parse(localStorage.getItem("corner69.bandeau")) || {}; }
     catch (e) { return {}; }
   }
 
   function blocBandeauBoutique() {
+    /* V245.3 : le modèle Streetwear affiche déjà ses visuels dans l'accueil (sélection de produits) : pas de seconde bannière. */
+    if (estStreetwear()) return "";
     var b = bandeauReglages();
     if (!b.actif) return "";
     var p = b.produit ? articleDe(b.produit) : null;
@@ -511,7 +545,21 @@
 
   function lancerDefilementBanniere() { /* Les visuels complémentaires restent consultables sous le bandeau. */ }
 
+  /* V247 : un produit dont la date d'arrivage est à venir n'est pas vendu ; il est annoncé dans « Prochains arrivages ». */
+  function dateAujourdhui() {
+    var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function partagerAVenir() {
+    var tous = ETAT.produitsTous || ETAT.produits || [];
+    if (!estStreetwear()) { ETAT.aVenir = []; if (ETAT.produitsTous) ETAT.produits = tous.slice(); return; }
+    var auj = dateAujourdhui();
+    ETAT.aVenir = tous.filter(function (p) { return p && p.arrivage && p.arrivage > auj; });
+    ETAT.produits = tous.filter(function (p) { return !(p && p.arrivage && p.arrivage > auj); });
+  }
+
   function rendreBoutique() {
+    partagerAVenir();
     var l = listeFiltree();
     var r = ETAT.reglages || {};
     var secteurId = (r.infos && r.infos.secteur) || document.documentElement.getAttribute("data-sector") || "cafe";
@@ -564,13 +612,20 @@
       ? l.map(carteHTML).join("")
       : '<div class="vide" style="grid-column:1/-1"><p class="vide__ico">🔍</p><p>Aucun produit ne correspond.</p></div>';
     rendreFiltres();
-    rendreFiltresMode();
+    rendreFiltreTaille();
+    rendreFiltreMarque();
     rendreAccueilMode();
   }
 
   /* Sections éditoriales de la référence Jeu : elles utilisent exclusivement les données
      réellement publiées dans le catalogue et les avis du SaaS. */
   function rendreAccueilMode() {
+    /* V248 : ces sections n'existent que dans le modèle Streetwear ; les autres boutiques n'affichent rien de plus. */
+    if (!estStreetwear()) {
+      var hm = $("#modeHeroMedias"); if (hm) { hm.innerHTML = ""; hm.hidden = true; }
+      ["#arrivages", "#modeJournal", "#avis-accueil", "#modePied"].forEach(function (sel) { var el = $(sel); if (el) el.hidden = true; });
+      return;
+    }
     var produits = (ETAT.produits || []).filter(function (p) { return p && p.id; });
     var medias = produits.filter(function (p) { return p.medias && p.medias[0]; }).slice(0, 3);
     var hero = $("#modeHeroMedias");
@@ -584,8 +639,14 @@
        comme arrivage/précommande apparaissent dans cette section. */
     var arrivees = $("#modeArrivages"), sectionArrivees = $("#arrivages");
     if (arrivees && sectionArrivees) {
-      var selection = produits.filter(function (p) { return /arrivage|précommande|precommande|drop/i.test(String(p.badge || "")); }).slice(0, 4);
-      arrivees.innerHTML = selection.map(carteHTML).join("");
+      var selection;
+      if (estStreetwear()) {
+        selection = (ETAT.aVenir || []).slice().sort(function (x, y) { return x.arrivage < y.arrivage ? -1 : x.arrivage > y.arrivage ? 1 : 0; }).slice(0, 8);
+        arrivees.innerHTML = selection.map(ligneArrivageHTML).join("");
+      } else {
+        selection = produits.filter(function (p) { return /arrivage|précommande|precommande|drop/i.test(String(p.badge || "")); }).slice(0, 4);
+        arrivees.innerHTML = selection.map(carteHTML).join("");
+      }
       sectionArrivees.hidden = !selection.length;
     }
     var journal = $("#modeJournal"), journalTitre = $("#modeJournalTitre"), journalTexte = $("#modeJournalTexte"), journalMedia = $("#modeJournalMedia");
@@ -600,6 +661,7 @@
       if (!imageEditoriale) journal.classList.add("mode-editorial--sans-image");
       else journal.classList.remove("mode-editorial--sans-image");
     }
+    habillerStreetwear();
     var avis = (ETAT.avis || []).filter(function (a) { return a && String(a.texte || "").trim(); }).slice(0, 3);
     var avisZone = $("#modeAvisAccueil"), avisSection = $("#avis-accueil");
     if (avisZone && avisSection) {
@@ -611,50 +673,179 @@
     }
   }
 
-  /* V245.2 : filtres Marque et Taille + bandeau des marques (modèle c69-51 uniquement).
-     Tout vient des données publiées : champ « marque » du produit et options de variantes. */
-  function ressembleTaille(nom) { return /^(\d{2}(?:[.,]5)?|[2-5]?XS|XS|S|M|L|[2-5]?XL|XXL|TU|UNIQUE)$/i.test(String(nom || "").trim()); }
-  function rendreFiltresMode() {
-    var actif = modeleAttribue() === "c69-51";
-    var marques = [], tailles = [];
-    if (actif) {
-      ETAT.produits.forEach(function (p) {
-        if (p.marque && marques.indexOf(p.marque) < 0) marques.push(p.marque);
-        var estTaille = /taille|pointure/i.test(String(p.options_label || ""));
-        (p.options || []).forEach(function (o) {
-          if (!o.nom || o.stock === "rupture" || tailles.indexOf(o.nom) >= 0) return;
-          if (estTaille || ressembleTaille(o.nom)) tailles.push(o.nom);
-        });
+  var MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  function ligneArrivageHTML(p) {
+    var d = new Date(p.arrivage + "T12:00:00"), jour = d.getDate();
+    var opts = (p.options || []).map(function (o) { return o && o.nom; }).filter(Boolean);
+    var tailles = opts.length > 1 ? opts[0] + " à " + opts[opts.length - 1] : (opts[0] || "");
+    var meta = [p.marque || rayonDe(p.rayon).nom, tailles].filter(Boolean).join(" · ");
+    return '<article class="mode-arrivage"><div class="mode-arrivage__date"><b>' + (jour < 10 ? "0" : "") + jour + '</b><span>' + MOIS_COURTS[d.getMonth()] + '</span></div>' +
+      '<div class="mode-arrivage__corps"><strong>' + esc(p.nom) + '</strong><span>' + esc(meta) + '</span></div>' +
+      '<button class="mode-arrivage__btn" type="button" data-prevenir="' + esc(p.id) + '">Me prévenir</button></article>';
+  }
+  /* « Me prévenir » : ouvre un message prêt à envoyer à la boutique (WhatsApp, sinon Telegram ou SMS). */
+  function prevenirArrivage(id) {
+    var p = (ETAT.aVenir || []).filter(function (x) { return x.id === id; })[0]; if (!p) return;
+    var d = new Date(p.arrivage + "T12:00:00");
+    var quand = (d.getDate() < 10 ? "0" : "") + d.getDate() + "/" + ((d.getMonth() + 1) < 10 ? "0" : "") + (d.getMonth() + 1);
+    var texte = "Bonjour, prévenez-moi dès l'arrivage de « " + p.nom + " » (prévu le " + quand + "). Merci !";
+    var num = contactBoutique("whatsapp").replace(/\D/g, "");
+    var tg = contactBoutique("telegram").trim().replace(/^https?:\/\//i, "").replace(/^(www\.)?t\.me\//i, "").replace(/^@/, "").replace(/\/+$/, "");
+    var tel = (contactBoutique("sms") || contactBoutique("phone")).replace(/[^\d+]/g, "");
+    var url = "";
+    if (num.length >= 8 && num.length <= 15) url = "https://wa.me/" + num + "?text=" + encodeURIComponent(texte);
+    else if (/^[A-Za-z0-9_]{4,64}$/.test(tg)) url = "https://t.me/" + tg;
+    else if (tel.replace(/\D/g, "").length >= 8) url = "sms:" + tel + "?&body=" + encodeURIComponent(texte);
+    if (!url) { dire("La boutique n'a pas encore indiqué de contact pour être prévenue.", "erreur"); return; }
+    window.open(url, "_blank", "noopener");
+  }
+
+  /* V246 — modèle Streetwear : détails de la référence (marque, menu, pastille de stock, filtres, pied de page). */
+  function habillerStreetwear() {
+    if (!estStreetwear()) return;
+    var mn = $("#marqueNom"); if (mn) mn.innerHTML = marqueHTML(nomEnTete());
+    var dispo = (ETAT.produits || []).filter(function (p) { return p && p.id && !enRupture(p); }).length;
+    var m1 = document.querySelector("#modeHeroMedias .mode-hero-media--1");
+    if (m1 && !m1.querySelector(".mode-stock-badge") && dispo) {
+      var b = document.createElement("span"); b.className = "mode-stock-badge";
+      b.textContent = dispo + (dispo > 1 ? " modèles" : " modèle") + " en stock";
+      m1.appendChild(b);
+    }
+    var tri = $("#tri"), triLib = document.querySelector('label[for="tri"]');
+    if (tri && triLib && !tri.parentNode.classList.contains("mode-filtre-ligne")) {
+      var ligne = document.createElement("div"); ligne.className = "mode-filtre-ligne";
+      tri.parentNode.insertBefore(ligne, triLib); ligne.appendChild(triLib); ligne.appendChild(tri);
+    }
+    /* 2e bouton de l'accueil et en-tête des arrivages : formulation de la boutique de référence */
+    var cta2 = document.querySelector(".mode-hero-cta .mode-btn--ghost");
+    if (cta2) { cta2.textContent = "Prochains arrivages"; cta2.setAttribute("href", "#arrivages"); }
+    var arr = document.getElementById("arrivages");
+    if (arr && !arr.getAttribute("data-v246")) {
+      arr.setAttribute("data-v246", "1");
+      var oe = arr.querySelector(".oeil"), h2 = arr.querySelector("h2"), lienTout = arr.querySelector(".sec__tete a"), grilleArr = document.getElementById("modeArrivages");
+      if (oe) oe.textContent = "Calendrier";
+      if (h2) h2.textContent = "Prochains arrivages";
+      if (lienTout && lienTout.parentNode) lienTout.parentNode.removeChild(lienTout);
+      if (grilleArr && grilleArr.parentNode) {
+        var intro = document.createElement("p"); intro.className = "plomb"; intro.textContent = "Les prochains modèles annoncés par la boutique.";
+        var bouton = document.createElement("a"); bouton.className = "mode-btn mode-btn--accent mode-arrivages__cta"; bouton.href = "#catalogue"; bouton.textContent = "Voir ce qui est disponible";
+        grilleArr.parentNode.insertBefore(intro, grilleArr); grilleArr.parentNode.insertBefore(bouton, grilleArr);
+      }
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.mode-nav a[href^="#"], .mode-hero-cta a[href^="#"]'), function (lien) {
+      var h = lien.getAttribute("href"); if (h.indexOf("#/") === 0) return;
+      var cible = document.getElementById(h.slice(1));
+      lien.style.display = (cible && cible.hidden) ? "none" : "";
+    });
+    var intro = document.querySelector("#arrivages .plomb");
+    if (intro) intro.textContent = "Les arrivages sont annoncés à l'avance. Demandez à être prévenu : vous ne payez rien.";
+    var marques = listeMarques(), bande = $("#modeMarques"), cat = $("#catalogue");
+    if (marques.length >= 2 && cat && cat.parentNode) {
+      if (!bande) { bande = document.createElement("div"); bande.id = "modeMarques"; bande.className = "mode-marques"; bande.setAttribute("aria-label", "Marques"); cat.parentNode.insertBefore(bande, cat); }
+      var suite = marques.map(function (m) { return '<span>' + esc(m) + '</span><i aria-hidden="true">—</i>'; }).join("");
+      var cle = marques.join("|");
+      if (bande.getAttribute("data-cle") !== cle) { bande.setAttribute("data-cle", cle); bande.innerHTML = '<div class="mode-marques__piste">' + suite + suite + suite + suite + '</div>'; }
+      bande.hidden = false;
+    } else if (bande) bande.hidden = true;
+    if (!document.body.getAttribute("data-prevenir-ok")) {
+      document.body.setAttribute("data-prevenir-ok", "1");
+      document.addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("[data-prevenir]") : null; if (!b) return;
+        e.preventDefault(); prevenirArrivage(b.getAttribute("data-prevenir"));
       });
-      marques.sort(function (x, y) { return x.localeCompare(y, "fr"); });
+    }
+    var pied = $("#modePied");
+    if (pied) {
+      var r = ETAT.reglages || {}, l = livraison();
+      var txt = (l.zone ? l.zone + " : " : "") + euros(l.frais) + (l.seuil > 0 ? ", offerte dès " + euros(l.seuil) : "") + (l.minimum > 0 ? ". Commande minimum " + euros(l.minimum) + "." : ".");
+      pied.innerHTML =
+        '<div class="mode-pied__marque">' + marqueHTML(nomEnTete()) + '</div>' +
+        (r.slogan ? '<p class="mode-pied__slogan">' + esc(r.slogan) + '</p>' : '') +
+        '<h3>Livraison</h3><p>' + esc(txt) + '</p>' +
+        '<a href="#/suivi" data-aller="suivi">Suivre ma commande</a>';
+      pied.hidden = false;
+    }
+    initNavStreetwear();
+    majNavStreetwear();
+  }
+  var NAV_SW_OK = false;
+  function initNavStreetwear() {
+    if (NAV_SW_OK) return; NAV_SW_OK = true;
+    var nav = document.querySelector(".mode-nav");
+    if (nav) nav.addEventListener("click", function (e) {
+      var lien = e.target.closest ? e.target.closest("a") : null; if (!lien) return;
+      var h = lien.getAttribute("href") || ""; if (h.indexOf("#/") === 0 || h.charAt(0) !== "#") return;
+      var cible = document.getElementById(h.slice(1)); if (!cible) return;
+      e.preventDefault();
+      if (ETAT.vue !== "boutique") aller("boutique");
+      setTimeout(function () { if (h === "#accueil") window.scrollTo({ top: 0, behavior: "smooth" }); else cible.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+    });
+    var tic = null;
+    window.addEventListener("scroll", function () { if (tic) return; tic = setTimeout(function () { tic = null; majNavStreetwear(); }, 80); }, { passive: true });
+    window.addEventListener("hashchange", function () { setTimeout(majNavStreetwear, 120); });
+  }
+  function majNavStreetwear() {
+    var nav = document.querySelector(".mode-nav"); if (!nav) return;
+    var actif = "";
+    if (ETAT.vue === "boutique") {
+      ["accueil", "catalogue", "arrivages", "modeJournal", "avis-accueil"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && !el.hidden && el.getBoundingClientRect().top <= 150) actif = "#" + id;
+      });
+      if (!actif) actif = "#accueil";
+    }
+    Array.prototype.forEach.call(nav.querySelectorAll("a"), function (lien) {
+      var h = lien.getAttribute("href") || "", da = lien.getAttribute("data-aller");
+      var on = ETAT.vue === "boutique" ? h === actif : (da && da === ETAT.vue);
+      lien.classList.toggle("actif", !!on);
+    });
+  }
+
+  /* V245.2 : liste des tailles issue des options « Taille / Pointure » des produits publiés (modèle c69-51 uniquement). */
+  function rendreFiltreTaille() {
+    var zone = $("#modeFiltreTailleZone"), sel = $("#modeFiltreTaille");
+    if (!zone || !sel) return;
+    var tailles = [];
+    if (modeleAttribue() === "c69-51") {
+      ETAT.produits.forEach(function (p) {
+        if (!/taille|pointure/i.test(String(p.options_label || ""))) return;
+        (p.options || []).forEach(function (o) { if (o.nom && o.stock !== "rupture" && tailles.indexOf(o.nom) < 0) tailles.push(o.nom); });
+      });
       tailles.sort(function (x, y) { return (parseFloat(x) || 0) - (parseFloat(y) || 0) || String(x).localeCompare(String(y)); });
     }
-    if (marques.indexOf(ETAT.marque) < 0) ETAT.marque = "";
     if (tailles.indexOf(ETAT.taille) < 0) ETAT.taille = "";
-    [["Marque", marques, "marque"], ["Taille", tailles, "taille"]].forEach(function (f) {
-      var zone = $("#modeFiltre" + f[0] + "Zone"), sel = $("#modeFiltre" + f[0]);
-      if (!zone || !sel) return;
-      sel.innerHTML = '<option value="">Toutes</option>' + f[1].map(function (v) { return '<option value="' + esc(v) + '"' + (ETAT[f[2]] === v ? " selected" : "") + ">" + esc(v) + "</option>"; }).join("");
-      zone.hidden = !f[1].length;
-      if (!sel.dataset.lie) {
-        sel.dataset.lie = "1";
-        sel.addEventListener("change", function () { ETAT[f[2]] = sel.value; rendreBoutique(); });
-      }
-    });
-    var bande = $("#modeMarques");
-    if (bande) {
-      /* Le contenu est répété pour une boucle continue ; la copie est masquée aux lecteurs d'écran. */
-      var ligne = marques.map(function (m) { return "<span>" + esc(m) + "</span>"; }).join("<i aria-hidden=\"true\">—</i>");
-      bande.innerHTML = marques.length ? '<div class="mode-marques__piste"><div>' + ligne + '<i aria-hidden="true">—</i></div><div aria-hidden="true">' + ligne + '<i>—</i></div></div>' : "";
-      bande.hidden = !marques.length;
+    sel.innerHTML = '<option value="">Toutes</option>' + tailles.map(function (t) { return '<option value="' + esc(t) + '"' + (ETAT.taille === t ? " selected" : "") + ">" + esc(t) + "</option>"; }).join("");
+    zone.hidden = !tailles.length;
+    if (!sel.dataset.lie) {
+      sel.dataset.lie = "1";
+      sel.addEventListener("change", function () { ETAT.taille = sel.value; rendreBoutique(); });
+    }
+  }
+
+  function listeMarques() {
+    var m = [];
+    (ETAT.produits || []).forEach(function (p) { if (p && p.marque && m.indexOf(p.marque) < 0) m.push(p.marque); });
+    return m;
+  }
+  function rendreFiltreMarque() {
+    var zone = $("#modeFiltreMarqueZone"), sel = $("#modeFiltreMarque");
+    if (!zone || !sel) return;
+    var marques = estStreetwear() ? listeMarques().sort(function (x, y) { return String(x).localeCompare(String(y)); }) : [];
+    if (marques.indexOf(ETAT.marque) < 0) ETAT.marque = "";
+    sel.innerHTML = '<option value="">Toutes</option>' + marques.map(function (t) { return '<option value="' + esc(t) + '"' + (ETAT.marque === t ? " selected" : "") + ">" + esc(t) + "</option>"; }).join("");
+    zone.hidden = marques.length < 2;
+    if (!sel.dataset.lie) {
+      sel.dataset.lie = "1";
+      sel.addEventListener("change", function () { ETAT.marque = sel.value; rendreBoutique(); });
     }
   }
 
   function rendreFiltres() {
-    var cats = [{ id: "", nom: "Tout", emoji: "✦" }].concat(window.CORNER69_CATEGORIES || []);
+    var sw = estStreetwear() || estEpure();
+    var cats = [{ id: "", nom: sw ? "Tous" : "Tout", emoji: sw ? "" : "✦" }].concat(window.CORNER69_CATEGORIES || []);
     $("#filtres").innerHTML = cats.map(function (c) {
       return '<button class="puce" type="button" data-filtre="' + esc(c.id) + '" aria-pressed="' +
-        (ETAT.filtre === c.id ? "true" : "false") + '">' + esc(c.emoji || "") + " " + esc(c.nom) + '</button>';
+        (ETAT.filtre === c.id ? "true" : "false") + '">' + (sw ? "" : esc(c.emoji || "") + " ") + esc(c.nom) + '</button>';
     }).join("");
   }
 
@@ -3479,7 +3670,29 @@
     if (tg) {
       tg.ready();
       try { tg.expand(); } catch (e) {}
-      if (tg.setHeaderColor) { try { tg.setHeaderColor("secondary_bg_color"); } catch (e) {} }
+      /* V256 : plein écran dans Telegram (Bot API 8.0+, téléphones seulement). Le CSS décale alors l'en-tête et la barre du bas
+         sous les boutons de Telegram grâce aux marges de sécurité qu'il fournit (--tg-safe-area-inset-*). */
+      var versionTg = function (v) { try { return !!(tg.isVersionAtLeast && tg.isVersionAtLeast(v)); } catch (e) { return false; } };
+      var marquerPlein = function () { try { document.documentElement.toggleAttribute("data-tg-plein", tg.isFullscreen === true); } catch (e) {} };
+      try {
+        if (tg.onEvent) { tg.onEvent("fullscreenChanged", marquerPlein); tg.onEvent("fullscreenFailed", marquerPlein); }
+        if (versionTg("8.0") && /^(ios|android)/i.test(String(tg.platform || "")) && typeof tg.requestFullscreen === "function" && tg.isFullscreen !== true) tg.requestFullscreen();
+        marquerPlein();
+      } catch (e) {}
+      /* Barres de Telegram aux couleurs de la boutique (fond de la palette), et à jour si la palette change. */
+      var couleursTelegram = function () {
+        var f = ""; try { f = getComputedStyle(document.documentElement).getPropertyValue("--c-fond").trim(); } catch (e) {}
+        if (!/^#[0-9a-f]{6}$/i.test(f)) return;
+        try { if (versionTg("6.9") && tg.setHeaderColor) tg.setHeaderColor(f); } catch (e) {}
+        try { if (versionTg("6.1") && tg.setBackgroundColor) tg.setBackgroundColor(f); } catch (e) {}
+        try { if (versionTg("7.10") && tg.setBottomBarColor) tg.setBottomBarColor(f); } catch (e) {}
+      };
+      couleursTelegram();
+      try {
+        var minuterieTg = 0;
+        new MutationObserver(function () { clearTimeout(minuterieTg); minuterieTg = setTimeout(couleursTelegram, 120); })
+          .observe(document.documentElement, { attributes: true, attributeFilter: ["style", "data-theme"] });
+      } catch (e) {}
       if (tg.disableVerticalSwipes) { try { tg.disableVerticalSwipes(); } catch (e) {} }
     }
 
@@ -3499,7 +3712,7 @@
 
     charger().then(function () {
       var r = ETAT.reglages || {};
-      $("#marqueNom").innerHTML = esc(nomEnTete()).replace(/(\d+)$/, "<b>$1</b>");
+      $("#marqueNom").innerHTML = marqueHTML(nomEnTete());
       $("#marqueTag").textContent = r.slogan || "";
       document.title = nomEnTete() + (r.slogan ? " — " + r.slogan : "");
       /* V185 : nom de la boutique pour l'application installée (manifeste propre à la boutique). */
