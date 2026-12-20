@@ -574,17 +574,26 @@ Deno.serve(async (req) => {
     /* V172 : décision du commerçant sur l'identité d'un nouveau client (pièce + selfie reçus sur WhatsApp/Telegram). */
     if (resource === "orders" && action === "verif-client") {
       if (!/^[0-9a-f-]{36}$/i.test(id) || typeof data.verifie !== "boolean") return fail("Demande invalide.", 400, origin);
+      if (data.verifie !== true) {
+        // Annuler d'abord : ne jamais marquer le client refusé ni annoncer une annulation si la transition est impossible.
+        const { data: annulation, error: ae } = await db.rpc("tenant_business_order_set_status_atomic_v99", {
+          p_boutique_id: boutique.id, p_order_id: id, p_new_status: "annulee",
+        });
+        if (ae) {
+          if (["22023", "P0001"].includes(String(ae.code))) return fail("Annulation refusée : actualisez la commande avant de réessayer.", 409, origin);
+          throw ae;
+        }
+        const annulationResult = isObject(annulation) ? annulation : {};
+        if (annulationResult.reason === "not_found") return fail("Commande introuvable dans cette boutique.", 404, origin);
+        if (annulationResult.reason === "invalid_transition") return fail("Cette commande ne peut plus être annulée à cette étape. Actualisez la liste.", 409, origin);
+        if (!isObject(annulationResult.item)) throw new Error("La commande n’a pas été annulée : réponse invalide.");
+      }
       const { data: r, error } = await db.rpc("tenant_order_verify_client_v172", { p_boutique_id: boutique.id, p_order_id: id, p_verifie: data.verifie });
       if (error) { if (["22023", "22P02"].includes(String(error.code))) return fail("Demande invalide.", 400, origin); throw error; }
       const res = isObject(r) ? r : {};
       if (res.ok !== true) {
         if (res.reason === "not_found") return fail("Commande introuvable dans cette boutique.", 404, origin);
         return fail("Cette commande n'attend pas de vérification. Actualisez la liste.", 409, origin);
-      }
-      if (data.verifie !== true) {
-        // Refus : la commande est annulée par la transition habituelle (mêmes verrous et règles que « Annuler »).
-        const { error: ae } = await db.rpc("tenant_business_order_set_status_atomic_v99", { p_boutique_id: boutique.id, p_order_id: id, p_new_status: "annulee" });
-        if (ae && !["22023", "P0001"].includes(String(ae.code))) throw ae;
       }
       const { data: oc } = await db.from("tenant_orders").select("ref,client").eq("boutique_id", boutique.id).eq("id", id).maybeSingle();
       if (oc) await prevenirClient(db, boutique.id, oc, data.verifie === true
