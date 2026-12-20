@@ -285,7 +285,7 @@
     var aAffecter = libres.length ? '<div class="c46-tour libre"><h3>📍 À affecter <small>(' + libres.length + ')</small></h3>' + libres.map(function (o) { return arret(o, {}, 0); }).join("") + '</div>' : "";
     var cleForm = "Ajouter un livreur", ouvertForm = state.accOpen[cleForm] !== undefined ? state.accOpen[cleForm] : !state.couriers.length;
     return reveal +
-      '<div class="c46-card"><div class="c46-titre-ligne"><h2>Tournées</h2></div><p class="c46-muted">Affectez chaque livraison à un livreur, puis réglez l’ordre des arrêts avec ▲ ▼. Le livreur voit cet ordre sur son téléphone.</p>' +
+      '<div class="c46-card"><div class="c46-titre-ligne"><h2>Organiser les livraisons</h2></div><p class="c46-muted">En 3 étapes : 1. Ajoutez vos livreurs. 2. Affectez chaque commande. 3. Ajustez l’ordre des arrêts. Le livreur retrouve sa tournée sur son téléphone.</p>' +
       ((tournees + aAffecter) || '<div class="c46-empty">Aucune livraison en cours. 🎉</div>') + '</div>' +
       '<div class="c46-card"><h2>Mes livreurs <small>(' + state.couriers.length + ')</small></h2>' +
       (cartes ? '<div class="c46-couriers">' + cartes + '</div>' : '<div class="c46-empty">Aucun livreur pour l’instant.</div>') +
@@ -1346,8 +1346,8 @@
         '<div class="c46-oact">' + actionRapide(o) + '<button data-c46="toggle-order-detail" data-id="' + escapeHtml(o.id) + '">' + (ouvert ? 'Masquer ▴' : 'Détail ▾') + '</button></div>' +
         detail + '</div>';
     }).join("");
-    return '<div class="c46-card"><h2>Commandes</h2>' +
-      '<input id="c46-osearch" type="search" placeholder="🔎 Rechercher : référence, nom, téléphone" value="' + escapeHtml(state.ordersQuery || "") + '">' +
+    return '<div class="c46-card"><h2>Mes commandes</h2><p class="c46-muted">Retrouvez une commande, vérifiez les informations du client et faites avancer son statut au fil de la préparation.</p>' +
+      '<input id="c46-osearch" type="search" placeholder="🔎 Rechercher : référence, nom, téléphone" aria-label="Rechercher une commande par référence, nom ou téléphone" value="' + escapeHtml(state.ordersQuery || "") + '">' +
       '<div class="c46-chips" style="margin-top:10px">' + chips + '</div>' +
       (cartes ? '<div class="c46-orders">' + cartes + '</div>' : '<div class="c46-empty">' + (f === "todo" ? "Rien à traiter pour le moment. 🎉" : "Aucune commande dans cette liste.") + '</div>') +
       '<p class="c46-muted" style="margin-top:12px">Les 200 commandes les plus récentes.</p></div>';
@@ -2250,7 +2250,7 @@
     var gps = '<h3>Suivi GPS du livreur</h3>' +
       '<label class="c46-gps-optin"><input id="c46-gps-optin" type="checkbox"' + (state.settings && state.settings.suivi_gps_client === true ? ' checked' : '') + '> Autoriser le suivi GPS du livreur pour mes clients</label>' +
       '<p class="c46-muted">Désactivé par défaut. Quand cette option est coupée, la position du livreur n’est pas accessible au client. Le livreur doit aussi accepter le partage depuis son téléphone.</p>';
-    return '<div class="c46-card"><h2>Réglages de la boutique</h2><p class="c46-muted">Choisissez une famille, puis la rubrique à modifier. Touchez « Enregistrer les réglages » pour tout enregistrer.</p>' +
+    return '<div class="c46-card"><h2>Réglages de la boutique</h2><p class="c46-muted">Tout est rangé par thème. Ouvrez une rubrique, modifiez uniquement ce dont vous avez besoin, puis enregistrez. Vos autres réglages restent inchangés.</p>' +
       etatAlertesView() +
       reglagesGroupes(boutiqueView() + gps + apparenceView() + telegramView() + pushView() + commentPrevenusView() + assistanceView()) +
       '<div class="c46-actions c46-sticky"><button class="c46-primary" data-c46="save-settings">Enregistrer les réglages</button></div></div>';
