@@ -104,3 +104,30 @@
   #pileLivreur .lv-pager__centre{flex:1}
   #pileLivreur .lv-maj-ligne{position:sticky;top:0;padding:7px 0;background:var(--c-fond);z-index:4}
 }
+
+
+/* Quatrième passe — lecture immédiate et confort d'action sur téléphone. */
+#pileLivreur .lv-pager{
+  display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;
+  gap:10px;margin:12px 0;padding:10px;
+}
+#pileLivreur .lv-pager__centre{display:grid;gap:7px;text-align:center}
+#pileLivreur .lv-pager__txt{font-size:14px;font-weight:700}
+#pileLivreur .lv-pager__txt b{font-size:18px;color:var(--c-accent)}
+#pileLivreur .lv-pager__btn{display:grid;place-items:center;border-radius:12px;font-size:24px;line-height:1}
+#pileLivreur .lv-arret{border:1px solid var(--c-bordure);box-shadow:0 8px 24px rgba(0,0,0,.14)}
+#pileLivreur .lv-arret__tete .g-rang{flex:0 0 34px;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--c-carte2);color:var(--c-accent);font-size:16px}
+#pileLivreur .lv-arret__adr{border-radius:12px;background:var(--c-carte2);font-weight:600}
+#pileLivreur .lv-arret .g-cmd__etat{align-items:flex-start}
+#pileLivreur .lv-arret .g-cmd__puce{display:inline-flex;align-items:center;min-height:28px;padding:5px 9px;border-radius:999px}
+#pileLivreur .lv-action{display:flex;align-items:center;justify-content:center;gap:8px}
+#pileLivreur .lv-carte{overflow:hidden;border:1px solid var(--c-bordure)}
+#pileLivreur .lv-carte__zone{min-height:300px}
+#pileLivreur .lv-carte__gps-info{padding:10px 12px!important;border-radius:10px;background:var(--c-carte2)}
+@media(max-width:600px){
+  #pileLivreur .lv-pager{grid-template-columns:44px minmax(0,1fr) 44px;margin:10px 0;padding:8px}
+  #pileLivreur .lv-arret{box-shadow:0 5px 18px rgba(0,0,0,.12)}
+  #pileLivreur .lv-arret__tete .g-rang{width:32px;height:32px;flex-basis:32px}
+  #pileLivreur .lv-carte__zone{min-height:260px}
+  #pileLivreur .lv-arret .g-cmd__etat{gap:7px}
+}
