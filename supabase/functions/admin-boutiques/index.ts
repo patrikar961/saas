@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
 
     if (req.method === "GET") {
       const { data: boutiques, error } = await db.from("platform_boutiques").select(
-        "id,slug,nom,secteur,template_id,modeles_autorises,bouton_ajout,owner_email,telegram_bot_username,telegram_active,telegram_mode,telegram_shared_allowed,telegram_chat_id,statut,central_runtime_status,notes,cree_le,maj_le"
+        "id,slug,nom,secteur,template_id,modeles_autorises,bouton_ajout,liens_legaux,owner_email,telegram_bot_username,telegram_active,telegram_mode,telegram_shared_allowed,telegram_chat_id,statut,central_runtime_status,notes,cree_le,maj_le"
       ).order("cree_le", { ascending: false });
       if (error) throw error;
       // V189 : réglages de la galerie des modèles (proposé / conseillé).
@@ -117,6 +117,21 @@ Deno.serve(async (req) => {
     } catch {
       return json({ error: "Corps JSON invalide." }, 400);
     }
+    // V257 : réglages des trois liens légaux par boutique, exclusivement depuis la console administrateur.
+    if (body.action === "liens_legaux") {
+      const slugLegal = String(body.slug ?? "").trim().toLowerCase();
+      const l = body.liens_legaux;
+      if (!/^[a-z0-9][a-z0-9-]{1,48}$/.test(slugLegal) || !l || typeof l !== "object" || Array.isArray(l)
+        || ["mentions", "cgv", "confidentialite"].some(k => typeof l[k] !== "boolean")) {
+        return json({ error: "Réglages des liens légaux invalides." }, 400);
+      }
+      const liens = { mentions: l.mentions, cgv: l.cgv, confidentialite: l.confidentialite };
+      const { data: updated, error: updateError } = await db.from("platform_boutiques").update({ liens_legaux: liens, maj_le: new Date().toISOString() })
+        .eq("slug", slugLegal).select("slug,liens_legaux").maybeSingle();
+      if (updateError) throw updateError;
+      if (!updated) return json({ error: "Boutique introuvable." }, 404);
+      return json({ slug: updated.slug, liens_legaux: updated.liens_legaux });
+    }
     // V189 : galerie des modèles — retirer un modèle de la liste proposée aux commerçants ou le conseiller.
     if (body.action === "modele") {
       const templateId = String(body.template_id ?? "");
@@ -137,7 +152,7 @@ Deno.serve(async (req) => {
     if (!nom || nom.length > 100) return json({ error: "Nom de boutique requis (100 caractères maximum)." }, 400);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail) || ownerEmail.length > 254) return json({ error: "Adresse e-mail du propriétaire invalide." }, 400);
     const { data: existing, error: existingError } = await db.from("platform_boutiques")
-      .select("id,statut,central_runtime_status,telegram_token_cipher,telegram_token_iv,telegram_active,telegram_webhook_secret_hash,telegram_bot_username,owner_email")
+      .select("id,statut,central_runtime_status,telegram_token_cipher,telegram_token_iv,telegram_active,telegram_webhook_secret_hash,telegram_bot_username,owner_email,liens_legaux")
       .eq("slug", slug).maybeSingle();
     if (existingError) throw existingError;
     // Correctif V48.1 : sans statut explicite, une boutique existante garde son statut.
@@ -189,7 +204,7 @@ Deno.serve(async (req) => {
       telegram_token_iv: telegram.iv || existing?.telegram_token_iv || "",
       telegram_active: botToken ? true : (existing?.telegram_active ?? false),
       statut,
-      notes: String(body.notes ?? "").slice(0, 2000), maj_le: new Date().toISOString(),
+      notes: String(body.notes ?? "").slice(0, 2000), liens_legaux: existing?.liens_legaux ?? { mentions: true, cgv: true, confidentialite: true }, maj_le: new Date().toISOString(),
     };
     if (typeof body.telegram_active === "boolean") row.telegram_active = body.telegram_active;
     // V189 : modèles proposés au commerçant (tous / ceux de l'activité du modèle attribué / seulement le modèle attribué).
@@ -199,7 +214,7 @@ Deno.serve(async (req) => {
     // V129 : autorisation du bot partagé de la plateforme (réservée à l'administrateur, jamais au commerçant).
     if (typeof body.telegram_shared_allowed === "boolean") row.telegram_shared_allowed = body.telegram_shared_allowed;
     const { data: boutique, error: saveError } = await db.from("platform_boutiques").upsert(row, { onConflict: "slug" })
-      .select("id,slug,nom,secteur,template_id,modeles_autorises,bouton_ajout,owner_email,telegram_bot_username,telegram_active,telegram_mode,telegram_shared_allowed,telegram_chat_id,statut,central_runtime_status,notes,cree_le,maj_le").single();
+      .select("id,slug,nom,secteur,template_id,modeles_autorises,bouton_ajout,liens_legaux,owner_email,telegram_bot_username,telegram_active,telegram_mode,telegram_shared_allowed,telegram_chat_id,statut,central_runtime_status,notes,cree_le,maj_le").single();
     if (saveError) throw saveError;
 
     let ownerInvited = false;
