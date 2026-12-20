@@ -325,14 +325,14 @@
         '<a class="c46-voir" href="' + escapeHtml(urlVitrine()) + '" target="_blank" rel="noopener">Voir ma boutique ↗</a>' +
         '<button class="c46-button c46-secondary" data-c46="logout">Déconnexion</button></header>' +
         '<nav class="c46-tabs" aria-label="Gestion de la boutique">' +
-          '<button data-tab="home" class="' + (state.tab === "home" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🏠</span><span class="c46-lab">Tableau de bord</span></button>' +
-          '<button data-tab="products" class="' + (state.tab === "products" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🛍️</span><span class="c46-lab">Catalogue</span></button>' +
+          '<button data-tab="home" class="' + (state.tab === "home" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🏠</span><span class="c46-lab">Accueil</span></button>' +
+          '<button data-tab="products" class="' + (state.tab === "products" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🛍️</span><span class="c46-lab">Produits</span></button>' +
           '<button data-tab="categories" class="' + (state.tab === "categories" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🗂️</span><span class="c46-lab">Catégories</span></button>' +
           '<button data-tab="orders" class="' + (state.tab === "orders" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">📦</span><span class="c46-lab">Commandes</span></button>' +
           (rdvVisible() ? '<button data-tab="bookings" class="' + (state.tab === "bookings" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">📅</span><span class="c46-lab">Rendez-vous' + (rdvEnAttente() ? ' (' + rdvEnAttente() + ')' : '') + '</span></button>' : '') +
           '<button data-tab="settings" class="' + (state.tab === "settings" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">⚙️</span><span class="c46-lab">Réglages</span></button>' +
-          '<button data-tab="couriers" class="' + (state.tab === "couriers" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🚚</span><span class="c46-lab">Livreurs &amp; tournées</span></button>' +
-          '<button data-tab="business" class="' + (state.tab === "business" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">⭐</span><span class="c46-lab">Avis et parrainage</span></button>' +
+          '<button data-tab="couriers" class="' + (state.tab === "couriers" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🚚</span><span class="c46-lab">Livraisons</span></button>' +
+          '<button data-tab="business" class="' + (state.tab === "business" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">⭐</span><span class="c46-lab">Avis &amp; fidélité</span></button>' +
         '</nav>' +
         barreMobile() +
         '<p id="c46-message" class="c46-message" role="status" aria-live="polite"></p>' +
@@ -567,6 +567,9 @@
       '.c46-raccourcis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}' +
       '.c46 .c46-raccourcis button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:78px;padding:12px 6px;border-radius:14px;font-size:14px;font-weight:700;line-height:1.2;text-align:center}' +
       '.c46-raccourcis button span{font-size:22px;line-height:1}' +
+      '.c46-accueil-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px;padding:20px}' +
+      '.c46-accueil-intro h2{margin:4px 0 6px;font-size:clamp(20px,3vw,26px)}.c46-accueil-intro p{margin:4px 0}.c46-accueil-kicker{font-size:10px;font-weight:800;letter-spacing:.13em;color:var(--c-accent,#e8a33d)}.c46-accueil-action{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px}.c46-accueil-action span{font-size:20px}' +
+      '@media(max-width:600px){.c46-accueil-intro{align-items:stretch;flex-direction:column;gap:10px;padding:16px}.c46-accueil-action{width:100%}}' +
       /* Réglages regroupés en 4 familles : moins de rubriques à faire défiler. */
       '.c46-groupe{margin:12px 0;border-width:1.5px}.c46-groupe>summary{padding:18px 16px;font-size:18px}.c46-groupe>summary .c46-gico{font-size:24px}' +
       '.c46-groupe>summary .c46-gtxt{display:flex;flex-direction:column;gap:3px;min-width:0}.c46-groupe>summary small{font-size:13.5px;font-weight:500;opacity:.72;line-height:1.35}' +
@@ -1215,7 +1218,7 @@
     dispo = { glass: "classic", rail: "compact", tiles: "neon", elegant: "business", pro: "classic" }[dispo] || dispo;
     var c = chiffresJour(), todo = state.orders.filter(aTraiter);
     var vide = '<p class="c46-muted">Aucune commande à traiter pour le moment.</p>';
-    var entete = '<div class="c46-card"><h2>Tableau de bord</h2><p class="c46-muted">' + (todo.length ? todo.length + ' commande' + (todo.length > 1 ? 's' : '') + ' à traiter.' : 'Tout est à jour.') + '</p></div>';
+    var entete = '<section class="c46-card c46-accueil-intro" aria-label="Résumé de votre boutique"><div><p class="c46-accueil-kicker">VOTRE BOUTIQUE EN UN COUP D’ŒIL</p><h2>Bonjour et bienvenue 👋</h2><p class="c46-muted">' + (todo.length ? '<strong>' + todo.length + ' commande' + (todo.length > 1 ? 's' : '') + ' à traiter.</strong> Commencez par vérifier les nouvelles commandes.' : 'Aucune commande urgente. Vous pouvez mettre à jour vos produits ou partager votre vitrine.') + '</p></div><button type="button" class="c46-primary c46-accueil-action" data-tab="' + (todo.length ? 'orders' : 'products') + '">' + (todo.length ? 'Voir mes commandes' : 'Gérer mes produits') + ' <span aria-hidden="true">→</span></button></section>';
     if (dispo === "orders") {
       var cols = [["Nouvelles", ["en_cours"]], ["En préparation", ["confirmee", "preparee"]], ["En livraison", ["expediee"]], ["Livrées", ["livree"]]];
       return entete + '<div style="display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px">' + cols.map(function (col) {
