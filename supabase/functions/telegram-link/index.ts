@@ -580,8 +580,6 @@ Deno.serve(async (req) => {
     if (!/^-?[0-9]{4,20}$/.test(chat)) return ok();
     const c: Ctx = { db: base(), token, chat, propre: propre || null };
     const prive = msg.chat?.type === "private";
-    // V246 : garde d’entrée du bot propre : avant toute vitrine, tout suivi ou toute vérification.
-    if (prive && propre && await gardeBot(c, String(msg.from?.id ?? chat), { type: "entree" })) return ok();
     const lien = /^\/start(?:@\w+)?\s+([A-Fa-f0-9]{10})$/.exec(texte);
 
     if (lien) {
@@ -603,6 +601,11 @@ Deno.serve(async (req) => {
       return ok();
     }
 
+    // V246 : la liaison par code à usage unique passe avant la garde ; le commerçant doit pouvoir relier son bot sans captcha.
+    if (prive && propre && await gardeBot(c, String(msg.from?.id ?? chat), { type: "entree" })) return ok();
+
+    // V246 : garde d’entrée du bot propre : avant toute vitrine, tout suivi ou toute vérification.
+    if (prive && propre && await gardeBot(c, String(msg.from?.id ?? chat), { type: "entree" })) return ok();
     // V211 : le commerçant répond en citant un message de client relayé.
     if (prive && msg.reply_to_message && await reponseMarchand(vc(c), msg)) return ok();
     // V213 : « Activer le suivi Telegram » après une commande : relie la commande à ce compte, sans identifiant à recopier.
