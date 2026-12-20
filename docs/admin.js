@@ -107,9 +107,8 @@
     var b=cache.find(function(x){return x.slug===slug;});
     if(!b)return;
     if(["mentions","cgv","confidentialite"].indexOf(key)<0){input.checked=true;say("Réglage légal non reconnu : aucune modification enregistrée.",true);return;}
-    var avant=(!b.liens_legaux||b.liens_legaux[key]!==false),next=Object.assign({mentions:true,cgv:true,confidentialite:true},b.liens_legaux||{});
-    next[key]=input.checked;input.disabled=true;
-    admin({action:"liens_legaux",slug:slug,liens_legaux:next}).then(function(d){
+    var avant=(!b.liens_legaux||b.liens_legaux[key]!==false);input.disabled=true;
+    admin({action:"liens_legaux",slug:slug,key:key,enabled:input.checked}).then(function(d){
       var saved=d&&d.liens_legaux;
       if(!saved||["mentions","cgv","confidentialite"].some(function(k){return typeof saved[k]!=="boolean";}))throw new Error("Le serveur n'a pas confirmé les trois réglages. Réessaie.");
       b.liens_legaux={mentions:saved.mentions,cgv:saved.cgv,confidentialite:saved.confidentialite};

@@ -117,20 +117,22 @@ Deno.serve(async (req) => {
     } catch {
       return json({ error: "Corps JSON invalide." }, 400);
     }
-    // V257 : réglages des trois liens légaux par boutique, exclusivement depuis la console administrateur.
+    // V261 : mise à jour atomique d'un seul lien légal (évite les écrasements entre interrupteurs).
     if (body.action === "liens_legaux") {
       const slugLegal = String(body.slug ?? "").trim().toLowerCase();
-      const l = body.liens_legaux;
-      if (!/^[a-z0-9][a-z0-9-]{1,48}$/.test(slugLegal) || !l || typeof l !== "object" || Array.isArray(l)
-        || ["mentions", "cgv", "confidentialite"].some(k => typeof l[k] !== "boolean")) {
-        return json({ error: "Réglages des liens légaux invalides." }, 400);
+      const keyLegal = String(body.key ?? "");
+      const enabledLegal = body.enabled;
+      if (!/^[a-z0-9][a-z0-9-]{1,48}$/.test(slugLegal)
+        || !["mentions", "cgv", "confidentialite"].includes(keyLegal)
+        || typeof enabledLegal !== "boolean") {
+        return json({ error: "Réglage du lien légal invalide." }, 400);
       }
-      const liens = { mentions: l.mentions, cgv: l.cgv, confidentialite: l.confidentialite };
-      const { data: updated, error: updateError } = await db.from("platform_boutiques").update({ liens_legaux: liens, maj_le: new Date().toISOString() })
-        .eq("slug", slugLegal).select("slug,liens_legaux").maybeSingle();
+      const { data: liens, error: updateError } = await db.rpc("platform_admin_set_legal_link", {
+        p_slug: slugLegal, p_key: keyLegal, p_enabled: enabledLegal,
+      });
       if (updateError) throw updateError;
-      if (!updated) return json({ error: "Boutique introuvable." }, 404);
-      return json({ slug: updated.slug, liens_legaux: updated.liens_legaux });
+      if (!liens || typeof liens !== "object") throw new Error("Le serveur n'a pas retourné les réglages enregistrés.");
+      return json({ slug: slugLegal, liens_legaux: liens });
     }
     // V189 : galerie des modèles — retirer un modèle de la liste proposée aux commerçants ou le conseiller.
     if (body.action === "modele") {
