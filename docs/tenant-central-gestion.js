@@ -2220,13 +2220,12 @@
   /* V203 : icônes personnelles des rubriques. Un fichier déposé dans docs/icones/ (ex. ma-boutique.svg ou identite.png)
      remplace l'émoji de la rubrique du même nom ; sans fichier, l'émoji reste. Les essais sont gardés en mémoire le temps de la page. */
   var ICONES_PERSO = {};
-  function nomIcone(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40); }
   function trouverIcone(nom) {
     if (!ICONES_PERSO[nom]) ICONES_PERSO[nom] = new Promise(function (ok) {
       var ext = ["svg", "png", "webp", "jpg"], k = 0;
       (function essai() {
         if (k >= ext.length) { ok(""); return; }
-        var src = "icones/" + nom + "." + ext[k++], im = new Image();
+        var src = new URL("/icones/" + nom + "." + ext[k++], location.origin).href, im = new Image();
         im.onload = function () { ok(src); }; im.onerror = essai; im.src = src;
       })();
     });
