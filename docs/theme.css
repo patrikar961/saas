@@ -258,3 +258,63 @@ html[data-logo-fond] body{background:transparent}
 /* V253 — pas de menu « Enregistrer l'image » à l'appui long, pas de sélection ni de glisser sur les médias de la vitrine. */
 img,video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 html[data-protege] img{pointer-events:none}
+
+/* ======================================================================
+   V254 — Héros de la boutique (« Découvrez notre sélection ») : cadre et pastilles repensés.
+   Réservé aux boutiques en présentation automatique (data-template-id="auto-…") et hors thèmes « épuré » :
+   les modèles dessinés à la main (c69-51 à c69-60) gardent leur propre héros.
+   ====================================================================== */
+:root[data-template-id^="auto-"]:not([data-theme^="epure-"]) .heros{
+  border-radius:26px;padding:24px 20px 20px;margin-bottom:22px;
+  border:1px solid color-mix(in srgb,var(--c-accent) 22%,var(--c-bordure));
+  background-image:
+    radial-gradient(130% 90% at 100% 0%,color-mix(in srgb,var(--c-accent) 24%,transparent),transparent 62%),
+    radial-gradient(90% 70% at 0% 100%,color-mix(in srgb,var(--c-accent) 9%,transparent),transparent 70%),
+    linear-gradient(165deg,var(--c-carte2),var(--c-carte));
+  box-shadow:0 1px 0 color-mix(in srgb,#fff 9%,transparent) inset,0 18px 40px -22px color-mix(in srgb,var(--c-accent) 55%,#000);
+  isolation:isolate;
+}
+:root[data-template-id^="auto-"]:not([data-theme^="epure-"]) .heros::after{
+  content:"";position:absolute;z-index:-1;right:-70px;top:-70px;width:210px;height:210px;border-radius:50%;pointer-events:none;
+  border:1px solid color-mix(in srgb,var(--c-accent) 28%,transparent);
+  box-shadow:inset 0 0 0 26px color-mix(in srgb,var(--c-accent) 5%,transparent),inset 0 0 0 27px color-mix(in srgb,var(--c-accent) 14%,transparent);
+}
+/* Petite étiquette au-dessus du titre */
+:root[data-template-id^="auto-"]:not([data-theme^="epure-"]) .heros .oeil{
+  display:inline-flex;align-items:center;gap:7px;margin:0 0 16px;padding:6px 12px 6px 10px;border-radius:999px;
+  font-size:10.5px;letter-spacing:.14em;color:var(--c-texte);
+  background:color-mix(in srgb,var(--c-accent) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--c-accent) 32%,transparent);
+}
+:root[data-template-id^="auto-"]:not([data-theme^="epure-"]) .heros .oeil::before{
+  content:"";width:6px;height:6px;border-radius:50%;background:var(--c-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-accent) 25%,transparent);
+}
+/* Titre plus grand, deuxième ligne en dégradé de la couleur de la boutique */
+:root[data-template-id^="auto-"]:not([data-theme^="epure-"]) .heros h1{
+  font-size:clamp(30px,8.6vw,38px);line-height:1.06;letter-spacing:-.045em;font-weight:800;margin:0 0 12px;
+}
+:root[data-template-id^="auto-"]:not([data-theme^="epure-"]) .heros h1 em{
+  background:linear-gradient(95deg,var(--c-accent),var(--c-degrade,var(--c-accent)));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+}
+:root[data-template-id^="auto-"]:not([data-theme^="epure-"]) .heros p{font-size:14.5px;line-height:1.5;margin-bottom:18px;max-width:38ch}
+/* Pastilles : trois cartes égales, un filet de couleur au-dessus de chaque valeur */
+:root[data-template-id^="auto-"]:not([data-theme^="epure-"]) .heros .preuves{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:9px;margin:4px 0 0}
+:root[data-template-id^="auto-"]:not([data-theme^="epure-"]) .heros .preuves li{
+  min-width:0;padding:11px 11px 10px;border-radius:16px;font-size:11.5px;line-height:1.3;
+  background:color-mix(in srgb,var(--c-fond) 38%,transparent);
+  border:1px solid color-mix(in srgb,var(--c-accent) 16%,var(--c-bordure));
+}
+:root[data-template-id^="auto-"]:not([data-theme^="epure-"]) .heros .preuves li::before{
+  content:"";display:block;width:18px;height:3px;border-radius:3px;margin-bottom:8px;background:var(--c-accent);
+}
+:root[data-template-id^="auto-"]:not([data-theme^="epure-"]) .heros .preuves li b{font-size:15px;font-weight:800;letter-spacing:-.02em;margin-bottom:2px;overflow-wrap:anywhere}
+/* Zone de livraison : ligne de pied de carte */
+:root[data-template-id^="auto-"]:not([data-theme^="epure-"]) .heros #herosNote{
+  display:flex;align-items:center;gap:8px;margin:16px 0 0 !important;padding-top:13px;font-size:12.5px !important;max-width:none;
+  border-top:1px solid color-mix(in srgb,var(--c-accent) 16%,var(--c-bordure));
+}
+:root[data-template-id^="auto-"]:not([data-theme^="epure-"]) .heros #herosNote:empty{display:none}
+:root[data-template-id^="auto-"]:not([data-theme^="epure-"]) .heros #herosNote::before{
+  content:"";flex:none;width:8px;height:8px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c-accent);
+}
