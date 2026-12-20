@@ -23,5 +23,7 @@ let n=0;const ok=m=>{n++;console.log("OK —",m);};
  await p.evaluate(()=>document.getElementById("btn-installer").click());await p.waitForTimeout(400);
  assert.equal(await p.evaluate(()=>window.__invite),true);assert.equal(await p.$("#stvGuideInstall"),null);assert.match(await p.textContent("#btn-installer"),/installée/);
  ok("Android : la fenêtre d'installation du navigateur s'ouvre directement");
- assert.equal(errs.length,0,errs.join("|"));ok("aucune erreur JavaScript");
+ p=await page(ip,ip.userAgent+" Telegram/11.0");await p.goto(U+"lancer.html#installer");await p.waitForTimeout(900);await p.evaluate(()=>document.getElementById("btn-installer").click());await p.waitForSelector("#stvGuideInstall");
+ assert.match(await p.textContent("#stvGuideInstall"),/Ouvrez d’abord la page dans Safari/);assert.match(await p.textContent("#stvGuideInstall"),/Ouvrir dans le navigateur/);ok("dans Telegram iOS : guide spécifique pour ouvrir dans Safari avant installation");
+  assert.equal(errs.length,0,errs.join("|"));ok("aucune erreur JavaScript");
  console.log("\nTOTAL "+n+" contrôles OK");await b.close();srv.close();})().catch(e=>{console.error("ECHEC",e.message);process.exit(1);});
