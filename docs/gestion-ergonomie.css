@@ -111,3 +111,21 @@
   #pileGestion .c46-oact>*{width:100%;min-height:46px}
   #pileGestion .c46-ocontact{align-items:flex-start;flex-wrap:wrap}
 }
+
+
+/* Quatrième passe — hiérarchie des commandes et actions adaptées au tactile. */
+#pileGestion .c46-order{border:1px solid var(--c46-bord,var(--c-bordure));box-shadow:0 5px 18px rgba(0,0,0,.10)}
+#pileGestion .c46-otop{align-items:flex-start}
+#pileGestion .c46-otop>*{min-width:0}
+#pileGestion .c46-omid{line-height:1.45}
+#pileGestion .c46-odetail{border-top:1px solid var(--c46-bord,var(--c-bordure))}
+#pileGestion .c46-oact button,#pileGestion .c46-oact a{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.3}
+#pileGestion .c46-chip{touch-action:pan-x manipulation}
+#pileGestion .c46 input,#pileGestion .c46 select,#pileGestion .c46 textarea{font-size:16px}
+@media(max-width:600px){
+  #pileGestion .c46-order{border-radius:14px}
+  #pileGestion .c46-otop{gap:8px}
+  #pileGestion .c46-omid{display:grid;gap:5px}
+  #pileGestion .c46-odetail{padding-top:12px}
+  #pileGestion .c46-oact{gap:9px}
+}
