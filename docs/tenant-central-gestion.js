@@ -2078,8 +2078,8 @@
       [["-d1", "-f1"], ["-d2", "-f2"]].forEach(function (p, i) {
         var a = txt46(id + p[0]), b = txt46(id + p[1]);
         if (!a && !b) return;
-        if (mn(a) < 0 || mn(b) < 0 || mn(b) <= mn(a)) { if (ck46(id + "-on")) erreur = erreur || (j[1] + " : l’heure de fin doit suivre l’heure de début."); return; }
-        if (i === 1 && l.length && mn(a) < mn(l[0].fin)) { if (ck46(id + "-on")) erreur = erreur || (j[1] + " : la seconde plage doit commencer après la première."); return; }
+        if (mn(a) < 0 || mn(b) < 0 || mn(b) <= mn(a)) { erreur = erreur || (j[1] + " : l’heure de fin doit suivre l’heure de début."); return; }
+        if (i === 1 && l.length && mn(a) < mn(l[0].fin)) { erreur = erreur || (j[1] + " : la seconde plage doit commencer après la première."); return; }
         l.push({ debut: a, fin: b });
       });
       if (ck46(id + "-on")) {
