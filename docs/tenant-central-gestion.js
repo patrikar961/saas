@@ -2440,6 +2440,16 @@
       '<div class="c46-tgclavier">' + bts.map(function (b) { return '<span>' + b + '</span>'; }).join("") + '</div>' +
       '<p class="c46-live-legend">Aperçu Telegram · ce que voit un client qui ouvre votre lien</p>';
   }
+  /* V246 : protection d'entrée du bot propre (captcha, canal à rejoindre) avant le menu d'accueil des clients. */
+  function gardeView(t) {
+    var g = t.garde || {};
+    return '<div class="c46-tg-option"><b>🛡️ Protection d’entrée du bot</b>' +
+      '<p class="c46-muted">Avant d’atteindre le menu d’accueil, vos clients passent ce contrôle une seule fois. Vous n’y êtes jamais soumis vous-même : pour l’essayer, ouvrez votre bot avec un autre compte Telegram.</p>' +
+      cochePl("c46-tg-captcha", "Captcha : un petit calcul à valider", g.captcha === true) +
+      '<label for="c46-tg-canal">Canal à rejoindre (facultatif)</label><input id="c46-tg-canal" maxlength="40" autocomplete="off" placeholder="@moncanal" value="' + escapeHtml(g.canal || "") + '">' +
+      '<label for="c46-tg-lien">Lien d’invitation du canal (obligatoire pour un canal privé)</label><input id="c46-tg-lien" maxlength="100" autocomplete="off" placeholder="https://t.me/+…" value="' + escapeHtml(g.lien || "") + '">' +
+      '<p class="c46-muted">Pour vérifier que vos clients ont bien rejoint le canal, ajoutez votre bot comme <b>administrateur</b> du canal (Telegram : votre canal → Administrateurs → Ajouter). Enregistrer refuse le canal tant que ce n’est pas fait. Si Telegram ne permet plus de vérifier, vos clients ne sont pas bloqués.</p></div>';
+  }
   function telegramView() {
     if (modeAssistance()) return '<h3>Sur Telegram</h3><p class="c46-muted">🛟 La liaison Telegram se fait par le commerçant, depuis son propre Telegram.</p>';
     var t = state.telegram;
@@ -2469,7 +2479,7 @@
                '<p class="c46-muted">Touchez <b>« Démarrer »</b> dans Telegram. <span class="c46-tg-attente">En attente de Telegram…</span> Sinon, envoyez à votre bot : <code>/start ' + escapeHtml(co.code) + '</code></p>'
              : '<div class="c46-actions"><button class="c46-primary" data-c46="tg-link-own">🔗 ' + (t.chat_id ? 'Relier à nouveau ce téléphone à mon bot' : 'Relier mon bot en un geste') + '</button></div>') +
           '<p class="c46-muted">Vos clients qui écrivent à votre bot reçoivent votre message d’accueil et leur identifiant ; ils ne voient jamais vos commandes.</p></div>';
-      })() : '') + '</div>';
+      })() : '') + (t.mode === "own" && t.token_enregistre ? gardeView(t) : '') + '</div>';
     if (t.partage_disponible) {
       /* V165 : liaison en un geste — Telegram s'ouvre avec le code déjà rempli ; l'identifiant revient tout seul. */
       var c = state.tgCode, lien = c && t.partage_bot ? "https://t.me/" + encodeURIComponent(t.partage_bot) + "?start=" + encodeURIComponent(c.code) : "";
@@ -3021,6 +3031,7 @@
     if (name === "tg-save") {
       var data = { mode: txt46("c46-tg-mode") || (document.getElementById("c46-tg-mode") || {}).value, chat_id: txt46("c46-tg-chat") };
       var tk = txt46("c46-tg-token"); if (tk) data.bot_token = tk;
+      if (data.mode === "own" && document.getElementById("c46-tg-captcha")) data.garde = { captcha: ck46("c46-tg-captcha"), canal: txt46("c46-tg-canal"), lien: txt46("c46-tg-lien") };
       call("telegram", "save", { data: data }).then(function (r) {
         state.telegram = r.telegram; render();
         message(r.bot_branche === true ? "Bot enregistré et branché ✅ Touchez « Relier mon bot en un geste »." : r.bot_branche === false
