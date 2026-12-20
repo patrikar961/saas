@@ -445,7 +445,7 @@ Deno.serve(async (req) => {
         ? "id,ref,statut,client,lignes,totaux,cree_le,maj_le"
         : resource === "products"
           ? "id,nom,rayon,prix,stock,contenu,actif,cree_le,maj_le"
-          : "id,nom,emoji,position,maj_le";
+          : resource === "categories" ? "id,nom,emoji,icon_url,icon_path,position,maj_le" : "id,nom,emoji,position,maj_le";
       let query = db.from(table).select(columns).eq("boutique_id", boutique.id);
       if (resource === "orders") query = query.order("cree_le", { ascending: false }).limit(200);
       else query = query.order(resource === "products" ? "nom" : "position", { ascending: true }).limit(500);
@@ -470,8 +470,16 @@ Deno.serve(async (req) => {
     }
     if (action === "delete") {
       if (!id) return fail("Identifiant requis.", 400, origin);
+      let categoryIconPath = "";
+      if (resource === "categories") {
+        const { data: category } = await db.from(table).select("icon_path").eq("boutique_id", boutique.id).eq("id", id).maybeSingle();
+        categoryIconPath = str(category?.icon_path, 500);
+      }
       const { error } = await db.from(table).delete().eq("boutique_id", boutique.id).eq("id", id);
       if (error) throw error;
+      if (categoryIconPath && categoryIconPath.startsWith(`${boutique.id}/categories/`) && !categoryIconPath.includes("..")) {
+        await db.storage.from("corner69-tenant-media").remove([categoryIconPath]);
+      }
       return json({ deleted: true }, 200, origin);
     }
 
@@ -541,9 +549,16 @@ Deno.serve(async (req) => {
       if (!categoryId || !validRecordId(categoryId) || !name) return fail("Catégorie invalide : identifiant et nom requis.", 400, origin);
       const position = data.position === undefined ? 0 : Number(data.position);
       if (!Number.isInteger(position) || position < -10000 || position > 10000) return fail("Position de catégorie invalide.", 400, origin);
+      const iconPath = str(data.icon_path, 500);
+      if (iconPath && (!iconPath.startsWith(`${boutique.id}/categories/${categoryId}/`) || iconPath.includes(".."))) {
+        return fail("Chemin de l’icône invalide pour cette catégorie.", 400, origin);
+      }
+      const iconUrl = iconPath
+        ? db.storage.from("corner69-tenant-media").getPublicUrl(iconPath).data.publicUrl
+        : "";
       const { data: saved, error } = await db.from(table).upsert({
         boutique_id: boutique.id, id: categoryId, nom: name,
-        emoji: str(data.emoji, 16), position,
+        emoji: str(data.emoji, 16), icon_path: iconPath || null, icon_url: iconUrl || null, position,
         maj_le: now(),
       }, { onConflict: "boutique_id,id" }).select("*").single();
       if (error) throw error;
