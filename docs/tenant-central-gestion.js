@@ -285,17 +285,20 @@
     var aAffecter = libres.length ? '<div class="c46-tour libre"><h3>📍 À affecter <small>(' + libres.length + ')</small></h3>' + libres.map(function (o) { return arret(o, {}, 0); }).join("") + '</div>' : "";
     var cleForm = "Ajouter un livreur", ouvertForm = state.accOpen[cleForm] !== undefined ? state.accOpen[cleForm] : !state.couriers.length;
     return reveal +
-      '<div class="c46-card"><div class="c46-titre-ligne"><h2>Tournées</h2></div><p class="c46-muted">Affectez chaque livraison à un livreur, puis réglez l’ordre des arrêts avec ▲ ▼. Le livreur voit cet ordre sur son téléphone.</p>' +
+      '<div class="c46-card"><div class="c46-titre-ligne"><h2>Organiser les livraisons</h2></div><p class="c46-muted">En 3 étapes : 1. Ajoutez vos livreurs. 2. Affectez chaque commande. 3. Ajustez l’ordre des arrêts. Le livreur retrouve sa tournée sur son téléphone.</p>' +
       ((tournees + aAffecter) || '<div class="c46-empty">Aucune livraison en cours. 🎉</div>') + '</div>' +
       '<div class="c46-card"><h2>Mes livreurs <small>(' + state.couriers.length + ')</small></h2>' +
-      (cartes ? '<div class="c46-couriers">' + cartes + '</div>' : '<div class="c46-empty">Aucun livreur pour l’instant.</div>') +
+      '<p class="c46-muted">Chaque livreur dispose de son propre accès. Vous pouvez choisir les informations visibles et désactiver son accès à tout moment.</p>' +
+      (cartes ? '<div class="c46-couriers">' + cartes + '</div>' : '<div class="c46-empty">Aucun livreur pour l’instant. Ajoutez votre premier livreur ci-dessous pour lui attribuer des commandes.</div>') +
       '<details class="c46-acc" data-acc="' + cleForm + '"' + (ouvertForm ? " open" : "") + '><summary><span>➕</span> Ajouter un livreur</summary><div class="c46-acc-body"><form id="c46-courier">' +
-      '<label for="c46-lname">Nom ou prénom</label><input id="c46-lname" required maxlength="80" placeholder="ex. Karim">' +
-      '<label for="c46-lmode">Comment se connecte-t-il ?</label><select id="c46-lmode">' + Object.keys(MODES_ACCES).map(function (m) {
+      '<label for="c46-lname">Nom ou prénom du livreur</label><input id="c46-lname" required maxlength="80" placeholder="ex. Karim">' +
+      '<label for="c46-lmode">Choisir son mode de connexion</label><select id="c46-lmode">' + Object.keys(MODES_ACCES).map(function (m) {
         return '<option value="' + m + '">' + escapeHtml(MODES_ACCES[m]) + '</option>'; }).join("") + '</select>' +
-      '<label for="c46-lcode">Code choisi (facultatif, 4 à 12 chiffres)</label><input id="c46-lcode" inputmode="numeric" maxlength="12" placeholder="Laissez vide pour un code automatique">' +
-      '<label class="c46-switch"><input type="checkbox" id="c46-lm"><span>Peut voir les montants</span></label>' +
-      '<label class="c46-switch"><input type="checkbox" id="c46-la"><span>Peut voir les articles</span></label>' +
+      '<p class="c46-muted">Choisissez comment il ouvrira son espace de livraison. Vous pourrez lui transmettre son accès juste après sa création.</p>' +
+      '<label for="c46-lcode">Code personnel (facultatif)</label><input id="c46-lcode" inputmode="numeric" maxlength="12" placeholder="4 à 12 chiffres · vide = code automatique">' +
+      '<p class="c46-muted">Définissez ce qu’il peut consulter pendant ses livraisons :</p>' +
+      '<label class="c46-switch"><input type="checkbox" id="c46-lm"><span>Autoriser l’affichage des montants</span></label>' +
+      '<label class="c46-switch"><input type="checkbox" id="c46-la"><span>Autoriser l’affichage des articles</span></label>' +
       '<div class="c46-actions"><button class="c46-primary" type="submit">Créer le livreur</button></div></form>' +
       '<p class="c46-muted">Pas besoin d’adresse e-mail : vous lui transmettez simplement son accès.</p></div></details></div>';
   }
@@ -325,14 +328,14 @@
         '<a class="c46-voir" href="' + escapeHtml(urlVitrine()) + '" target="_blank" rel="noopener">Voir ma boutique ↗</a>' +
         '<button class="c46-button c46-secondary" data-c46="logout">Déconnexion</button></header>' +
         '<nav class="c46-tabs" aria-label="Gestion de la boutique">' +
-          '<button data-tab="home" class="' + (state.tab === "home" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🏠</span><span class="c46-lab">Tableau de bord</span></button>' +
-          '<button data-tab="products" class="' + (state.tab === "products" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🛍️</span><span class="c46-lab">Catalogue</span></button>' +
+          '<button data-tab="home" class="' + (state.tab === "home" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🏠</span><span class="c46-lab">Accueil</span></button>' +
+          '<button data-tab="products" class="' + (state.tab === "products" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🛍️</span><span class="c46-lab">Produits</span></button>' +
           '<button data-tab="categories" class="' + (state.tab === "categories" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🗂️</span><span class="c46-lab">Catégories</span></button>' +
           '<button data-tab="orders" class="' + (state.tab === "orders" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">📦</span><span class="c46-lab">Commandes</span></button>' +
           (rdvVisible() ? '<button data-tab="bookings" class="' + (state.tab === "bookings" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">📅</span><span class="c46-lab">Rendez-vous' + (rdvEnAttente() ? ' (' + rdvEnAttente() + ')' : '') + '</span></button>' : '') +
           '<button data-tab="settings" class="' + (state.tab === "settings" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">⚙️</span><span class="c46-lab">Réglages</span></button>' +
-          '<button data-tab="couriers" class="' + (state.tab === "couriers" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🚚</span><span class="c46-lab">Livreurs &amp; tournées</span></button>' +
-          '<button data-tab="business" class="' + (state.tab === "business" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">⭐</span><span class="c46-lab">Avis et parrainage</span></button>' +
+          '<button data-tab="couriers" class="' + (state.tab === "couriers" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🚚</span><span class="c46-lab">Livraisons</span></button>' +
+          '<button data-tab="business" class="' + (state.tab === "business" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">⭐</span><span class="c46-lab">Avis &amp; fidélité</span></button>' +
         '</nav>' +
         barreMobile() +
         '<p id="c46-message" class="c46-message" role="status" aria-live="polite"></p>' +
@@ -347,13 +350,14 @@
     function b(tab, ico, lab, extra) {
       return '<button type="button" data-tab="' + tab + '" class="' + (state.tab === tab ? "active" : "") + '"><span class="c46-barre__ico" aria-hidden="true">' + ico + '</span><span>' + lab + '</span>' + (extra || "") + '</button>';
     }
-    var plus = [["categories", "🗂️", "Catégories"]].concat(rdvVisible() ? [["bookings", "📅", "Rendez-vous" + (rdvEnAttente() ? " (" + rdvEnAttente() + ")" : "")]] : [])
-      .concat([["couriers", "🚚", "Livreurs et tournées"], ["business", "⭐", "Avis et parrainage"], ["settings", "⚙️", "Réglages"]]);
+    var plus = [["categories", "🗂️", "Catégories", "Classez vos produits par rayon"]].concat(rdvVisible() ? [["bookings", "📅", "Rendez-vous" + (rdvEnAttente() ? " (" + rdvEnAttente() + ")" : ""), "Confirmez les demandes et consultez le planning"]] : [])
+      .concat([["couriers", "🚚", "Livraisons", "Gérez les livreurs et l’ordre des arrêts"], ["business", "⭐", "Avis & fidélité", "Consultez les avis et le parrainage"], ["settings", "⚙️", "Réglages", "Personnalisez la boutique et ses options"]]);
     return '<nav class="c46-barre" aria-label="Navigation principale">' + b("home", "⌂", "Accueil") +
       b("orders", "📦", "Commandes", todo ? '<span class="c46-barre__badge">' + todo + '</span>' : "") + b("products", "🛍️", "Produits") +
       '<button type="button" data-c46="plus" class="' + (dansPlus ? "active" : "") + '" aria-expanded="false" aria-controls="c46-plus"><span class="c46-barre__ico" aria-hidden="true">☰</span><span>Plus</span></button></nav>' +
       '<div class="c46-plus" id="c46-plus" hidden><div class="c46-plus__fond" data-c46="plus-fermer"></div><div class="c46-plus__feuille" role="dialog" aria-label="Plus">' +
-      plus.map(function (x) { return '<button type="button" data-tab="' + x[0] + '" class="' + (state.tab === x[0] ? "active" : "") + '"><span aria-hidden="true">' + x[1] + '</span>' + escapeHtml(x[2]) + '</button>'; }).join("") +
+      '<p class="c46-muted">Retrouvez ici les autres outils de gestion de votre boutique.</p>' +
+      plus.map(function (x) { return '<button type="button" data-tab="' + x[0] + '" class="' + (state.tab === x[0] ? "active" : "") + '"><span aria-hidden="true">' + x[1] + '</span><span>' + escapeHtml(x[2]) + (x[3] ? '<small>' + escapeHtml(x[3]) + '</small>' : '') + '</span></button>'; }).join("") +
       '<a href="' + escapeHtml(urlVitrine()) + '" target="_blank" rel="noopener"><span aria-hidden="true">↗</span>Voir ma boutique</a>' +
       '<button type="button" data-c46="logout"><span aria-hidden="true">⎋</span>Déconnexion</button></div></div>';
   }
@@ -567,6 +571,11 @@
       '.c46-raccourcis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}' +
       '.c46 .c46-raccourcis button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:78px;padding:12px 6px;border-radius:14px;font-size:14px;font-weight:700;line-height:1.2;text-align:center}' +
       '.c46-raccourcis button span{font-size:22px;line-height:1}' +
+      '.c46-accueil-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px;padding:20px}' +
+      '.c46-accueil-intro h2{margin:4px 0 6px;font-size:clamp(20px,3vw,26px)}.c46-accueil-intro p{margin:4px 0}.c46-accueil-kicker{font-size:10px;font-weight:800;letter-spacing:.13em;color:var(--c-accent,#e8a33d)}.c46-accueil-action{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px}.c46-accueil-action span{font-size:20px}' +
+      '.c46-form-section{margin:18px 0 0;padding:16px;border:1px solid var(--c-bordure,#443a31);border-radius:14px;background:color-mix(in srgb,var(--c-carte2,#211c18) 45%,transparent)}.c46-form-section>h3{margin:0 0 6px;font-size:16px}.c46-form-section>.c46-muted{margin:0 0 10px;line-height:1.45}' +
+      '@media(max-width:600px){.c46-form-section{padding:12px;margin-top:12px}}' +
+      '@media(max-width:600px){.c46-accueil-intro{align-items:stretch;flex-direction:column;gap:10px;padding:16px}.c46-accueil-action{width:100%}}' +
       /* Réglages regroupés en 4 familles : moins de rubriques à faire défiler. */
       '.c46-groupe{margin:12px 0;border-width:1.5px}.c46-groupe>summary{padding:18px 16px;font-size:18px}.c46-groupe>summary .c46-gico{font-size:24px}' +
       '.c46-groupe>summary .c46-gtxt{display:flex;flex-direction:column;gap:3px;min-width:0}.c46-groupe>summary small{font-size:13.5px;font-weight:500;opacity:.72;line-height:1.35}' +
@@ -575,6 +584,7 @@
       '@media(max-width:600px){.c46{margin:8px;padding:15px}.c46 th,.c46 td{padding:8px 5px;font-size:12px}}' +
       /* V178 : téléphone — moins de cadres imbriqués, plus de largeur utile pour le contenu. */
       '@media(max-width:600px){.c46{margin:0;padding:12px;border-radius:0;border-left:0;border-right:0}.c46-card{padding:14px}.c46-acc>summary{padding:13px 12px}.c46-acc-body{padding:4px 12px 14px}.c46-groupe>.c46-acc-body{padding:0 0 6px}.c46-groupe .c46-acc{margin:8px 0}.c46-groupe>summary{padding:14px 12px;gap:10px}.c46-groupe>summary .c46-gico{font-size:21px}.c46-groupe>summary small{font-size:13px}:root[data-dashboard-layout="rail"] .c46{padding-left:64px}:root[data-dashboard-layout="rail"] .c46-tabs{width:54px;padding:12px 4px}:root[data-dashboard-layout="rail"] .c46-tabs .c46-lab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}:root[data-dashboard-layout="rail"] .c46-tabs .c46-ico{font-size:22px}}' +
+      '/* V256 : barre du bas et feuille « Plus » (mobile) — styles autonomes, limités à ces deux éléments. */.c46-barre,.c46-plus{display:none}@media(max-width:700px){:root:not([data-dashboard-layout=\"rail\"]):not([data-dashboard-layout=\"orders\"]):not([data-dashboard-layout=\"compact\"]):not([data-dashboard-layout=\"tiles\"]):not([data-console]) .c46-tabs{display:none}:root:not([data-dashboard-layout=\"rail\"]):not([data-dashboard-layout=\"orders\"]):not([data-dashboard-layout=\"compact\"]):not([data-dashboard-layout=\"tiles\"]):not([data-console]) .c46{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}:root:not([data-dashboard-layout=\"rail\"]):not([data-dashboard-layout=\"orders\"]):not([data-dashboard-layout=\"compact\"]):not([data-dashboard-layout=\"tiles\"]):not([data-console]) .c46 .c46-barre{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;box-sizing:border-box;gap:2px;margin:0;padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px));background:var(--c-carte,#171310);border-top:1px solid var(--c-bordure,#443a31)}:root:not([data-dashboard-layout=\"rail\"]):not([data-dashboard-layout=\"orders\"]):not([data-dashboard-layout=\"compact\"]):not([data-dashboard-layout=\"tiles\"]):not([data-console]) .c46 .c46-barre>button{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:6px 4px;border:0;border-radius:12px;background:transparent;color:var(--c-doux,#b8aea4);font-size:11px;font-weight:600;line-height:1.2}:root:not([data-dashboard-layout=\"rail\"]):not([data-dashboard-layout=\"orders\"]):not([data-dashboard-layout=\"compact\"]):not([data-dashboard-layout=\"tiles\"]):not([data-console]) .c46 .c46-barre>button.active{background:color-mix(in srgb,var(--c-accent,#d7a86e) 18%,transparent);color:var(--c-accent,#d7a86e)}.c46 .c46-barre__ico{font-size:21px;line-height:1}.c46 .c46-barre__badge{position:absolute;top:1px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:99px;background:var(--c-accent,#d7a86e);color:var(--c-accent-texte,#21170f);font-size:10px;font-weight:800;line-height:16px;text-align:center}:root:not([data-dashboard-layout=\"rail\"]):not([data-dashboard-layout=\"orders\"]):not([data-dashboard-layout=\"compact\"]):not([data-dashboard-layout=\"tiles\"]):not([data-console]) .c46 .c46-plus:not([hidden]){display:block;position:fixed;top:0;right:0;bottom:0;left:0;z-index:70}.c46 .c46-plus__fond{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.55)}.c46 .c46-plus__feuille{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;max-height:82vh;max-height:82dvh;overflow-y:auto;overscroll-behavior:contain;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px));background:var(--c-carte,#1d1915);border-top:1px solid var(--c-bordure,#443a31);border-radius:20px 20px 0 0}.c46 .c46-plus__feuille>p{margin:0 0 6px}.c46 .c46-plus__feuille>button,.c46 .c46-plus__feuille>a{display:grid!important;grid-template-columns:32px minmax(0,1fr)!important;align-items:center;gap:0 12px;box-sizing:border-box;width:100%!important;min-height:0!important;margin:0;padding:13px 6px!important;border:0!important;border-bottom:1px solid var(--c-bordure,#443a31)!important;border-radius:0!important;background:transparent!important;color:var(--c-texte,#fff)!important;font:inherit;font-size:15px!important;font-weight:600!important;text-align:left;text-decoration:none}.c46 .c46-plus__feuille>button.active{color:var(--c-accent,#d7a86e)!important}.c46 .c46-plus__feuille>button>span:first-child,.c46 .c46-plus__feuille>a>span{width:auto!important;font-size:20px!important;line-height:1;text-align:center!important}.c46 .c46-plus__feuille>button>span:last-child{display:block;width:auto!important;min-width:0;overflow-wrap:anywhere;font-size:15px!important;text-align:left!important}.c46 .c46-plus__feuille small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;line-height:1.35;color:var(--c-doux,#b8aea4)}:root:not([data-dashboard-layout=\"rail\"]):not([data-dashboard-layout=\"orders\"]):not([data-dashboard-layout=\"compact\"]):not([data-dashboard-layout=\"tiles\"]):not([data-console]) #c46-toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}:root:not([data-dashboard-layout=\"rail\"]):not([data-dashboard-layout=\"orders\"]):not([data-dashboard-layout=\"compact\"]):not([data-dashboard-layout=\"tiles\"]):not([data-console]) #c46-prevenir-flottant{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}' +
       '</style>';
   }
   function renderLogin(errorText, okText) {
@@ -741,7 +751,7 @@
         ? '<video controls preload="metadata" src="' + escapeHtml(m.url) + '"></video>'
         : '<img loading="lazy" src="' + escapeHtml(m.url) + '" alt="Visuel ' + (index + 1) + '">';
       return '<div class="c46-media-item">' + preview + '<div><small>' + (m.type === "video" ? "Vidéo" : "Photo") + ' · ' + escapeHtml(m.name || "Média") + '</small>' +
-        '<button type="button" data-c46="remove-media" data-scope="' + scope + '" data-id="' + escapeHtml(productId || "") + '" data-path="' + escapeHtml(m.path) + '">Retirer</button></div></div>';
+        '<button type="button" data-c46="remove-media" data-scope="' + scope + '" data-id="' + escapeHtml(productId || "") + '" data-path="' + escapeHtml(m.path) + '" aria-label="Retirer ' + escapeHtml(m.name || (m.type === "video" ? "la vidéo" : "la photo")) + '">Retirer</button></div></div>';
     }).join("");
   }
   function saveProductMedia(productId, nextMedia) {
@@ -913,6 +923,8 @@
     var content = editing && editing.contenu && typeof editing.contenu === "object" ? editing.contenu : {};
     var options = Array.isArray(content.options) ? content.options : [];
     var currentMedia = (Array.isArray(content.media_gallery) ? content.media_gallery : []).concat(state.pendingProductMedia[(editing && editing.id) || ""] || []);
+    var produitsActifs = state.products.filter(function (p) { return p.actif; }).length;
+    var produitsMasques = state.products.length - produitsActifs;
     var cartes = state.products.map(function (p) {
       var img = premiereImage(p), cat = categorieDe(p.rayon);
       return '<div class="c46-prod' + (p.actif ? "" : " off") + '">' +
@@ -921,14 +933,15 @@
         '<div class="c46-prod-body"><small>' + escapeHtml(cat ? cat.nom : "Sans catégorie") + '</small><b>' + escapeHtml(p.nom) + '</b><span class="c46-prod-prix">' + euros(p.prix) +
           (p.contenu && p.contenu.rdv && p.contenu.rdv.actif === true ? ' · 📅 ' + escapeHtml(libDuree(p.contenu.rdv.duree)) : '') + '</span></div>' +
         '<div class="c46-prod-actions"><button class="c46-primary" data-c46="edit-product" data-id="' + escapeHtml(p.id) + '">Modifier</button>' +
-        '<button data-c46="toggle-product" data-id="' + escapeHtml(p.id) + '" data-active="' + (!p.actif) + '" title="' + (p.actif ? "Masquer aux clients" : "Afficher aux clients") + '">' + (p.actif ? "🙈" : "👁️") + '</button>' +
-        '<button data-c46="delete-product" data-id="' + escapeHtml(p.id) + '" title="Supprimer">🗑️</button></div></div>';
+        '<button data-c46="toggle-product" data-id="' + escapeHtml(p.id) + '" data-active="' + (!p.actif) + '" title="' + (p.actif ? "Masquer aux clients" : "Afficher aux clients") + '" aria-label="' + (p.actif ? "Masquer " : "Afficher ") + escapeHtml(p.nom) + '">' + (p.actif ? "🙈" : "👁️") + '</button>' +
+        '<button data-c46="delete-product" data-id="' + escapeHtml(p.id) + '" title="Supprimer" aria-label="Supprimer ' + escapeHtml(p.nom) + '">🗑️</button></div></div>';
     }).join("");
     var catOptions = [["divers", "Sans catégorie"]].concat(state.categories.map(function (c) { return [c.id, ((c.emoji ? c.emoji + " " : "") + c.nom)]; }));
     var rayon = editing ? (editing.rayon || "divers") : (state.lastRayon || "divers");
     if (!catOptions.some(function (o) { return o[0] === rayon; })) catOptions.push([rayon, rayon]);
     var liste = '<div class="c46-card"><div class="c46-titre-ligne"><h2>Mes produits <small>(' + state.products.length + ')</small></h2>' +
       '<button class="c46-primary" data-c46="new-product">+ Ajouter un produit</button></div>' +
+      '<p class="c46-muted">' + produitsActifs + ' visible' + (produitsActifs > 1 ? 's' : '') + ' dans votre boutique' + (produitsMasques ? ' · ' + produitsMasques + ' masqué' + (produitsMasques > 1 ? 's' : '') : '') + '.</p>' +
       (cartes ? '<div class="c46-prodgrid">' + cartes + '</div>' : '<div class="c46-empty">Aucun produit pour l’instant. Touchez « Ajouter un produit » pour créer le premier.</div>') +
       /* V181 : repartir de zéro en un geste (catalogue d'essai, changement d'activité…). */
       ((state.products.length || state.categories.length) ? '<details class="c46-vider"><summary>Vider le catalogue</summary>' +
@@ -936,7 +949,7 @@
         '<label class="c46-check"><input type="checkbox" id="c46-vider-cats"> Supprimer aussi les ' + state.categories.length + ' catégorie' + (state.categories.length > 1 ? 's' : '') + '</label>' +
         '<button type="button" class="c46-danger" data-c46="vider-catalogue">🗑️ Vider tout le catalogue</button></details>' : '') + '</div>';
     var form = '<div class="c46-card" id="c46-product-card"><h2>' + (editing ? 'Modifier « ' + escapeHtml(editing.nom) + ' »' : 'Nouveau produit') + '</h2><form id="c46-product">' +
-      '<div class="c46-live" data-live="produit" aria-label="Aperçu de la fiche produit"></div>' +
+      '<div class="c46-form-section"><h3>1. Informations essentielles</h3><p class="c46-muted">Commencez par le nom et le prix. Vous pourrez compléter la fiche ensuite.</p><div class="c46-live" data-live="produit" aria-label="Aperçu de la fiche produit"></div>' +
       '<input type="hidden" id="c46-pid" value="' + escapeHtml(editing ? editing.id : '') + '">' +
       '<label for="c46-pname">Nom du produit</label><input id="c46-pname" required maxlength="160" placeholder="ex. Café noisette" value="' + escapeHtml(editing ? editing.nom : '') + '">' +
       '<label for="c46-price">Prix (€)</label><input id="c46-price" type="number" inputmode="decimal" min="0" max="10000000" step="0.01" required placeholder="0,00" value="' + escapeHtml(editing ? editing.prix : '') + '">' +
@@ -946,15 +959,14 @@
       (modeleStreetwearActif() ? '<label for="c46-marque">Marque (facultatif)</label><input id="c46-marque" maxlength="40" placeholder="ex. Salomon" value="' + escapeHtml(content.marque || '') + '">' +
         '<label for="c46-arrivage">Date d’arrivage (produit à venir)</label><input id="c46-arrivage" type="date" value="' + escapeHtml(content.arrivage_date || '') + '"><p class="c46-muted">Avec une date à venir, le produit est annoncé dans « Prochains arrivages » et n’est pas vendu avant ce jour. Vide = en vente tout de suite.</p>' : '') +
       champRdvProduit(content) +
-      '<h3>Photos et vidéos</h3><p class="c46-muted">La première photo sert de vignette. Les photos sont réduites automatiquement ; vidéo : 50 Mo maximum.</p>' +
+      '</div><div class="c46-form-section"><h3>2. Photos et vidéos</h3><p class="c46-muted">La première photo sert de vignette. Les photos sont réduites automatiquement ; vidéo : 50 Mo maximum.</p>' +
       '<div class="c46-upload"><label class="c46-upload-btn" for="c46-product-media">📷 Ajouter des photos</label><input id="c46-product-media" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif" multiple>' +
       '<label class="c46-upload-btn" for="c46-product-video">🎬 Ajouter une vidéo</label><input id="c46-product-video" class="c46-file" type="file" accept="video/mp4,video/webm,video/quicktime"></div>' +
-      '<div class="c46-media-grid" id="c46-product-media-list">' + mediaCards(currentMedia, "product", editing ? editing.id : "") + '</div>' +
-      '<h3>Variantes (facultatif)</h3><p class="c46-muted">Choisissez le nom affiché au client : taille, quantité, couleur, pointure, etc. Chaque choix peut avoir son prix et son stock.</p>' +
+      '<div class="c46-media-grid" id="c46-product-media-list">' + mediaCards(currentMedia, "product", editing ? editing.id : "") + '</div></div><div class="c46-form-section"><h3>3. Variantes (facultatif)</h3><p class="c46-muted">Choisissez le nom affiché au client : taille, quantité, couleur, pointure, etc. Chaque choix peut avoir son prix et son stock.</p>' +
       '<label for="c46-options-label">Nom de la variante</label><select id="c46-options-label">' + optionsListe([["Variante","Variante"],["Taille","Taille"],["Pointure","Pointure"],["Quantité","Quantité / lot"],["Contenance","Contenance"],["Poids","Poids"],["Couleur","Couleur"],["Modèle","Modèle"],["Parfum","Parfum"],["Format","Format"]], content.options_label || "Variante") + '</select>' +
       selecteurVariantes() +
       '<div id="c46-options-list">' + options.map(optionRowHtml).join("") + '</div>' +
-      '<div class="c46-actions"><button type="button" class="c46-secondary" data-c46="add-option">+ Ajouter une variante</button></div>' +
+      '<div class="c46-actions"><button type="button" class="c46-secondary" data-c46="add-option">+ Ajouter une variante</button></div></div>' +
       '<div class="c46-actions c46-sticky"><button class="c46-primary" type="submit">' + (editing ? 'Enregistrer les modifications' : 'Enregistrer le produit') + '</button>' +
       (editing ? ' <button type="button" data-c46="cancel-product-edit">Annuler</button>' : '') + '</div></form></div>';
     var visuels = '<details class="c46-acc" data-acc="Visuels du catalogue"' + (state.accOpen["Visuels du catalogue"] ? " open" : "") + '><summary><span>🖼️</span> Bannières du catalogue</summary><div class="c46-acc-body">' +
@@ -969,11 +981,11 @@
     var cartes = state.categories.slice().sort(function (x, y) { return Number(x.position || 0) - Number(y.position || 0); }).map(function (c) {
       var n = state.products.filter(function (p) { return p.rayon === c.id; }).length;
       return '<div class="c46-catcard"><span class="c46-cat-emoji">' + escapeHtml(c.emoji || "🏷️") + '</span><div><b>' + escapeHtml(c.nom) + '</b><small>' + n + ' produit' + (n > 1 ? 's' : '') + '</small></div>' +
-        '<button data-c46="delete-category" data-id="' + escapeHtml(c.id) + '" title="Supprimer">🗑️</button></div>';
+        '<button data-c46="delete-category" data-id="' + escapeHtml(c.id) + '" title="Supprimer" aria-label="Supprimer la catégorie ' + escapeHtml(c.nom) + '">🗑️</button></div>';
     }).join("");
-    return '<div class="c46-card"><h2>Mes catégories <small>(' + state.categories.length + ')</small></h2><p class="c46-muted">Les rayons de votre boutique, dans l’ordre où vos clients les voient.</p>' +
+    return '<div class="c46-card"><h2>Mes catégories <small>(' + state.categories.length + ')</small></h2><p class="c46-muted">Organisez vos produits par rayon pour aider vos clients à trouver rapidement ce qu’ils cherchent. L’ordre défini ici est celui affiché dans votre boutique.</p>' +
       (cartes ? '<div class="c46-catgrid">' + cartes + '</div>' : '<div class="c46-empty">Aucune catégorie pour l’instant.</div>') + '</div>' +
-      '<div class="c46-card"><h2>Nouvelle catégorie</h2><form id="c46-category"><input type="hidden" id="c46-cid" value="">' +
+      '<div class="c46-card"><h2>Ajouter une catégorie</h2><p class="c46-muted">Choisissez un nom simple, puis une icône pour la reconnaître facilement. Vous pourrez ensuite y rattacher vos produits.</p><form id="c46-category"><input type="hidden" id="c46-cid" value="">' +
       '<label for="c46-cname">Nom</label><input id="c46-cname" required maxlength="100" placeholder="ex. Boissons chaudes">' +
       '<label for="c46-cemoji">Icône</label><input id="c46-cemoji" maxlength="8" placeholder="Touchez une icône ci-dessous">' +
       '<div class="c46-emojis">' + EMOJIS_CATEGORIES.map(function (e) { return '<button type="button" data-c46-emoji="' + e + '">' + e + '</button>'; }).join("") + '</div>' +
@@ -1215,7 +1227,7 @@
     dispo = { glass: "classic", rail: "compact", tiles: "neon", elegant: "business", pro: "classic" }[dispo] || dispo;
     var c = chiffresJour(), todo = state.orders.filter(aTraiter);
     var vide = '<p class="c46-muted">Aucune commande à traiter pour le moment.</p>';
-    var entete = '<div class="c46-card"><h2>Tableau de bord</h2><p class="c46-muted">' + (todo.length ? todo.length + ' commande' + (todo.length > 1 ? 's' : '') + ' à traiter.' : 'Tout est à jour.') + '</p></div>';
+    var entete = '<section class="c46-card c46-accueil-intro" aria-label="Résumé de votre boutique"><div><p class="c46-accueil-kicker">VOTRE BOUTIQUE EN UN COUP D’ŒIL</p><h2>Bonjour et bienvenue 👋</h2><p class="c46-muted">' + (todo.length ? '<strong>' + todo.length + ' commande' + (todo.length > 1 ? 's' : '') + ' à traiter.</strong> Commencez par vérifier les nouvelles commandes.' : 'Aucune commande urgente. Vous pouvez mettre à jour vos produits ou partager votre vitrine.') + '</p></div><button type="button" class="c46-primary c46-accueil-action" data-tab="' + (todo.length ? 'orders' : 'products') + '">' + (todo.length ? 'Voir mes commandes' : 'Gérer mes produits') + ' <span aria-hidden="true">→</span></button></section>';
     if (dispo === "orders") {
       var cols = [["Nouvelles", ["en_cours"]], ["En préparation", ["confirmee", "preparee"]], ["En livraison", ["expediee"]], ["Livrées", ["livree"]]];
       return entete + '<div style="display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px">' + cols.map(function (col) {
@@ -1342,9 +1354,9 @@
         '<div class="c46-oact">' + actionRapide(o) + '<button data-c46="toggle-order-detail" data-id="' + escapeHtml(o.id) + '">' + (ouvert ? 'Masquer ▴' : 'Détail ▾') + '</button></div>' +
         detail + '</div>';
     }).join("");
-    return '<div class="c46-card"><h2>Commandes</h2>' +
-      '<input id="c46-osearch" type="search" placeholder="🔎 Rechercher : référence, nom, téléphone" value="' + escapeHtml(state.ordersQuery || "") + '">' +
-      '<div class="c46-chips" style="margin-top:10px">' + chips + '</div>' +
+    return '<div class="c46-card"><h2>Mes commandes</h2><p class="c46-muted">Retrouvez une commande, vérifiez les informations du client et faites avancer son statut au fil de la préparation.</p>' +
+      '<label for="c46-osearch">Rechercher une commande</label><input id="c46-osearch" type="search" placeholder="🔎 Rechercher : référence, nom, téléphone" aria-label="Rechercher une commande par référence, nom ou téléphone" value="' + escapeHtml(state.ordersQuery || "") + '">' +
+      '<p class="c46-muted" style="margin:10px 0 4px">Filtrer les commandes :</p><div class="c46-chips" style="margin-top:4px">' + chips + '</div>' +
       (cartes ? '<div class="c46-orders">' + cartes + '</div>' : '<div class="c46-empty">' + (f === "todo" ? "Rien à traiter pour le moment. 🎉" : "Aucune commande dans cette liste.") + '</div>') +
       '<p class="c46-muted" style="margin-top:12px">Les 200 commandes les plus récentes.</p></div>';
   }
@@ -1924,9 +1936,9 @@
         '</div>';
     }).join("");
     var off = !(state.settings && state.settings.rendez_vous && state.settings.rendez_vous.actif === true);
-    return '<div class="c46-card"><h2>Rendez-vous</h2>' +
+    return '<div class="c46-card"><h2>Mes rendez-vous</h2><p class="c46-muted">Consultez les demandes, confirmez les créneaux et tenez vos clients informés. Commencez par les demandes à valider.</p>' +
       (off ? '<p class="c46-message" data-type="info">La prise de rendez-vous est coupée : vos clients ne peuvent pas réserver. Activez-la dans Réglages → Rendez-vous.</p>' : '') +
-      '<div class="c46-chips" style="margin-top:6px">' + chips + '</div>' +
+      '<p class="c46-muted" style="margin:8px 0 4px">Afficher :</p><div class="c46-chips" style="margin-top:6px">' + chips + '</div>' +
       (cartes ? '<div class="c46-orders">' + cartes + '</div>' : '<div class="c46-empty">' + (choix === "attente" ? "Aucune demande à valider. 🎉" : "Aucun rendez-vous ce jour-là.") + '</div>') + '</div>';
   }
   /* V172 : vérification d'identité des nouveaux clients (pièce d'identité + selfie vidéo envoyés à la boutique). */
@@ -2221,11 +2233,11 @@
   /* V222 : rangement pensé pour le commerçant — « être prévenu » (moi) et « prévenir mes clients » sont séparés,
      et tout ce qui touche au bot Telegram et à WhatsApp est au même endroit. */
   var GROUPES_REGLAGES = [
-    ["boutique", "🏪", "Ma boutique", "Nom, présentation, couleurs, écran de chargement, assistance", ["Identité", "Modèle", "Apparence", "Préchargeur", "Fenêtre", "Assistance"]],
-    ["prevenu", "🔔", "Être prévenu de mes commandes", "Sur ce téléphone et sur Telegram", ["Sur ce téléphone", "Sur Telegram"]],
-    ["clients", "💬", "Prévenir mes clients", "Telegram, WhatsApp, SMS : messages et bot de la boutique", ["Comment vos clients", "Canaux", "Messages envoyés", "Votre bot", "Noms des étapes", "Coordonnées"]],
-    ["ventes", "🛒", "Ventes et livraison", "Livraison, retrait, paiements, rendez-vous, parrainage, GPS", ["Livraison", "Modes de service", "Règlement", "Rendez-vous", "Parrainage", "Suivi GPS"]],
-    ["securite", "🪪", "Clients et informations légales", "Questions, vérification d’identité, mentions légales", ["Questions", "Vérification", "Informations légales"]]
+    ["boutique", "🏪", "Ma boutique", "Modifiez les informations, le style et l’accueil de votre vitrine.", ["Identité", "Modèle", "Apparence", "Préchargeur", "Fenêtre", "Assistance"]],
+    ["prevenu", "🔔", "Être prévenu de mes commandes", "Choisissez où recevoir une alerte quand une commande arrive.", ["Sur ce téléphone", "Sur Telegram"]],
+    ["clients", "💬", "Prévenir mes clients", "Choisissez les canaux et les messages envoyés automatiquement ou manuellement.", ["Comment vos clients", "Canaux", "Messages envoyés", "Votre bot", "Noms des étapes", "Coordonnées"]],
+    ["ventes", "🛒", "Ventes et livraison", "Configurez les modes de commande, les paiements, les rendez-vous et le suivi GPS.", ["Livraison", "Modes de service", "Règlement", "Rendez-vous", "Parrainage", "Suivi GPS"]],
+    ["securite", "🪪", "Clients et informations légales", "Gérez les demandes d’informations et les protections liées aux clients.", ["Questions", "Vérification", "Informations légales"]]
   ];
   function reglagesGroupes(html) {
     var sections = html.split("<h3>").slice(1).map(function (m) { return "<h3>" + m; });
@@ -2246,7 +2258,7 @@
     var gps = '<h3>Suivi GPS du livreur</h3>' +
       '<label class="c46-gps-optin"><input id="c46-gps-optin" type="checkbox"' + (state.settings && state.settings.suivi_gps_client === true ? ' checked' : '') + '> Autoriser le suivi GPS du livreur pour mes clients</label>' +
       '<p class="c46-muted">Désactivé par défaut. Quand cette option est coupée, la position du livreur n’est pas accessible au client. Le livreur doit aussi accepter le partage depuis son téléphone.</p>';
-    return '<div class="c46-card"><h2>Réglages de la boutique</h2><p class="c46-muted">Choisissez une famille, puis la rubrique à modifier. Touchez « Enregistrer les réglages » pour tout enregistrer.</p>' +
+    return '<div class="c46-card"><h2>Réglages de la boutique</h2><p class="c46-muted">Tout est rangé par thème. Ouvrez une rubrique, modifiez uniquement ce dont vous avez besoin, puis enregistrez. Vos autres réglages restent inchangés.</p>' +
       etatAlertesView() +
       reglagesGroupes(boutiqueView() + gps + apparenceView() + telegramView() + pushView() + commentPrevenusView() + assistanceView()) +
       '<div class="c46-actions c46-sticky"><button class="c46-primary" data-c46="save-settings">Enregistrer les réglages</button></div></div>';
