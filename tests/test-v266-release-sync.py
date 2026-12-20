@@ -7,6 +7,7 @@ loader = (root / "docs/tenant-loader.js").read_text(encoding="utf-8")
 channels = (root / "docs/icones-canaux.js").read_text(encoding="utf-8")
 storefront = (root / "docs/tenant-central-storefront.js").read_text(encoding="utf-8")
 index = (root / "docs/index.html").read_text(encoding="utf-8")
+guide = (root / "docs/installer-guide-v262.js").read_text(encoding="utf-8")
 dashboard = (root / "docs/gestion.html").read_text(encoding="utf-8")
 
 # Category icon upload and custom background are saved and passed to storefront.
@@ -33,15 +34,27 @@ assert '!/Safari/i.test(uaInstallation)' in app
 assert 'boussole en bas à droite' in app
 assert 'D’abord, ouvrez Safari :' in app
 
+# Category editor has quick color swatches and a live contrast-safe preview.
+assert 'data-c46-color' in gestion
+assert 'c46-cat-swatches' in gestion
+assert 'preview.style.color = lum > 0.62' in gestion
+
+# Telegram's embedded browser must not show the PWA promotion modal.
+assert 'function navigateurTelegramIntegre()' in app
+assert 'contexteTelegramActif() || navigateurTelegramIntegre()' in app
+assert 'window.TelegramWebviewProxy' in app
+assert 'window.TelegramWebviewProxy' in guide
+
 # Latest scripts are cache-busted on platform entry points.
 assert '"icones-canaux.js?v=260"' in loader
 assert '"tenant-central-gestion.js?v=264"' in loader
 assert '"app.js?v=265"' in loader
 assert '"tenant-central-storefront.js?v=263"' in loader
-assert 'tenant-loader.js?v=265' in index
+assert 'tenant-loader.js?v=267' in index
 assert 'tenant-loader.js?v=265' in dashboard
 
-print("OK — icônes de catégories, couleurs et médias transmis à la vitrine")
+print("OK — catégories : icône, fond, palettes et aperçu en direct")
+print("OK — la fenêtre PWA est masquée dans le navigateur Telegram")
 print("OK — fichiers Telegram, WhatsApp et appel reconnus")
 print("OK — bouton Activer adapté aux petits écrans")
 print("OK — aide d'installation iOS adaptée aux navigateurs intégrés")
