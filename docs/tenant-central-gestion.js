@@ -2448,7 +2448,7 @@
       cochePl("c46-tg-captcha", "Captcha : un petit calcul à valider", g.captcha === true) +
       '<label for="c46-tg-canal">Canal à rejoindre (facultatif)</label><input id="c46-tg-canal" maxlength="40" autocomplete="off" placeholder="@moncanal" value="' + escapeHtml(g.canal || "") + '">' +
       '<label for="c46-tg-lien">Lien d’invitation du canal (obligatoire pour un canal privé)</label><input id="c46-tg-lien" maxlength="100" autocomplete="off" placeholder="https://t.me/+…" value="' + escapeHtml(g.lien || "") + '">' +
-      '<p class="c46-muted">Pour vérifier que vos clients ont bien rejoint le canal, ajoutez votre bot comme <b>administrateur</b> du canal (Telegram : votre canal → Administrateurs → Ajouter). Enregistrer refuse le canal tant que ce n’est pas fait. Si Telegram ne permet plus de vérifier, vos clients ne sont pas bloqués.</p></div>';
+      '<p class="c46-muted">👉 <b>Une seule action manuelle :</b> dans Telegram, ouvrez votre canal → <b>Administrateurs</b> → <b>Ajouter un administrateur</b>, puis sélectionnez votre bot' + (t.bot_username ? ' <b>@' + escapeHtml(String(t.bot_username).replace(/^@/, "")) + '</b>' : '') + '. Confirmez son ajout, revenez ici et touchez <b>« Enregistrer les notifications »</b> : ShopTavitrine vérifiera automatiquement les droits. Si la vérification échoue, le canal ne sera pas activé et vos clients ne seront pas bloqués.</p></div>';
   }
   function telegramView() {
     if (modeAssistance()) return '<h3>Sur Telegram</h3><p class="c46-muted">🛟 La liaison Telegram se fait par le commerçant, depuis son propre Telegram.</p>';
