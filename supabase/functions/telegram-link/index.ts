@@ -601,6 +601,16 @@ Deno.serve(async (req) => {
       return ok();
     }
 
+    // V263 : le bouton « J'ai rejoint » revient via /start retour_canal.
+    // Traiter ce deep-link comme l'appui de confirmation pour relancer le contrôle d'adhésion
+    // et ouvrir directement la vitrine si le client est bien membre.
+    const retourCanal = /^\/start(?:@\w+)?\s+retour_canal$/i.test(texte);
+    if (prive && propre && retourCanal) {
+      const gere = await gardeBot(c, String(msg.from?.id ?? chat), { type: "bouton", data: "g:j" });
+      if (!gere) await vitrine(vc(c), { id: propre }, String(msg.from?.id ?? chat));
+      return ok();
+    }
+
     // V246 : garde d’entrée du bot propre : avant toute vitrine, tout suivi ou toute vérification.
     if (prive && propre && await gardeBot(c, String(msg.from?.id ?? chat), { type: "entree" })) return ok();
     // V211 : le commerçant répond en citant un message de client relayé.
