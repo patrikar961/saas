@@ -67,3 +67,11 @@
 :root[data-theme^="epure-"]:not([data-template-id="c69-51"]):not(#_):not(#_) .btn--ghost, :root[data-theme^="epure-"]:not([data-template-id="c69-51"]):not(#_):not(#_) .btn--discret { background: transparent; border: 1px solid var(--epure-trait); color: var(--c-texte); box-shadow: none; }
 :root[data-theme^="epure-"]:not([data-template-id="c69-51"]):not(#_):not(#_) .bandeau { border-radius: 14px; background: var(--c-carte); border: 1px solid var(--epure-trait); box-shadow: none; }
 :root[data-theme^="epure-"]:not([data-template-id="c69-51"]):not(#_):not(#_) .msg { border-radius: 14px; box-shadow: 0 8px 28px rgba(0,0,0,.14); }
+
+/* Icônes de canaux du formulaire de commande : logos visibles, taille tactile. */
+#blocContact .moyen__ico--canal{display:grid;place-items:center;min-width:42px;min-height:42px}
+#blocContact .moyen__ico--canal .stv-ico-pastille{width:36px;height:36px}
+#blocContact .moyen__ico--canal .stv-ico-pastille .stv-ico{width:21px;height:21px}
+#blocContact .moyen{align-items:center;gap:12px}
+#blocContact .moyen__txt{min-width:0}
+#blocContact .moyen__txt b{display:block}

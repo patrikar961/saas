@@ -1905,9 +1905,10 @@
           ? (u ? "Votre compte Telegram est déjà connu." : "Indiquez votre identifiant Telegram ci-dessous.")
           : c.cle === "phone" ? "La boutique vous appellera au numéro indiqué plus haut."
           : "La boutique vous écrira au numéro indiqué plus haut.";
+        var icone = window.STVIcones && window.STVIcones.pastille ? window.STVIcones.pastille(c.cle) : ICONE_CANAL[c.cle];
         return '<button class="moyen" type="button" data-contact="' + esc(c.cle) + '" aria-pressed="' +
           (c.cle === choisi ? "true" : "false") + '">' +
-          '<span class="moyen__ico" aria-hidden="true">' + ICONE_CANAL[c.cle] + '</span>' +
+          '<span class="moyen__ico moyen__ico--canal" aria-hidden="true">' + icone + '</span>' +
           '<span class="moyen__txt"><b>' + LIBELLE_CANAL[c.cle] + '</b><small>' + esc(note) + '</small></span>' +
         '</button>';
       }).join("") +

@@ -469,18 +469,17 @@
   /* Le bandeau de tete : vehicule, nombre d'arrets, ordre du jour. */
   function bandeauTournee(enCours) {
     if (ETAT.onglet !== "tournee" || !enCours.length) return "";
-    var premier = enCours[0];
-    var veh = "";
+    var premier = enCours[0], veh = "";
     try {
       var v = JSON.parse(localStorage.getItem("corner69.vehicule.cmd")) || {};
       veh = v[premier.ref] || "";
     } catch (e) {}
-    return '<div class="bandeau bandeau--accent" style="margin-bottom:12px">' +
-      '<b>' + enCours.length + ' adresse' + (enCours.length > 1 ? "s" : "") +
-      ' dans cet ordre</b>' +
-      (veh ? ' · véhicule : ' + esc(veh) : "") +
-      '<br><small>Suivez les numéros : le premier de la liste est votre première course.</small>' +
-    '</div>';
+    return '<section class="lv-resume" aria-label="Résumé de la tournée">' +
+      '<div class="lv-resume__intro"><span class="lv-resume__eyebrow">VOTRE TOURNÉE</span><strong>' +
+        enCours.length + ' arrêt' + (enCours.length > 1 ? 's' : '') + ' à effectuer</strong>' +
+        (veh ? '<small>Véhicule : ' + esc(veh) + '</small>' : '<small>Suivez les étapes dans l’ordre prévu.</small>') +
+      '</div><div class="lv-resume__stats"><div><b>' + enCours.length + '</b><span>À livrer</span></div>' +
+        '<div><b>' + ETAT.finies + '</b><span>Livrées</span></div></div></section>';
   }
 
   /* Canal de contact choisi par le client à la commande.
