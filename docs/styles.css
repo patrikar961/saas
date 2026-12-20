@@ -1091,3 +1091,6 @@ main > p.liens a{display:inline-flex;align-items:center;min-height:44px;padding:
 .accueil-invite--theme{--accueil-fond:var(--c-carte,#15141b);--accueil-bordure:var(--c-bordure,rgba(255,255,255,.16));--accueil-accent:var(--c-accent,#b8ff45)}
 .accueil-invite--theme .accueil-invite__boite{background:var(--accueil-fond);border-color:var(--accueil-bordure)}
 .accueil-invite--theme .accueil-invite__ok{background:var(--accueil-accent);color:var(--c-accent-texte,#111)}
+/* V274 : icônes personnelles dans la fenêtre « Ajouter à l'écran d'accueil » */
+.accueil-invite--v220 .ai-plus li span.stv-ico--perso{padding:5px;box-sizing:border-box}
+.accueil-invite--v220 .ai-plus li span .stv-ico-perso{width:100%;height:100%;object-fit:contain}

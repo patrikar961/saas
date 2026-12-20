@@ -1216,11 +1216,11 @@
         : '<li><i>' + icoMenu + '</i><span>Ouvrez le <b>menu</b> du navigateur</span></li>' +
           '<li><i>' + icoAjout + '</i><span>Touchez <b>Ajouter à l’écran d’accueil</b></span></li>';
       var avantages = [];
-      if (fonctionBoutique("notifications") !== false) avantages.push(["🔔", "Le suivi de vos commandes en notification"]);
+      if (fonctionBoutique("notifications") !== false) avantages.push(["🔔", "Le suivi de vos commandes en notification", "cloche"]);
       avantages.push(["⚡", "La boutique en un geste, sans chercher le lien"]);
       var perso = String(a.commentaire || "").trim();
       if (perso && perso.indexOf("Installez la boutique sur votre écran d’accueil pour y accéder en un clic") !== 0) avantages.push(["💬", perso]);
-      if (phraseCanaux(a)) avantages.push(["✈️", phraseCanaux(a)]);
+      if (phraseCanaux(a)) avantages.push(["✈️", phraseCanaux(a), "telegram"]);
       z.classList.add("accueil-invite--v220", "accueil-invite--" + (a.style || "theme"), "accueil-invite--" + (a.taille || "standard"), "accueil-invite--" + (a.cadre || "round"));
       z.style.setProperty("--accueil-fond", a.fond || "#15141b");
       z.style.setProperty("--accueil-bordure", a.bordure || "#c69a50");
@@ -1233,7 +1233,7 @@
             '<div><p class="ai-nom">' + esc(nom) + '</p><p class="ai-sous">Gratuit · rien à télécharger</p></div>' +
           '</div>' +
           '<p class="accueil-invite__titre" id="accueilInviteTitre">' + esc(a.titre) + '</p>' +
-          '<ul class="ai-plus">' + avantages.map(function (v) { return '<li><span aria-hidden="true">' + v[0] + '</span>' + esc(v[1]) + '</li>'; }).join("") + '</ul>' +
+          '<ul class="ai-plus">' + avantages.map(function (v) { return '<li><span aria-hidden="true"' + (v[2] ? ' data-ico-perso="' + v[2] + '"' : '') + '>' + v[0] + '</span>' + esc(v[1]) + '</li>'; }).join("") + '</ul>' +
           (etapes ? '<p class="ai-comment">' + (navigateurIntegreIOS ? "D’abord, ouvrez Safari :" : ios ? "Sur iPhone, en 2 gestes :" : "En 2 gestes :") + '</p><ol class="ai-etapes">' + etapes + '</ol>' : '') +
           '<div class="ai-actions">' +
             (android
