@@ -1,0 +1,85 @@
+/* ShopTavitrine — ergonomie gestion, couche visuelle sans changement fonctionnel. */
+#pileGestion{width:100%;max-width:100%;box-sizing:border-box}
+#pileGestion .c46{box-sizing:border-box;width:min(100%,1240px);margin:clamp(8px,2vw,22px) auto;padding:clamp(14px,2.4vw,28px);border-radius:20px}
+#pileGestion .c46 *{min-width:0}
+#pileGestion .c46-head{gap:12px 18px;align-items:center}
+#pileGestion .c46-head h1{line-height:1.2;overflow-wrap:anywhere}
+#pileGestion .c46-voir{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 12px;border:1px solid var(--c-bordure);border-radius:12px;background:var(--c-carte2);font-weight:700}
+#pileGestion .c46-tabs{gap:6px;align-items:center}
+#pileGestion .c46-tabs button{min-height:44px;padding:10px 13px;line-height:1.25}
+#pileGestion #c46-content{min-width:0}
+#pileGestion .c46-card{min-width:0;overflow-wrap:anywhere}
+#pileGestion .c46-grid{align-items:stretch}
+#pileGestion .c46 button,#pileGestion .c46 a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#pileGestion .c46 button:focus-visible,#pileGestion .c46 a:focus-visible,
+#pileGestion .c46 input:focus-visible,#pileGestion .c46 select:focus-visible,#pileGestion .c46 textarea:focus-visible{outline:2px solid var(--c-accent);outline-offset:3px}
+#pileGestion .c46 input:not([type=checkbox]):not([type=radio]):not([type=range]),
+#pileGestion .c46 select{box-sizing:border-box;max-width:100%;min-height:46px}
+#pileGestion .c46 textarea{box-sizing:border-box;max-width:100%;min-height:92px;line-height:1.5}
+#pileGestion .c46 label{display:block;line-height:1.4}
+#pileGestion .c46 form{min-width:0}
+#pileGestion .c46 .c46-table{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#pileGestion .c46 table{min-width:520px}
+#pileGestion .c46 .c46-actions{align-items:stretch}
+#pileGestion .c46 .c46-actions>*{min-height:44px}
+#pileGestion .c46 .c46-message{line-height:1.45}
+#pileGestion .c46 .c46-foot{line-height:1.45}
+@media(max-width:760px){
+  #pileGestion{padding-left:0;padding-right:0}
+  #pileGestion .c46{width:100%;margin:0;padding:14px 14px calc(104px + env(safe-area-inset-bottom,0px));border-left:0;border-right:0;border-radius:0}
+  #pileGestion .c46-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;margin-bottom:16px}
+  #pileGestion .c46-head>div{grid-column:1/-1}
+  #pileGestion .c46-head h1{font-size:clamp(20px,5.5vw,25px);margin:2px 0}
+  #pileGestion .c46-voir{grid-column:1;justify-self:start;margin:0;min-height:40px}
+  #pileGestion .c46-head [data-c46=logout]{grid-column:2;grid-row:2;min-height:40px}
+  #pileGestion .c46 .c46-card{padding:14px;border-radius:15px}
+  #pileGestion .c46 .c46-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px}
+  #pileGestion .c46 .c46-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px}
+  #pileGestion .c46 .c46-kpis .c46-card{padding:12px;min-height:92px}
+  #pileGestion .c46 .c46-kpis .c46-card div{font-size:clamp(20px,6vw,25px);overflow-wrap:anywhere}
+  #pileGestion .c46 .c46-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #pileGestion .c46 .c46-actions>*{width:100%;min-width:0;white-space:normal}
+  #pileGestion .c46 .c46-actions>*:only-child{grid-column:1/-1}
+  #pileGestion .c46 .c46-acc>summary{min-height:54px;padding:14px}
+  #pileGestion .c46 .c46-acc-body{padding-left:0;padding-right:0}
+  #pileGestion .c46 .c46-barre{padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+  #pileGestion .c46 .c46-plus__feuille{max-height:min(82dvh,720px);overflow-y:auto;overscroll-behavior:contain}
+}
+@media(min-width:761px) and (max-width:1023px){
+  #pileGestion .c46{padding:18px}
+  #pileGestion .c46-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  #pileGestion .c46 *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+/* Deuxième passe — hiérarchie des formulaires et repères de saisie. */
+#pileGestion .c46-form-section{
+  min-width:0;margin:18px 0 0;padding:16px 0 4px;
+  border-top:1px solid var(--c-bordure);
+}
+#pileGestion .c46-form-section:first-of-type{margin-top:10px;border-top:0;padding-top:0}
+#pileGestion .c46-form-section>h3{
+  display:flex;align-items:center;gap:8px;margin:0 0 6px;
+  font-size:16px;line-height:1.35;font-weight:800;
+}
+#pileGestion .c46-form-section>.c46-muted{margin:4px 0 12px;line-height:1.5}
+#pileGestion .c46-form-section>label{margin-top:13px}
+#pileGestion .c46-form-section .c46-inline{gap:8px;align-items:stretch}
+#pileGestion .c46-form-section .c46-inline select{flex:1;min-width:0}
+#pileGestion .c46-form-section .c46-upload{gap:9px}
+#pileGestion .c46-form-section .c46-upload-btn{
+  display:flex;align-items:center;justify-content:center;min-height:48px;
+  padding:10px 12px;border:1px dashed var(--c-accent);border-radius:12px;
+  background:color-mix(in srgb,var(--c-accent) 7%,var(--c-carte));
+  text-align:center;line-height:1.35;
+}
+#pileGestion .c46-form-section .c46-media-grid{margin-top:12px}
+#pileGestion .c46-form-section input::placeholder,
+#pileGestion .c46-form-section textarea::placeholder{opacity:.68}
+#pileGestion .c46-form-section .c46-muted{max-width:72ch}
+@media(max-width:760px){
+  #pileGestion .c46-form-section{margin-top:15px;padding-top:14px}
+  #pileGestion .c46-form-section>h3{font-size:15.5px}
+  #pileGestion .c46-form-section .c46-upload{display:grid;grid-template-columns:1fr}
+  #pileGestion .c46-form-section .c46-upload-btn{width:100%;box-sizing:border-box}
+}
