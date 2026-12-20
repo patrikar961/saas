@@ -885,10 +885,6 @@
     if (String(mot).trim().toUpperCase() !== "VIDER") { message("Rien n’a été supprimé : il fallait écrire VIDER.", "info"); return; }
     bouton.disabled = true;
     var chemins = [];
-    produits.forEach(function (p) {
-      var g = p.contenu && Array.isArray(p.contenu.media_gallery) ? p.contenu.media_gallery : [];
-      g.forEach(function (m) { if (m && m.path) chemins.push(m.path); });
-    });
     var faits = 0, echecs = 0, total = produits.length + cats.length;
     function file(liste, ressource) {
       var i = 0;
@@ -896,7 +892,14 @@
         if (i >= liste.length) return Promise.resolve();
         var item = liste[i++];
         return call(ressource, "delete", { id: item.id })
-          .then(function () { faits++; }, function () { echecs++; })
+          .then(function () {
+            faits++;
+            /* Ne supprimer les médias que si le produit correspondant a réellement été supprimé. */
+            if (ressource === "products") {
+              var galerie = item.contenu && Array.isArray(item.contenu.media_gallery) ? item.contenu.media_gallery : [];
+              galerie.forEach(function (m) { if (m && m.path) chemins.push(m.path); });
+            }
+          }, function () { echecs++; })
           .then(function () { message("Suppression… " + (faits + echecs) + " / " + total); return suivant(); });
       }
       /* Quatre suppressions à la fois : rapide sans surcharger le serveur. */
