@@ -10,7 +10,8 @@ def ok(x, m):
 ok("function studioView" in g and "function collecterStudio" in g, "studio défini dans le tableau de bord central")
 ok("infos.template_id = tid" in g and "infos.template_designs = designs" in g, "écrit infos.template_id / infos.template_designs, lus par la vitrine")
 ok("TD.normalize(v)" in g, "design normalisé avec les bornes du module de design")
-ok("delete designs[tid]" in g, "décocher la personnalisation supprime le design")
+ok("designsInactifs[tid] = designs[tid]" in g and "delete designsInactifs[tid]" in g, "désactiver masque le design sans le supprimer et le réactiver le restaure")
+ok("infos.template_designs_inactifs = designsInactifs" in g and "enregInactif" in g, "les designs désactivés sont conservés et rechargés dans le studio")
 ok("!t.custom" in g, "seuls les modèles intégrés sont proposés (les modèles locaux n'existent pas côté serveur)")
 import re as _re
 _m = _re.search(r'\? \[("storefront-templates\.js\?v=\d+".*?"tenant-central-gestion\.js\?v=\d+")\]', ld)
