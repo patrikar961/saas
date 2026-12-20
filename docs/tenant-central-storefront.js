@@ -98,7 +98,7 @@
   function charger(forcer) {
     if (cache && !forcer) return cache;
     cache = appeler("catalogue", {}, 2).then(function (d) {
-      var cats = (d.categories || []).map(function (c) { return { id: c.id, nom: c.nom, emoji: c.emoji || "🛒" }; });
+      var cats = (d.categories || []).map(function (c) { return { id: c.id, nom: c.nom, emoji: c.emoji || "🛒", icon_url: c.icon_url || "" }; });
       /* La liste des rayons vient de la boutique, jamais du catalogue de démonstration. */
       window.CORNER69_CATEGORIES = cats;
       return d;
