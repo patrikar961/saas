@@ -3263,7 +3263,37 @@
         });
         var erreurBoutique = collecterBoutique(parsed);
         if (erreurBoutique) { message(erreurBoutique, "error"); return; }
-        call("settings", "save", { data: parsed }).then(loadAll).catch(function (e) { message(e.message, "error"); });
+
+        /* V247 : le bouton général enregistre aussi les notifications Telegram,
+           sans obliger le commerçant à utiliser un second bouton. */
+        var modeTelegram = document.getElementById("c46-tg-mode");
+        var enregistrerTelegram = Promise.resolve();
+        if (modeTelegram) {
+          var donneesTelegram = {
+            mode: modeTelegram.value,
+            chat_id: txt46("c46-tg-chat")
+          };
+          var tokenTelegram = txt46("c46-tg-token");
+          if (tokenTelegram) donneesTelegram.bot_token = tokenTelegram;
+          if (donneesTelegram.mode === "own" && document.getElementById("c46-tg-captcha")) {
+            donneesTelegram.garde = {
+              captcha: ck46("c46-tg-captcha"),
+              canal: txt46("c46-tg-canal"),
+              lien: txt46("c46-tg-lien")
+            };
+          }
+          enregistrerTelegram = call("telegram", "save", { data: donneesTelegram }).then(function (r) {
+            state.telegram = r.telegram;
+            return r;
+          });
+        }
+        call("settings", "save", { data: parsed }).then(function () {
+          return enregistrerTelegram;
+        }).then(loadAll).then(function () {
+          message("Tous vos réglages ont été enregistrés.", "success");
+        }).catch(function (e) {
+          message("Les réglages généraux ont été enregistrés, mais Telegram ou une autre étape a échoué : " + e.message, "error");
+        });
       } catch (e) { message("Enregistrement impossible : " + e.message, "error"); }
     }
   });
