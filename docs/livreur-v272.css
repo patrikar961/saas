@@ -1,0 +1,178 @@
+/* ShopTavitrine V272 — page livreur et carte de tournée : habillage aux couleurs de la boutique.
+   Aucune règle de tournée ni de GPS n'est touchée : uniquement l'apparence. Tout repose sur les variables de la palette
+   (--c-accent, --c-fond, --c-carte…), donc la page suit le thème de la boutique, clair ou sombre. */
+
+/* ---------- Onglets « À livrer / Livrées » : bouton segmenté ---------- */
+#pileLivreur .g-onglets{
+  padding:4px;gap:4px;border-radius:18px;background:var(--c-carte2);border:1px solid var(--c-bordure);
+}
+#pileLivreur .g-onglet{border:0;border-radius:14px;background:transparent;color:var(--c-doux);font-size:14px;font-weight:800;box-shadow:none}
+#pileLivreur .g-onglet.actif{
+  background:var(--c-accent);color:var(--c-accent-texte);
+  box-shadow:0 8px 18px -10px color-mix(in srgb,var(--c-accent) 80%,#000);
+}
+
+/* ---------- Résumé de la tournée ---------- */
+#pileLivreur .lv-resume{
+  position:relative;overflow:hidden;isolation:isolate;margin:0 0 14px;padding:18px 18px 16px;border-radius:24px;
+  border:1px solid color-mix(in srgb,var(--c-accent) 24%,var(--c-bordure));
+  background-image:
+    radial-gradient(120% 100% at 100% 0%,color-mix(in srgb,var(--c-accent) 22%,transparent),transparent 62%),
+    linear-gradient(165deg,var(--c-carte2),var(--c-carte));
+  box-shadow:0 16px 36px -24px color-mix(in srgb,var(--c-accent) 60%,#000);
+}
+#pileLivreur .lv-resume::after{
+  content:"";position:absolute;z-index:-1;right:-60px;top:-60px;width:170px;height:170px;border-radius:50%;pointer-events:none;
+  border:1px solid color-mix(in srgb,var(--c-accent) 26%,transparent);
+  box-shadow:inset 0 0 0 22px color-mix(in srgb,var(--c-accent) 5%,transparent);
+}
+#pileLivreur .lv-resume__eyebrow{
+  display:inline-flex;align-items:center;gap:7px;width:max-content;padding:5px 11px 5px 9px;border-radius:999px;
+  font-size:10px;letter-spacing:.14em;font-weight:900;color:var(--c-texte);
+  background:color-mix(in srgb,var(--c-accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--c-accent) 32%,transparent);
+}
+#pileLivreur .lv-resume__eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-accent) 25%,transparent)}
+#pileLivreur .lv-resume__intro{gap:6px}
+#pileLivreur .lv-resume__intro strong{font-size:clamp(21px,5.6vw,26px);line-height:1.12;letter-spacing:-.035em;color:var(--c-texte)}
+#pileLivreur .lv-resume__intro small{font-size:12.5px;color:var(--c-doux)}
+#pileLivreur .lv-resume__stats{gap:9px}
+#pileLivreur .lv-resume__stats>div{
+  min-width:74px;padding:10px 12px;border-radius:16px;
+  background:color-mix(in srgb,var(--c-fond) 40%,transparent);border:1px solid color-mix(in srgb,var(--c-accent) 16%,var(--c-bordure));
+}
+#pileLivreur .lv-resume__stats b{font-size:24px;letter-spacing:-.03em;color:var(--c-texte)}
+#pileLivreur .lv-resume__stats>div:first-child b{color:var(--c-accent)}
+#pileLivreur .lv-resume__stats span{font-size:10.5px;letter-spacing:.04em;color:var(--c-doux)}
+/* Avancement */
+#pileLivreur .lv-resume__avance{grid-column:1/-1;display:grid;gap:6px}
+#pileLivreur .lv-resume__bar{height:8px;border-radius:99px;overflow:hidden;background:color-mix(in srgb,var(--c-fond) 55%,transparent);border:1px solid var(--c-bordure)}
+#pileLivreur .lv-resume__bar i{display:block;height:100%;min-width:0;border-radius:99px;background:linear-gradient(90deg,var(--c-accent),var(--c-degrade,var(--c-accent)));transition:width .5s ease}
+#pileLivreur .lv-resume__avance small{font-size:11.5px;color:var(--c-doux);font-variant-numeric:tabular-nums}
+
+/* ---------- Défilement des arrêts ---------- */
+#pileLivreur .lv-pager{
+  border-radius:20px;border:1px solid color-mix(in srgb,var(--c-accent) 16%,var(--c-bordure));
+  background:color-mix(in srgb,var(--c-fond) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+}
+#pileLivreur .lv-pager__btn{background:var(--c-carte2);border:1px solid var(--c-bordure);color:var(--c-texte)}
+#pileLivreur .lv-pager__btn:not(:disabled){border-color:color-mix(in srgb,var(--c-accent) 35%,var(--c-bordure));color:var(--c-accent)}
+#pileLivreur .lv-pager__points i{opacity:1;background:color-mix(in srgb,var(--c-doux) 40%,transparent)}
+#pileLivreur .lv-pager__points i.on,#pileLivreur .lv-pager__points i.actif{width:22px;border-radius:5px;background:var(--c-accent);opacity:1;transform:none}
+
+/* ---------- Carte d'un arrêt ---------- */
+#pileLivreur .lv-arret{
+  position:relative;border-radius:24px;border:1px solid color-mix(in srgb,var(--c-accent) 14%,var(--c-bordure));
+  background-image:linear-gradient(180deg,color-mix(in srgb,var(--c-accent) 7%,transparent),transparent 120px);
+}
+#pileLivreur .lv-arret::before{
+  content:"";position:absolute;left:18px;right:18px;top:0;height:3px;border-radius:0 0 4px 4px;
+  background:linear-gradient(90deg,var(--c-accent),transparent);opacity:.85;
+}
+#pileLivreur .lv-arret__tete .g-rang{
+  width:38px;height:38px;flex-basis:38px;border-radius:50%;background:var(--c-accent);color:var(--c-accent-texte);font-weight:900;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--c-accent) 22%,transparent);
+}
+#pileLivreur .lv-arret__nom{letter-spacing:-.03em;color:var(--c-texte)}
+#pileLivreur .lv-arret .g-cmd__total{padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--c-accent) 14%,transparent);font-size:16px}
+#pileLivreur .lv-arret__adr{
+  position:relative;padding:12px 14px 12px 40px;border-radius:16px;background:var(--c-carte2);
+  border:1px solid var(--c-bordure);
+}
+#pileLivreur .lv-arret__adr::before{
+  content:"";position:absolute;left:15px;top:50%;width:11px;height:11px;margin-top:-8px;border-radius:50% 50% 50% 0;
+  transform:rotate(-45deg);background:var(--c-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-accent) 22%,transparent);
+}
+#pileLivreur .lv-arret__note{padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--c-accent) 8%,transparent);font-style:normal}
+#pileLivreur .g-consigne{margin-top:8px;padding:10px 12px;border-radius:14px;background:var(--c-carte2);border:1px dashed color-mix(in srgb,var(--c-accent) 30%,var(--c-bordure))}
+#pileLivreur .g-cmd__articles{margin-top:8px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--c-fond) 35%,transparent);border:1px solid var(--c-bordure);line-height:1.5}
+#pileLivreur .lv-arret .g-cmd__puce{background:color-mix(in srgb,var(--c-accent) 13%,transparent)}
+#pileLivreur .lv-especes{background:rgba(255,189,112,.16)!important;border-color:rgba(255,189,112,.55)!important;color:#ffd29a}
+:root[data-corner69-clair] #pileLivreur .lv-especes{color:#7a4a00}
+#pileLivreur .g-cmd--choisie{outline:2px solid var(--c-accent);outline-offset:2px;box-shadow:0 0 0 7px color-mix(in srgb,var(--c-accent) 14%,transparent),0 14px 34px -20px var(--c-accent)}
+
+/* Boutons d'action : le bouton principal ressort, les autres restent calmes */
+#pileLivreur .lv-action{
+  border-radius:18px!important;
+  background-image:linear-gradient(135deg,var(--c-accent),var(--c-degrade,var(--c-accent)));
+  border-color:transparent!important;color:var(--c-accent-texte)!important;
+  box-shadow:0 14px 26px -14px color-mix(in srgb,var(--c-accent) 85%,#000);
+}
+#pileLivreur .lv-action:active{transform:scale(.985)}
+#pileLivreur .lv-duo{border-radius:16px!important;background:var(--c-carte2)!important;border:1px solid color-mix(in srgb,var(--c-accent) 26%,var(--c-bordure))!important;color:var(--c-texte)!important}
+#pileLivreur .lv-attente{border-radius:16px;border-style:dashed}
+#pileLivreur .lv-fini{border-radius:16px;background:color-mix(in srgb,var(--c-accent) 12%,var(--c-carte2))}
+
+/* ---------- Carte de la tournée ---------- */
+#pileLivreur .lv-carte{
+  margin:16px 0 14px;border-radius:26px;border:1px solid color-mix(in srgb,var(--c-accent) 22%,var(--c-bordure));
+  background:var(--c-carte);box-shadow:0 20px 44px -28px color-mix(in srgb,var(--c-accent) 70%,#000);
+}
+#pileLivreur .lv-carte__barre{padding:14px 14px 10px}
+#pileLivreur .lv-carte__barre>b{display:inline-flex;align-items:center;gap:9px;font-size:17px;letter-spacing:-.025em}
+#pileLivreur .lv-carte__barre>b::before{
+  content:"";width:10px;height:10px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c-accent);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--c-accent) 22%,transparent);
+}
+#pileLivreur .lv-carte__barre [data-carte-moi]{border-radius:999px;font-weight:800;border-color:color-mix(in srgb,var(--c-accent) 32%,var(--c-bordure))}
+#pileLivreur .lv-carte__barre [data-carte-moi].lv-actif{box-shadow:0 8px 18px -10px var(--c-accent)}
+/* Messages : pastille lisible, trait de couleur à gauche */
+#pileLivreur .lv-carte__statut,#pileLivreur .lv-carte__envoi{
+  margin:0 12px 10px;padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.45;
+  background:color-mix(in srgb,var(--c-fond) 40%,transparent);border:1px solid var(--c-bordure);border-left:4px solid var(--c-doux);color:var(--c-texte);
+}
+#pileLivreur .lv-carte__statut--ok{border-left-color:#4ade80;color:var(--c-texte)}
+#pileLivreur .lv-carte__statut--ko{border-left-color:#f5a35c;color:var(--c-texte)}
+#pileLivreur .lv-carte__envoi[data-etat="ok"]{border-left-color:#4ade80}
+#pileLivreur .lv-carte__envoi[data-etat="ko"]{border-left-color:#f26d62}
+#pileLivreur .lv-carte__envoi[data-etat="attente"]{border-left-color:#f5a35c}
+#pileLivreur .lv-carte__gps-info{margin:0 12px 10px!important;padding:9px 12px!important;border-radius:14px;font-size:12.5px!important;color:var(--c-doux)!important;background:transparent;border:1px dashed var(--c-bordure)}
+#pileLivreur .lv-carte__credit{padding:9px 14px 12px;font-size:10.5px;color:var(--c-doux);opacity:.8}
+
+/* Le fond de carte : cadre arrondi, hauteur confortable */
+#pileLivreur .lv-carte__zone{
+  width:auto;margin:0 10px 4px;height:min(58vh,480px);min-height:300px;border-radius:20px;overflow:hidden;
+  background:var(--c-fond);border:1px solid var(--c-bordure);
+}
+@media(max-width:600px){#pileLivreur .lv-carte__zone{height:54vh;min-height:300px}}
+/* Fond de page sombre : tuiles assombries, on garde les repères et les noms de rues lisibles */
+#pileLivreur .lv-carte[data-sombre] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.5) brightness(.92) contrast(.92)}
+
+/* Repères numérotés : goutte aux couleurs de la boutique, chiffre bien droit */
+#pileLivreur .lv-pin span{
+  position:relative;isolation:isolate;transform:none;border-radius:0;background:none;box-shadow:none;
+  color:var(--c-accent-texte);font:800 13.5px/1 system-ui,-apple-system,sans-serif;
+}
+#pileLivreur .lv-pin span::before{
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:50% 50% 50% 0;transform:rotate(-45deg);
+  background:var(--c-accent);border:2px solid var(--c-fond);box-shadow:0 7px 14px rgba(0,0,0,.45);
+}
+#pileLivreur .lv-pin--actif span{outline:0;color:var(--c-fond)}
+#pileLivreur .lv-pin--actif span::before{background:var(--c-texte);border-color:var(--c-accent);border-width:3px}
+#pileLivreur .lv-pin--actif span::after{
+  content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;z-index:-2;border-radius:50%;
+  border:2px solid var(--c-accent);animation:lvPulse 1.9s ease-out infinite;pointer-events:none;
+}
+@keyframes lvPulse{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+
+/* Commandes de la carte : grosses cibles pour le pouce */
+#pileLivreur .leaflet-bar{border:1px solid var(--c-bordure)!important;border-radius:14px;overflow:hidden;box-shadow:0 10px 22px -12px rgba(0,0,0,.6)!important}
+#pileLivreur .leaflet-bar a{width:42px;height:42px;line-height:42px;font-size:20px;background:var(--c-carte);color:var(--c-texte);border-color:var(--c-bordure)}
+#pileLivreur .leaflet-bar a:hover,#pileLivreur .leaflet-bar a:focus-visible{background:var(--c-carte2);color:var(--c-accent)}
+#pileLivreur .lv-recentrer{
+  display:grid;place-items:center;width:42px;height:42px;padding:0;border-radius:14px;cursor:pointer;
+  border:1px solid var(--c-bordure);background:var(--c-carte);color:var(--c-accent);font-size:21px;line-height:1;
+  box-shadow:0 10px 22px -12px rgba(0,0,0,.6);
+}
+#pileLivreur .lv-recentrer:active{transform:scale(.94)}
+#pileLivreur .leaflet-control-attribution{background:color-mix(in srgb,var(--c-fond) 72%,transparent)!important;color:var(--c-doux)!important;font-size:10px;border-radius:10px 0 0 0}
+#pileLivreur .leaflet-control-attribution a{color:var(--c-doux)!important}
+#pileLivreur .leaflet-popup-content-wrapper{background:var(--c-carte);color:var(--c-texte);border-radius:18px;border:1px solid var(--c-bordure);box-shadow:0 16px 34px -14px rgba(0,0,0,.7)}
+#pileLivreur .leaflet-popup-content{margin:13px 16px;line-height:1.5;font-size:14px}
+#pileLivreur .leaflet-popup-content a{color:var(--c-accent);font-weight:700}
+#pileLivreur .leaflet-popup-tip{background:var(--c-carte)}
+#pileLivreur .leaflet-container a.leaflet-popup-close-button{color:var(--c-doux)}
+
+@media(prefers-reduced-motion:reduce){
+  #pileLivreur .lv-pin--actif span::after{animation:none;opacity:.5;transform:scale(1)}
+  #pileLivreur .lv-resume__bar i{transition:none}
+}

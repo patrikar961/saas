@@ -89,6 +89,24 @@
     for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
     return String(h >>> 0);
   }
+  /* V272 : l'itinéraire prend la couleur d'accent de la boutique (repli : l'orange d'origine). */
+  function couleurAccent() {
+    var v = "";
+    try { v = getComputedStyle(document.documentElement).getPropertyValue("--c-accent").trim(); } catch (e) {}
+    return /^#[0-9a-f]{6}$/i.test(v) ? v : "#e8a24b";
+  }
+  /* Fond sombre ? (selon la palette) : la carte s'assombrit alors pour rester dans le ton de la page. */
+  function fondSombre() {
+    var v = "";
+    try { v = getComputedStyle(document.documentElement).getPropertyValue("--c-fond").trim(); } catch (e) {}
+    if (!/^#[0-9a-f]{6}$/i.test(v)) return true;
+    var n = parseInt(v.slice(1), 16);
+    return (((n >> 16) & 255) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 148;
+  }
+  function ambiance() {
+    if (!etat.racine) return;
+    if (fondSombre()) etat.racine.setAttribute("data-sombre", "1"); else etat.racine.removeAttribute("data-sombre");
+  }
   function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function lireCache() { try { return JSON.parse(localStorage.getItem(CLE_CACHE)) || {}; } catch (e) { return {}; } }
   function ecrireCache(c) {
@@ -266,14 +284,18 @@
     calculerItineraireComplet(pts, jeton).then(function (route) {
       if (jeton !== etat.jeton) return;
       var ligne = route.geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
-      etat.ligne = L.polyline(ligne, { color: "#e8a24b", weight: 5, opacity: 0.85 }).addTo(etat.carte);
+      var couleur = couleurAccent();
+      etat.ligne = L.featureGroup([
+        L.polyline(ligne, { color: "#000", weight: 9, opacity: 0.28, lineCap: "round", lineJoin: "round", interactive: false }),
+        L.polyline(ligne, { color: couleur, weight: 5, opacity: 0.95, lineCap: "round", lineJoin: "round", interactive: false })
+      ]).addTo(etat.carte);
       var km = (route.distance / 1000).toFixed(1).replace(".", ","), min = Math.round(route.duration / 60);
       dire("Itinéraire calculé dans l'ordre des arrêts : " + km + " km, environ " + min + " min (estimation hors trafic)." +
         (pts.length > 25 ? " Tracé assemblé en plusieurs segments pour couvrir tous les arrêts." : ""), "ok");
     }).catch(function () {
       if (jeton !== etat.jeton) return;
       etat.ligne = L.polyline(pts.map(function (p) { return [p.lat, p.lng]; }),
-        { color: "#e8a24b", weight: 3, opacity: 0.8, dashArray: "6 8" }).addTo(etat.carte);
+        { color: couleurAccent(), weight: 3, opacity: 0.85, dashArray: "6 8" }).addTo(etat.carte);
       dire("Calcul d'itinéraire indisponible : le tracé relie seulement les arrêts dans l'ordre (à vol d'oiseau). Utilisez Google Maps ou Waze pour la route.", "ko");
     });
   }
@@ -416,6 +438,7 @@
         etat.moi = null; etat.precision = null;
       }
       if (!etat.racine) etat.racine = creerRacine();
+      ambiance();
       majBouton();
       actualiserInfoGps();
       conteneur.appendChild(etat.racine);
@@ -427,6 +450,18 @@
         etat.L = L;
         var zone = etat.racine.querySelector("#lvCarteZone");
         etat.carte = L.map(zone, { zoomControl: true, attributionControl: true, tap: true }).setView([47.75, -3.37], 11);
+        /* V272 : bouton « Tout voir » (recadre la carte sur tous les arrêts et la position du livreur). */
+        var Recadrer = L.Control.extend({
+          options: { position: "topright" },
+          onAdd: function () {
+            var b = L.DomUtil.create("button", "lv-recentrer");
+            b.type = "button"; b.setAttribute("aria-label", "Voir tous les arrêts"); b.title = "Voir tous les arrêts"; b.textContent = "⤢";
+            L.DomEvent.disableClickPropagation(b);
+            L.DomEvent.on(b, "click", function () { etat.cadre = false; dessiner(); });
+            return b;
+          }
+        });
+        new Recadrer().addTo(etat.carte);
         L.tileLayer(TUILES, { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(etat.carte)
           .on("tileerror", function () {
             if (!etat.erreurTuiles) { etat.erreurTuiles = true; dire("Certaines tuiles de la carte n'ont pas pu être chargées (réseau ou service indisponible).", "ko"); }

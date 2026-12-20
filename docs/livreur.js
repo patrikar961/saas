@@ -479,7 +479,14 @@
         enCours.length + ' arrêt' + (enCours.length > 1 ? 's' : '') + ' à effectuer</strong>' +
         (veh ? '<small>Véhicule : ' + esc(veh) + '</small>' : '<small>Suivez les étapes dans l’ordre prévu.</small>') +
       '</div><div class="lv-resume__stats"><div><b>' + enCours.length + '</b><span>À livrer</span></div>' +
-        '<div><b>' + ETAT.finies + '</b><span>Livrées</span></div></div></section>';
+        '<div><b>' + ETAT.finies + '</b><span>Livrées</span></div></div>' +
+      /* V272 : avancement de la tournée (affichage seulement). */
+      (function () {
+        var total = enCours.length + (ETAT.finies || 0), pct = total ? Math.round((ETAT.finies || 0) * 100 / total) : 0;
+        return '<div class="lv-resume__avance"><div class="lv-resume__bar" role="progressbar" aria-label="Avancement de la tournée" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
+          '<small>' + (ETAT.finies || 0) + ' livrée' + ((ETAT.finies || 0) > 1 ? 's' : '') + ' sur ' + total + '</small></div>';
+      })() +
+      '</section>';
   }
 
   /* Canal de contact choisi par le client à la commande.
