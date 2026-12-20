@@ -488,6 +488,7 @@
       '.c46-pcard{padding:0;overflow:hidden;max-width:280px}.c46-pcard-img{aspect-ratio:4/3;background:var(--p-carte2);display:flex;align-items:center;justify-content:center;font-size:34px;opacity:.9}.c46-pcard-img img{width:100%;height:100%;object-fit:cover}' +
       '.c46-pcard-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px}.c46-pcard-body small{color:var(--p-doux);font-size:11px}.c46-pcard-body p{margin:3px 0;color:var(--p-doux);font-size:11.5px;line-height:1.4}.c46-pcard-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.c46-pcard-prix{color:var(--p-accent);font-weight:800}.c46-pcard .c46-ph-cta{margin:0}' +
       '.c46-catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}.c46-catcard{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--c46-bord,#443a31);border-radius:14px;background:var(--c-carte2,#28221d)}.c46-catcard div{flex:1;display:flex;flex-direction:column}.c46-catcard small{color:var(--c-doux,#b8aea4)}.c46-cat-emoji{font-size:28px;width:42px;height:42px;object-fit:contain;border-radius:10px}.c46-catcard button{min-height:38px;padding:6px 10px}' +
+      '.c46-cat-colors{display:flex;align-items:center;gap:12px;margin:8px 0 14px}.c46-cat-colors input{width:58px;height:48px;padding:3px;border-radius:12px}.c46-category-live{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid rgba(255,255,255,.18);border-radius:16px;margin:10px 0 16px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2)}.c46-category-live span{font-size:28px;display:grid;place-items:center;width:44px;height:44px}.c46-category-live img{width:38px;height:38px;object-fit:contain}.c46-category-live strong{flex:1}.c46-category-live small{opacity:.75}' +
       '[data-c46="category-icon-remove"][hidden]{display:none!important}.c46-emojis{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.c46 .c46-emojis button{min-height:42px;width:42px;padding:0;font-size:20px;box-shadow:none}.c46 .c46-emojis button.on{border-color:var(--c-accent,#e8a33d);background:color-mix(in srgb,var(--c-accent,#e8a33d) 20%,transparent)}' +
       /* V145 : aperçus en direct (téléphone, panier, modes, fenêtre). */
       '.c46-live{margin:8px 0 14px}.c46-live-sticky{position:sticky;top:6px;z-index:6}.c46-live-legend{margin:6px 0 0;text-align:center;font-size:11.5px;color:var(--c-doux,#b8aea4)}' +
@@ -984,8 +985,9 @@
     var cartes = state.categories.slice().sort(function (x, y) { return Number(x.position || 0) - Number(y.position || 0); }).map(function (c) {
       var n = state.products.filter(function (p) { return p.rayon === c.id; }).length;
       var ico = c.icon_url ? '<img class="c46-cat-emoji" src="' + escapeHtml(c.icon_url) + '" alt="">' : '<span class="c46-cat-emoji">' + escapeHtml(c.emoji || "🏷️") + '</span>';
-      return '<div class="c46-catcard">' + ico + '<div><b>' + escapeHtml(c.nom) + '</b><small>' + n + ' produit' + (n > 1 ? 's' : '') + '</small></div>' +
-        '<button data-c46="delete-category" data-id="' + escapeHtml(c.id) + '" title="Supprimer" aria-label="Supprimer la catégorie ' + escapeHtml(c.nom) + '">🗑️</button></div>';
+      var bg = /^#[0-9a-f]{6}$/i.test(c.bg_color || "") ? c.bg_color : "#28221d";
+      return '<div class="c46-catcard" style="background:' + bg + '">' + ico + '<div><b>' + escapeHtml(c.nom) + '</b><small>' + n + ' produit' + (n > 1 ? 's' : '') + '</small></div>' +
+        '<button data-c46="edit-category" data-id="' + escapeHtml(c.id) + '" title="Modifier" aria-label="Modifier la catégorie ' + escapeHtml(c.nom) + '">✎</button><button data-c46="delete-category" data-id="' + escapeHtml(c.id) + '" title="Supprimer" aria-label="Supprimer la catégorie ' + escapeHtml(c.nom) + '">🗑️</button></div>';
     }).join("");
     return '<div class="c46-card"><h2>Mes catégories <small>(' + state.categories.length + ')</small></h2><p class="c46-muted">Organisez vos produits par rayon pour aider vos clients à trouver rapidement ce qu’ils cherchent. L’ordre défini ici est celui affiché dans votre boutique.</p>' +
       (cartes ? '<div class="c46-catgrid">' + cartes + '</div>' : '<div class="c46-empty">Aucune catégorie pour l’instant.</div>') + '</div>' +
@@ -994,8 +996,10 @@
       ' <label for="c46-cemoji">Icône</label><input id="c46-cemoji" maxlength="8" placeholder="Touchez une icône ci-dessous">' +
       '<input type="hidden" id="c46-cicon" value=""><div class="c46-upload"><label class="c46-upload-btn" for="c46-category-icon">🖼️ Déposer une icône</label><input id="c46-category-icon" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif"><button type="button" class="c46-upload-btn" data-c46="category-icon-remove" hidden>Retirer l’icône</button></div><div id="c46-category-icon-preview" class="c46-media-grid"></div><p class="c46-muted">Déposez une image depuis votre téléphone. Elle remplacera l’emoji dans votre boutique.</p>' +
       '<div class="c46-emojis">' + EMOJIS_CATEGORIES.map(function (e) { return '<button type="button" data-c46-emoji="' + e + '">' + e + '</button>'; }).join("") + '</div>' +
+      '<label for="c46-cbg">Fond de la catégorie</label><div class="c46-cat-colors"><input id="c46-cbg" type="color" value="#28221d" aria-label="Couleur du fond"><span>Choisissez une couleur pour distinguer ce rayon.</span></div>' +
+      '<div id="c46-category-live" class="c46-category-live"><span id="c46-category-live-icon">🏷️</span><strong id="c46-category-live-name">Aperçu de la catégorie</strong><small>Votre boutique</small></div>' +
       '<label for="c46-cposition">Ordre d’affichage</label><input id="c46-cposition" type="number" inputmode="numeric" min="-10000" max="10000" step="1" value="' + (state.categories.length + 1) + '">' +
-      '<div class="c46-actions"><button class="c46-primary" type="submit">Créer la catégorie</button></div></form></div>';
+      '<div class="c46-actions"><button class="c46-primary" type="submit">Créer la catégorie</button><button type="button" data-c46="category-reset">Réinitialiser</button></div></form></div>';
   }
 
   /* V131 : remises appliquées à la commande (parrainage du filleul, avoir du parrain), pour que le commerçant comprenne l'écart avec le sous-total. */
@@ -2988,8 +2992,27 @@
       message("Icône retirée. L’emoji sera utilisé.", "success");
       return;
     }
+    var editCategory = event.target.closest('[data-c46="edit-category"]');
+    if (editCategory) {
+      var cat = state.categories.find(function (x) { return x.id === editCategory.getAttribute("data-id"); });
+      if (!cat) return;
+      document.getElementById("c46-cid").value = cat.id;
+      document.getElementById("c46-cname").value = cat.nom || "";
+      document.getElementById("c46-cemoji").value = cat.emoji || "";
+      document.getElementById("c46-cposition").value = Number(cat.position || 0);
+      document.getElementById("c46-cbg").value = /^#[0-9a-f]{6}$/i.test(cat.bg_color || "") ? cat.bg_color : "#28221d";
+      document.getElementById("c46-cicon").value = cat.icon_path || cat.icon_url ? JSON.stringify({path:cat.icon_path || "",url:cat.icon_url || ""}) : "";
+      document.getElementById("c46-category-icon-preview").innerHTML = cat.icon_url ? '<div class="c46-media-item"><img src="' + escapeHtml(cat.icon_url) + '" alt="Icône actuelle"><small>Icône actuelle</small></div>' : "";
+      root.querySelector('[data-c46="category-icon-remove"]').hidden = !(cat.icon_url || cat.icon_path);
+      var submitCat = document.querySelector('#c46-category button[type="submit"]'); if (submitCat) submitCat.textContent = "Enregistrer les modifications";
+      actualiserApercuCategorie();
+      document.getElementById("c46-category").scrollIntoView({behavior:"smooth",block:"start"});
+      return;
+    }
+    var resetCategory = event.target.closest('[data-c46="category-reset"]');
+    if (resetCategory) { document.getElementById("c46-category").reset(); document.getElementById("c46-cid").value=""; document.getElementById("c46-cicon").value=""; document.getElementById("c46-category-icon-preview").innerHTML=""; root.querySelector('[data-c46="category-icon-remove"]').hidden=true; var sb=document.querySelector('#c46-category button[type="submit"]'); if(sb)sb.textContent="Créer la catégorie"; actualiserApercuCategorie(); return; }
     var emo = event.target.closest("[data-c46-emoji]");
-    if (emo) { var ce = document.getElementById("c46-cemoji"); if (ce) ce.value = emo.getAttribute("data-c46-emoji"); Array.prototype.forEach.call(emo.parentNode.children, function (b) { b.classList.toggle("on", b === emo); }); return; }
+    if (emo) { var ce = document.getElementById("c46-cemoji"); if (ce) ce.value = emo.getAttribute("data-c46-emoji"); Array.prototype.forEach.call(emo.parentNode.children, function (b) { b.classList.toggle("on", b === emo); }); actualiserApercuCategorie(); return; }
     var np = event.target.closest("[data-c46=\"new-product\"]");
     if (np) {
       if (state.editingProductId) { state.editingProductId = ""; render(); }
@@ -3507,7 +3530,16 @@
     if (courant) sel.value = courant;
   }
   root.addEventListener("focusin", rafraichirPhotoVariante);
-  root.addEventListener("input", function (e) { if (e.target && e.target.id === "c46-osearch") { state.ordersQuery = e.target.value; filtrerCommandes(); } });
+  function actualiserApercuCategorie() {
+    var name = document.getElementById("c46-cname"), emoji = document.getElementById("c46-cemoji"), color = document.getElementById("c46-cbg"), preview = document.getElementById("c46-category-live");
+    if (!preview) return;
+    preview.style.background = color && /^#[0-9a-f]{6}$/i.test(color.value) ? color.value : "#28221d";
+    var label = document.getElementById("c46-category-live-name"); if (label) label.textContent = name && name.value.trim() ? name.value.trim() : "Aperçu de la catégorie";
+    var ico = document.getElementById("c46-category-live-icon"), raw = (document.getElementById("c46-cicon") || {}).value || "", obj = null;
+    try { obj = raw ? JSON.parse(raw) : null; } catch (_) {}
+    if (ico) ico.innerHTML = obj && obj.url ? '<img src="' + escapeHtml(obj.url) + '" alt="">' : escapeHtml(emoji && emoji.value || "🏷️");
+  }
+  root.addEventListener("input", function (e) { if (e.target && e.target.id === "c46-osearch") { state.ordersQuery = e.target.value; filtrerCommandes(); } if (e.target && ["c46-cname","c46-cemoji","c46-cbg"].indexOf(e.target.id) >= 0) actualiserApercuCategorie(); });
   root.addEventListener("change", function (event) {
     if (event.target && event.target.id === "c46-opt-pick") {
       var val = event.target.value, list = document.getElementById("c46-options-list");
@@ -3683,7 +3715,9 @@
       var previousCategory = state.categories.find(function (c) { return c.id === categoryId; });
       call("categories", "save", { id: categoryId, data: {
         id: categoryId, nom: categoryName, emoji: categoryEmoji, position: categoryPosition,
-        icon_path: categoryIcon && categoryIcon.path || "", icon_url: categoryIcon && categoryIcon.url || ""
+        bg_color: (document.getElementById("c46-cbg") || {}).value || "#28221d",
+        icon_path: categoryIcon && categoryIcon.path || (previousCategory && previousCategory.icon_path) || "",
+        icon_url: categoryIcon && categoryIcon.url || (previousCategory && previousCategory.icon_url) || ""
       }}).then(function () {
         if (previousCategory && previousCategory.icon_path && (!categoryIcon || previousCategory.icon_path !== categoryIcon.path)) {
           return mediaCall("delete", { path: previousCategory.icon_path }).catch(function () {});
