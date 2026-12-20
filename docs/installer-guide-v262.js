@@ -11,7 +11,7 @@
   var ua = navigator.userAgent || "";
   var ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var android = /android/i.test(ua);
-  var dansAppli = /Telegram|Instagram|FBAN|FBAV|Snapchat|TikTok|musical_ly|Line\/|Twitter/i.test(ua);
+  var dansAppli = !!(window.TelegramWebviewProxy || window.TelegramWebviewProxyProto) || /Telegram|Instagram|FBAN|FBAV|Snapchat|TikTok|musical_ly|Line\\/|Twitter/i.test(ua);
   var chromeIOS = ios && /CriOS/i.test(ua), firefoxIOS = ios && /FxiOS/i.test(ua);
   var ICO = {
     partager: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg>',
