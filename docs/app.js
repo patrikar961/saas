@@ -1080,7 +1080,7 @@
       (manque > 0
         ? '<div class="bandeau bandeau--accent">Encore ' + euros(manque) + " pour atteindre le minimum de commande (" + euros(l.minimum) + ").</div>"
         : ((l.frais <= 0 || (l.seuil > 0 && sous >= l.seuil))
-          ? '<div class="bandeau bandeau--ok">Livraison offerte 🎉</div>'
+          ? '<div class="bandeau bandeau--ok">Livraison offerte 🎁</div>'
           : (l.seuil <= 0 ? "" : '<div class="bandeau">Plus que ' + euros(l.seuil - sous) + " pour la livraison offerte.</div>"))) +
       '<div class="cmd-grille"><div class="cmd-col cmd-col--infos">' +
       ETAT.panier.map(function (x, i) {
