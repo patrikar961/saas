@@ -32,7 +32,12 @@ window.__lf = { live: [], markers: [], polylines: [], tiles: 0, views: [] };
     marker: function(ll,o){ var l=new Layer(); l.ll=ll; l.icon=o.icon; l.__marker=true; window.__lf.markers.push(l); return l; },
     polyline: function(pts,o){ var l=new Layer(); l.ll=pts[0]; window.__lf.polylines.push({n:pts.length,dash:!!(o&&o.dashArray)}); return l; },
     circle: function(ll){ var l=new Layer(); l.ll=ll; return l; },
-    circleMarker: function(ll){ var l=new Layer(); l.ll=ll; window.__lf.moi=ll; return l; }
+    circleMarker: function(ll){ var l=new Layer(); l.ll=ll; window.__lf.moi=ll; return l; },
+    /* V276 : contrôle « Tout voir » de la carte (V272) — L.Control.extend, L.DomUtil, L.DomEvent. */
+    featureGroup: function(couches){ var l=new Layer(); l.couches=couches; return l; },  /* V276 : tracé double (V272) */
+    Control: { extend: function(def){ return function(){ this.addTo=function(m){ window.__lf.controle = def.onAdd ? def.onAdd(m) : null; return this; }; }; } },
+    DomUtil: { create: function(tag, cls){ var e=document.createElement(tag); e.className=cls||""; return e; } },
+    DomEvent: { disableClickPropagation: function(){}, on: function(el, ev, fn){ el.addEventListener(ev, fn); } }
   };
 })();`;
 

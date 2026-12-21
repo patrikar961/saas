@@ -96,7 +96,7 @@ const CENTRAL = "https://wsvhjliujvgsarjcnuzt.supabase.co";
       return rep({}); });
     await pa.goto(U + "admin.html"); await pa.fill("#email", "x@y.fr"); await pa.fill("#password", "motdepasse1"); await pa.click("#loginForm button"); await pa.waitForTimeout(1000);
     assert.equal(await pa.evaluate(() => document.querySelectorAll("#template option").length), 61); ok("le modèle attribué se choisit dans une liste des 60 modèles (plus « Automatique »)");
-    assert.match((await pa.textContent("#stores")).replace(/\s+/g, " "), /Modèle : Café & coffee shop · Immersif · choix limité à son activité/); ok("la fiche boutique affiche le nom du modèle et la limite");
+    assert.match((await pa.textContent("#stores")).replace(/\s+/g, " "), /Modèle\s*:?\s*Café & coffee shop · Immersif · choix limité à son activité/); ok("la fiche boutique affiche le nom du modèle et la limite");
     assert.equal(await pa.evaluate(() => document.querySelectorAll(".g-carte").length), 60);
     assert.match(await pa.evaluate(() => [...document.querySelectorAll(".g-carte")][7].innerText), /⭐ Café & coffee shop · Immersif[\s\S]*Attribué à 1 boutique/); ok("la galerie montre les 60 modèles, le conseillé et son utilisation");
     await pa.click('[data-g-arch="cafe"]'); assert.equal(await pa.evaluate(() => document.querySelectorAll(".g-carte").length), 6); ok("filtre par activité");

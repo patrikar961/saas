@@ -88,7 +88,7 @@ async function commander(s, canal, stub) {
     REG = REGLAGES;
     s = await ouvrir(b, U, "iPhone 13");
     await commander(s, "telegram", "inactif");
-    const g = await s.p.evaluate(() => { const z = document.getElementById("tgFeuille"); return z ? { img: (z.querySelector("img.ai-logo") || {}).src || "", tg: !!z.querySelector(".tg-feuille__second svg") } : null; });
+    const g = await s.p.evaluate(() => { const z = document.getElementById("tgFeuille"); return z ? { img: (z.querySelector("img.ai-logo") || {}).src || "", tg: !!z.querySelector(".tg-feuille__second svg, .tg-feuille__second img.stv-ico-perso")  /* V276 : icône dessinée, ou celle déposée dans docs/icones (telegram.png) */ } : null; });
     assert.equal(g.img, LOGO); assert.ok(g.tg); ok("sans emoji : le logo de la boutique ; « Plutôt sur Telegram » avec son icône");
     await s.ctx.close();
     /* 3. Gestion */

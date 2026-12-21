@@ -27,6 +27,8 @@ const srv = http.createServer((q, r) => { const f = path.join(DOCS, decodeURICom
   console.log("OK — offre de chaque boutique : accès libre, non réglée, Complète avec sa demande de maintenance");
   assert.deepEqual(await p.$$eval("[data-prolonger]", x => x.map(e => e.dataset.prolonger)), ["cafe-du-port"]);
   console.log("OK — « Offrir la Complète » seulement pour une boutique sans Complète payée");
+  /* V276 : depuis la nouvelle fiche admin, ces actions sont rangées dans « Réglages et informations avancées ». */
+  await p.evaluate(() => { const c = document.querySelector('[data-store-card="cafe-du-port"] details.store-details'); if (c) c.open = true; });
   await p.selectOption('[data-jours="cafe-du-port"]', "30"); await p.click('[data-prolonger="cafe-du-port"]'); await p.waitForTimeout(600);
   assert.deepEqual(posts, [{ action: "prolonger", slug: "cafe-du-port", jours: 30 }]);
   assert.match(await p.textContent("#notice"), /Complète offerte jusqu'au 25 décembre 2026/);

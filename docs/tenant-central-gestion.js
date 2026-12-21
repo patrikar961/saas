@@ -2245,7 +2245,8 @@
   var ICONES_PERSO = {};
   /* V263 : normalise les libellés avant de chercher les fichiers de docs/icones/. */
   function nomIcone(nom) {
-    var cle = String(nom || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    /* V276 : accents vraiment retirés (avant, l'expression était mal écrite : « Prévenir » donnait « pre-venir »). */
+    var cle = String(nom || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     if (cle.indexOf("telegram") >= 0 || cle === "tg") return "telegram";
     if (cle.indexOf("whatsapp") >= 0 || cle === "wa" || cle.indexOf("what-s-app") >= 0) return "whatsapp";
     if (cle.indexOf("coordonnees") >= 0 || cle.indexOf("appel") >= 0 || cle.indexOf("telephone") >= 0 || cle === "phone" || cle === "tel" || cle === "call") return "appel";
@@ -2920,8 +2921,12 @@
       var cleContact = t.id.slice("c46-r-c-".length);
       var interrupteurContact = document.getElementById("c46-r-c-actif-" + cleContact);
       if (interrupteurContact) {
+        /* V276 : un lien qu'on vient de remplir est affiché par défaut (avant : case décochée, le numéro saisi
+           n'apparaissait pas sur la boutique). Le commerçant peut toujours la décocher. */
+        var etaitVide = interrupteurContact.disabled;
         interrupteurContact.disabled = !String(t.value || "").trim();
         if (interrupteurContact.disabled) interrupteurContact.checked = false;
+        else if (etaitVide) interrupteurContact.checked = true;
       }
     }
     if (t.id === "c46-pl-couleur-perso" || t.id === "c46-pl-fond-perso") {
@@ -3445,7 +3450,7 @@
   root.addEventListener("input", function (e) {
     var t = e.target; if (!t || !t.id) return;
     var miroir = t.getAttribute("data-vc-miroir");
-    if (miroir) { var c = document.getElementById(miroir); if (c) { c.value = t.value; c.dispatchEvent(new Event("change", { bubbles: true })); var cleMiroir = miroir.slice("c46-r-c-".length); var actifMiroir = document.getElementById("c46-r-c-actif-" + cleMiroir); if (actifMiroir) { actifMiroir.disabled = !String(t.value || "").trim(); if (actifMiroir.disabled) actifMiroir.checked = false; } } return; }
+    if (miroir) { var c = document.getElementById(miroir); if (c) { c.value = t.value; c.dispatchEvent(new Event("change", { bubbles: true })); var cleMiroir = miroir.slice("c46-r-c-".length); var actifMiroir = document.getElementById("c46-r-c-actif-" + cleMiroir); if (actifMiroir) { var miroirVide = actifMiroir.disabled; actifMiroir.disabled = !String(t.value || "").trim(); if (actifMiroir.disabled) actifMiroir.checked = false; else if (miroirVide) actifMiroir.checked = true; } } return; }
     var lie = root.querySelector('[data-vc-miroir="' + t.id + '"]'); if (lie) lie.value = t.value;
   });
   /* Les champs de la vérification n'apparaissent que pour les canaux cochés. */

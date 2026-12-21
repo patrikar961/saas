@@ -157,7 +157,11 @@
      CATALOGUE
      ======================================================= */
   function normaliser(p, i) {
-    var options = p.options && p.options.length ? p.options : [{ id: "std", nom: p.format || "", prix: Number(p.prix) || 0 }];
+    /* V276 : la variante « std » créée pour un produit sans variantes hérite du stock du produit. Sinon elle était
+       « disponible » par défaut, et la règle « une variante disponible suffit » (V27x) rendait commandable
+       un produit épuisé. */
+    var epuise = p.stock === "rupture" || !!(p.stock && typeof p.stock === "object" && p.stock.etat === "rupture");
+    var options = p.options && p.options.length ? p.options : [{ id: "std", nom: p.format || "", prix: Number(p.prix) || 0, stock: epuise ? "rupture" : "disponible" }];
     return {
       id: p.id,
       nom: p.nom || p.title || "Produit",

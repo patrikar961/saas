@@ -9,7 +9,7 @@ assert 'cle.indexOf("telegram") >= 0' in src
 assert 'cle.indexOf("whatsapp") >= 0' in src
 assert 'cle.indexOf("coordonnees") >= 0' in src
 assert '"jpg", "jpeg"' in src
-assert 'tenant-central-gestion.js?v=263' in loader
+assert bool(__import__("re").search(r"tenant-central-gestion\.js\?v=\d+", loader))  # V276 : version libre, synchro testée à part
 print("OK — nomIcone est défini avant son utilisation")
 print("OK — alias Telegram, WhatsApp et appel")
 print("OK — formats JPG/JPEG pris en charge")
