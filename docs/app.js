@@ -304,6 +304,8 @@
         if (tid && !(designsDistant && designsDistant[tid])) { try { localStorage.removeItem("corner69.template.design.v1." + tid); } catch (e) {} }
       }
       if (window.Corner69StoreConfig) window.Corner69StoreConfig.apply(ETAT.reglages || {});
+      /* V289 : son de la boutique réglé par le commerçant (arrivée, panier, fiche, commande). */
+      if (window.STVSonBoutique) { try { window.STVSonBoutique.appliquer(((ETAT.reglages || {}).infos || {}).son); } catch (eSon) {} }
       /* V285 : palette choisie par le commerçant pour les modèles Streetwear et Néon (avant la mémoire des couleurs). */
       if (window.STVPalettesModeles) {
         try {
@@ -457,6 +459,7 @@
     else ETAT.panier.push({ id: id, option: opt, qte: qte || 1 });
     enregistrerPanier();
     dire(p.nom + " ajouté au panier", "ok");
+    if (window.STVSonBoutique) window.STVSonBoutique.declencher("panier");
     if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
   }
   function majPastille() {
@@ -2545,6 +2548,7 @@
     /* Les réponses « pour offrir », date, allergies… valent pour cette commande seulement. */
     ETAT.metier = { offrir: false, destinataire: "", tel: "", message: "", date: "", allergies: "", perso: "" };
     ETAT.suivi = c;
+    if (window.STVSonBoutique) window.STVSonBoutique.declencher("commande");
     /* Le message au commerçant part de son côté (Telegram).
        Ici, si le client a choisi WhatsApp, on lui ouvre la
        discussion : c'est lui qui envoie, donc c'est permis. */
@@ -3464,6 +3468,7 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  var ficheSonJouee = null;
   function afficher() {
     $$(".vue").forEach(function (v) {
       var etaitActive = v.classList.contains("actif");
@@ -3477,6 +3482,9 @@
     });
     if (ETAT.vue === "boutique") rendreBoutique();
     if (ETAT.vue === "fiche") rendreFiche();
+    /* V289 : son « ouverture d'une fiche produit » — une fois par fiche ouverte, pas à chaque rafraîchissement. */
+    if (ETAT.vue === "fiche" && ETAT.ficheId !== ficheSonJouee) { ficheSonJouee = ETAT.ficheId; if (window.STVSonBoutique) window.STVSonBoutique.declencher("fiche"); }
+    if (ETAT.vue !== "fiche") ficheSonJouee = null;
     if (ETAT.vue === "panier") rendrePanier();
     if (ETAT.vue === "commander") { rendreCommander(); brancherAdresse(); }
     if (ETAT.vue === "paiement") rendrePaiement();
