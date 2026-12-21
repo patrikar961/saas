@@ -25,5 +25,8 @@ verifier('T.exemple === true' in sf and '"create-order", "create-booking", "decl
 res = lire("supabase/functions/boutique-resolve/index.ts")
 verifier("exemple: true" in res and re.search(r",exemple[,\"]", res) is not None, "résolution : indicateur d'exemple renvoyé")
 l = lire("docs/lancer.html")
-verifier('id="exemples"' in l and 'id="ex-apercu"' in l and l.count('slug: "exemple-') == 11, "présentation : bouton Exemples, aperçu, onze activités")
+# V287 : sélecteur (au lieu de la grille) ; les onze boutiques d'exemple y figurent toujours.
+onze = ["streetwear", "cafe", "restaurant", "mode", "fleuriste", "beaute", "epicerie", "artisan", "tech", "maison", "sport"]
+verifier('id="exemples"' in l and 'id="ex-apercu"' in l and 'id="ex-select"' in l and all('"exemple-' + x + '"' in l for x in onze),
+         "présentation : bouton Exemples, aperçu, sélecteur avec les onze boutiques d'exemple")
 print(f"\n{ok} contrôles V190 réussis.")
