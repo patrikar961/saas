@@ -7,6 +7,7 @@
 //   « evenement »           appelé par la base (déclencheur) avec un secret interne : nouvelle commande, étape, inscription (V281).
 //   « abonner-admin »       administrateur ShopTavitrine connecté (ADMIN_USER_IDS) : prévenu des inscriptions (V281).
 //   « tester-admin »        administrateur : notification d'essai sur ses téléphones abonnés (V281).
+//   « evenement » type « alerte » (V282) : message de la surveillance du site, envoyé aux téléphones de l'administrateur.
 // Secrets utilisés (déjà présents) : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_ORIGIN. Aucun nouveau réglage.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { b64u, deb64u, envoyer, genererClesVapid, type Abonnement, type ClesVapid } from "./webpush.ts";
@@ -133,6 +134,15 @@ Deno.serve(async (req) => {
       const recu = req.headers.get("x-push-secret") ?? "";
       if (!conf?.internal_secret || !egal(recu, conf.internal_secret)) return json({ ok: false }, 401, o);
       const type = str(body.type, 12), oid = str(body.order_id, 40), bid = str(body.boutique_id, 40);
+      /* V282 : alerte de la surveillance du site (service en panne / revenu) → téléphones de l'administrateur. */
+      if (type === "alerte") {
+        const { data: admins } = await db.from("platform_admin_push").select("id,endpoint,p256dh,auth,fail_count").limit(20);
+        const siteB = /^https:\/\/[a-z0-9.-]+$/i.test(origine) ? origine : "";
+        return json({ ok: true, ...(await diffuser(db, admins ?? [], {
+          titre: str(body.titre, 80) || "⚠️ ShopTavitrine", corps: str(body.corps, 300),
+          url: siteB ? `${siteB}/admin.html#surveillance` : "", tag: "surveillance",
+        }, "platform_admin_push")) }, 200, o);
+      }
       /* V281 : nouvelle inscription d'un commerçant → téléphones de l'administrateur. */
       if (type === "inscription") {
         const { data: bi } = await db.from("platform_boutiques").select("slug,nom,secteur,owner_email").eq("id", bid).maybeSingle();
