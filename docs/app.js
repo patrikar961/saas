@@ -2029,6 +2029,11 @@
 
   /* Le message récapitulatif adressé au vendeur. Il est PRÊT mais pas
      envoyé : c'est le client qui appuie sur « Envoyer » dans WhatsApp. */
+  /* V288 : adresse complète d'une commande (rue, code postal et ville) — la page de suivi n'affichait que la rue. */
+  function adresseComplete(c) {
+    var lieu = [c.code_postal || c.codePostal, c.ville].map(function (x) { return String(x || "").trim(); }).filter(Boolean).join(" ");
+    return [String(c.adresse || "").trim(), lieu].filter(Boolean).join(", ");
+  }
   function messageVendeur(c) {
     var P = window.Corner69Paiement;
     var m = P && P.moyenDe ? P.moyenDe(c.paiement) : null;
@@ -2040,7 +2045,7 @@
     L.push("");
     L.push("Mode de réception : " + mode);
     if (c.mode !== "meetup") {
-      var adr = [c.adresse, c.code_postal, c.ville].filter(Boolean).join(", ");
+      var adr = adresseComplete(c);
       if (adr) L.push("Adresse : " + adr);
     }
     if (c.creneau) L.push("Créneau : " + c.creneau);
@@ -2739,7 +2744,7 @@
           (c.articles || []).map(function (a) {
             return '<p>' + a.qte + ' × ' + esc(a.nom) + (a.option ? " (" + esc(a.option) + ")" : "") + ' — ' + euros(a.prix * a.qte) + '</p>';
           }).join("") +
-          '<p style="margin-top:8px">' + (c.mode === "meetup" ? "Remise : retrait en main propre" : "Adresse : " + esc(c.adresse)) + '</p></div>' +
+          '<p style="margin-top:8px">' + (c.mode === "meetup" ? "Remise : retrait en main propre" : "Adresse : " + esc(adresseComplete(c))) + '</p></div>' +
         (annulee ? "" : zonePositionHtml(c)) +
         (!API.enLigne ? (function () {
           var messages = notesLivreurClient(c.ref);
