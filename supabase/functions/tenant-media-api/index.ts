@@ -14,11 +14,17 @@ const json = (body: unknown, status = 200, origin: string | null = null) => new 
 const fail = (message: string, status = 400, origin: string | null = null) => json({ error: message }, status, origin);
 const str = (v: unknown, max = 160) => String(v ?? "").trim().slice(0, max);
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+const MAX_AUDIO_BYTES = 10 * 1024 * 1024; // V289 : son de la boutique
 const validId = (v: string) => /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,119}$/.test(v);
 const extByType: Record<string, string> = {
   "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/avif": "avif",
   "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov",
+  // V289 : son de la boutique (le dossier de stockage accepte ces formats depuis la migration V289).
+  "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/aac": "aac", "audio/ogg": "ogg",
+  "audio/wav": "wav", "audio/x-wav": "wav", "audio/webm": "weba",
 };
+const FORMATS_ACCEPTES = "Format refusé. Images JPEG, PNG, WebP, GIF, AVIF, vidéos MP4, WebM ou MOV et sons MP3, M4A, AAC, OGG ou WAV acceptés.";
+const genre = (type: string) => type.startsWith("video/") ? "video" : type.startsWith("audio/") ? "audio" : "image";
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("Origin");
@@ -72,45 +78,48 @@ Deno.serve(async (req) => {
       if (error) throw error;
       return json({ deleted: true }, 200, origin);
     }
-    if (!["upload", "sign"].includes(action) || !["product", "catalog", "category"].includes(scope)) return fail("Action média invalide.", 400, origin);
+    if (!["upload", "sign"].includes(action) || !["product", "catalog", "category", "sound"].includes(scope)) return fail("Action média invalide.", 400, origin);
     if (scope === "product" && !validId(productId)) return fail("Identifiant produit invalide.", 400, origin);
     if (scope === "category" && !validId(categoryId)) return fail("Identifiant de catégorie invalide.", 400, origin);
-    const folder = scope === "product" ? `products/${productId}` : scope === "category" ? `categories/${categoryId}` : "catalog";
+    const folder = scope === "product" ? `products/${productId}` : scope === "category" ? `categories/${categoryId}` : scope === "sound" ? "sons" : "catalog";
     /* V181 : les gros fichiers (vidéos de téléphone) partent directement vers le stockage avec une
        autorisation d'envoi à usage unique, limitée à ce chemin de la boutique. Le stockage applique
        lui-même la taille maximale et les formats autorisés du dossier. */
     if (action === "sign") {
       const type = str(form.get("type"), 40).toLowerCase();
       const ext = extByType[type];
-      if (!ext) return fail("Format refusé. Images JPEG, PNG, WebP, GIF, AVIF et vidéos MP4, WebM ou MOV acceptées.", 415, origin);
-      const isVideo = type.startsWith("video/");
+      if (!ext) return fail(FORMATS_ACCEPTES, 415, origin);
+      const g = genre(type);
+      // V289 : un son ne va que dans le dossier des sons, et le dossier des sons n'accepte que des sons.
+      if ((g === "audio") !== (scope === "sound")) return fail(FORMATS_ACCEPTES, 415, origin);
       const size = Number(form.get("size") ?? "0");
-      const maxBytes = isVideo ? MAX_VIDEO_BYTES : 8 * 1024 * 1024;
-      if (!Number.isFinite(size) || size < 1 || size > maxBytes) return fail(isVideo ? "Vidéo limitée à 50 Mo." : "Image limitée à 8 Mo.", 413, origin);
+      const maxBytes = g === "video" ? MAX_VIDEO_BYTES : g === "audio" ? MAX_AUDIO_BYTES : 8 * 1024 * 1024;
+      if (!Number.isFinite(size) || size < 1 || size > maxBytes) return fail(g === "video" ? "Vidéo limitée à 50 Mo." : g === "audio" ? "Son limité à 10 Mo." : "Image limitée à 8 Mo.", 413, origin);
       const path = `${boutique.id}/${folder}/${crypto.randomUUID()}.${ext}`;
       const { data: signed, error: signError } = await storage.createSignedUploadUrl(path);
       if (signError || !signed) throw signError ?? new Error("signature");
       const { data: publicData } = storage.getPublicUrl(path);
       return json({
         upload: { url: signed.signedUrl, path },
-        media: { type: isVideo ? "video" : "image", url: publicData.publicUrl, path, name: str(form.get("name"), 180), mime: type, size },
+        media: { type: g, url: publicData.publicUrl, path, name: str(form.get("name"), 180), mime: type, size },
       }, 200, origin);
     }
     const file = form.get("file");
     if (!(file instanceof File)) return fail("Fichier manquant.", 400, origin);
     const type = file.type.toLowerCase();
     const ext = extByType[type];
-    if (!ext) return fail("Format refusé. Images JPEG, PNG, WebP, GIF, AVIF et vidéos MP4, WebM ou MOV acceptées.", 415, origin);
-    const isVideo = type.startsWith("video/");
-    const maxBytes = isVideo ? 4 * 1024 * 1024 : 8 * 1024 * 1024;
-    if (file.size < 1 || file.size > maxBytes) return fail(isVideo ? "Vidéo limitée à 4 Mo." : "Image limitée à 8 Mo.", 413, origin);
+    if (!ext) return fail(FORMATS_ACCEPTES, 415, origin);
+    const g = genre(type);
+    if ((g === "audio") !== (scope === "sound")) return fail(FORMATS_ACCEPTES, 415, origin);
+    const maxBytes = g === "video" ? 4 * 1024 * 1024 : g === "audio" ? MAX_AUDIO_BYTES : 8 * 1024 * 1024;
+    if (file.size < 1 || file.size > maxBytes) return fail(g === "video" ? "Vidéo limitée à 4 Mo." : g === "audio" ? "Son limité à 10 Mo." : "Image limitée à 8 Mo.", 413, origin);
     const path = `${boutique.id}/${folder}/${crypto.randomUUID()}.${ext}`;
     const { error: uploadError } = await storage.upload(path, await file.arrayBuffer(), {
       contentType: type, cacheControl: "31536000", upsert: false,
     });
     if (uploadError) throw uploadError;
     const { data: publicData } = storage.getPublicUrl(path);
-    return json({ media: { type: isVideo ? "video" : "image", url: publicData.publicUrl, path, name: str(file.name, 180), mime: type, size: file.size } }, 200, origin);
+    return json({ media: { type: g, url: publicData.publicUrl, path, name: str(file.name, 180), mime: type, size: file.size } }, 200, origin);
   } catch (error) {
     console.error("tenant-media-api", error);
     return fail("Opération média impossible. Réessayez.", 500, origin);

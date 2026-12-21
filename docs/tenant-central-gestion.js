@@ -378,6 +378,12 @@
       '.c46 .c46-icone-ou{display:flex;align-items:center;gap:10px;margin:16px 0 10px;color:var(--c46-doux,#b8aea4);font-size:13px;text-transform:uppercase;letter-spacing:.08em}' +
       '.c46 .c46-icone-ou::before,.c46 .c46-icone-ou::after{content:"";flex:1;height:1px;background:var(--c46-bord2,#443a31)}' +
       '.c46 .c46-icone-bloc [data-c46-emoji][aria-pressed="true"]{outline:2px solid var(--c46-accent,#e8a33d);outline-offset:1px}' +
+      /* V289 : son de la boutique */
+      '.c46 .c46-son-fichier{display:flex;align-items:center;gap:10px;margin:10px 0 8px;padding:12px 14px;border-radius:14px;background:var(--c46-carte2,#211c18);border:1px solid var(--c46-bord2,#443a31);font-weight:700;overflow-wrap:anywhere}' +
+      '.c46 .c46-upload.c46-son-actions{display:grid;grid-template-columns:1fr;gap:8px}' +
+      '#pileGestion .c46 .c46-son-actions .c46-upload-btn,.c46 .c46-son-actions .c46-upload-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;width:100%;box-sizing:border-box;text-align:center}' +
+      '#pileGestion .c46 .c46-son-actions .c46-upload-btn[hidden],.c46 .c46-son-actions .c46-upload-btn[hidden]{display:none}' +
+      '.c46 .c46-son-ico{font-size:22px}.c46 .c46-son-titre{margin:16px 0 4px;font-weight:800}' +
       /* V285 : palettes des modèles Streetwear / Néon */
       '.c46 .c46-pal-titre{margin:16px 0 2px;font-weight:800;font-size:15px}' +
       '.c46 .c46-pal-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:8px 0 6px}' +
@@ -1944,6 +1950,78 @@
       couleur: valChamp("c46-r-pl-couleur"), fond: valChamp("c46-r-pl-fond"), nom: valChamp("c46-r-pl-nom") === true
     };
   }
+  /* V289 : son de la boutique — dépôt d'un son, volume, durée, déclenchements, boucle, une fois par visite.
+     Enregistré dans infos.son ; joué sur la vitrine par son-boutique.js (bouton pour couper toujours proposé au client). */
+  var DECLENCHEURS_SON = [["arrivee", "À l’arrivée sur la boutique"], ["panier", "Quand un article est ajouté au panier"],
+    ["fiche", "Quand une fiche produit s’ouvre"], ["commande", "Quand une commande est validée"]];
+  var DUREES_SON = [["0", "Son entier"], ["3", "3 secondes"], ["5", "5 secondes"], ["10", "10 secondes"], ["15", "15 secondes"], ["20", "20 secondes"],
+    ["30", "30 secondes"], ["45", "45 secondes"], ["60", "1 minute"], ["90", "1 min 30"], ["120", "2 minutes"]];
+  var SON_MAX_OCTETS = 10 * 1024 * 1024;
+  var SON_TYPES = /^audio\/(mpeg|mp4|x-m4a|aac|ogg|wav|x-wav|webm)$/i;
+  function sonView(st) {
+    var s = (st.infos || {}).son || {};
+    var fich = s.url ? { url: s.url, path: s.path || "", nom: s.nom || "" } : null;
+    var dec = Array.isArray(s.declencheurs) ? s.declencheurs : ["arrivee"];
+    var duree = DUREES_SON.some(function (d) { return d[0] === String(s.duree || 0); }) ? String(s.duree || 0) : "0";
+    return '<h3>Son de la boutique</h3>' +
+      '<p class="c46-muted">Un jingle à l’arrivée, une musique d’ambiance ou un petit son quand un client ajoute un article. Sur la boutique, un bouton 🔊 permet toujours au client de couper le son.</p>' +
+      cochePl("c46-r-son-actif", "Activer le son sur ma boutique", s.actif === true) +
+      '<input type="hidden" id="c46-r-son" value="' + escapeHtml(fich ? JSON.stringify(fich) : "") + '">' +
+      '<div class="c46-son-fichier"><span class="c46-son-ico" aria-hidden="true">🎵</span><span id="c46-son-nom">' + (fich ? escapeHtml(fich.nom || "Mon son") : "Aucun son déposé") + '</span></div>' +
+      '<div class="c46-upload c46-son-actions"><label class="c46-upload-btn" for="c46-son-file">🎵 ' + (fich ? "Remplacer mon son" : "Déposer mon son") + '</label>' +
+      '<input id="c46-son-file" class="c46-file" type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/wav,audio/x-wav,audio/webm,.mp3,.m4a,.aac,.ogg,.wav">' +
+      '<button type="button" class="c46-upload-btn" data-c46="son-ecouter"' + (fich ? '' : ' hidden') + '>▶ Écouter avec ces réglages</button>' +
+      '<button type="button" class="c46-upload-btn" data-c46="son-retirer"' + (fich ? '' : ' hidden') + '>🗑️ Retirer le son</button></div>' +
+      '<p class="c46-muted">MP3, M4A, AAC, OGG ou WAV, 10 Mo maximum. Utilisez un son dont vous avez les droits : votre propre musique ou un son libre de droits.</p>' +
+      '<p class="c46-son-titre">Quand jouer le son ?</p>' +
+      DECLENCHEURS_SON.map(function (d) { return cochePl("c46-r-son-d-" + d[0], d[1], dec.indexOf(d[0]) >= 0); }).join("") +
+      '<p class="c46-muted">À l’arrivée, le son démarre dès que le client touche l’écran : les téléphones bloquent le son avant ce premier geste.</p>' +
+      curseurPl("c46-r-son-volume", "Volume", 5, 100, 5, Math.min(100, Math.max(5, Number(s.volume) || 60)), "%") +
+      '<label for="c46-r-son-duree">Durée de lecture</label><select id="c46-r-son-duree">' + optionsListe(DUREES_SON, duree) + '</select>' +
+      cochePl("c46-r-son-boucle", "Musique d’ambiance : rejouer en boucle tant que le client est sur la boutique (son d’arrivée, durée « Son entier »)", s.boucle === true) +
+      cochePl("c46-r-son-une-fois", "Son d’arrivée une seule fois par visite", s.une_fois !== false) +
+      cochePl("c46-r-son-fondu", "Baisser le son en douceur à la fin", s.fondu !== false);
+  }
+  function cfgSonForm() {
+    var f = null; try { f = JSON.parse(valChamp("c46-r-son") || "null"); } catch (e) { f = null; }
+    var dec = DECLENCHEURS_SON.map(function (d) { return d[0]; }).filter(function (k) { return valChamp("c46-r-son-d-" + k) === true; });
+    return {
+      actif: valChamp("c46-r-son-actif") === true && !!(f && f.url), url: f && f.url ? String(f.url).slice(0, 500) : "", path: f && f.path ? String(f.path).slice(0, 300) : "",
+      nom: f && f.nom ? String(f.nom).slice(0, 80) : "", volume: Math.min(100, Math.max(5, Number(valChamp("c46-r-son-volume")) || 60)),
+      duree: Number(valChamp("c46-r-son-duree")) || 0, declencheurs: dec,
+      boucle: valChamp("c46-r-son-boucle") === true, une_fois: valChamp("c46-r-son-une-fois") === true, fondu: valChamp("c46-r-son-fondu") === true
+    };
+  }
+  /* Envoi du son : directement vers le stockage avec une autorisation à usage unique (comme les vidéos).
+     Démonstration : le son reste sur cet appareil le temps de la visite. */
+  function envoyerSon(file) {
+    if (!SON_TYPES.test(file.type || "")) return Promise.reject(new Error("Format non reconnu : déposez un fichier MP3, M4A, AAC, OGG ou WAV."));
+    if (file.size > SON_MAX_OCTETS) return Promise.reject(new Error("Son trop lourd : 10 Mo maximum. Raccourcissez-le ou choisissez un MP3."));
+    if (tenant.localDemo) return Promise.resolve({ media: { type: "audio", url: URL.createObjectURL(file), path: "demo/son", name: file.name || "son" } });
+    return mediaCall("sign", { scope: "sound", type: file.type, size: String(file.size), name: file.name || "son" }).then(function (r) {
+      if (!r || !r.upload || !r.upload.url || !r.media) throw new Error("Envoi du son impossible. Réessayez.");
+      var form = new FormData();
+      form.append("cacheControl", "31536000");
+      form.append("", file, file.name || "son");
+      return fetch(r.upload.url, { method: "PUT", headers: { "x-upsert": "false" }, body: form }).then(function (response) {
+        if (response.ok) return r;
+        if (response.status === 413) throw new Error("Son trop lourd : 10 Mo maximum.");
+        throw new Error("Envoi du son interrompu (" + response.status + "). Vérifiez votre connexion et réessayez.");
+      });
+    });
+  }
+  var ecouteSon = null;
+  function ecouterSon(bouton) {
+    var c = cfgSonForm(), f = null; try { f = JSON.parse(valChamp("c46-r-son") || "null"); } catch (e) {}
+    if (ecouteSon && !ecouteSon.paused) { ecouteSon.pause(); ecouteSon = null; if (bouton) bouton.textContent = "▶ Écouter avec ces réglages"; return; }
+    if (!f || !f.url) return;
+    ecouteSon = new Audio(f.url); ecouteSon.volume = c.volume / 100;
+    var a = ecouteSon, fin = function () { if (bouton) bouton.textContent = "▶ Écouter avec ces réglages"; };
+    a.addEventListener("ended", fin);
+    var p = a.play(); if (p && p.catch) p.catch(function () { message("Lecture impossible sur cet appareil.", "error"); fin(); });
+    if (bouton) bouton.textContent = "⏹ Arrêter l’écoute";
+    if (c.duree > 0) setTimeout(function () { if (ecouteSon === a) { a.pause(); fin(); } }, c.duree * 1000);
+  }
   function nomPrechargeur() { return valChamp("c46-r-nom") || (state.settings && state.settings.nom) || tenant.nom || ""; }
   function boutiqueView() {
     var st = state.settings || {}, l = st.livraison || {}, m = st.modes || { meetup: true, livraison: true, envoi: false, lieu_meetup: "" };
@@ -1995,7 +2073,7 @@
       '<h3>Coordonnées affichées au client</h3><div class="c46-live" data-live="contact" aria-label="Aperçu de la page Infos"></div><p class="c46-muted">Un champ vide n’est pas affiché.</p>' +
       CANAUX_PUBLICS.map(function (c) { return contactPublicHtml(st, c); }).join("") +
       legalView(st) +
-      prechargeurView(st) +
+      prechargeurView(st) + sonView(st) +
       '<h3>Fenêtre « Ajouter à l’écran d’accueil »</h3>' + '<div class="c46-live" data-live="accueil" aria-label="Aperçu de la fenêtre"></div>' +
       coche("c46-r-a-actif", "Activer la fenêtre", ac.actif !== false) +
       champ46("c46-r-a-titre", "Titre", ac.titre) + champ46("c46-r-a-commentaire", "Commentaire", ac.commentaire) + champ46("c46-r-a-bouton", "Bouton", ac.bouton) +
@@ -2330,6 +2408,12 @@
     var wa = d.contact.filter(function (c) { return c.cle === "whatsapp"; })[0];
     if (wa && wa.actif && (wa.valeur.length < 8 || wa.valeur.length > 15)) return "Le numéro WhatsApp doit comporter 8 à 15 chiffres (indicatif compris).";
     if (document.getElementById("c46-r-pl-style")) d.prechargeur = cfgPrechargeurForm();
+    if (document.getElementById("c46-r-son-actif")) {
+      d.infos = Object.assign({}, d.infos || {});
+      d.infos.son = cfgSonForm();
+      if (valChamp("c46-r-son-actif") === true && !d.infos.son.url) return "Déposez d’abord un son, ou décochez « Activer le son sur ma boutique ».";
+      if (d.infos.son.actif && !d.infos.son.declencheurs.length) return "Choisissez au moins un moment où jouer le son.";
+    }
     if (document.getElementById("c46-r-logo-fond")) {
       d.infos = Object.assign({}, d.infos || {});
       d.infos.logo_fond = ck46("c46-r-logo-fond");
@@ -2344,7 +2428,7 @@
     if (JSON.stringify(d).length > LIMITE_REGLAGES) return "Les réglages dépassent la taille autorisée : retirez des médias de catalogue ou raccourcissez les textes.";
     return "";
   }
-  var ICONES_RUBRIQUES = { "Préchargeur": "⏳", "Suivi GPS": "📍", "Identité": "🏷️", "Livraison": "🚚", "Modes de service": "🤝", "Règlement": "💳", "Parrainage": "🎁", "Canaux": "💬", "Questions": "📝", "Noms des étapes": "🏷️", "Rendez-vous": "📅", "Vérification": "🪪", "Coordonnées": "📞", "Fenêtre": "📲", "Apparence": "🎨", "Modèle": "🖌️", "Notifications": "🔔", "Variantes": "🧩", "Informations légales": "⚖️", "Messages envoyés": "✉️", "Comment vos clients": "💡", "Sur ce téléphone": "📱", "Assistance": "🛟" };
+  var ICONES_RUBRIQUES = { "Préchargeur": "⏳", "Son de la boutique": "🔊", "Suivi GPS": "📍", "Identité": "🏷️", "Livraison": "🚚", "Modes de service": "🤝", "Règlement": "💳", "Parrainage": "🎁", "Canaux": "💬", "Questions": "📝", "Noms des étapes": "🏷️", "Rendez-vous": "📅", "Vérification": "🪪", "Coordonnées": "📞", "Fenêtre": "📲", "Apparence": "🎨", "Modèle": "🖌️", "Notifications": "🔔", "Variantes": "🧩", "Informations légales": "⚖️", "Messages envoyés": "✉️", "Comment vos clients": "💡", "Sur ce téléphone": "📱", "Assistance": "🛟" };
   /* V203 : icônes personnelles des rubriques. Un fichier déposé dans docs/icones/ (ex. ma-boutique.svg ou identite.png)
      remplace l'émoji de la rubrique du même nom ; sans fichier, l'émoji reste. Les essais sont gardés en mémoire le temps de la page. */
   var ICONES_PERSO = {};
@@ -2403,7 +2487,7 @@
   /* V222 : rangement pensé pour le commerçant — « être prévenu » (moi) et « prévenir mes clients » sont séparés,
      et tout ce qui touche au bot Telegram et à WhatsApp est au même endroit. */
   var GROUPES_REGLAGES = [
-    ["boutique", "🏪", "Ma boutique", "Modifiez les informations, le style et l’accueil de votre vitrine.", ["Identité", "Modèle", "Apparence", "Préchargeur", "Fenêtre", "Assistance"]],
+    ["boutique", "🏪", "Ma boutique", "Modifiez les informations, le style et l’accueil de votre vitrine.", ["Identité", "Modèle", "Apparence", "Préchargeur", "Son de la boutique", "Fenêtre", "Assistance"]],
     ["prevenu", "🔔", "Être prévenu de mes commandes", "Choisissez où recevoir une alerte quand une commande arrive.", ["Sur ce téléphone", "Sur Telegram"]],
     ["clients", "💬", "Prévenir mes clients", "Choisissez les canaux et les messages envoyés automatiquement ou manuellement.", ["Comment vos clients", "Canaux", "Messages envoyés", "Votre bot", "Noms des étapes", "Coordonnées"]],
     ["ventes", "🛒", "Ventes et livraison", "Configurez les modes de commande, les paiements, les rendez-vous et le suivi GPS.", ["Livraison", "Modes de service", "Règlement", "Rendez-vous", "Parrainage", "Suivi GPS"]],
@@ -3226,6 +3310,19 @@
       majApercusLive(); message("Image ajoutée. Enregistrez les réglages pour la publier.", "success");
     }).catch(function (err) { message(err.message, "error"); }).finally(function () { t.disabled = false; t.value = ""; });
   });
+  /* V289 : son de la boutique — écouter / retirer. */
+  root.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-c46="son-ecouter"],[data-c46="son-retirer"]') : null;
+    if (!t) return;
+    if (t.getAttribute("data-c46") === "son-ecouter") { ecouterSon(t); return; }
+    if (ecouteSon) { ecouteSon.pause(); ecouteSon = null; }
+    var champ = document.getElementById("c46-r-son"); champ.value = ""; champ.dispatchEvent(new Event("change", { bubbles: true }));
+    document.getElementById("c46-son-nom").textContent = "Aucun son déposé";
+    var lbR = root.querySelector('label[for="c46-son-file"]'); if (lbR) lbR.textContent = "🎵 Déposer mon son";
+    Array.prototype.forEach.call(root.querySelectorAll('[data-c46="son-ecouter"],[data-c46="son-retirer"]'), function (b) { b.hidden = true; });
+    var ac = document.getElementById("c46-r-son-actif"); if (ac && ac.checked) { ac.checked = false; ac.dispatchEvent(new Event("change", { bubbles: true })); }
+    message("Son retiré. Enregistrez les réglages pour le retirer de votre boutique.", "success");
+  });
   root.addEventListener("input", function (e) { var t = e.target; if (t && t.closest && t.closest("[data-bm]")) majApercusLive(); });
   root.addEventListener("click", function (e) {
     var t = e.target && e.target.closest ? e.target.closest('[data-c46="bm-ajouter"],[data-c46="bm-retirer"],[data-c46="bot-img-retirer"],[data-c46="bot-copier"]') : null;
@@ -3246,6 +3343,22 @@
       return;
     }
     majApercusLive();
+  });
+  root.addEventListener("change", function (e) {
+    var t = e.target; if (!t || t.id !== "c46-son-file") return;
+    var f = t.files && t.files[0]; if (!f) return;
+    t.disabled = true; message("Envoi du son…");
+    envoyerSon(f).then(function (r) {
+      var m = r && r.media; if (!m || !m.url) throw new Error("Envoi du son impossible.");
+      var champ = document.getElementById("c46-r-son");
+      champ.value = JSON.stringify({ url: m.url, path: m.path || "", nom: String(f.name || "Mon son").slice(0, 80) });
+      champ.dispatchEvent(new Event("change", { bubbles: true }));
+      document.getElementById("c46-son-nom").textContent = f.name || "Mon son";
+      var lb = root.querySelector('label[for="c46-son-file"]'); if (lb) lb.textContent = "🎵 Remplacer mon son";
+      Array.prototype.forEach.call(root.querySelectorAll('[data-c46="son-ecouter"],[data-c46="son-retirer"]'), function (b) { b.hidden = false; });
+      var ac = document.getElementById("c46-r-son-actif"); if (ac && !ac.checked) { ac.checked = true; ac.dispatchEvent(new Event("change", { bubbles: true })); }
+      message("Son ajouté. Enregistrez les réglages pour le mettre sur votre boutique.", "success");
+    }).catch(function (err) { message(err.message, "error"); }).finally(function () { t.disabled = false; t.value = ""; });
   });
   root.addEventListener("change", function (e) {
     var t = e.target; if (!t || t.id !== "c46-pl-file") return;
