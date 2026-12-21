@@ -12,8 +12,9 @@ checks = {
     "la résolution du tenant précède le chargement de la vitrine": src.index("window.CORNER69_TENANT = data.boutique") < i,
     "le mode local conserve son chemin historique": "charger(common.concat(pages[page]))" in src,
     "la gestion centrale conserve sa console dédiée": bool(__import__("re").search(r'"tenant-central-gestion\.js\?v=\d+"\]', src)),  # V276 : version libre
+    # V280 : ajout de « stats » et « export » (lecture seule, ne créent rien).
     # V172 : la liste est lue et comparée exactement (ajout de « verif-client », qui ne crée rien) ; toute action de création reste interdite.
-    "l'API centrale propriétaire n'expose pas de création de commande": (lambda m: bool(m) and m.group(1).replace('"', '').replace(' ', '').split(',') == ["list", "set-status", "set-payment", "pcs-codes", "verif-client"]
+    "l'API centrale propriétaire n'expose pas de création de commande": (lambda m: bool(m) and m.group(1).replace('"', '').replace(' ', '').split(',') == ["list", "set-status", "set-payment", "pcs-codes", "verif-client", "stats", "export"]
         and not any(x for x in m.group(1).split(',') if 'create' in x or 'insert' in x or 'save' in x))(__import__("re").search(r'orders: \[([^\]]*)\]', api)),
     "aucune action create n'est autorisée sur orders": 'orders: ["list", "set-status", "create"]' not in api,
 }
