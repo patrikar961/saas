@@ -133,7 +133,7 @@ Deno.serve(async (req) => {
     const allowedActions: Record<string, string[]> = {
       products: ["list", "save", "delete"],
       categories: ["list", "save", "delete"],
-      orders: ["list", "set-status", "set-payment", "pcs-codes", "verif-client"],
+      orders: ["list", "set-status", "set-payment", "pcs-codes", "verif-client", "stats", "export"],
       settings: ["get", "save"],
       drivers: ["list", "save", "delete"],
       payments: ["list", "save", "delete"],
@@ -177,7 +177,7 @@ Deno.serve(async (req) => {
       if ((resource === "telegram" && action !== "get") || (resource === "assistance" && action !== "get")) {
         return fail("Cette action est réservée au commerçant.", 403, origin);
       }
-      if (!["list", "get"].includes(action)) {
+      if (!["list", "get", "stats"].includes(action)) {
         const { error: je } = await db.from("platform_support_journal").insert({ boutique_id: boutique.id, admin_id: user.id, ressource: resource, action });
         if (je) throw je;
       }
@@ -438,6 +438,53 @@ Deno.serve(async (req) => {
         return json({ settings: data.settings }, 200, origin);
       }
       return fail("Action non autorisée pour les réglages.", 400, origin);
+    }
+
+    /* ---------- V280 : statistiques et sauvegarde des données du commerçant ----------
+       stats : commandes de la période demandée (au plus 800 jours — deux périodes de 12 mois pour comparer —, 20 000 commandes), réduites au nécessaire
+               (aucun nom, téléphone ni adresse : le client est remplacé par une empreinte pour compter les clients).
+       export : sauvegarde complète (commandes, produits, catégories, réglages) — réservée au commerçant, jamais à l'assistance. */
+    if (resource === "orders" && (action === "stats" || action === "export")) {
+      if (action === "export" && assistance) return fail("Le téléchargement des données est réservé au commerçant.", 403, origin);
+      const jours = action === "stats" ? Math.min(800, Math.max(1, Math.floor(Number((isObject(body.data) && body.data.jours) || body.jours) || 30))) : 0;
+      const depuis = jours ? new Date(Date.now() - jours * 86400000).toISOString() : "";
+      const max = 20000;
+      const lignesCmd: Array<Record<string, unknown>> = [];
+      for (let debut = 0; debut < max; debut += 1000) {
+        let q = db.from("tenant_orders").select(action === "stats" ? "ref,statut,client,lignes,totaux,cree_le" : "id,ref,statut,client,lignes,totaux,cree_le,maj_le")
+          .eq("boutique_id", boutique.id).order("cree_le", { ascending: false }).range(debut, debut + 999);
+        if (depuis) q = q.gte("cree_le", depuis);
+        const { data, error } = await q;
+        if (error) throw error;
+        lignesCmd.push(...((data ?? []) as Array<Record<string, unknown>>));
+        if (!data || data.length < 1000) break;
+      }
+      if (action === "stats") {
+        const items = await Promise.all(lignesCmd.map(async (o) => {
+          const c = isObject(o.client) ? o.client : {};
+          const cle = str(c.tel, 40).replace(/\D/g, "") || str(c.contact_valeur, 80).toLowerCase() || str(c.nom, 80).toLowerCase();
+          const t = isObject(o.totaux) ? o.totaux : {};
+          return {
+            ref: o.ref, statut: o.statut, cree_le: o.cree_le, mode: str(c.mode, 20),
+            total: Number(t.total ?? t.total_ttc ?? t.montant) || 0,
+            client: cle ? (await sha256hex(boutique.id + ":" + cle)).slice(0, 16) : "",
+            lignes: (Array.isArray(o.lignes) ? o.lignes : []).slice(0, 60).map((l) => isObject(l)
+              ? { nom: str(l.nom ?? l.name, 120), qte: Number(l.qte ?? l.quantite ?? l.quantity) || 1, prix: Number(l.prix) || 0 } : null).filter(Boolean),
+          };
+        }));
+        return json({ items, jours, complet: lignesCmd.length < max }, 200, origin);
+      }
+      for (const row of lignesCmd) {
+        if (isObject(row.client) && row.client.codes_pcs) { const c = { ...row.client } as Record<string, unknown>; delete c.codes_pcs; row.client = c; }
+      }
+      const [{ data: produits, error: pe }, { data: categories, error: ce }, { data: reglages, error: re }] = await Promise.all([
+        db.from("tenant_products").select("id,nom,rayon,prix,stock,contenu,actif,cree_le,maj_le").eq("boutique_id", boutique.id).order("nom").limit(5000),
+        db.from("tenant_categories").select("id,nom,emoji,position").eq("boutique_id", boutique.id).order("position").limit(1000),
+        db.from("tenant_settings").select("donnees").eq("boutique_id", boutique.id).maybeSingle(),
+      ]);
+      if (pe) throw pe; if (ce) throw ce; if (re) throw re;
+      return json({ boutique: { slug, nom: boutique.nom }, exporte_le: now(), commandes: lignesCmd, produits: produits ?? [], categories: categories ?? [],
+        reglages: (reglages && reglages.donnees) || {}, complet: lignesCmd.length < max }, 200, origin);
     }
 
     if (action === "list") {

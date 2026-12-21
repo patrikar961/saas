@@ -336,6 +336,7 @@
           '<button data-tab="settings" class="' + (state.tab === "settings" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">⚙️</span><span class="c46-lab">Réglages</span></button>' +
           '<button data-tab="couriers" class="' + (state.tab === "couriers" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">🚚</span><span class="c46-lab">Livraisons</span></button>' +
           '<button data-tab="business" class="' + (state.tab === "business" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">⭐</span><span class="c46-lab">Avis &amp; fidélité</span></button>' +
+          '<button data-tab="stats" class="' + (state.tab === "stats" ? "active" : "") + '"><span class="c46-ico" aria-hidden="true">📊</span><span class="c46-lab">Statistiques</span></button>' +
         '</nav>' +
         barreMobile() +
         '<p id="c46-message" class="c46-message" role="status" aria-live="polite"></p>' +
@@ -351,7 +352,7 @@
       return '<button type="button" data-tab="' + tab + '" class="' + (state.tab === tab ? "active" : "") + '"><span class="c46-barre__ico" aria-hidden="true">' + ico + '</span><span>' + lab + '</span>' + (extra || "") + '</button>';
     }
     var plus = [["categories", "🗂️", "Catégories", "Classez vos produits par rayon"]].concat(rdvVisible() ? [["bookings", "📅", "Rendez-vous" + (rdvEnAttente() ? " (" + rdvEnAttente() + ")" : ""), "Confirmez les demandes et consultez le planning"]] : [])
-      .concat([["couriers", "🚚", "Livraisons", "Gérez les livreurs et l’ordre des arrêts"], ["business", "⭐", "Avis & fidélité", "Consultez les avis et le parrainage"], ["settings", "⚙️", "Réglages", "Personnalisez la boutique et ses options"]]);
+      .concat([["couriers", "🚚", "Livraisons", "Gérez les livreurs et l’ordre des arrêts"], ["business", "⭐", "Avis & fidélité", "Consultez les avis et le parrainage"], ["stats", "📊", "Statistiques", "Vos ventes, vos clients et la sauvegarde de vos données"], ["settings", "⚙️", "Réglages", "Personnalisez la boutique et ses options"]]);
     return '<nav class="c46-barre" aria-label="Navigation principale">' + b("home", "⌂", "Accueil") +
       b("orders", "📦", "Commandes", todo ? '<span class="c46-barre__badge">' + todo + '</span>' : "") + b("products", "🛍️", "Produits") +
       '<button type="button" data-c46="plus" class="' + (dansPlus ? "active" : "") + '" aria-expanded="false" aria-controls="c46-plus"><span class="c46-barre__ico" aria-hidden="true">☰</span><span>Plus</span></button></nav>' +
@@ -363,6 +364,18 @@
   }
   function styleTag() {
     return '<style>' +
+      /* V280 : statistiques */
+      '.c46-st-periodes{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.c46 .c46-st-periodes button{flex:1;min-height:42px;border-radius:999px}.c46 .c46-st-periodes button[aria-pressed="true"]{background:var(--c-accent,#e8a33d);color:var(--c-accent-texte,#1a120a);border-color:var(--c-accent,#e8a33d);font-weight:800}' +
+      '#pileGestion .c46 .c46-grid.c46-st-tuiles,.c46 .c46-grid.c46-st-tuiles,.c46-st-tuiles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:12px 0}.c46-st-tuiles .c46-card{display:flex;flex-direction:column;gap:3px;padding:12px 14px;margin:0}.c46-st-tuiles small{color:var(--c-doux,#b8aea4);font-size:12.5px}.c46-st-tuiles b{font-size:22px;line-height:1.2}' +
+      '.c46-st-evo{font-weight:800}.c46-st-evo--plus{color:#4ade80!important}.c46-st-evo--moins{color:#f87171!important}' +
+      '@media(min-width:820px){#pileGestion .c46 .c46-grid.c46-st-tuiles,.c46 .c46-grid.c46-st-tuiles{grid-template-columns:repeat(4,minmax(0,1fr))!important}}' +
+      '.c46-st-barres{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;align-items:end;height:150px;margin:10px 0 4px}.c46-st-col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}' +
+      '.c46-st-col i{display:block;width:100%;max-width:34px;background:color-mix(in srgb,var(--c-accent,#e8a33d) 45%,transparent);border-radius:5px 5px 0 0}.c46-st-col.on i{background:var(--c-accent,#e8a33d)}.c46-st-col small{font-size:10.5px;color:var(--c-doux,#b8aea4);margin-top:4px;white-space:nowrap;height:14px}' +
+      '.c46-st-top{list-style:none;margin:0;padding:0;counter-reset:t}.c46-st-top li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:10px 0 12px;border-bottom:1px solid var(--c-bordure,#443a31)}.c46-st-top li:last-child{border-bottom:0}' +
+      '.c46-st-top span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c46-st-top small{grid-column:1;color:var(--c-doux,#b8aea4)}.c46-st-top i{position:absolute;left:0;bottom:4px;height:3px;border-radius:3px;background:var(--c-accent,#e8a33d)}' +
+      '.c46-st-modes{display:grid;gap:10px}.c46-st-modes div{position:relative;display:flex;justify-content:space-between;padding-bottom:8px}.c46-st-modes i{position:absolute;left:0;bottom:0;height:5px;border-radius:5px;background:var(--c-accent,#e8a33d)}' +
+      '.c46-st-dls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.c46 .c46-st-dl{display:flex;align-items:center;gap:10px;text-align:left;min-height:64px;padding:10px 12px;border-radius:14px}.c46-st-dl>span:first-child{font-size:22px}.c46-st-dl b{display:block;font-size:14.5px}.c46-st-dl small{display:block;color:var(--c-doux,#b8aea4);font-size:12px;font-weight:500}.c46-st-dl[aria-busy]{opacity:.6}' +
+      '@media(max-width:420px){.c46-st-dls{grid-template-columns:1fr}}' +
       '.c46{max-width:1120px;margin:20px auto;padding:22px;color:var(--c-texte,#f5f2ee);background:var(--c-fond,#171411);border:1px solid var(--c-bordure,#3b332c);border-radius:20px;font:inherit}' +
       '.c46-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.c46 h1{margin:4px 0;font-size:clamp(25px,4vw,36px)}' +
       '.c46-kicker{font-size:11px;letter-spacing:.14em;color:var(--c-accent,#d7a86e);font-weight:800}.c46-muted,.c46-foot{color:var(--c-doux,#b8aea4);font-size:13px}' +
@@ -2609,6 +2622,146 @@
       return escapeHtml(k.replace(/_/g, " ")) + " : " + escapeHtml(String(v));
     }).join("<br>");
   }
+  /* =========================================================
+     V280 : STATISTIQUES et SAUVEGARDE DES DONNÉES
+     Les chiffres viennent du serveur sans nom, téléphone ni adresse (une empreinte suffit pour compter les clients).
+     La période en cours est comparée à la précédente de même durée. Les annulées ne comptent pas dans les ventes.
+     ========================================================= */
+  var PERIODES_STATS = [[7, "7 jours"], [30, "30 jours"], [365, "12 mois"]];
+  function chargerStats() {
+    var j = state.statsJours || 30;
+    state.statsErreur = "";
+    return call("orders", "stats", { data: { jours: j * 2 } }).then(function (r) { state.statsItems = r.items || []; state.statsComplet = r.complet !== false; state.statsPour = j; })
+      .catch(function (e) { state.statsItems = []; state.statsErreur = (e && e.message) || "Statistiques indisponibles pour le moment."; });
+  }
+  function calculStats(items, jours) {
+    var fin = Date.now(), debut = fin - jours * 86400000, avant = debut - jours * 86400000;
+    function bloc(de, a) {
+      var l = items.filter(function (o) { var t = Date.parse(o.cree_le); return t >= de && t < a; });
+      var ok = l.filter(function (o) { return o.statut !== "annulee"; });
+      var ca = ok.reduce(function (x, o) { return x + (Number(o.total) || 0); }, 0);
+      var parClient = Object.create(null);
+      ok.forEach(function (o) { if (o.client) parClient[o.client] = (parClient[o.client] || 0) + 1; });
+      var clients = Object.keys(parClient), fideles = clients.filter(function (c) { return parClient[c] > 1; }).length;
+      return { liste: ok, ca: ca, nb: ok.length, annulees: l.length - ok.length, panier: ok.length ? ca / ok.length : 0, clients: clients.length, fideles: fideles };
+    }
+    return { now: bloc(debut, fin + 60000), avant: bloc(avant, debut), debut: debut };
+  }
+  function evolution(a, b) {
+    if (!b) return a ? '<small class="c46-st-evo c46-st-evo--plus">nouveau</small>' : '';
+    var p = Math.round((a - b) / b * 100);
+    return '<small class="c46-st-evo ' + (p > 0 ? "c46-st-evo--plus" : p < 0 ? "c46-st-evo--moins" : "") + '">' + (p > 0 ? "+" : "") + p + ' %</small>';
+  }
+  function barres(valeurs, libelles, format, accent) {
+    var max = Math.max.apply(null, valeurs.concat([0])) || 1;
+    return '<div class="c46-st-barres" style="--n:' + valeurs.length + '">' + valeurs.map(function (v, i) {
+      return '<div class="c46-st-col' + (accent === i ? ' on' : '') + '" title="' + escapeHtml(libelles[i] + " : " + format(v)) + '"><i style="height:' + Math.max(v ? 4 : 1, Math.round(v / max * 100)) + '%"></i><small>' + escapeHtml(valeurs.length > 12 && valeurs.length !== 24 ? ((valeurs.length - 1 - i) % 5 === 0 ? libelles[i] : "") : libelles[i]) + '</small></div>';
+    }).join("") + '</div>';
+  }
+  function statsView() {
+    var j = state.statsJours || 30;
+    var choix = '<div class="c46-st-periodes" role="group" aria-label="Période">' + PERIODES_STATS.map(function (x) {
+      return '<button type="button" data-c46="stats-periode" data-j="' + x[0] + '" aria-pressed="' + (x[0] === j) + '">' + x[1] + '</button>'; }).join("") + '</div>';
+    var tete = '<div class="c46-card"><h2>Statistiques</h2><p class="c46-muted">Vos ventes sur la période, comparées à la période précédente. Les commandes annulées ne comptent pas.</p>' + choix + '</div>';
+    if (state.statsErreur) return tete + '<div class="c46-card"><p class="c46-muted">' + escapeHtml(state.statsErreur) + '</p></div>' + sauvegardeView();
+    if (!state.statsItems || state.statsPour !== j) return tete + '<div class="c46-card"><p class="c46-muted">Calcul en cours…</p></div>';
+    var S = calculStats(state.statsItems, j), n = S.now, a = S.avant;
+    var tuiles = '<div class="c46-grid c46-st-tuiles">' +
+      '<div class="c46-card"><small>Ventes</small><b>' + euros(n.ca) + '</b>' + evolution(n.ca, a.ca) + '</div>' +
+      '<div class="c46-card"><small>Commandes</small><b>' + n.nb + '</b>' + evolution(n.nb, a.nb) + '</div>' +
+      '<div class="c46-card"><small>Panier moyen</small><b>' + euros(n.panier) + '</b>' + evolution(n.panier, a.panier) + '</div>' +
+      '<div class="c46-card"><small>Clients</small><b>' + n.clients + '</b><small class="c46-st-sous">' + (n.clients ? n.fideles + ' revenu' + (n.fideles > 1 ? 's' : '') + ' plusieurs fois' : '—') + '</small></div></div>';
+    if (!n.nb) return tete + tuiles + '<div class="c46-card"><p class="c46-muted">Aucune commande sur cette période. Les graphiques apparaîtront avec vos premières ventes.</p></div>' + sauvegardeView();
+    /* Ventes dans le temps : par jour (7 / 30 jours) ou par mois (12 mois). */
+    var vals = [], libs = [], i, d0 = new Date();
+    if (j <= 31) {
+      for (i = j - 1; i >= 0; i--) { var d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - i); vals.push(0); libs.push(j <= 7 ? d.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "") : String(d.getDate())); d._k = d.toDateString(); (vals._k = vals._k || []).push(d._k); }
+      n.liste.forEach(function (o) { var k = new Date(o.cree_le).toDateString(), x = vals._k.indexOf(k); if (x >= 0) vals[x] += Number(o.total) || 0; });
+    } else {
+      for (i = 11; i >= 0; i--) { var m = new Date(d0.getFullYear(), d0.getMonth() - i, 1); vals.push(0); libs.push(m.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "")); (vals._k = vals._k || []).push(m.getFullYear() + "-" + m.getMonth()); }
+      n.liste.forEach(function (o) { var t = new Date(o.cree_le), x = vals._k.indexOf(t.getFullYear() + "-" + t.getMonth()); if (x >= 0) vals[x] += Number(o.total) || 0; });
+    }
+    var courbe = '<div class="c46-card"><h3>Ventes ' + (j <= 31 ? "par jour" : "par mois") + '</h3>' + barres(vals.slice(), libs, euros, vals.length - 1) + '</div>';
+    /* Produits les plus vendus (en chiffre d'affaires). */
+    var prod = Object.create(null);
+    n.liste.forEach(function (o) { (o.lignes || []).forEach(function (l) { var k = l.nom || "—"; prod[k] = prod[k] || { q: 0, v: 0 }; prod[k].q += Number(l.qte) || 1; prod[k].v += (Number(l.qte) || 1) * (Number(l.prix) || 0); }); });
+    var top = Object.keys(prod).sort(function (x, y) { return prod[y].v - prod[x].v || prod[y].q - prod[x].q; }).slice(0, 5), maxV = top.length ? prod[top[0]].v || 1 : 1;
+    var produits = '<div class="c46-card"><h3>Produits les plus vendus</h3>' + (top.length ? '<ol class="c46-st-top">' + top.map(function (k) {
+      return '<li><span>' + escapeHtml(k) + '</span><b>' + euros(prod[k].v) + '</b><small>' + prod[k].q + ' vendu' + (prod[k].q > 1 ? 's' : '') + '</small><i style="width:' + Math.max(4, Math.round(prod[k].v / maxV * 100)) + '%"></i></li>'; }).join("") + '</ol>' : '<p class="c46-muted">—</p>') + '</div>';
+    /* Moments forts : heures et jours de la semaine (nombre de commandes). */
+    var h = [], hl = [], jsem = [0, 0, 0, 0, 0, 0, 0], jl = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
+    for (i = 0; i < 24; i++) { h.push(0); hl.push(i + "h"); }
+    n.liste.forEach(function (o) { var t = new Date(o.cree_le); if (isNaN(t)) return; h[t.getHours()]++; jsem[(t.getDay() + 6) % 7]++; });
+    var hMax = h.indexOf(Math.max.apply(null, h)), jMax = jsem.indexOf(Math.max.apply(null, jsem));
+    var unite = function (v) { return v + " commande" + (v > 1 ? "s" : ""); };
+    var moments = '<div class="c46-card"><h3>Vos moments forts</h3><p class="c46-muted">Le plus de commandes : <b>' + ["le lundi", "le mardi", "le mercredi", "le jeudi", "le vendredi", "le samedi", "le dimanche"][jMax] + '</b>, vers <b>' + hMax + ' h</b>.</p>' +
+      '<h4>Par heure</h4>' + barres(h, hl.map(function (x, k) { return k % 3 === 0 ? x : ""; }), unite, hMax) + '<h4>Par jour de la semaine</h4>' + barres(jsem, jl, unite, jMax) + '</div>';
+    /* Répartition par mode de service. */
+    var NOMS = { livraison: "🛵 Livraison", meetup: "🤝 Retrait", envoi: "📦 Envoi" }, modes = Object.create(null);
+    n.liste.forEach(function (o) { var k = o.mode || "autre"; modes[k] = (modes[k] || 0) + 1; });
+    var rep = '<div class="c46-card"><h3>Comment vos clients commandent</h3><div class="c46-st-modes">' + Object.keys(modes).sort(function (x, y) { return modes[y] - modes[x]; }).map(function (k) {
+      var p = Math.round(modes[k] / n.nb * 100); return '<div><span>' + escapeHtml(NOMS[k] || "Autre") + '</span><b>' + p + ' %</b><i style="width:' + p + '%"></i></div>'; }).join("") + '</div>' +
+      (n.annulees ? '<p class="c46-muted">' + n.annulees + ' commande' + (n.annulees > 1 ? 's annulées' : ' annulée') + ' sur la période (non comptée' + (n.annulees > 1 ? 's' : '') + ').</p>' : '') + '</div>';
+    var note = state.statsComplet === false ? '<p class="c46-muted">Seules les 20 000 commandes les plus récentes sont prises en compte.</p>' : '';
+    return tete + tuiles + courbe + produits + moments + rep + note + sauvegardeView();
+  }
+  /* Sauvegarde : fichiers ouverts par Excel, Numbers ou Google Sheets (séparateur « ; », virgule décimale), et une copie complète. */
+  function sauvegardeView() {
+    if (modeAssistance()) return '<div class="c46-card"><h3>💾 Sauvegarder mes données</h3><p class="c46-muted">Le téléchargement des données est réservé au commerçant.</p></div>';
+    var b = function (k, ico, t, d) { return '<button type="button" class="c46-st-dl" data-c46="sauvegarde" data-quoi="' + k + '"><span aria-hidden="true">' + ico + '</span><span><b>' + t + '</b><small>' + d + '</small></span></button>'; };
+    return '<div class="c46-card c46-st-sauve"><h3>💾 Sauvegarder mes données</h3><p class="c46-muted">Téléchargez vos données à tout moment. Les tableaux s’ouvrent avec Excel, Numbers ou Google Sheets.</p>' +
+      '<div class="c46-st-dls">' + b("commandes", "📦", "Mes commandes", "Une ligne par commande") + b("clients", "👥", "Mes clients", "Coordonnées et total dépensé") +
+      b("produits", "🛍️", "Mes produits", "Prix, rayon, stock") + b("complete", "🗄️", "Sauvegarde complète", "Tout, dans un seul fichier") + '</div></div>';
+  }
+  function csv(lignes) {
+    return "\ufeff" + lignes.map(function (l) { return l.map(function (v) {
+      var t = v === null || v === undefined ? "" : typeof v === "number" ? String(Math.round(v * 100) / 100).replace(".", ",") : String(v);
+      if (/^[=+\-@]/.test(t) && typeof v !== "number") t = "'" + t; /* jamais de formule exécutée à l'ouverture */
+      return /[";\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+    }).join(";"); }).join("\r\n");
+  }
+  function telecharger(nom, contenu, type) {
+    var blob = new Blob([contenu], { type: type }), url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = nom; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+  }
+  function lancerSauvegarde(quoi, bouton) {
+    if (bouton) { bouton.disabled = true; bouton.setAttribute("aria-busy", "true"); }
+    var fin = function () { if (bouton) { bouton.disabled = false; bouton.removeAttribute("aria-busy"); } };
+    return call("orders", "export").then(function (r) {
+      var jour = new Date().toISOString().slice(0, 10), base = (tenant.slug || "boutique") + "-" + jour, cmds = r.commandes || [];
+      var dateFr = function (s) { var d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString("fr-FR") + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); };
+      var c = function (o) { return o.client && typeof o.client === "object" ? o.client : {}; };
+      if (quoi === "commandes") {
+        telecharger("commandes-" + base + ".csv", csv([["Référence", "Date", "Statut", "Client", "Téléphone", "Mode", "Adresse", "Code postal", "Ville", "Articles", "Sous-total (€)", "Frais (€)", "Total (€)", "Paiement"]].concat(cmds.map(function (o) {
+          var k = c(o), t = o.totaux || {};
+          return [o.ref, dateFr(o.cree_le), libelleStatut(o.statut, o), k.nom || "", k.tel || "", (ICONE_MODE[k.mode] || k.mode || "").replace(/^\S+\s/, ""), k.adresse || "", k.code_postal || "", k.ville || "",
+            (o.lignes || []).map(function (l) { return (Number(l.qte) || 1) + " × " + (l.nom || "") + (l.option_nom ? " (" + l.option_nom + ")" : ""); }).join(" | "),
+            Number(t.sous_total) || 0, Number(t.frais) || 0, totalCommande(o), k.paiement || ""];
+        }))), "text/csv;charset=utf-8");
+      } else if (quoi === "clients") {
+        var parC = Object.create(null);
+        cmds.forEach(function (o) { var k = c(o), cle = String(k.tel || "").replace(/\D/g, "") || String(k.contact_valeur || k.nom || "").toLowerCase(); if (!cle) return;
+          var x = parC[cle] = parC[cle] || { nom: k.nom || "", tel: k.tel || "", contact: k.contact_valeur || "", ville: k.ville || "", nb: 0, total: 0, premier: o.cree_le, dernier: o.cree_le };
+          if (o.statut !== "annulee") { x.nb++; x.total += totalCommande(o); }
+          if (String(o.cree_le) < String(x.premier)) x.premier = o.cree_le; if (String(o.cree_le) > String(x.dernier)) { x.dernier = o.cree_le; x.nom = k.nom || x.nom; x.ville = k.ville || x.ville; } });
+        var liste = Object.keys(parC).map(function (k) { return parC[k]; }).sort(function (x, y) { return y.total - x.total; });
+        telecharger("clients-" + base + ".csv", csv([["Client", "Téléphone", "Autre contact", "Ville", "Commandes", "Total dépensé (€)", "Première commande", "Dernière commande"]].concat(liste.map(function (x) {
+          return [x.nom, x.tel, x.contact, x.ville, x.nb, x.total, dateFr(x.premier), dateFr(x.dernier)]; }))), "text/csv;charset=utf-8");
+      } else if (quoi === "produits") {
+        var cats = Object.create(null); (r.categories || []).forEach(function (k) { cats[k.id] = k.nom; });
+        telecharger("produits-" + base + ".csv", csv([["Produit", "Rayon", "Prix (€)", "Variantes", "En vente", "Stock"]].concat((r.produits || []).map(function (p) {
+          var ct = p.contenu || {}, st = p.stock && typeof p.stock === "object" ? p.stock : {};
+          return [p.nom, cats[p.rayon] || p.rayon || "", Number(p.prix) || 0, (ct.options || []).map(function (x) { return x.nom + (x.prix !== undefined ? " " + String(x.prix).replace(".", ",") + " €" : ""); }).join(" | "),
+            p.actif === false ? "non" : "oui", st.etat === "rupture" || p.stock === "rupture" ? "épuisé" : "disponible"];
+        }))), "text/csv;charset=utf-8");
+      } else {
+        telecharger("sauvegarde-" + base + ".json", JSON.stringify(r, null, 2), "application/json");
+      }
+      message(r.complet === false ? "Fichier prêt (les 20 000 commandes les plus récentes)." : "Fichier téléchargé.", "success");
+      fin();
+    }).catch(function (e) { fin(); message((e && e.message) || "Téléchargement impossible pour le moment.", "error"); });
+  }
   function businessView() {
     var resources = ["reviews", "referrals"];
     var labels = { reviews: "Avis clients", referrals: "Parrainage" };
@@ -2796,7 +2949,7 @@
   }
   function render() {
     var content = state.tab === "home" ? homeView() : state.tab === "orders" ? ordersView() : state.tab === "settings" ? settingsView() : state.tab === "bookings" ? bookingsView() :
-      state.tab === "business" ? businessView() : state.tab === "couriers" ? couriersView() : state.tab === "categories" ? categoriesView() : productsView();
+      state.tab === "business" ? businessView() : state.tab === "couriers" ? couriersView() : state.tab === "categories" ? categoriesView() : state.tab === "stats" ? statsView() : productsView();
     shell(content);
     filtrerCommandes();
     centrerChoix();
@@ -2854,6 +3007,7 @@
     if (state.tab === "couriers") return loadCouriers();
     if (state.tab === "bookings") return chargerRdv();
     if (state.tab === "business") return call(state.businessResource, "list").then(function (r) { state.businessItems = r.items || []; });
+    if (state.tab === "stats") return chargerStats();
     return call("settings", "get").then(function (r) { state.settings = r.settings.donnees || {}; appliquerApparence(state.settings); });
   }
 
@@ -3360,6 +3514,13 @@
         .catch(function (e) { message(e.message, "error"); });
       return;
     }
+    /* V280 : période des statistiques et téléchargements de sauvegarde. */
+    if (name === "stats-periode") {
+      state.statsJours = Number(action.getAttribute("data-j")) || 30; render();
+      chargerStats().then(render);
+      return;
+    }
+    if (name === "sauvegarde") { lancerSauvegarde(action.getAttribute("data-quoi"), action); return; }
     if (name === "delete-business") {
       if (!window.confirm("Supprimer cet élément ?")) return;
       call(state.businessResource, "delete", { id: action.getAttribute("data-id") })

@@ -178,6 +178,20 @@
           .sort(function (a, b2) { return String(b2.cree_le).localeCompare(String(a.cree_le)); });
         return rep({ items: items });
       }
+      /* V280 : statistiques (sans données personnelles) et sauvegarde complète, comme le serveur. */
+      if (act === "stats" || act === "export") {
+        var toutes = Object.keys(loc).map(function (r) { return versProduit(r, loc[r] || {}); })
+          .sort(function (a, b2) { return String(b2.cree_le).localeCompare(String(a.cree_le)); });
+        if (act === "export") return rep({ boutique: { slug: "demo", nom: (reglagesDemo() || {}).nom || "" }, exporte_le: maintenant(), commandes: toutes,
+          produits: produitsDemo().map(produitVersProduit), categories: categoriesDemo(), reglages: reglagesDemo(), complet: true });
+        var jours = Math.min(800, Math.max(1, Math.floor(Number(d.jours) || 30))), depuis = Date.now() - jours * 86400000;
+        return rep({ jours: jours, complet: true, items: toutes.filter(function (o) { return Date.parse(o.cree_le) >= depuis; }).map(function (o) {
+          var c = o.client || {}, t = o.totaux || {}, cle = String(c.tel || c.nom || "").toLowerCase().replace(/\s/g, "");
+          var h = 0; for (var k = 0; k < cle.length; k++) h = (h * 31 + cle.charCodeAt(k)) >>> 0;
+          return { ref: o.ref, statut: o.statut, cree_le: o.cree_le, mode: String(c.mode || ""), total: Number(t.total) || 0, client: cle ? ("d" + h.toString(16)) : "",
+            lignes: (o.lignes || []).map(function (l) { return { nom: l.nom || "", qte: Number(l.qte || l.quantite) || 1, prix: Number(l.prix) || 0 }; }) };
+        }) });
+      }
       var e = loc[b.id];
       if (!e) return refus("Commande introuvable dans cette boutique.", 404);
       var actuel = versProduit(b.id, e);
