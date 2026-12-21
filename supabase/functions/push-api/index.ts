@@ -46,6 +46,7 @@ async function clesVapid(db: any, retour = false): Promise<ClesVapid> {
       // Clé illisible (secret serveur changé) : nouvelle paire ; les anciens abonnements ne peuvent plus servir.
       if (retour) throw new Error("clé de notification illisible");
       await db.from("tenant_push_subscriptions").delete().neq("audience", "");
+      await db.from("platform_admin_push").delete().neq("endpoint", "");
       await db.from("platform_push_config").update({ public_key: null, private_cipher: null, private_iv: null }).eq("id", 1).eq("public_key", c.public_key);
       return await clesVapid(db, true);
     }
