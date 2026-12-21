@@ -300,6 +300,13 @@
         if (tid && !(designsDistant && designsDistant[tid])) { try { localStorage.removeItem("corner69.template.design.v1." + tid); } catch (e) {} }
       }
       if (window.Corner69StoreConfig) window.Corner69StoreConfig.apply(ETAT.reglages || {});
+      /* V285 : palette choisie par le commerçant pour les modèles Streetwear et Néon (avant la mémoire des couleurs). */
+      if (window.STVPalettesModeles) {
+        try {
+          var infosPal = (ETAT.reglages && ETAT.reglages.infos) || {};
+          window.STVPalettesModeles.appliquer(infosPal.template_id || document.documentElement.getAttribute("data-template-id") || modeleAttribue(), infosPal.palette_modele);
+        } catch (ePal) {}
+      }
       /* V236 : les couleurs réellement affichées sont gardées pour la prochaine visite (voir amorce.js). */
       if (API.central && window.STVAmorce) { try { window.STVAmorce.memoriser(); } catch (e) {} }
     }).catch(function () {

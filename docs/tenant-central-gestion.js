@@ -378,6 +378,17 @@
       '.c46 .c46-icone-ou{display:flex;align-items:center;gap:10px;margin:16px 0 10px;color:var(--c46-doux,#b8aea4);font-size:13px;text-transform:uppercase;letter-spacing:.08em}' +
       '.c46 .c46-icone-ou::before,.c46 .c46-icone-ou::after{content:"";flex:1;height:1px;background:var(--c46-bord2,#443a31)}' +
       '.c46 .c46-icone-bloc [data-c46-emoji][aria-pressed="true"]{outline:2px solid var(--c46-accent,#e8a33d);outline-offset:1px}' +
+      /* V285 : palettes des modèles Streetwear / Néon */
+      '.c46 .c46-pal-titre{margin:16px 0 2px;font-weight:800;font-size:15px}' +
+      '.c46 .c46-pal-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:8px 0 6px}' +
+      '.c46 button.c46-pal{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:6px 6px 8px;min-height:0;border-radius:14px;border:1.5px solid var(--c46-bord2,#443a31);background:var(--c46-carte2,#211c18);color:inherit;text-align:left;cursor:pointer}' +
+      '.c46 button.c46-pal[aria-pressed="true"]{border-color:var(--c46-accent,#e8a33d);box-shadow:0 0 0 2px color-mix(in srgb,var(--c46-accent,#e8a33d) 35%,transparent)}' +
+      '.c46 .c46-pal b{font-size:13px;line-height:1.2;padding:0 2px}.c46 .c46-pal small{font-size:11px;color:var(--c46-doux,#b8aea4);padding:0 2px;line-height:1.2}' +
+      '.c46 .c46-pal-mock{display:grid;grid-template-columns:1fr;gap:5px;padding:8px;border-radius:9px;min-height:74px;border:1px solid rgba(255,255,255,.08)}' +
+      '.c46 .c46-pal-mock__titre{font:800 13px/1 system-ui,sans-serif;letter-spacing:.02em;color:#f4f4f6}.c46 .c46-pal-mock__titre i{font-style:normal}' +
+      '.c46 .c46-pal-mock__carte{height:16px;border-radius:4px}' +
+      '.c46 .c46-pal-mock__btn{justify-self:start;padding:3px 9px;border-radius:999px;font:700 10.5px/1.2 system-ui,sans-serif}' +
+      '.c46 .c46-pal-perso{display:grid;gap:6px;margin:6px 0 10px}.c46 .c46-pal-perso input[type=color]{width:100%;height:48px}' +
       /* V280 : statistiques */
       '.c46-st-periodes{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.c46 .c46-st-periodes button{flex:1;min-height:42px;border-radius:999px}.c46 .c46-st-periodes button[aria-pressed="true"]{background:var(--c-accent,#e8a33d);color:var(--c-accent-texte,#1a120a);border-color:var(--c-accent,#e8a33d);font-weight:800}' +
       '#pileGestion .c46 .c46-grid.c46-st-tuiles,.c46 .c46-grid.c46-st-tuiles,.c46-st-tuiles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:12px 0}.c46-st-tuiles .c46-card{display:flex;flex-direction:column;gap:3px;padding:12px 14px;margin:0}.c46-st-tuiles small{color:var(--c-doux,#b8aea4);font-size:12.5px}.c46-st-tuiles b{font-size:22px;line-height:1.2}' +
@@ -1741,6 +1752,45 @@
     if (prec && !modelePropose(t, tid)) return "";
     return '<div class="c46-actions"><button type="button" class="c46-secondary" data-c46-tpl-retour="' + escapeHtml(prec) + '">↩️ Revenir au modèle précédent : ' + escapeHtml(t ? t.name : "Automatique") + '</button></div>';
   }
+  /* V285 : palettes des modèles Streetwear et Néon (couleurs propres au modèle, que le studio ne change pas). */
+  function apercuPalette(v, nom) {
+    var fond = v ? v["--c-pm-fond"] : "#0a0a0f", carte = v ? v["--c-pm-carte"] : "#14141b", acc = v ? v["--c-pm-accent"] : "#d4f24a", txt = v ? v["--c-pm-accent-texte"] : "#0b0b0b";
+    return '<span class="c46-pal-mock" style="background:' + fond + '"><span class="c46-pal-mock__titre">' + escapeHtml(nom) + '<i style="color:' + acc + '">69</i></span>' +
+      '<span class="c46-pal-mock__carte" style="background:' + carte + '"></span><span class="c46-pal-mock__btn" style="background:' + acc + ';color:' + txt + '">Ajouter</span></span>';
+  }
+  function blocPalette(tid, choix) {
+    var PM = window.STVPalettesModeles;
+    if (!PM || !PM.famille(tid)) return "";
+    var c = PM.normaliser(choix), id = c ? c.id : "", acc = c && c.accent ? c.accent : "#ff7a1a";
+    var origine = PM.ORIGINE[PM.famille(tid)];
+    var nomModele = PM.famille(tid) === "neon" ? "Néon" : "Streetwear";
+    var boutons = PM.PALETTES.map(function (p) {
+      var v = p.id === "perso" ? PM.valeurs({ id: "perso", accent: acc }) : (p.id ? PM.valeurs({ id: p.id }) : { "--c-pm-fond": origine.fond, "--c-pm-carte": origine.carte, "--c-pm-accent": origine.accent, "--c-pm-accent-texte": PM.texteSur(origine.accent) });
+      return '<button type="button" class="c46-pal" data-c46-pal="' + p.id + '" aria-pressed="' + (p.id === id ? "true" : "false") + '">' + apercuPalette(v, "ABC") +
+        '<b>' + escapeHtml(p.nom) + '</b>' + (p.sous ? '<small>' + escapeHtml(p.sous) + '</small>' : '') + '</button>';
+    }).join("");
+    return '<p class="c46-pal-titre">🎨 Couleurs du modèle ' + nomModele + '</p><p class="c46-muted">Ce modèle a ses propres couleurs, toujours sur fond sombre. Choisissez une palette : toute votre vitrine suit (boutons, prix, menus, écran de chargement).</p>' +
+      '<input type="hidden" id="c46-r-pal" value="' + escapeHtml(id) + '"><div class="c46-pal-grille" role="group" aria-label="Palette du modèle">' + boutons + '</div>' +
+      '<div class="c46-pal-perso" id="c46-pal-perso"' + (id === "perso" ? "" : " hidden") + '><label for="c46-r-pal-accent">Ma couleur d’accent</label>' +
+      '<input id="c46-r-pal-accent" type="color" value="' + escapeHtml(acc) + '"><p class="c46-muted" id="c46-pal-alerte" role="status">' + alertePalette(acc) + '</p></div>';
+  }
+  function alertePalette(acc) {
+    var PM = window.STVPalettesModeles;
+    return PM && !PM.lisible(acc) ? "⚠️ Cette couleur est trop sombre : elle se verra mal sur le fond noir. Choisissez une teinte plus vive ou plus claire." : "Le fond de la vitrine est légèrement teinté de cette couleur.";
+  }
+  function majPalettePerso() {
+    var PM = window.STVPalettesModeles, champ = document.getElementById("c46-r-pal-accent"), bouton = document.querySelector('[data-c46-pal="perso"]');
+    if (!PM || !champ) return;
+    if (bouton) { var m = bouton.querySelector(".c46-pal-mock"); if (m) m.outerHTML = apercuPalette(PM.valeurs({ id: "perso", accent: champ.value }), "ABC"); }
+    var al = document.getElementById("c46-pal-alerte"); if (al) al.textContent = alertePalette(champ.value);
+  }
+  function choisirPalette(id) {
+    var champ = document.getElementById("c46-r-pal"); if (!champ) return;
+    champ.value = id;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-c46-pal]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-c46-pal") === id ? "true" : "false"); });
+    var perso = document.getElementById("c46-pal-perso"); if (perso) perso.hidden = id !== "perso";
+    champ.dispatchEvent(new Event("change", { bubbles: true })); /* « Enregistrer les modifications » apparaît */
+  }
   function studioView(st) {
     var TD = window.Corner69TemplateDesign, TP = window.Corner69Templates;
     if (!TD) return "";
@@ -1751,7 +1801,8 @@
     var d = TD.normalize(enreg || enregInactif || null);
     return '<h3>Modèle et studio visuel</h3><p class="c46-muted">Choisissez le modèle de votre vitrine, puis personnalisez-le. Sans personnalisation cochée, la vitrine garde la palette et le style du modèle.</p>' +
       '<div id="c46-studio-preview" class="c46-studio-preview" style="margin:10px 0 14px" aria-label="Aperçu de la vitrine" role="img"></div>' +
-      '<label>Modèle de la vitrine</label><input type="hidden" id="c46-r-tpl" data-c46-apparence="template" value="' + escapeHtml(tid) + '">' + choixModeles(tid, infos.secteur) + retourModele(infos, tid) + choixBoutonAjout(typeof infos.bouton_ajout === "string" ? infos.bouton_ajout : "") +
+      '<label>Modèle de la vitrine</label><input type="hidden" id="c46-r-tpl" data-c46-apparence="template" value="' + escapeHtml(tid) + '">' + choixModeles(tid, infos.secteur) + retourModele(infos, tid) +
+      '<div id="c46-pal-bloc">' + blocPalette(tid, infos.palette_modele) + '</div>' + choixBoutonAjout(typeof infos.bouton_ajout === "string" ? infos.bouton_ajout : "") +
       '<p class="c46-muted">Les modèles « Signature » ont leur propre style complet (police, mise en page, couleurs) : la personnalisation ci-dessous ne s’applique pas à eux.</p>' +
       '<label class="c46-gps-optin"><input id="c46-r-d-actif" type="checkbox"' + (enreg ? " checked" : "") + '> Personnaliser le design de ce modèle</label>' +
       '<h4>Couleurs</h4>' + COULEURS_STUDIO.map(function (c) { return '<label for="c46-r-d-' + c[0] + '">' + c[1] + '</label><input id="c46-r-d-' + c[0] + '" type="color" value="' + escapeHtml(d[c[0]]) + '">'; }).join("") +
@@ -1801,6 +1852,10 @@
     var avant = typeof infos.template_id === "string" ? infos.template_id : "";
     if (tid !== avant) infos.template_precedent = avant;   /* V189 : permet « Revenir au modèle précédent » */
     infos.template_id = tid;
+    /* V285 : palette du modèle (le bloc n'existe que pour Streetwear et Néon ; sinon le choix précédent est gardé). */
+    if (document.getElementById("c46-r-pal") && window.STVPalettesModeles) {
+      infos.palette_modele = window.STVPalettesModeles.normaliser({ id: txt46("c46-r-pal"), accent: txt46("c46-r-pal-accent") }) || null;
+    }
     if (document.getElementById("c46-r-bouton")) {
       var bt = txt46("c46-r-bouton");
       if (BOUTONS_AJOUT.some(function (b) { return b[0] === bt; })) infos.bouton_ajout = bt;
@@ -3211,6 +3266,8 @@
       message("Modèle précédent sélectionné. Enregistrez les réglages pour le remettre en ligne.", "success");
       return;
     }
+    var palBtn = event.target.closest("[data-c46-pal]");
+    if (palBtn) { choisirPalette(palBtn.getAttribute("data-c46-pal")); return; }
     var pick = event.target.closest(".c46-pick");
     if (pick && !pick.hasAttribute("data-pl-pick")) {
       var rowP = pick.parentNode, champ = document.querySelector('input[data-c46-apparence="' + pick.getAttribute("data-pick-key") + '"]');
@@ -3643,9 +3700,18 @@
 
   function surFormStudio(event) {
     var id = event.target && event.target.id;
+    if (id === "c46-r-pal-accent") { majPalettePerso(); return; }
+    if (id === "c46-r-tpl") {
+      var bloc = document.getElementById("c46-pal-bloc"), PMt = window.STVPalettesModeles;
+      if (bloc && PMt) {
+        var enCours = document.getElementById("c46-r-pal") ? { id: txt46("c46-r-pal"), accent: txt46("c46-r-pal-accent") } : ((state.settings && state.settings.infos) || {}).palette_modele;
+        bloc.innerHTML = blocPalette(event.target.value, enCours);
+      }
+    }
     if (id && (id === "c46-r-tpl" || id.indexOf("c46-r-d-") === 0)) majApercuStudio();
   }
   root.addEventListener("input", surFormStudio);
+  root.addEventListener("change", function (e) { if (e.target && e.target.id === "c46-r-tpl") surFormStudio(e); });
   root.addEventListener("input", function (e) { var t = e.target; if (t && (/^c46-(r-|bot-|pname|price|description)/.test(t.id || "") || (t.classList && (t.classList.contains("c46-opt-nom") || t.classList.contains("c46-opt-prix"))))) majApercusLive(); });
   root.addEventListener("change", function (e) {
     if (!e.target || e.target.id !== "c46-tg-mode") return;

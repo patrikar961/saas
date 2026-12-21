@@ -27,12 +27,12 @@
    1. STREETWEAR (c69-51) — noir, jaune acide, titres massifs
    ========================================================= */
 :root[data-template-id="c69-51"]{
-  --c-fond:#0a0a0f !important;--c-carte:#14141b !important;--c-carte2:#1c1c25 !important;--c-texte:#f4f4f6 !important;
-  --c-doux:#9d9daa !important;--c-accent:#d4f24a !important;--c-accent-texte:#0a0a0f !important;--c-bordure:rgba(255,255,255,.09) !important;
+  --c-fond:var(--c-pm-fond,#0a0a0f) !important;--c-carte:var(--c-pm-carte,#14141b) !important;--c-carte2:var(--c-pm-carte2,#1c1c25) !important;--c-texte:#f4f4f6 !important;
+  --c-doux:#9d9daa !important;--c-accent:var(--c-pm-accent,#d4f24a) !important;--c-accent-texte:var(--c-pm-accent-texte,#0a0a0f) !important;--c-bordure:rgba(255,255,255,.09) !important;
   --sw-titre:"STV Anton",Impact,"Arial Narrow",sans-serif;
 }
 :root[data-template-id="c69-51"]:not(#_) body{font-family:"STV Inter",system-ui,-apple-system,sans-serif}
-:root[data-template-id="c69-51"]:not(#_) .tete{background:#0a0a0f;border-bottom:1px solid rgba(255,255,255,.07)}
+:root[data-template-id="c69-51"]:not(#_) .tete{background:var(--c-pm-fond,#0a0a0f);border-bottom:1px solid rgba(255,255,255,.07)}
 :root[data-template-id="c69-51"]:not(#_) .marque__nom{font-family:var(--sw-titre);font-weight:400;font-size:23px;letter-spacing:.2px;text-transform:uppercase}
 :root[data-template-id="c69-51"]:not(#_) .marque__tag{letter-spacing:.12em;text-transform:uppercase;font-size:9.5px}
 :root[data-template-id="c69-51"]:not(#_) .rond{border-radius:50%;border:1px solid rgba(255,255,255,.14);background:transparent}
@@ -48,7 +48,7 @@
 :root[data-template-id="c69-51"]:not(#_) .titre--sec,:root[data-template-id="c69-51"]:not(#_) .titre{font-family:var(--sw-titre);font-weight:400;font-size:36px;text-transform:uppercase;letter-spacing:0;line-height:1}
 :root[data-template-id="c69-51"]:not(#_) .sec__compte{letter-spacing:.16em;text-transform:uppercase;font-size:10.5px}
 :root[data-template-id="c69-51"]:not(#_) .puce{background:transparent;border:1px solid rgba(255,255,255,.16);color:var(--c-texte);padding:9px 16px;font-weight:500}
-:root[data-template-id="c69-51"]:not(#_) .puce[aria-pressed="true"]{background:var(--c-accent);color:#0a0a0f;font-weight:700}
+:root[data-template-id="c69-51"]:not(#_) .puce[aria-pressed="true"]{background:var(--c-accent);color:var(--c-accent-texte,#0a0a0f);font-weight:700}
 :root[data-template-id="c69-51"]:not(#_) .champ{background:#111118;border-color:rgba(255,255,255,.14);border-radius:12px}
 :root[data-template-id="c69-51"]:not(#_) .btn--accent{border-radius:999px}
 :root[data-template-id="c69-51"]:not(#_) #grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;align-items:start}
@@ -63,8 +63,8 @@
 :root[data-template-id="c69-51"]:not(#_) .fiche__prix{font-family:var(--sw-titre);font-weight:400;font-size:34px}
 :root[data-template-id="c69-51"]:not(#_) .mini-plus{border-radius:50%;width:34px;height:34px}
 :root[data-template-id="c69-51"]:not(#_) .carte__etat{border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px}
-:root[data-template-id="c69-51"]:not(#_) .carte__etat--badge{background:var(--c-accent);color:#0a0a0f;border:0}
-:root[data-template-id="c69-51"]:not(#_) .carte__etat--rupture{background:#0a0a0f;color:#fff;border:0}
+:root[data-template-id="c69-51"]:not(#_) .carte__etat--badge{background:var(--c-accent);color:var(--c-accent-texte,#0a0a0f);border:0}
+:root[data-template-id="c69-51"]:not(#_) .carte__etat--rupture{background:var(--c-pm-fond,#0a0a0f);color:#fff;border:0}
 :root[data-template-id="c69-51"]:not(#_) .onglets{background:rgba(10,10,15,.94)}
 
 /* =========================================================
