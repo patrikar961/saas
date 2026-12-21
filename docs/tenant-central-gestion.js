@@ -1607,6 +1607,7 @@
     else if (f === "signature") {
       var SIGM = { fashion: ["#0a0a0f", "#d4f24a", "#ececef"], cafe: ["#2b211b", "#e7b77d", "#fbf6ee"], florist: ["#fbf3f1", "#b9506f", "#f6e4e3"],
         restaurant: ["#0f1f19", "#c9a45c", "#1b3329"], service: ["#faf8f4", "#1d1b19", "#f1ece4"], grocery: ["#14532d", "#d9f99d", "#ffffff"] }[t.architecture] || ["#111", "#e8a33d", "#333"];
+      if (t.style === "neon") SIGM = ["#050605", "#dcff4f", "#1a1f15"]; /* V279 : modèle Néon */
       h = '<div style="flex:1;border-radius:6px;background:' + SIGM[0] + ';padding:6px;display:flex;flex-direction:column;gap:4px;border:1px solid rgba(0,0,0,.15)">' +
         '<div style="height:9px;width:70%;background:' + SIGM[1] + ';border-radius:2px"></div><div style="height:5px;width:45%;background:' + SIGM[1] + ';opacity:.55;border-radius:2px"></div>' +
         '<div style="display:flex;gap:4px;margin-top:auto"><div style="flex:1;height:26px;background:' + SIGM[2] + ';border-radius:4px"></div><div style="flex:1;height:26px;background:' + SIGM[2] + ';border-radius:4px"></div></div></div>';
@@ -1853,7 +1854,10 @@
       champ46("c46-r-nom", "Nom de la boutique", st.nom) + champ46("c46-r-slogan", "Slogan", st.slogan) +
       champ46("c46-r-baseline", "Ligne d’horaires", st.baseline, "text", "Affichée dans la page Infos de la boutique.") +
       '<h4>Textes de la page d’accueil</h4>' +
-      champ46("c46-r-accroche", "Accroche d’accueil", st.accroche) +
+      champ46("c46-r-accroche", "Accroche d’accueil", st.accroche, "text", (function () { /* V279 : astuce propre au modèle Néon */
+        var tp = window.Corner69Templates && window.Corner69Templates.get((st.infos || {}).template_id || "");
+        return tp && tp.style === "neon" ? "Modèle Néon : entourez des mots de deux étoiles pour les surligner, par exemple **différents horizons**." : "";
+      })()) +
       champ46("c46-r-hero-titre", "Titre de la page d’accueil (1re ligne)", (st.infos || {}).hero_titre, "text", "Vide = texte proposé selon votre activité.") +
       champ46("c46-r-hero-accent", "Titre de la page d’accueil (2e ligne, en couleur)", (st.infos || {}).hero_accent) +
       '<label for="c46-r-bandeau" style="display:flex;gap:10px;align-items:flex-start;margin:14px 0"><input id="c46-r-bandeau" type="checkbox"' + (((st.infos || {}).bandeau_actif === true) ? " checked" : "") + ' style="width:auto;margin-top:3px"><span>Afficher mes médias du catalogue en bannière sur l’accueil<br><small class="c46-muted">Décoché : aucune bannière n’est ajoutée automatiquement.</small></span></label>' +

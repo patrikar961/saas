@@ -25,7 +25,7 @@ res = lire("supabase/functions/boutique-resolve/index.ts")
 verifier('"platform_modeles_boutique_v189"' in res and re.search(r"modeles\s*[,}]", res) is not None, "la boutique publique renvoie les modèles proposés")
 
 adm = lire("supabase/functions/admin-boutiques/index.ts")
-verifier('body.action === "modele"' in adm and "^c69-(0[1-9]|[1-5][0-9]|60)$" in adm, "action « modele » réservée aux modèles connus")
+verifier('body.action === "modele"' in adm and "^c69-(0[1-9]|[1-6][0-9]|70)$" in adm, "action « modele » réservée aux modèles connus (V279 : jusqu'à c69-70)")
 verifier(adm.index('body.action === "modele"') > adm.index("adminIds.includes(user.id)"), "réglage de la galerie seulement après la vérification administrateur")
 verifier('row.modeles_autorises' in adm, "modèles proposés enregistrés par boutique")
 

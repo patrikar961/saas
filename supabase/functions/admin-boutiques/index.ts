@@ -137,7 +137,7 @@ Deno.serve(async (req) => {
     // V189 : galerie des modèles — retirer un modèle de la liste proposée aux commerçants ou le conseiller.
     if (body.action === "modele") {
       const templateId = String(body.template_id ?? "");
-      if (!/^c69-(0[1-9]|[1-5][0-9]|60)$/.test(templateId)) return json({ error: "Modèle inconnu." }, 400);
+      if (!/^c69-(0[1-9]|[1-6][0-9]|70)$/.test(templateId)) return json({ error: "Modèle inconnu." }, 400);
       if (typeof body.propose !== "boolean" || typeof body.conseille !== "boolean") return json({ error: "Réglage du modèle invalide." }, 400);
       const { error: modeleError } = await db.from("platform_modeles").upsert({
         template_id: templateId, propose: body.propose, conseille: body.propose && body.conseille, maj_le: new Date().toISOString(),
