@@ -23,9 +23,9 @@
   var pages = {
     /* Audit synchro démo : la démo utilise la VRAIE console du produit, branchée sur un serveur simulé local. */
     "gestion.html": ["storefront-templates.js?v=232", "prechargeur.js?v=236", "contacts.js?v=271", "legal.js?v=226", "demo-serveur.js?v=256", "tenant-central-gestion.js?v=269", "demo-mode.js?v=226"],
-    "livreur.html": ["nav.js?v=226", "courier-api.js?v=226", "livreur-map.js?v=273", "livreur.js?v=273", "demo-mode.js?v=226"],
+    "livreur.html": ["nav.js?v=226", "courier-api.js?v=226", "livreur-map.js?v=275", "livreur.js?v=275", "demo-mode.js?v=226"],
     "reglages.html": ["storefront-templates.js?v=226", "reglages.js?v=237", "demo-mode.js?v=226"],
-    "index.html": ["storefront-templates.js?v=226", "notif-push.js?v=226", "contacts.js?v=271", "paiement.js?v=226", "courier-api.js?v=226", "rendez-vous.js?v=226", "legal.js?v=226", "logo-theme.js?v=255", "protection-images.js?v=253", "app.js?v=274", "demo-mode.js?v=226"]
+    "index.html": ["storefront-templates.js?v=226", "notif-push.js?v=226", "contacts.js?v=271", "paiement.js?v=226", "courier-api.js?v=226", "rendez-vous.js?v=226", "legal.js?v=226", "logo-theme.js?v=255", "protection-images.js?v=253", "app.js?v=275", "demo-mode.js?v=226"]
   };
   var page = Object.keys(pages).find(function (name) {
     return pagePath.endsWith("/" + name) || pagePath === name;
