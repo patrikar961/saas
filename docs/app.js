@@ -265,6 +265,10 @@
       /* V283 : panier mémorisé nettoyé dès que le catalogue est connu. */
       if (ETAT.produits && ETAT.produits.length) { var anciens = nettoyerPanier(); if (anciens.length) setTimeout(function () { dire(anciens.length > 1 ? "Des articles de votre panier ne sont plus disponibles : ils ont été retirés." : (anciens[0] === "un article" ? "Un article de votre panier n’est plus disponible : il a été retiré." : "« " + anciens[0] + " » n’est plus disponible : il a été retiré de votre panier."), ""); }, 1200); }
       if (r[1]) ETAT.reglages = Object.assign({}, ETAT.reglages, r[1]);
+      /* V287 : aperçu d'un modèle sur une boutique d'exemple (voir tenant-loader.js). */
+      if (window.STV_APERCU_MODELE && ETAT.reglages) {
+        ETAT.reglages.infos = Object.assign({}, ETAT.reglages.infos || {}, { template_id: window.STV_APERCU_MODELE });
+      }
       /* V257 : actualiser les liens du pied de page dès que les options admin arrivent du serveur. */
       majLiensLegaux();
       if (ETAT.vue === "legal") rendreLegal();
@@ -308,7 +312,8 @@
         } catch (ePal) {}
       }
       /* V236 : les couleurs réellement affichées sont gardées pour la prochaine visite (voir amorce.js). */
-      if (API.central && window.STVAmorce) { try { window.STVAmorce.memoriser(); } catch (e) {} }
+      /* V287 : un aperçu de modèle n'est pas retenu pour la visite suivante de la boutique d'exemple. */
+      if (API.central && window.STVAmorce && !window.STV_APERCU_MODELE) { try { window.STVAmorce.memoriser(); } catch (e) {} }
     }).catch(function () {
       /* Réglages injoignables : sans thème connu, la palette du secteur reste le repli normal d'une boutique. */
       if (API.central && window.Corner69StoreConfig && !document.documentElement.getAttribute("data-theme")) {

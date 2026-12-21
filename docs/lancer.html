@@ -44,11 +44,14 @@ a{color:inherit}
 .ex-fond[hidden]{display:none}
 .ex-boite{width:min(900px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
 .ex-boite h2{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}.ex-boite p{margin:0 0 14px;color:var(--muted);font-size:14.5px}
-.ex-choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.ex-choix button{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-weight:650;font-size:14px;text-align:left;cursor:pointer}
-.ex-choix button img{width:34px;height:34px;border-radius:10px;flex:none;object-fit:cover;background:#ececef}
-.ex-choix button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
-.ex-choix small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.ex-choix{display:grid;gap:8px}
+.ex-choix label{font-size:13px;font-weight:700;color:var(--muted)}
+.ex-selecteur{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:8px;align-items:center}
+.ex-selecteur select{width:100%;min-height:52px;padding:0 40px 0 14px;border-radius:14px;border:1.5px solid var(--accent);background:var(--panel2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23aeb7c9' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;color:var(--ink);font:inherit;font-size:16px;font-weight:650;-webkit-appearance:none;appearance:none;cursor:pointer;text-overflow:ellipsis}
+.ex-selecteur select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ex-selecteur button{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-size:22px;font-weight:700;cursor:pointer;line-height:1}
+.ex-info{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+.ex-info b{color:var(--ink)}
 .ex-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .ex-ouvrir{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:800;text-decoration:none}
 .ex-fermer{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:650;cursor:pointer}
@@ -464,8 +467,8 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   <div class="ex-boite">
     <div>
       <h2 id="ex-titre">Voir une vraie boutique</h2>
-      <p>Chaque activité a son propre style : police, mise en page et couleurs. Choisis-en une : l’aperçu montre la boutique telle que tes clients la verront. Tout est cliquable, rien n’est vendu.</p>
-      <div class="ex-choix" id="ex-choix"></div>
+      <p>Chaque activité a plusieurs modèles : police, mise en page et couleurs. Choisis-en un, ou fais-les défiler avec les flèches : l’aperçu montre la boutique telle que tes clients la verront. Tout est cliquable, rien n’est vendu.</p>
+      <div class="ex-choix" id="ex-choix"><label for="ex-select">Boutique et modèle</label><div class="ex-selecteur"><button type="button" id="ex-prec" aria-label="Modèle précédent">‹</button><select id="ex-select"></select><button type="button" id="ex-suiv" aria-label="Modèle suivant">›</button></div><p class="ex-info" id="ex-info" aria-live="polite"></p></div>
       <div class="ex-actions"><a class="ex-ouvrir" id="ex-ouvrir" href="index.html?boutique=exemple-cafe" target="_blank" rel="noopener">Ouvrir en grand ↗</a><button type="button" class="ex-fermer" id="ex-fermer">Fermer</button></div>
     </div>
     <div class="ex-tel"><span class="ex-charge">Chargement de l’aperçu…</span><iframe id="ex-apercu" title="Aperçu de la boutique d’exemple" loading="lazy"></iframe></div>
@@ -826,39 +829,64 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
   });
   majTheme();
 
-  /* V190 : boutiques d'exemple — un bouton, une activité, un aperçu avant d'ouvrir. */
-  var EXEMPLES = [
-    { slug: "exemple-streetwear", nom: "Streetwear", desc: "Avenue 69", img: "exemples/streetwear/salomon-1.jpg" },
-    { slug: "exemple-cafe", nom: "Café", desc: "Café Lumière", img: "exemples/cafe/cappuccino.svg" },
-    { slug: "exemple-restaurant", nom: "Restaurant", desc: "La Table d’Anna", img: "exemples/restaurant/menu-midi.svg" },
-    { slug: "exemple-mode", nom: "Mode", desc: "Maison Lin", img: "exemples/mode/tshirt-bio.svg" },
-    { slug: "exemple-fleuriste", nom: "Fleuriste", desc: "Atelier Pétales", img: "exemples/fleuriste/bouquet-saison.svg" },
-    { slug: "exemple-beaute", nom: "Beauté", desc: "Institut Douceur", img: "exemples/beaute/soin-eclat.svg" },
-    { slug: "exemple-epicerie", nom: "Épicerie", desc: "L’Épicerie du Coin", img: "exemples/epicerie/panier-legumes.svg" },
-    { slug: "exemple-artisan", nom: "Artisan", desc: "Atelier Brun", img: "exemples/artisan/vase.svg" },
-    { slug: "exemple-tech", nom: "High-tech", desc: "Volt Store", img: "exemples/tech/casque.svg" },
-    { slug: "exemple-maison", nom: "Maison", desc: "Maison Sève", img: "exemples/maison/lampe.svg" },
-    { slug: "exemple-sport", nom: "Sport", desc: "Arena Sport", img: "exemples/sport/chaussures.svg" }
+  /* V190 → V287 : boutiques d'exemple. Un sélecteur (au lieu de la grille de boutons) qui propose aussi les modèles
+     non montrés jusqu'ici : pour chaque activité, sa boutique d'exemple (modèle Signature) puis les modèles Éditorial,
+     Minimal, Immersif, Mosaïque, Premium et Néon, affichés sur cette même boutique (index.html?…&modele=c69-NN). */
+  var FAMILLES_EX = ["Éditorial", "Minimal", "Immersif", "Mosaïque", "Premium"];
+  /* rang = ordre des activités dans les modèles (c69-01 à 50 par paquets de 5, Néon c69-61 à 70). */
+  var ACTIVITES_EX = [
+    { nom: "Mode & streetwear", court: "Mode", slug: "exemple-mode", boutique: "Maison Lin", rang: 0, vitrines: [["exemple-streetwear", "Avenue 69", "Streetwear"]] },
+    { nom: "Café", court: "Café", slug: "exemple-cafe", boutique: "Café Lumière", rang: 1, vitrines: [["exemple-cafe", "Café Lumière", "Comptoir"]] },
+    { nom: "Restaurant", court: "Restaurant", slug: "exemple-restaurant", boutique: "La Table d’Anna", rang: 3, vitrines: [["exemple-restaurant", "La Table d’Anna", "Bistrot"]] },
+    { nom: "Fleuriste", court: "Fleuriste", slug: "exemple-fleuriste", boutique: "Atelier Pétales", rang: 2, vitrines: [["exemple-fleuriste", "Atelier Pétales", "Atelier floral"]] },
+    { nom: "Beauté & services", court: "Beauté", slug: "exemple-beaute", boutique: "Institut Douceur", rang: 5, vitrines: [["exemple-beaute", "Institut Douceur", "Institut"]] },
+    { nom: "Épicerie", court: "Épicerie", slug: "exemple-epicerie", boutique: "L’Épicerie du Coin", rang: 6, vitrines: [["exemple-epicerie", "L’Épicerie du Coin", "Marché"]] },
+    { nom: "Artisan & créateur", court: "Artisan", slug: "exemple-artisan", boutique: "Atelier Brun", rang: 4, vitrines: [["exemple-artisan", "Atelier Brun", "Atelier"]] },
+    { nom: "High-tech", court: "High-tech", slug: "exemple-tech", boutique: "Volt Store", rang: 7, vitrines: [["exemple-tech", "Volt Store", "Labo"]] },
+    { nom: "Maison & déco", court: "Maison", slug: "exemple-maison", boutique: "Maison Sève", rang: 8, vitrines: [["exemple-maison", "Maison Sève", "Nordique"]] },
+    { nom: "Sport", court: "Sport", slug: "exemple-sport", boutique: "Arena Sport", rang: 9, vitrines: [["exemple-sport", "Arena Sport", "Arène"]] }
   ];
-  var exBt = document.getElementById("exemples"), exP = document.getElementById("ex-panneau"), exChoix = document.getElementById("ex-choix"),
-      exIf = document.getElementById("ex-apercu"), exOuvrir = document.getElementById("ex-ouvrir");
-  exChoix.innerHTML = EXEMPLES.map(function (e, i) {
-    return '<button type="button" data-ex="' + e.slug + '" aria-pressed="' + (i === 0) + '"><img src="' + e.img + '" alt="" width="34" height="34"><span>' + e.nom + '<small>' + e.desc + '</small></span></button>';
+  var EXEMPLES = [];
+  ACTIVITES_EX.forEach(function (a) {
+    a.vitrines.forEach(function (v) { EXEMPLES.push({ id: v[0], slug: v[0], modele: "", groupe: a.nom, libelle: v[1] + " · " + v[2], boutique: v[1], style: v[2] }); });
+    FAMILLES_EX.forEach(function (f, i) {
+      var id = "c69-" + String(a.rang * 5 + i + 1).padStart(2, "0");
+      EXEMPLES.push({ id: a.slug + "|" + id, slug: a.slug, modele: id, groupe: a.nom, libelle: a.court + " · " + f, boutique: a.boutique, style: f });
+    });
+    var neon = "c69-" + (61 + a.rang);
+    EXEMPLES.push({ id: a.slug + "|" + neon, slug: a.rang === 0 ? "exemple-streetwear" : a.slug, modele: neon, groupe: a.nom, libelle: a.court + " · Néon", boutique: a.rang === 0 ? "Avenue 69" : a.boutique, style: "Néon" });
+  });
+  var exBt = document.getElementById("exemples"), exP = document.getElementById("ex-panneau"), exSel = document.getElementById("ex-select"),
+      exInfo = document.getElementById("ex-info"), exIf = document.getElementById("ex-apercu"), exOuvrir = document.getElementById("ex-ouvrir");
+  exSel.innerHTML = ACTIVITES_EX.map(function (a) {
+    return '<optgroup label="' + a.nom + '">' + EXEMPLES.filter(function (e) { return e.groupe === a.nom; }).map(function (e) {
+      return '<option value="' + e.id + '">' + e.libelle + '</option>';
+    }).join("") + '</optgroup>';
   }).join("");
-  function montrerExemple(slug) {
-    var url = "index.html?boutique=" + encodeURIComponent(slug);
+  function exParId(id) { return EXEMPLES.filter(function (e) { return e.id === id; })[0] || EXEMPLES[0]; }
+  function montrerExemple(id) {
+    var e = exParId(id);
+    var url = "index.html?boutique=" + encodeURIComponent(e.slug) + (e.modele ? "&modele=" + e.modele : "");
     if (exIf.getAttribute("src") !== url) exIf.setAttribute("src", url);
     exOuvrir.href = url;
-    Array.prototype.forEach.call(exChoix.querySelectorAll("[data-ex]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-ex") === slug)); });
+    exSel.value = e.id;
+    exInfo.innerHTML = "Modèle <b>" + e.style + "</b> · activité " + e.groupe + " · boutique « " + e.boutique + " »";
+    try { sessionStorage.setItem("stv.exemple", e.id); } catch (er) {}
+  }
+  function exDecaler(pas) {
+    var i = EXEMPLES.indexOf(exParId(exSel.value));
+    montrerExemple(EXEMPLES[(i + pas + EXEMPLES.length) % EXEMPLES.length].id);
   }
   function fermerExemples() { exP.hidden = true; exBt.focus(); }
   exBt.addEventListener("click", function () {
     exP.hidden = false;
-    var choisi = exChoix.querySelector('[aria-pressed="true"]');
-    montrerExemple(choisi ? choisi.getAttribute("data-ex") : EXEMPLES[0].slug);
-    if (choisi) choisi.focus();
+    var dernier = ""; try { dernier = sessionStorage.getItem("stv.exemple") || ""; } catch (er) {}
+    montrerExemple(dernier || EXEMPLES[0].id);
+    exSel.focus();
   });
-  exChoix.addEventListener("click", function (e) { var b = e.target.closest("[data-ex]"); if (b) montrerExemple(b.getAttribute("data-ex")); });
+  exSel.addEventListener("change", function () { montrerExemple(exSel.value); });
+  document.getElementById("ex-prec").addEventListener("click", function () { exDecaler(-1); });
+  document.getElementById("ex-suiv").addEventListener("click", function () { exDecaler(1); });
   document.getElementById("ex-fermer").addEventListener("click", fermerExemples);
   exP.addEventListener("click", function (e) { if (e.target === exP) fermerExemples(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !exP.hidden) fermerExemples(); }, true);

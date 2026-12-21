@@ -25,7 +25,7 @@
     "gestion.html": ["storefront-templates.js?v=279", "prechargeur.js?v=236", "contacts.js?v=271", "legal.js?v=226", "demo-serveur.js?v=280", "tenant-central-gestion.js?v=286", "demo-mode.js?v=226"],
     "livreur.html": ["nav.js?v=226", "courier-api.js?v=226", "livreur-map.js?v=278", "livreur.js?v=278", "demo-mode.js?v=226"],
     "reglages.html": ["storefront-templates.js?v=279", "reglages.js?v=237", "demo-mode.js?v=226"],
-    "index.html": ["storefront-templates.js?v=279", "notif-push.js?v=281", "contacts.js?v=271", "paiement.js?v=226", "courier-api.js?v=226", "rendez-vous.js?v=226", "legal.js?v=226", "logo-theme.js?v=255", "protection-images.js?v=253", "app.js?v=286", "demo-mode.js?v=226"]
+    "index.html": ["storefront-templates.js?v=279", "notif-push.js?v=281", "contacts.js?v=271", "paiement.js?v=226", "courier-api.js?v=226", "rendez-vous.js?v=226", "legal.js?v=226", "logo-theme.js?v=255", "protection-images.js?v=253", "app.js?v=287", "demo-mode.js?v=226"]
   };
   var page = Object.keys(pages).find(function (name) {
     return pagePath.endsWith("/" + name) || pagePath === name;
@@ -222,6 +222,14 @@
       throw new Error("Cette boutique n'est pas encore ouverte.");
     }
     window.CORNER69_TENANT = data.boutique;
+    /* V287 : aperçu d'un autre modèle sur une boutique d'exemple (sélecteur « Exemples » de la page d'accueil),
+       ex. index.html?boutique=exemple-mode&modele=c69-61. Seulement pour les boutiques d'exemple : une vraie
+       boutique s'affiche toujours avec le modèle choisi par son commerçant. Rien n'est enregistré. */
+    var modeleApercu = params.get("modele") || "";
+    if (data.boutique.exemple === true && /^c69-(0[1-9]|[1-6][0-9]|70)$/.test(modeleApercu)) {
+      data.boutique.template_id = modeleApercu;
+      window.STV_APERCU_MODELE = modeleApercu;
+    }
     /* V236 : thème publié par le commerçant, appliqué dès la réponse du résolveur (avant les scripts et les réglages).
        Identique à celui déjà affiché (mémoire de la visite précédente) : on ne touche à rien. */
     if (page === "index.html" && window.Corner69Theme && typeof data.boutique.theme === "string" &&

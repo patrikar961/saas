@@ -28,19 +28,29 @@ const PROD = { id: "cappuccino", nom: "Cappuccino", rayon: "boissons-chaudes", p
     assert.equal(await p.isVisible("#ex-panneau"), false);
     await p.click("#exemples"); await p.waitForTimeout(200);
     assert.equal(await p.isVisible("#ex-panneau"), true); ok("le bouton « Exemples » ouvre le panneau");
-    assert.deepEqual(await p.$$eval("#ex-choix [data-ex]", x => x.map(e => e.getAttribute("data-ex"))),
-      ["exemple-streetwear", "exemple-cafe", "exemple-restaurant", "exemple-mode", "exemple-fleuriste", "exemple-beaute", "exemple-epicerie", "exemple-artisan", "exemple-tech", "exemple-maison", "exemple-sport"]); ok("onze activités proposées");
+    /* V287 : un sélecteur (au lieu de la grille) : les boutiques d'exemple + les modèles non montrés jusqu'ici. */
+    const opts = await p.$$eval("#ex-select option", x => x.map(o => o.value));
+    assert.equal(opts.length, 70, "options : " + opts.length);
+    for (const s of ["exemple-streetwear", "exemple-cafe", "exemple-restaurant", "exemple-fleuriste", "exemple-beaute", "exemple-epicerie", "exemple-artisan", "exemple-tech", "exemple-maison", "exemple-sport"]) assert.ok(opts.includes(s), s);
+    const ids = opts.filter(v => v.includes("|")).map(v => v.split("|")[1]).sort();
+    assert.deepEqual(ids, Array.from({ length: 50 }, (_, i) => "c69-" + String(i + 1).padStart(2, "0")).concat(Array.from({ length: 10 }, (_, i) => "c69-" + (61 + i))));
+    assert.equal(await p.$$eval("#ex-select optgroup", x => x.length), 10); ok("sélecteur : 10 activités, chaque boutique d'exemple + les 60 autres modèles (c69-01 à 50, Néon 61 à 70)");
     assert.equal(await p.getAttribute("#ex-apercu", "src"), "index.html?boutique=exemple-streetwear"); ok("l'aperçu montre d'abord le streetwear");
-    const imgs = await p.$$eval("#ex-choix img", x => x.map(i => i.naturalWidth > 0)); assert.ok(imgs.every(Boolean)); ok("les visuels s'affichent");
-    await p.click('[data-ex="exemple-fleuriste"]');
+    await p.selectOption("#ex-select", "exemple-fleuriste");
     assert.equal(await p.getAttribute("#ex-apercu", "src"), "index.html?boutique=exemple-fleuriste");
-    assert.equal(await p.getAttribute("#ex-ouvrir", "href"), "index.html?boutique=exemple-fleuriste");
-    assert.equal(await p.getAttribute('[data-ex="exemple-fleuriste"]', "aria-pressed"), "true"); ok("choisir le fleuriste change l'aperçu et le lien « Ouvrir en grand »");
+    assert.equal(await p.getAttribute("#ex-ouvrir", "href"), "index.html?boutique=exemple-fleuriste"); ok("choisir le fleuriste change l'aperçu et le lien « Ouvrir en grand »");
+    await p.selectOption("#ex-select", "exemple-cafe|c69-07");
+    assert.equal(await p.getAttribute("#ex-apercu", "src"), "index.html?boutique=exemple-cafe&modele=c69-07");
+    assert.match(await p.textContent("#ex-info"), /Minimal.*Café/); ok("un modèle non montré avant (Café · Minimal) s'affiche sur la boutique d'exemple du café");
+    await p.click("#ex-suiv"); assert.equal(await p.inputValue("#ex-select"), "exemple-cafe|c69-08");
+    await p.click("#ex-prec"); await p.click("#ex-prec"); assert.equal(await p.inputValue("#ex-select"), "exemple-cafe|c69-06"); ok("flèches ‹ › : modèle précédent / suivant");
+    await p.selectOption("#ex-select", "exemple-mode|c69-61");
+    assert.equal(await p.getAttribute("#ex-apercu", "src"), "index.html?boutique=exemple-streetwear&modele=c69-61"); ok("Mode · Néon s'affiche sur Avenue 69");
     await p.keyboard.press("Escape"); assert.equal(await p.isVisible("#ex-panneau"), false); ok("Échap ferme le panneau");
     await ctx.close();
 
     /* 2. Vitrine d'exemple et vitrine normale */
-    async function vitrine(exemple) {
+    async function vitrine(exemple, modele) {
       const c = await b.newContext({ viewport: { width: 430, height: 900 } }), v = await c.newPage(); v.on("pageerror", e => erreurs.push(e.message));
       const appels = [];
       await c.route(/^https?:\/\/(?!localhost)/, r => { const u = r.request().url(), rep = o => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(o) });
@@ -50,8 +60,8 @@ const PROD = { id: "cappuccino", nom: "Cappuccino", rayon: "boissons-chaudes", p
           if (corps.action === "catalogue") return rep({ ok: true, produits: [PROD], categories: [{ id: "boissons-chaudes", nom: "Boissons chaudes", emoji: " " }], reglages: { nom: "Café Lumière", modes_publics: { meetup: true } } });
           return rep({ ok: true }); }
         return rep({}); });
-      await v.goto(U + "index.html?boutique=exemple-cafe"); await v.waitForTimeout(2000);
-      const res = {
+      await v.goto(U + "index.html?boutique=exemple-cafe" + (modele ? "&modele=" + modele : "")); await v.waitForTimeout(2000);
+      const res = { tpl: await v.evaluate(() => document.documentElement.getAttribute("data-template-id")),
         bandeau: await v.evaluate(() => { const e = document.getElementById("stv-exemple"); return e ? e.innerText : ""; }),
         image: await v.evaluate(() => { const i = [...document.querySelectorAll("img")].find(x => /exemples\/cafe\/cappuccino\.svg/.test(x.getAttribute("src") || "")); return i ? i.naturalWidth > 0 : false; }),
         commande: await v.evaluate(() => window.Corner69API && window.Corner69API.commander ? "api" : "absente"),
@@ -67,6 +77,10 @@ const PROD = { id: "cappuccino", nom: "Cappuccino", rayon: "boissons-chaudes", p
     assert.match(ex.bandeau, /Boutique d’exemple/); assert.match(ex.bandeau, /Créer la mienne/); ok("vitrine d'exemple : bandeau « Boutique d'exemple · Créer la mienne »");
     assert.equal(ex.image, true); ok("vitrine d'exemple : le visuel du produit s'affiche (pas d'emoji)");
     if (ex.refus !== "pas-de-fonction") { assert.match(ex.refus, /Boutique d’exemple : rien n’est vendu/); assert.ok(!ex.appels.includes("create-order")); ok("vitrine d'exemple : une commande est refusée sans rien envoyer au serveur"); }
+    assert.equal(ex.tpl, "c69-06"); ok("vitrine d'exemple : son propre modèle sans paramètre");
+    const exm = await vitrine(true, "c69-66"); assert.equal(exm.tpl, "c69-66"); ok("vitrine d'exemple + modele=c69-66 : aperçu de ce modèle");
+    const exk = await vitrine(true, "c69-99"); assert.equal(exk.tpl, "c69-06"); ok("modèle inconnu : ignoré");
+    const norm = await vitrine(false, "c69-66"); assert.equal(norm.tpl, "c69-06"); ok("vraie boutique : le paramètre modele est ignoré (le choix du commerçant fait foi)");
     const nor = await vitrine(false);
     assert.equal(nor.bandeau, ""); ok("vitrine normale : pas de bandeau");
     if (nor.refus !== "pas-de-fonction") { assert.ok(nor.appels.includes("create-order"), "appels : " + nor.appels.join(",")); ok("vitrine normale : la commande part normalement"); }
