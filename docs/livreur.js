@@ -66,7 +66,7 @@
             return;
           }
           var h = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-          temoin(true, "🟢 Position partagée avec le client (" + ref + ") · dernier envoi à " + h);
+          temoin(true, "🟢 Position partagée avec le client (" + ref + ") · dernier envoi à " + h + ". Gardez cette page ouverte : si vous la quittez, le client voit votre dernière position (10 min au plus).");
         }, function (e) {
           temoin(false, "⚠️ Envoi impossible : " + ((e && e.message) || "réseau indisponible") + ". Nouvel essai dans 15 s.");
         });

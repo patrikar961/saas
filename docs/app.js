@@ -2729,7 +2729,16 @@
           carteHost = zonePosition.querySelector("[data-carte-position-livreur]");
         }
         var horodatage = zonePosition.querySelector("[data-position-horodatage]");
-        if (horodatage) { horodatage.textContent = "Dernière position reçue : " + heure(maj); horodatage.classList.remove("position-perimee"); }
+        /* V275 : le livreur a pu quitter son application (le GPS d'une page s'arrête en arrière-plan) :
+           on garde sa dernière position, avec son âge, au lieu de la faire disparaître. */
+        var ageMin = Math.floor(Math.max(0, Date.now() - Date.parse(maj || "")) / 60000);
+        var ancienne = isFinite(ageMin) && ageMin >= 1;
+        if (horodatage) {
+          horodatage.textContent = ancienne
+            ? "📍 Dernière position connue à " + heure(maj) + " (il y a " + ageMin + " min). Le livreur a quitté son application ou n’a plus de réseau : elle se mettra à jour dès son retour."
+            : "Dernière position reçue : " + heure(maj);
+          horodatage.classList.toggle("position-perimee", ancienne);
+        }
         var lienPos = zonePosition.querySelector("[data-lien-position]");
         if (lienPos) lienPos.href = "https://www.google.com/maps?q=" + encodeURIComponent(lat + "," + lng);
         dernierePositionFraiche = Date.now(); derniereHeurePosition = maj;
@@ -2746,10 +2755,10 @@
               var note = zonePosition && zonePosition.querySelector("[data-tuiles-ko]");
               if (note) note.hidden = false;
             });
-            marqueurPositionClient = L.marker([lat, lng]).addTo(cartePositionClient).bindPopup("Dernière position du livreur");
+            marqueurPositionClient = L.marker([lat, lng], { opacity: ancienne ? 0.55 : 1 }).addTo(cartePositionClient).bindPopup("Dernière position du livreur");
           } else {
             marqueurPositionClient.setLatLng([lat, lng]);
-            if (marqueurPositionClient.setOpacity) marqueurPositionClient.setOpacity(1);
+            if (marqueurPositionClient.setOpacity) marqueurPositionClient.setOpacity(ancienne ? 0.55 : 1);
             cartePositionClient.panTo([lat, lng], { animate: true, duration: 0.5 });
           }
           window.setTimeout(function () { if (cartePositionClient) cartePositionClient.invalidateSize(); }, 80);

@@ -523,9 +523,16 @@
   };
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && etat.watch !== null) {
-      /* Pause (pas un arrêt voulu) : l'accord est conservé et le partage reprend au retour. */
+      /* Pause (pas un arrêt voulu) : l'accord est conservé et le partage reprend au retour.
+         V275 : le téléphone coupe le GPS des pages en arrière-plan ; on arrête l'écoute locale SANS effacer la
+         dernière position côté serveur : le client la garde (« il y a N min », 10 minutes au plus).
+         « Masquer ma position » l'efface toujours immédiatement. */
       var accord = etat.consentement;
-      basculerPosition();
+      etat.generationGps++;
+      if (navigator.geolocation) navigator.geolocation.clearWatch(etat.watch);
+      etat.watch = null;
+      etat.dernierEnvoiGps = 0;
+      majBouton();
       etat.consentement = accord; etat.reprendreAuRetour = accord;
     } else if (!document.hidden && etat.reprendreAuRetour) {
       reprendreSiConsenti();
