@@ -93,3 +93,60 @@
 .c46-verif-medias figure{margin:0;display:grid;gap:4px}
 .c46-verif-medias figcaption{font-size:12px;font-weight:700}
 .c46-verif-medias img,.c46-verif-medias video{width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:#000}
+
+/* V277 : réglages sur téléphone — liste compacte façon « Réglages » du téléphone.
+   Icône en tuile alignée en haut, titre lisible sur une ligne, description sur deux lignes, chevron ›.
+   Une rubrique ouverte prend la page (les autres se cachent, « ‹ » pour revenir).
+   Le bouton « Enregistrer » ne flotte au-dessus du contenu que s'il y a des modifications. */
+@media (max-width:700px){
+  .c46 .c46-reglages{padding:14px 12px!important}
+  .c46 .c46-reglages>h2{font-size:22px;margin:2px 4px 4px}
+  .c46 .c46-reglages>.c46-muted{margin:0 4px 12px;font-size:14px}
+  .c46 .c46-reglages>.c46-groupe{margin:0!important;border-radius:0!important;border-width:0 0 1px!important;border-color:var(--c-bordure,#443a31)!important;background:var(--c-carte2,#211c18)!important}
+  .c46 .c46-reglages>.c46-groupe:first-of-type{border-radius:16px 16px 0 0!important}
+  .c46 .c46-reglages>.c46-groupe:last-of-type{border-radius:0 0 16px 16px!important;border-bottom-width:0!important}
+  .c46 .c46-reglages>.c46-groupe:only-of-type{border-radius:16px!important}
+  .c46 .c46-reglages>.c46-groupe>summary{display:grid!important;grid-template-columns:44px minmax(0,1fr) 16px;align-items:center;column-gap:12px;padding:14px 14px!important;min-height:72px;font-size:inherit!important;border:0!important}
+  .c46 .c46-reglages>.c46-groupe>summary .c46-gico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.06);font-size:24px;line-height:1;overflow:hidden}
+  .c46 .c46-reglages>.c46-groupe>summary .c46-gico .c46-ico-perso{width:34px!important;height:34px!important}
+  .c46 .c46-reglages>.c46-groupe>summary .c46-gtxt{font-size:17px!important;font-weight:700;line-height:1.25;gap:2px!important}
+  .c46 .c46-reglages>.c46-groupe>summary small{font-size:13.5px!important;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .c46 .c46-reglages>.c46-groupe>summary::after{content:"›"!important;transform:none!important;font-size:26px;line-height:1;margin:0!important;color:var(--c-doux,#b8aea4)!important;text-align:right}
+  .c46 .c46-reglages>.c46-groupe>summary:active{background:rgba(255,255,255,.05)}
+  /* Rubrique ouverte : plein écran, retour « ‹ Réglages » */
+  .c46 .c46-reglages:has(>.c46-groupe[open])>.c46-groupe:not([open]),
+  .c46 .c46-reglages:has(>.c46-groupe[open])>h2,
+  .c46 .c46-reglages:has(>.c46-groupe[open])>.c46-muted,
+  .c46 .c46-reglages:has(>.c46-groupe[open])>.c46-alertes-etat{display:none!important}
+  .c46 .c46-reglages>.c46-groupe[open]{border-radius:0!important;border:0!important;background:transparent!important}
+  .c46 .c46-reglages>.c46-groupe[open]>summary{grid-template-columns:auto 36px minmax(0,1fr);padding:4px 2px 14px!important;min-height:0;background:transparent}
+  .c46 .c46-reglages>.c46-groupe[open]>summary::before{content:"‹";font-size:32px;line-height:1;color:var(--c-accent,#e8a33d);padding-right:4px}
+  .c46 .c46-reglages>.c46-groupe[open]>summary::after{content:none!important}
+  .c46 .c46-reglages>.c46-groupe[open]>summary .c46-gico{width:36px;height:36px;font-size:20px;border-radius:10px}
+  .c46 .c46-reglages>.c46-groupe[open]>summary .c46-gico .c46-ico-perso{width:28px!important;height:28px!important}
+  .c46 .c46-reglages>.c46-groupe[open]>summary .c46-gtxt{font-size:20px!important}
+  .c46 .c46-reglages>.c46-groupe[open]>summary small{display:none}
+  .c46 .c46-reglages>.c46-groupe[open]>.c46-acc-body{padding:0!important}
+  /* Bouton : à sa place tant que rien n'a changé ; collé en bas avec un rappel dès qu'il y a une modification */
+  :root .c46 .c46-reglages>.c46-sticky{position:static;background:none;padding:16px 0 4px;margin:0}
+  :root .c46 .c46-reglages.c46-modifie>.c46-sticky{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom,0px))!important;padding:10px 0 8px;background:linear-gradient(to top,var(--c-fond,#0b0a09) 75%,transparent)}
+  .c46 .c46-reglages .c46-sticky .c46-primary{width:100%;min-height:52px;font-size:17px}
+  .c46-modif-info{display:none}
+  .c46 .c46-reglages.c46-modifie .c46-modif-info{display:block;width:100%;text-align:center;font-size:12.5px;color:var(--c-doux,#b8aea4);margin-bottom:6px}
+  /* Le texte de bas de page ne passe plus sous la barre d'onglets */
+  .c46 .c46-foot{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:700px){
+  :root .c46 .c46-reglages>.c46-sticky{display:flex;flex-direction:column;align-items:stretch}
+  /* Rubriques à l'intérieur d'une famille : même rythme, icône en petite tuile */
+  .c46 .c46-reglages .c46-groupe .c46-acc:not(.c46-sub)>summary{padding:13px 14px;font-size:16px;line-height:1.3;gap:12px;min-height:58px}
+  .c46 .c46-reglages .c46-sico{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.06);font-size:18px;line-height:1;overflow:hidden}
+  .c46 .c46-reglages .c46-sico .c46-ico-perso{width:26px!important;height:26px!important}
+  .c46 .c46-reglages .c46-sico:empty{display:none}
+}
+@media (max-width:700px){
+  #pileGestion .c46 .c46-reglages>.c46-sticky{display:flex!important;flex-direction:column;align-items:stretch}
+  #pileGestion .c46 .c46-reglages>.c46-sticky{gap:6px!important}
+  #pileGestion .c46 .c46-reglages>.c46-sticky>*{grid-column:1/-1;width:100%;margin:0!important;min-height:0}
+  #pileGestion .c46 .c46-reglages>.c46-sticky>.c46-primary{min-height:52px}
+}

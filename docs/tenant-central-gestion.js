@@ -2239,7 +2239,7 @@
     if (JSON.stringify(d).length > LIMITE_REGLAGES) return "Les réglages dépassent la taille autorisée : retirez des médias de catalogue ou raccourcissez les textes.";
     return "";
   }
-  var ICONES_RUBRIQUES = { "Préchargeur": "⏳", "Suivi GPS": "📍", "Identité": "🏷️", "Livraison": "🚚", "Modes de service": "🤝", "Règlement": "💳", "Parrainage": "🎁", "Canaux": "💬", "Questions": "📝", "Noms des étapes": "🏷️", "Rendez-vous": "📅", "Vérification": "🪪", "Coordonnées": "📞", "Fenêtre": "📲", "Apparence": "🎨", "Modèle": "🖌️", "Notifications": "🔔", "Variantes": "🧩", "Informations légales": "⚖️" };
+  var ICONES_RUBRIQUES = { "Préchargeur": "⏳", "Suivi GPS": "📍", "Identité": "🏷️", "Livraison": "🚚", "Modes de service": "🤝", "Règlement": "💳", "Parrainage": "🎁", "Canaux": "💬", "Questions": "📝", "Noms des étapes": "🏷️", "Rendez-vous": "📅", "Vérification": "🪪", "Coordonnées": "📞", "Fenêtre": "📲", "Apparence": "🎨", "Modèle": "🖌️", "Notifications": "🔔", "Variantes": "🧩", "Informations légales": "⚖️", "Messages envoyés": "✉️", "Comment vos clients": "💡", "Sur ce téléphone": "📱", "Assistance": "🛟" };
   /* V203 : icônes personnelles des rubriques. Un fichier déposé dans docs/icones/ (ex. ma-boutique.svg ou identite.png)
      remplace l'émoji de la rubrique du même nom ; sans fichier, l'émoji reste. Les essais sont gardés en mémoire le temps de la page. */
   var ICONES_PERSO = {};
@@ -2290,7 +2290,7 @@
         var o = state.accOpen[cs] === true;
         return '<details class="c46-acc c46-sub" data-acc="' + escapeHtml(cs) + '"' + (o ? " open" : "") + '><summary>' + st + '</summary><div class="c46-acc-body">' + sp.slice(f + 5) + '</div></details>';
       }).join("");
-      return '<details class="c46-acc" data-acc="' + escapeHtml(cle) + '"' + (ouvert ? " open" : "") + '><summary><span data-icone="' + nomIcone(cleIcone) + '">' + icone + '</span> ' + titre + '</summary><div class="c46-acc-body">' + corps + '</div></details>';
+      return '<details class="c46-acc" data-acc="' + escapeHtml(cle) + '"' + (ouvert ? " open" : "") + '><summary><span class="c46-sico" data-icone="' + nomIcone(cleIcone) + '">' + icone + '</span> ' + titre + '</summary><div class="c46-acc-body">' + corps + '</div></details>';
     }).join("");
   }
   /* Les rubriques des réglages sont rangées en quatre familles repliables (au lieu d'une longue liste).
@@ -2323,10 +2323,12 @@
     var gps = '<h3>Suivi GPS du livreur</h3>' +
       '<label class="c46-gps-optin"><input id="c46-gps-optin" type="checkbox"' + (state.settings && state.settings.suivi_gps_client === true ? ' checked' : '') + '> Autoriser le suivi GPS du livreur pour mes clients</label>' +
       '<p class="c46-muted">Désactivé par défaut. Quand cette option est coupée, la position du livreur n’est pas accessible au client. Le livreur doit aussi accepter le partage depuis son téléphone.</p>';
-    return '<div class="c46-card"><h2>Réglages de la boutique</h2><p class="c46-muted">Tout est rangé par thème. Ouvrez une rubrique, modifiez uniquement ce dont vous avez besoin, puis enregistrez. Vos autres réglages restent inchangés.</p>' +
+    /* V277 : liste façon « Réglages » du téléphone — une rubrique s'ouvre en plein écran (retour « ‹ Réglages »),
+       et le bouton d'enregistrement ne flotte au-dessus du contenu que lorsqu'il y a des modifications. */
+    return '<div class="c46-card c46-reglages"><h2>Réglages de la boutique</h2><p class="c46-muted">Touchez une rubrique, modifiez ce dont vous avez besoin, puis enregistrez.</p>' +
       etatAlertesView() +
       reglagesGroupes(boutiqueView() + gps + apparenceView() + telegramView() + pushView() + commentPrevenusView() + assistanceView()) +
-      '<div class="c46-actions c46-sticky"><button class="c46-primary" data-c46="save-settings">Enregistrer les réglages</button></div></div>';
+      '<div class="c46-actions c46-sticky"><span class="c46-modif-info" aria-hidden="true">Modifications non enregistrées</span><button class="c46-primary" data-c46="save-settings">Enregistrer les réglages</button></div></div>';
   }
   /* V222 : en haut des réglages, l'essentiel en un coup d'œil — où arrivent MES commandes, avec un bouton pour activer. */
   function telegramRelie() { var t = state.telegram; return !!(t && t !== false && (t.mode === "own" || t.mode === "shared") && t.chat_id); }
@@ -2860,6 +2862,31 @@
     var d = event.target;
     if (d && d.classList && d.classList.contains("c46-acc")) { state.accOpen[d.getAttribute("data-acc")] = d.open; if (d.open) centrerChoix(d); }
   }, true);
+  /* V277 : sur téléphone, un appui sur une famille des réglages ferme les autres et l'affiche en haut de l'écran
+     (seulement au toucher : une ouverture faite par le programme ne ferme rien). */
+  root.addEventListener("click", function (e) {
+    var s = e.target && e.target.closest ? e.target.closest("details.c46-groupe>summary") : null;
+    if (!s || !(window.matchMedia && window.matchMedia("(max-width:700px)").matches)) return;
+    var d = s.parentNode;
+    if (d.open) return;
+    Array.prototype.forEach.call(root.querySelectorAll("details.c46-groupe[open]"), function (x) { if (x !== d) { x.open = false; state.accOpen[x.getAttribute("data-acc")] = false; } });
+    var carte = d.closest(".c46-reglages");
+    if (carte && carte.scrollIntoView) setTimeout(function () { try { carte.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (err) { carte.scrollIntoView(); } }, 30);
+  });
+  /* V277 : modifications non enregistrées → le bouton « Enregistrer » apparaît en bas de l'écran (sinon il reste à sa place). */
+  function marquerReglagesModifies(el) {
+    var carte = el && el.closest && el.closest(".c46-reglages");
+    if (carte && !carte.classList.contains("c46-modifie")) {
+      carte.classList.add("c46-modifie");
+      var b = carte.querySelector('[data-c46="save-settings"]'); if (b) b.textContent = "Enregistrer les modifications";
+    }
+  }
+  root.addEventListener("input", function (e) { if (e.target && e.target.matches && e.target.matches("input,textarea,select")) marquerReglagesModifies(e.target); });
+  root.addEventListener("change", function (e) { if (e.target && e.target.matches && e.target.matches("input,textarea,select")) marquerReglagesModifies(e.target); });
+  root.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("[data-pl-val],[data-pl-pick],[data-pas],[data-c46-color],[data-c46='emoji-suivi'],[data-c46='pl-retirer'],[data-c46='pl-plein']") : null;
+    if (t) marquerReglagesModifies(t);
+  });
   /* V176 → V187 : boutons de l'offre (redirection vers la page de paiement sécurisée Stripe). */
   root.addEventListener("click", function (e) {
     var t = e.target && e.target.closest ? e.target.closest("[data-c46='abo-payer'],[data-c46='abo-gerer'],[data-c46='abo-passer'],[data-c46='abo-maint']") : null;

@@ -25,6 +25,11 @@ async function entrer(p,U){await p.goto(U+"gestion.html?mode=local&boutique=mobi
  const hautFeuille=await p.evaluate(()=>document.querySelector('.c46-plus__feuille').getBoundingClientRect().top);await p.click('.c46-plus__fond',{position:{x:200,y:Math.max(60,Math.round(hautFeuille)-12)}}); /* V276 : la feuille est plus haute, on touche la zone sombre juste au-dessus */await p.waitForTimeout(150);assert.equal(await p.isVisible("#c46-plus"),false);ok("toucher le fond referme « Plus »");
  await p.click('.c46-barre [data-c46="plus"]');await p.click('.c46-plus__feuille [data-tab="settings"]');await p.waitForTimeout(900);
  assert.match(await p.textContent("#c46-content"),/Réglages de la boutique/);assert.match(await p.getAttribute('.c46-barre [data-c46="plus"]',"class"),/active/);
+ /* V277 : sans modification, le bouton est à la fin des réglages (on le fait défiler) ; après une modification, il est collé en bas. Dans les deux cas, jamais sous la barre. */
+ await p.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await p.waitForTimeout(200);
+ const sauver0=await p.$eval('[data-c46="save-settings"]',e=>e.closest(".c46-sticky").getBoundingClientRect().bottom),barre0=await p.$eval(".c46-barre",e=>e.getBoundingClientRect().top);
+ assert.ok(sauver0<=barre0+1,"Enregistrer (sans modification) au-dessus de la barre");
+ await p.evaluate(()=>{const i=document.querySelector(".c46-reglages input");i.dispatchEvent(new Event("change",{bubbles:true}));window.scrollTo(0,0);});await p.waitForTimeout(200);
  const sauver=await p.$eval('[data-c46="save-settings"]',e=>e.closest(".c46-sticky").getBoundingClientRect().bottom),barre=await p.$eval(".c46-barre",e=>e.getBoundingClientRect().top);
  assert.ok(sauver<=barre+1,"Enregistrer au-dessus de la barre");ok("réglages ouverts depuis « Plus » ; « Enregistrer » reste au-dessus de la barre");
  await p.click('.c46-barre [data-tab="home"]');await p.waitForTimeout(800);
