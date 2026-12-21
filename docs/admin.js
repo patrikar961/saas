@@ -1,5 +1,7 @@
 (function(){"use strict";
   var cfg=window.CORNER69_ADMIN_CONFIG||{},token="",$=function(id){return document.getElementById(id);};
+  /* V281 : la session sert aussi au bloc « Alertes sur ce téléphone » (admin-alertes.js). */
+  window.STVAdmin={jeton:function(){return token;}};
   var notice=$("notice"),login=$("login"),app=$("app"),stores=$("stores");
   function say(msg,bad){msg=String(msg||"");if(/RLS|runtime/i.test(msg))msg="Activation impossible : cette boutique n'est pas encore prête. Elle peut rester en brouillon.";else if(/supabase|PLATFORM_|ADMIN_USER_IDS|secret serveur/i.test(msg))msg="Service d'administration indisponible pour le moment.";notice.textContent=msg;notice.style.borderColor=bad?"#a94b4b":"#53633a";}
   function ready(){return /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cfg.supabaseUrl||"")&&!!cfg.publishableKey;}

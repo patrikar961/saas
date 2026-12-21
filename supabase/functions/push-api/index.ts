@@ -4,7 +4,9 @@
 //   « abonner-client »      public : un client suit SA commande (référence + jeton de suivi vérifiés).
 //   « abonner-commercant »  commerçant connecté : reçoit les nouvelles commandes de sa boutique.
 //   « desabonner »          supprime un abonnement (adresse d'abonnement connue du seul téléphone).
-//   « evenement »           appelé par la base (déclencheur) avec un secret interne : nouvelle commande, étape.
+//   « evenement »           appelé par la base (déclencheur) avec un secret interne : nouvelle commande, étape, inscription (V281).
+//   « abonner-admin »       administrateur ShopTavitrine connecté (ADMIN_USER_IDS) : prévenu des inscriptions (V281).
+//   « tester-admin »        administrateur : notification d'essai sur ses téléphones abonnés (V281).
 // Secrets utilisés (déjà présents) : SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_ORIGIN. Aucun nouveau réglage.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { b64u, deb64u, envoyer, genererClesVapid, type Abonnement, type ClesVapid } from "./webpush.ts";
@@ -44,6 +46,7 @@ async function clesVapid(db: any, retour = false): Promise<ClesVapid> {
       // Clé illisible (secret serveur changé) : nouvelle paire ; les anciens abonnements ne peuvent plus servir.
       if (retour) throw new Error("clé de notification illisible");
       await db.from("tenant_push_subscriptions").delete().neq("audience", "");
+      await db.from("platform_admin_push").delete().neq("endpoint", "");
       await db.from("platform_push_config").update({ public_key: null, private_cipher: null, private_iv: null }).eq("id", 1).eq("public_key", c.public_key);
       return await clesVapid(db, true);
     }
@@ -77,19 +80,19 @@ const ETAPES_MODE: Record<string, Record<string, string>> = {
 };
 
 // deno-lint-ignore no-explicit-any
-async function diffuser(db: any, abonnements: any[], donnees: Record<string, unknown>) {
+async function diffuser(db: any, abonnements: any[], donnees: Record<string, unknown>, table = "tenant_push_subscriptions") {
   if (!abonnements.length) return { envoyes: 0 };
   const cles = await clesVapid(db);
   let envoyes = 0;
   await Promise.all(abonnements.map(async (a) => {
     const code = await envoyer({ endpoint: a.endpoint, p256dh: a.p256dh, auth: a.auth }, donnees, cles);
-    if (code >= 200 && code < 300) { envoyes++; await db.from("tenant_push_subscriptions").update({ last_ok_at: new Date().toISOString(), fail_count: 0 }).eq("id", a.id); }
-    else if (code === 404 || code === 410) await db.from("tenant_push_subscriptions").delete().eq("id", a.id); // abonnement expiré
+    if (code >= 200 && code < 300) { envoyes++; await db.from(table).update({ last_ok_at: new Date().toISOString(), fail_count: 0 }).eq("id", a.id); }
+    else if (code === 404 || code === 410) await db.from(table).delete().eq("id", a.id); // abonnement expiré
     else {
       console.error("push", code);
       // Après 10 échecs d'affilée, l'abonnement est abandonné.
-      if ((a.fail_count ?? 0) >= 9) await db.from("tenant_push_subscriptions").delete().eq("id", a.id);
-      else await db.from("tenant_push_subscriptions").update({ fail_count: (a.fail_count ?? 0) + 1 }).eq("id", a.id);
+      if ((a.fail_count ?? 0) >= 9) await db.from(table).delete().eq("id", a.id);
+      else await db.from(table).update({ fail_count: (a.fail_count ?? 0) + 1 }).eq("id", a.id);
     }
   }));
   return { envoyes };
@@ -120,6 +123,7 @@ Deno.serve(async (req) => {
       const endpoint = str(body.endpoint, 1000);
       if (!/^https:\/\//.test(endpoint)) return json({ ok: false, error: "Demande invalide." }, 400, o);
       await db.from("tenant_push_subscriptions").delete().eq("endpoint", endpoint);
+      await db.from("platform_admin_push").delete().eq("endpoint", endpoint);
       return json({ ok: true }, 200, o);
     }
 
@@ -129,6 +133,19 @@ Deno.serve(async (req) => {
       const recu = req.headers.get("x-push-secret") ?? "";
       if (!conf?.internal_secret || !egal(recu, conf.internal_secret)) return json({ ok: false }, 401, o);
       const type = str(body.type, 12), oid = str(body.order_id, 40), bid = str(body.boutique_id, 40);
+      /* V281 : nouvelle inscription d'un commerçant → téléphones de l'administrateur. */
+      if (type === "inscription") {
+        const { data: bi } = await db.from("platform_boutiques").select("slug,nom,secteur,owner_email").eq("id", bid).maybeSingle();
+        if (!bi) return json({ ok: true, envoyes: 0 }, 200, o);
+        const { data: ab } = await db.from("platform_subscriptions").select("offre").eq("boutique_id", bid).maybeSingle();
+        const { data: admins } = await db.from("platform_admin_push").select("id,endpoint,p256dh,auth,fail_count").limit(20);
+        const siteA = /^https:\/\/[a-z0-9.-]+$/i.test(origine) ? origine : "";
+        return json({ ok: true, ...(await diffuser(db, admins ?? [], {
+          titre: "🆕 Nouvelle inscription",
+          corps: `${str(bi.nom, 60)} · offre ${ab?.offre === "essentielle" ? "Essentielle" : "Complète"} · à encaisser\n${str(bi.owner_email, 80)}`,
+          url: siteA ? `${siteA}/admin.html` : "", tag: "inscription-" + str(bi.slug, 49),
+        }, "platform_admin_push")) }, 200, o);
+      }
       const { data: cmd } = await db.from("tenant_orders").select("id,ref,statut,client,totaux").eq("boutique_id", bid).eq("id", oid).maybeSingle();
       const { data: b } = await db.from("platform_boutiques").select("slug,nom").eq("id", bid).maybeSingle();
       if (!cmd || !b) return json({ ok: true, envoyes: 0 }, 200, o);
@@ -166,6 +183,28 @@ Deno.serve(async (req) => {
         return json({ ok: true, ...res }, 200, o);
       }
       return json({ ok: true, envoyes: 0 }, 200, o);
+    }
+
+    /* ---------- V281 : téléphones de l'administrateur ShopTavitrine (prévenu des inscriptions) ---------- */
+    if (action === "abonner-admin" || action === "tester-admin") {
+      const auth = req.headers.get("Authorization") ?? "";
+      if (!auth.startsWith("Bearer ")) return json({ ok: false, error: "Connexion requise." }, 401, o);
+      const { data: ud, error: ue } = await db.auth.getUser(auth.slice(7));
+      if (ue || !ud?.user) return json({ ok: false, error: "Session expirée." }, 401, o);
+      const admins = (Deno.env.get("ADMIN_USER_IDS") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+      if (!admins.includes(ud.user.id)) return json({ ok: false, error: "Accès refusé." }, 403, o);
+      if (action === "tester-admin") {
+        const { data: subs } = await db.from("platform_admin_push").select("id,endpoint,p256dh,auth,fail_count").limit(20);
+        if (!subs || !subs.length) return json({ ok: false, error: "Aucun téléphone n'est encore prévenu : activez d'abord les alertes." }, 409, o);
+        return json({ ok: true, ...(await diffuser(db, subs, { titre: "🔔 Alertes actives", corps: "Vous serez prévenu ici à chaque nouvelle inscription.", url: "", tag: "admin-test" }, "platform_admin_push")) }, 200, o);
+      }
+      const aboA = abonnementValide(body.abonnement);
+      if (!aboA) return json({ ok: false, error: "Abonnement invalide." }, 400, o);
+      const { count } = await db.from("platform_admin_push").select("id", { count: "exact", head: true });
+      if ((count ?? 0) >= 20) return json({ ok: false, error: "Trop d'appareils enregistrés." }, 429, o);
+      const { error } = await db.from("platform_admin_push").upsert({ user_id: ud.user.id, ...aboA }, { onConflict: "endpoint" });
+      if (error) throw error;
+      return json({ ok: true }, 200, o);
     }
 
     /* ---------- Abonnements (boutique ouverte obligatoire) ---------- */

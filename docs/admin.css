@@ -88,3 +88,12 @@
  .store-details>summary{align-items:flex-start}
  .store-details>summary span{max-width:45%}
 }
+/* V281 : alertes d'inscription sur le téléphone de l'administrateur */
+.alertes-admin__tete{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.alertes-admin h2{margin:0 0 6px}
+.alertes-admin p{margin:0 0 6px}
+.alertes-admin__etat{font-weight:700}
+.alertes-admin__btns{display:flex;gap:8px;flex-wrap:wrap}
+.alertes-admin__btns button{min-height:44px}
+.alertes-admin__msg:empty{display:none}
+.alertes-admin__msg[data-ok="0"]{color:#f87171}

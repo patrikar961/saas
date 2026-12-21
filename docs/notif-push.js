@@ -3,6 +3,7 @@
      etat()                         → "indisponible" | "ios-installer" | "refuse" | "actif" | "inactif"
      activerClient(slug, ref, jeton) → suivre SA commande (le serveur vérifie la référence et le jeton de suivi)
      activerCommercant(slug, jeton)  → recevoir les nouvelles commandes (session du commerçant)
+     activerAdmin(jeton), testerAdmin(jeton) → V281 : administrateur prévenu des inscriptions
      desactiver()
    Rien n'est envoyé tant que la personne n'a pas appuyé sur le bouton et accepté la demande du téléphone. */
 (function () {
@@ -83,6 +84,12 @@
         return appel({ action: "abonner-commercant", slug: slug, abonnement: sub.toJSON() }, jetonSession);
       });
     },
+    /* V281 : téléphone de l'administrateur ShopTavitrine (prévenu à chaque inscription). */
+    activerAdmin: function (jetonSession) {
+      if (!jetonSession) return Promise.reject(new Error("Reconnectez-vous puis réessayez."));
+      return abonnement().then(function (sub) { return appel({ action: "abonner-admin", abonnement: sub.toJSON() }, jetonSession); });
+    },
+    testerAdmin: function (jetonSession) { return appel({ action: "tester-admin" }, jetonSession); },
     desactiver: function () {
       if (!supporte()) return Promise.resolve();
       return navigator.serviceWorker.getRegistration().then(function (r) { return r && r.pushManager.getSubscription(); })
