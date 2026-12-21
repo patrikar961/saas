@@ -493,7 +493,8 @@
     if (prefixePrix && p.options && p.options.length > 1) {
       prixCarte = p.options.reduce(function (m, o) { return o.prix < m ? o.prix : m; }, p.options[0].prix);
     }
-    var prix = '<span class="prix">' + prefixePrix + euros(prixCarte) + '</span>';
+    /* V284 : le préfixe a sa propre balise (même texte) pour que les modèles puissent le mettre en petit au-dessus du prix. */
+    var prix = '<span class="prix">' + (prefixePrix ? '<span class="prix__prefixe">' + prefixePrix + '</span>' : '') + euros(prixCarte) + '</span>';
     var libVariantes = infosPrix.bouton_variantes === "voir" ? "Voir produit" : (infosPrix.bouton_variantes === "fiche" ? "Fiche produit" : "Choisir");
     var note = p.note ? '<span class="note"><i>★</i> ' + String(p.note).replace(".", ",") + '</span>' : "";
     var format = p.options[0] ? p.options[0].nom : (p.format || "");
