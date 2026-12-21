@@ -101,6 +101,13 @@
    ["c69-60", "sport", "Arène", "Bleu nuit et orange, titres condensés, étiquettes inclinées"]].forEach(function (x) {
     TEMPLATES.push({ id: x[0], name: ARCHITECTURES[x[1]].name + " · " + x[2], family: "signature", familyName: x[2], architecture: x[1], description: x[3], recommended: false, signature: true });
   });
+  /* V279 : modèle Néon — noir profond, vert acide, titres condensés inclinés, grands boutons de contact.
+     Proposé pour chaque activité : c69-61 à c69-70 (activité = numéro - 61, même ordre que ARCHITECTURES).
+     Dessiné dans styles-neon.css, uniquement sous data-template-style="neon" : aucun autre modèle n'est touché. */
+  Object.keys(ARCHITECTURES).forEach(function (arch, i) {
+    TEMPLATES.push({ id: "c69-" + (61 + i), name: ARCHITECTURES[arch].name + " · Néon", family: "signature", familyName: "Néon", architecture: arch,
+      description: "Noir et vert acide, grande photo, titres inclinés, gros boutons de contact", recommended: false, signature: true, style: "neon" });
+  });
   function getSector(id) { return SECTOR_ARCH[id] || "grocery"; }
   function getWorkflow(sectorOrArchitecture) {
     var arch = ARCHITECTURES[sectorOrArchitecture] ? sectorOrArchitecture : getSector(sectorOrArchitecture);
@@ -149,6 +156,7 @@
     root.setAttribute("data-template-family", t ? t.family : "editorial");
     root.setAttribute("data-template-id", t ? t.id : "auto-" + (sector || "general"));
     root.setAttribute("data-storefront-card", profile.card);
+    if (t && t.style) root.setAttribute("data-template-style", t.style); else if (root.removeAttribute) root.removeAttribute("data-template-style");
     if (!templateId || !t) root.setAttribute("data-catalog-layout", profile.layout);
     return { architecture: arch, profile: profile, template: t };
   }

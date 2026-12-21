@@ -550,6 +550,32 @@
     return principal + secondaires + video;
   }
 
+  /* V279 : modèle Néon — grands boutons de contact sous la photo, bloc « Nous contacter » incliné,
+     et **mots** de l'accroche surlignés. Rien n'est ajouté avec un autre modèle. */
+  function estNeon() { return document.documentElement.getAttribute("data-template-style") === "neon"; }
+  function blocsNeon(r) {
+    ["neonContacts", "neonCta"].forEach(function (id) { var x = document.getElementById(id); if (x) x.remove(); });
+    if (!estNeon()) return;
+    var acc = r.accroche || "";
+    if (acc && /\*\*[^*]+\*\*/.test(acc)) $("#herosTexte").innerHTML = esc(acc).replace(/\*\*([^*]+)\*\*/g, "<mark>$1</mark>");
+    var C = window.Corner69Contacts;
+    if (!C || !Array.isArray(r.contact)) return;
+    var vus = r.contact.filter(C.visible);
+    if (!vus.length) return;
+    var nomDe = function (c) { return (C.parCle[c.cle] || {}).nom || c.cle; };
+    var cible = function (c) { var d = C.parCle[c.cle] || {}; return d.type === "phone" || d.type === "sms" ? "" : ' target="_blank" rel="noopener"'; };
+    var tuiles = vus.slice(0, 2).map(function (c, i) {
+      return '<a class="neon-tuile neon-tuile--' + (i + 1) + '" data-cle="' + esc(c.cle) + '" href="' + C.lien(c.cle, c.valeur) + '"' + cible(c) + '>' + C.logo(c.cle, 26) + '<span>' + esc(nomDe(c)) + '</span></a>';
+    }).join("");
+    var zone = document.createElement("div"); zone.id = "neonContacts"; zone.className = "neon-contacts"; zone.innerHTML = tuiles;
+    var accueil = document.getElementById("accueil"); if (accueil && accueil.parentNode) accueil.parentNode.insertBefore(zone, accueil);
+    var p1 = vus[0], v = String(p1.valeur || "").replace(/^https?:\/\/(www\.)?/, "").replace(/^(t\.me|instagram\.com|wa\.me)\//, "");
+    var poignee = /^(telegram|instagram|tiktok|snapchat|x)$/.test(p1.cle) ? "@" + v.replace(/^@/, "") : v;
+    var cta = document.createElement("div"); cta.id = "neonCta"; cta.className = "neon-cta";
+    cta.innerHTML = '<a class="neon-cta__bloc" href="' + C.lien(p1.cle, p1.valeur) + '"' + cible(p1) + '><span class="neon-cta__txt"><small>Nous contacter sur ' + esc(nomDe(p1)) + '</small><b>' + esc(poignee) + '</b></span><span class="neon-cta__fleche" aria-hidden="true">↗</span></a>' +
+      (vus[1] ? '<a class="neon-cta__lien" data-cle="' + esc(vus[1].cle) + '" href="' + C.lien(vus[1].cle, vus[1].valeur) + '"' + cible(vus[1]) + '>' + C.logo(vus[1].cle, 22) + '<span>Nous contacter sur ' + esc(nomDe(vus[1])) + '</span><span aria-hidden="true">↗</span></a>' : '');
+    var note = document.getElementById("herosNote"); if (note && note.parentNode) note.parentNode.insertBefore(cta, note);
+  }
   function lancerDefilementBanniere() { /* Les visuels complémentaires restent consultables sous le bandeau. */ }
 
   /* V247 : un produit dont la date d'arrivage est à venir n'est pas vendu ; il est annoncé dans « Prochains arrivages ». */
@@ -615,6 +641,7 @@
     $("#compteProduits").textContent = l.length + (l.length > 1 ? " références" : " référence");
     $("#banniere") && ($("#banniere").innerHTML = blocBandeauBoutique());
     lancerDefilementBanniere();
+    blocsNeon(r);
     $("#grille").innerHTML = l.length
       ? l.map(carteHTML).join("")
       : '<div class="vide" style="grid-column:1/-1"><p class="vide__ico">🔍</p><p>Aucun produit ne correspond.</p></div>';

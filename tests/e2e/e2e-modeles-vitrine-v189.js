@@ -45,7 +45,7 @@ const CENTRAL = "https://wsvhjliujvgsarjcnuzt.supabase.co";
     const regles = { autorises: "activite", attribue: "c69-07", caches: ["c69-09"], conseilles: ["c69-08"] };
     let g = await gestion({ slug: "demo", nom: "Demo", secteur: "cafe", template_id: "c69-07", modeles: regles },
       { theme: "marine", modes: { meetup: true }, infos: { template_id: "c69-06" } });
-    assert.deepEqual(await picks(g.p), ["", "c69-08", "c69-06", "c69-07", "c69-10", "c69-52"]);
+    assert.deepEqual(await picks(g.p), ["", "c69-08", "c69-06", "c69-07", "c69-10", "c69-52", "c69-62"]);
     ok("seuls les modèles de l'activité sont proposés, le modèle retiré (c69-09) est absent, le conseillé est en tête");
     assert.equal(await g.p.evaluate(() => document.querySelectorAll("[data-c46-arch]").length), 0); ok("une seule activité : pas de pastilles vers les autres activités");
     assert.match(await g.p.evaluate(() => document.querySelector('[data-pick="c69-08"]').innerText), /⭐[\s\S]*Conseillé/); ok("le modèle conseillé porte une étoile");
@@ -75,7 +75,7 @@ const CENTRAL = "https://wsvhjliujvgsarjcnuzt.supabase.co";
 
     /* 3. Ancien serveur sans réglage des modèles : la galerie reste complète (rien ne disparaît). */
     g = await gestion({ slug: "demo", nom: "Demo", secteur: "cafe", template_id: "" }, { modes: { meetup: true }, infos: {} });
-    assert.equal((await picks(g.p)).length, 7); assert.equal(await g.p.evaluate(() => document.querySelectorAll("[data-c46-arch]").length), 10);
+    assert.equal((await picks(g.p)).length, 8); assert.equal(await g.p.evaluate(() => document.querySelectorAll("[data-c46-arch]").length), 10);
     ok("sans réglage côté serveur : les 10 activités et leurs modèles (dont Signature) restent proposés");
     await g.ctx.close();
 
@@ -95,11 +95,11 @@ const CENTRAL = "https://wsvhjliujvgsarjcnuzt.supabase.co";
       if (u.includes("admin-abonnements")) return rep({ abonnements: [] });
       return rep({}); });
     await pa.goto(U + "admin.html"); await pa.fill("#email", "x@y.fr"); await pa.fill("#password", "motdepasse1"); await pa.click("#loginForm button"); await pa.waitForTimeout(1000);
-    assert.equal(await pa.evaluate(() => document.querySelectorAll("#template option").length), 61); ok("le modèle attribué se choisit dans une liste des 60 modèles (plus « Automatique »)");
+    assert.equal(await pa.evaluate(() => document.querySelectorAll("#template option").length), 71); ok("le modèle attribué se choisit dans une liste des 70 modèles (plus « Automatique »)");
     assert.match((await pa.textContent("#stores")).replace(/\s+/g, " "), /Modèle\s*:?\s*Café & coffee shop · Immersif · choix limité à son activité/); ok("la fiche boutique affiche le nom du modèle et la limite");
-    assert.equal(await pa.evaluate(() => document.querySelectorAll(".g-carte").length), 60);
-    assert.match(await pa.evaluate(() => [...document.querySelectorAll(".g-carte")][7].innerText), /⭐ Café & coffee shop · Immersif[\s\S]*Attribué à 1 boutique/); ok("la galerie montre les 60 modèles, le conseillé et son utilisation");
-    await pa.click('[data-g-arch="cafe"]'); assert.equal(await pa.evaluate(() => document.querySelectorAll(".g-carte").length), 6); ok("filtre par activité");
+    assert.equal(await pa.evaluate(() => document.querySelectorAll(".g-carte").length), 70);
+    assert.match(await pa.evaluate(() => [...document.querySelectorAll(".g-carte")][7].innerText), /⭐ Café & coffee shop · Immersif[\s\S]*Attribué à 1 boutique/); ok("la galerie montre les 70 modèles, le conseillé et son utilisation");
+    await pa.click('[data-g-arch="cafe"]'); assert.equal(await pa.evaluate(() => document.querySelectorAll(".g-carte").length), 7); ok("filtre par activité");
     await pa.click('[data-g-propose="c69-06"]'); await pa.waitForTimeout(500);
     assert.deepEqual(posts[0], { action: "modele", template_id: "c69-06", propose: false, conseille: false });
     assert.ok(await pa.evaluate(() => document.querySelector('[data-g-propose="c69-06"]').closest(".g-carte").classList.contains("off")));

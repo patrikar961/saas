@@ -17,7 +17,10 @@ vm.runInNewContext(source, sandbox, { filename: "storefront-templates.js" });
 const api = sandbox.window.Corner69Templates;
 function assert(condition, message) { if (!condition) throw new Error(message); }
 assert(api.list.filter(function (t) { return !t.signature; }).length === 50, "Le registre doit contenir 50 modèles de base");
-assert(api.list.filter(function (t) { return t.signature; }).length === 10, "V192 → V202 : dix modèles Signature (un par activité)");
+assert(api.list.filter(function (t) { return t.signature && !t.style; }).length === 10, "V192 → V202 : dix modèles Signature (un par activité)");
+/* V279 : dix modèles Néon, un par activité (c69-61 à c69-70). */
+assert(api.list.filter(function (t) { return t.style === "neon"; }).length === 10, "V279 : dix modèles Néon");
+assert(Object.keys(api.architectures).every(function (a, i) { var t = api.get("c69-" + (61 + i)); return t && t.style === "neon" && t.architecture === a; }), "V279 : Néon c69-61..70 dans l'ordre des activités");
 assert(Object.keys(api.architectures).length === 10, "Dix architectures doivent être présentes");
 assert(api.families.length === 5, "Cinq familles visuelles doivent être présentes");
 const original = api.list[0].id;

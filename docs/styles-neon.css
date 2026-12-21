@@ -1,0 +1,104 @@
+/* =========================================================
+   SHOPTAVITRINE V279 — modèle Néon (c69-61 à c69-70)
+   Noir profond, vert acide, titres condensés inclinés, grande photo,
+   gros boutons de contact et bloc « Nous contacter » incliné.
+   Tout est rangé sous :root[data-template-style="neon"] (posé par storefront-templates.js) :
+   aucun autre modèle n'est touché. Les données, le panier et la commande ne changent pas.
+   Police Anton (licence OFL) hébergée sur le site, déclarée dans styles-signature.css.
+   ========================================================= */
+:root[data-template-style="neon"]{
+  --c-fond:#050605 !important;--c-carte:#0e100d !important;--c-carte2:#161a14 !important;--c-texte:#f3f6ee !important;
+  --c-doux:#a3aa9b !important;--c-accent:#dcff4f !important;--c-accent-texte:#050605 !important;--c-bordure:rgba(255,255,255,.1) !important;
+  --neon:#dcff4f;--neon-2:#9b5cff;--neon-titre:"STV Anton",Impact,"Arial Narrow",sans-serif;
+}
+:root[data-template-style="neon"]:not(#_) body{font-family:"STV Inter",system-ui,-apple-system,sans-serif;background:#050605}
+
+/* ---------- En-tête : nom en néon, menu en capitales ---------- */
+:root[data-template-style="neon"]:not(#_) .tete{background:rgba(5,6,5,.92);border-bottom:1px solid rgba(255,255,255,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+:root[data-template-style="neon"]:not(#_) .marque__nom{font-family:var(--neon-titre);font-weight:400;font-size:24px;text-transform:uppercase;letter-spacing:.5px;display:inline-block;transform:skewX(-9deg);
+  color:#fff;text-shadow:0 0 1px var(--neon),0 0 10px color-mix(in srgb,var(--neon) 65%,transparent),0 0 22px color-mix(in srgb,var(--neon) 35%,transparent)}
+:root[data-template-style="neon"]:not(#_) .marque__nom b{color:var(--neon)}
+:root[data-template-style="neon"]:not(#_) .marque__tag{letter-spacing:.2em;text-transform:uppercase;font-size:9.5px;color:var(--c-doux)}
+:root[data-template-style="neon"]:not(#_) .rond{border-radius:50%;border:1px solid rgba(255,255,255,.16);background:transparent;color:#fff}
+:root[data-template-style="neon"]:not(#_) .mode-nav{display:flex!important;order:3;flex:0 0 100%;gap:22px;overflow-x:auto;scrollbar-width:none;padding:2px 0 0}
+:root[data-template-style="neon"]:not(#_) .mode-nav::-webkit-scrollbar{display:none}
+:root[data-template-style="neon"]:not(#_) .mode-nav a[href="#arrivages"],
+:root[data-template-style="neon"]:not(#_) .mode-nav a[href="#modeJournal"],
+:root[data-template-style="neon"]:not(#_) .mode-nav a[href="#avis-accueil"]{display:none}
+:root[data-template-style="neon"]:not(#_) .mode-nav a{font-family:var(--neon-titre);font-weight:400;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:#fff;text-decoration:none;padding:8px 0 9px;border-bottom:3px solid transparent;white-space:nowrap}
+:root[data-template-style="neon"]:not(#_) .mode-nav a:first-child{color:var(--neon);border-bottom-color:var(--neon)}
+:root[data-template-style="neon"]:not(#_) .tete{flex-wrap:wrap}
+
+/* ---------- Grande photo pleine largeur ---------- */
+:root[data-template-style="neon"]:not(#_) #banniere{width:100vw;margin:0 0 18px calc(50% - 50vw)}
+:root[data-template-style="neon"]:not(#_) .banniere{border-radius:0;border:0;aspect-ratio:4/5;min-height:0;max-height:78vh;width:100%;max-width:none;box-shadow:none;margin:0}
+:root[data-template-style="neon"]:not(#_) .banniere:active{transform:none}
+:root[data-template-style="neon"]:not(#_) .banniere__voile{background:linear-gradient(180deg,rgba(5,6,5,.15) 0%,rgba(5,6,5,0) 35%,rgba(5,6,5,.55) 70%,#050605 100%)}
+:root[data-template-style="neon"]:not(#_) .banniere__txt{left:var(--marge,16px);right:var(--marge,16px);bottom:22px;text-align:left}
+:root[data-template-style="neon"]:not(#_) .banniere__nom{font-family:var(--neon-titre);font-weight:400;font-size:clamp(38px,11vw,64px);line-height:.95;text-transform:uppercase;letter-spacing:.5px;
+  display:inline-block;transform:skewX(-10deg) rotate(-4deg);transform-origin:left bottom;color:#fff;
+  text-shadow:0 0 2px var(--neon),0 0 14px color-mix(in srgb,var(--neon) 70%,transparent),0 0 34px color-mix(in srgb,var(--neon) 40%,transparent)}
+:root[data-template-style="neon"]:not(#_) .banniere__accroche{display:block;margin-top:12px;font-family:var(--neon-titre);font-size:18px;letter-spacing:.06em;text-transform:uppercase;color:var(--neon);transform:skewX(-8deg)}
+:root[data-template-style="neon"]:not(#_) .banniere__prix{background:var(--neon);color:#050605;font-weight:800;border-radius:0;transform:skewX(-8deg)}
+:root[data-template-style="neon"]:not(#_) .banniere__galerie{padding:0 var(--marge,16px)}
+:root[data-template-style="neon"]:not(#_) .banniere__galerie img{border-radius:0}
+
+/* ---------- Deux gros boutons de contact ---------- */
+:root[data-template-style="neon"]:not(#_) .neon-contacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:12px;margin:0 0 30px}
+:root[data-template-style="neon"]:not(#_) .neon-tuile{display:flex;align-items:center;justify-content:center;gap:12px;min-height:66px;padding:10px 12px;background:#050605;color:#fff;text-decoration:none;
+  border:1.5px solid rgba(255,255,255,.12);border-top:4px solid var(--neon);font-family:var(--neon-titre);font-size:18px;letter-spacing:.14em;text-transform:uppercase;transition:background .15s}
+:root[data-template-style="neon"]:not(#_) .neon-tuile--2{border-top-color:var(--neon-2)}
+:root[data-template-style="neon"]:not(#_) .neon-tuile:active{background:#11140f}
+:root[data-template-style="neon"]:not(#_) .neon-tuile svg,:root[data-template-style="neon"]:not(#_) .neon-tuile img{width:32px;height:32px;flex:none}
+:root[data-template-style="neon"]:not(#_) .neon-tuile span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- Accueil : « NOUS SOMMES DE / RETOUR ! » ---------- */
+:root[data-template-style="neon"]:not(#_) .heros{background:none;border:0;border-radius:0;box-shadow:none;padding:4px 0 8px;margin-bottom:26px;text-align:left}
+:root[data-template-style="neon"]:not(#_) .heros::before,:root[data-template-style="neon"]:not(#_) .heros::after{display:none}
+:root[data-template-style="neon"]:not(#_) .heros .oeil{display:flex;align-items:center;gap:14px;font-size:11.5px;letter-spacing:.3em;font-weight:700;text-transform:uppercase;color:#fff;margin-bottom:14px}
+:root[data-template-style="neon"]:not(#_) .heros .oeil::before{content:"";width:44px;height:2px;background:var(--neon);flex:none}
+:root[data-template-style="neon"]:not(#_) .heros h1{font-family:var(--neon-titre);font-weight:400;font-size:clamp(30px,9vw,46px);line-height:1;text-transform:uppercase;letter-spacing:.3px;margin:0 0 22px;color:#fff}
+:root[data-template-style="neon"]:not(#_) .heros h1 em{display:block;font-style:normal;color:var(--neon);font-size:clamp(70px,24vw,132px);line-height:.92;letter-spacing:-.5px;transform:skewX(-10deg);transform-origin:left;margin-top:4px}
+:root[data-template-style="neon"]:not(#_) .heros #herosTexte{font-size:19px;line-height:1.6;color:#fff;max-width:40ch;padding-left:18px;border-left:5px solid var(--neon);margin:0 0 6px}
+:root[data-template-style="neon"]:not(#_) .heros #herosTexte mark{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--neon) 38%,transparent) 58%);color:inherit;font-weight:700;padding:0 1px}
+:root[data-template-style="neon"]:not(#_) .preuves{gap:10px;margin-top:22px;padding:0}
+:root[data-template-style="neon"]:not(#_) .preuves li{background:transparent;border:1px solid rgba(255,255,255,.12);border-radius:0;padding:9px 12px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--c-doux)}
+:root[data-template-style="neon"]:not(#_) .preuves li b{font-family:var(--neon-titre);font-weight:400;font-size:22px;letter-spacing:.3px;color:var(--neon)}
+:root[data-template-style="neon"]:not(#_) .mode-hero-cta{display:flex;gap:10px;margin-top:20px}
+:root[data-template-style="neon"]:not(#_) .mode-hero-cta a[href="#modeJournal"]{display:none}
+:root[data-template-style="neon"]:not(#_) .mode-btn--accent,:root[data-template-style="neon"]:not(#_) .btn--accent{border-radius:0;background:var(--neon);color:#050605;font-family:var(--neon-titre);font-weight:400;letter-spacing:.12em;text-transform:uppercase}
+
+/* ---------- Bloc « Nous contacter » incliné ---------- */
+:root[data-template-style="neon"]:not(#_) .neon-cta{margin:28px 0 6px;display:grid;gap:18px}
+:root[data-template-style="neon"]:not(#_) .neon-cta__bloc{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 30px 18px 34px;background:var(--neon);color:#050605;text-decoration:none;
+  clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);box-shadow:0 0 30px color-mix(in srgb,var(--neon) 30%,transparent)}
+:root[data-template-style="neon"]:not(#_) .neon-cta__txt{display:grid;gap:4px;min-width:0}
+:root[data-template-style="neon"]:not(#_) .neon-cta__txt small{font-family:var(--neon-titre);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+:root[data-template-style="neon"]:not(#_) .neon-cta__txt b{font-family:var(--neon-titre);font-weight:400;font-size:clamp(28px,9vw,44px);line-height:1;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root[data-template-style="neon"]:not(#_) .neon-cta__fleche{flex:none;width:46px;height:46px;display:grid;place-items:center;background:#050605;color:var(--neon);font-size:24px;font-weight:800}
+:root[data-template-style="neon"]:not(#_) .neon-cta__lien{display:inline-flex;align-items:center;gap:12px;align-self:start;padding:6px 2px 10px;color:#fff;text-decoration:none;border-bottom:3px solid var(--neon-2);
+  font-family:var(--neon-titre);font-size:16px;letter-spacing:.2em;text-transform:uppercase}
+:root[data-template-style="neon"]:not(#_) .neon-cta__lien svg,:root[data-template-style="neon"]:not(#_) .neon-cta__lien img{width:28px;height:28px;flex:none}
+:root[data-template-style="neon"]:not(#_) .heros #herosNote{color:var(--c-doux)}
+
+/* ---------- Catalogue ---------- */
+:root[data-template-style="neon"]:not(#_) .sec__tete .oeil{letter-spacing:.3em;color:var(--neon)}
+:root[data-template-style="neon"]:not(#_) .titre--sec,:root[data-template-style="neon"]:not(#_) .titre{font-family:var(--neon-titre);font-weight:400;font-size:38px;text-transform:uppercase;letter-spacing:.3px;line-height:1}
+:root[data-template-style="neon"]:not(#_) .sec__compte{letter-spacing:.16em;text-transform:uppercase;font-size:10.5px}
+:root[data-template-style="neon"]:not(#_) .puce{border-radius:0;background:transparent;border:1px solid rgba(255,255,255,.16);color:#fff;padding:9px 16px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:12.5px}
+:root[data-template-style="neon"]:not(#_) .puce[aria-pressed="true"]{background:var(--neon);border-color:var(--neon);color:#050605}
+:root[data-template-style="neon"]:not(#_) .champ{background:#0e100d;border-color:rgba(255,255,255,.14);border-radius:0}
+:root[data-template-style="neon"]:not(#_) #grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px;align-items:start}
+:root[data-template-style="neon"]:not(#_) #grille .carte{background:transparent;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;min-height:0}
+:root[data-template-style="neon"]:not(#_) #grille .carte__media{aspect-ratio:4/5;height:auto;min-height:0;border-radius:0;overflow:hidden;border:1px solid rgba(255,255,255,.08);border-bottom:3px solid var(--neon)}
+:root[data-template-style="neon"]:not(#_) #grille .carte__corps{padding:11px 0 0;gap:5px}
+:root[data-template-style="neon"]:not(#_) #grille .carte__rayon{display:block;font-size:10px;letter-spacing:.2em;font-weight:700;color:var(--neon)}
+:root[data-template-style="neon"]:not(#_) #grille .carte__nom{font-size:15.5px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+:root[data-template-style="neon"]:not(#_) .prix{font-family:var(--neon-titre);font-weight:400;font-size:22px;letter-spacing:.3px;color:#fff}
+:root[data-template-style="neon"]:not(#_) .fiche__prix{font-family:var(--neon-titre);font-weight:400;font-size:34px;color:var(--neon)}
+:root[data-template-style="neon"]:not(#_) .mini-plus{border-radius:0;width:36px;height:36px;background:var(--neon);color:#050605;border:0}
+:root[data-template-style="neon"]:not(#_) .carte__etat{border-radius:0;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px}
+:root[data-template-style="neon"]:not(#_) .carte__etat--badge{background:var(--neon);color:#050605;border:0}
+:root[data-template-style="neon"]:not(#_) .onglets{background:rgba(5,6,5,.95);border-top:1px solid rgba(255,255,255,.08)}
+:root[data-template-style="neon"]:not(#_) .onglet.actif,:root[data-template-style="neon"]:not(#_) .onglet[aria-current="page"]{color:var(--neon)}
+@media (prefers-reduced-motion:reduce){:root[data-template-style="neon"]:not(#_) .neon-tuile{transition:none}}
