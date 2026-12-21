@@ -35,6 +35,12 @@
     });
     if (!n) return false;
     if (typeof m.theme === "string" && /^[a-z0-9-]{1,40}$/.test(m.theme)) racine.setAttribute("data-theme", m.theme);
+    /* V284 : le modèle de vitrine (ex. Streetwear, qui impose ses propres couleurs) est posé lui aussi dès le premier
+       tracé ; sinon l'écran de chargement montrait d'abord les couleurs du studio (fond clair), puis passait au noir. */
+    if (typeof m.tpl === "string" && /^c69-\d{2}$/.test(m.tpl) && !racine.getAttribute("data-template-id")) {
+      racine.setAttribute("data-template-id", m.tpl);
+      if (typeof m.tplStyle === "string" && /^[a-z0-9-]{1,30}$/.test(m.tplStyle)) racine.setAttribute("data-template-style", m.tplStyle);
+    }
     var cl = claire(vars["--c-fond"]);
     if (cl !== null) racine.style.colorScheme = cl ? "light" : "dark";
     var mc = document.querySelector('meta[name="theme-color"]');
@@ -60,7 +66,9 @@
       if (SUR_NOM.test(k)) { var v = s.getPropertyValue(k).trim(); if (v && SUR_VAL.test(v)) vars[k] = v; }
     }
     if (!vars["--c-fond"]) return;
-    ecrire({ theme: racine.getAttribute("data-theme") || "", vars: vars });
+    var tpl = racine.getAttribute("data-template-id") || "";
+    ecrire({ theme: racine.getAttribute("data-theme") || "", vars: vars,
+      tpl: /^c69-\d{2}$/.test(tpl) ? tpl : "", tplStyle: racine.getAttribute("data-template-style") || "" });
   }
 
   /* Toute première visite d'une boutique (aucune mémoire) : on ne montre RIEN tant que les vraies couleurs
