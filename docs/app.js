@@ -262,6 +262,8 @@
       if (ETAT.boutiqueFermee) afficherBoutiqueFermee();
       /* Central : un catalogue vide est une réponse valide, pas un échec à masquer par la démo. */
       if (r[0] && (r[0].length || API.central)) { ETAT.produits = r[0].map(normaliser); ETAT.produitsTous = ETAT.produits.slice(); }
+      /* V283 : panier mémorisé nettoyé dès que le catalogue est connu. */
+      if (ETAT.produits && ETAT.produits.length) { var anciens = nettoyerPanier(); if (anciens.length) setTimeout(function () { dire(anciens.length > 1 ? "Des articles de votre panier ne sont plus disponibles : ils ont été retirés." : (anciens[0] === "un article" ? "Un article de votre panier n’est plus disponible : il a été retiré." : "« " + anciens[0] + " » n’est plus disponible : il a été retiré de votre panier."), ""); }, 1200); }
       if (r[1]) ETAT.reglages = Object.assign({}, ETAT.reglages, r[1]);
       /* V257 : actualiser les liens du pied de page dès que les options admin arrivent du serveur. */
       majLiensLegaux();
@@ -332,6 +334,24 @@
   function articleDe(id) {
     for (var i = 0; i < ETAT.produits.length; i++) if (ETAT.produits[i].id === id) return ETAT.produits[i];
     return null;
+  }
+  /* V283 : un article retiré du catalogue (ou une variante supprimée) restait dans le panier mémorisé du client.
+     La commande plantait alors sans rien afficher (« le bouton ne répond pas »). Ces lignes sont retirées,
+     et le client est prévenu. Rien n'est retiré tant que le catalogue n'est pas chargé. */
+  function nettoyerPanier() {
+    if (!ETAT.produits || !ETAT.produits.length || !ETAT.panier || !ETAT.panier.length) return [];
+    var retires = [];
+    ETAT.panier = ETAT.panier.filter(function (l) {
+      var p = l && articleDe(l.id);
+      if (p && !l.option && p.options && p.options[0]) l.option = p.options[0].id;
+      /* La base refuse une variante inconnue : on exige la variante exacte (optionDe retomberait sur la première). */
+      var varianteOk = !!p && (!p.options || !p.options.length || p.options.some(function (o) { return o.id === l.option; }));
+      var ok = !!p && varianteOk && Number(l.qte) > 0;
+      if (!ok) retires.push(p ? p.nom : "un article");
+      return ok;
+    });
+    if (retires.length) { ecrire(CLE.panier, ETAT.panier); majPastille(); }
+    return retires;
   }
   function totalPanier() {
     return ETAT.panier.reduce(function (t, l) {
@@ -803,17 +823,30 @@
     majNavStreetwear();
   }
   var NAV_SW_OK = false;
+  /* V283 : liens du menu du haut (Accueil, Catalogue…) gérés dès le démarrage, depuis n'importe quelle page
+     (mentions légales, panier…), même si la page d'accueil n'a pas encore été dessinée.
+     Une section absente ou masquée ramène simplement en haut de la boutique au lieu de ne rien faire. */
+  document.addEventListener("click", function (e) {
+    var lien = e.target && e.target.closest ? e.target.closest(".mode-nav a, .mode-hero-cta a") : null; if (!lien) return;
+    if (lien.hasAttribute("data-aller")) return; /* Suivi, Compte… : déjà gérés par le lien [data-aller] (sinon double rafraîchissement). */
+    var h = lien.getAttribute("href") || "";
+    if (h.indexOf("#/") === 0) {
+      var v = h.slice(2) || "boutique";
+      if (VUES.indexOf(v) !== -1) { e.preventDefault(); aller(v); }
+      return;
+    }
+    if (h.charAt(0) !== "#") return;
+    e.preventDefault();
+    var cible = document.getElementById(h.slice(1));
+    if (ETAT.vue !== "boutique") aller("boutique");
+    setTimeout(function () {
+      if (h === "#accueil" || !cible || cible.hidden || !cible.offsetParent) window.scrollTo({ top: 0, behavior: "smooth" });
+      else cible.scrollIntoView({ behavior: "smooth", block: "start" });
+      try { majNavStreetwear(); } catch (e3) {}
+    }, 60);
+  });
   function initNavStreetwear() {
     if (NAV_SW_OK) return; NAV_SW_OK = true;
-    var nav = document.querySelector(".mode-nav");
-    if (nav) nav.addEventListener("click", function (e) {
-      var lien = e.target.closest ? e.target.closest("a") : null; if (!lien) return;
-      var h = lien.getAttribute("href") || ""; if (h.indexOf("#/") === 0 || h.charAt(0) !== "#") return;
-      var cible = document.getElementById(h.slice(1)); if (!cible) return;
-      e.preventDefault();
-      if (ETAT.vue !== "boutique") aller("boutique");
-      setTimeout(function () { if (h === "#accueil") window.scrollTo({ top: 0, behavior: "smooth" }); else cible.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
-    });
     var tic = null;
     window.addEventListener("scroll", function () { if (tic) return; tic = setTimeout(function () { tic = null; majNavStreetwear(); }, 80); }, { passive: true });
     window.addEventListener("hashchange", function () { setTimeout(majNavStreetwear, 120); });
@@ -1797,9 +1830,9 @@
             '<div class="suggestions" id="suggestionsAdresse" hidden></div>' +
           '<div style="display:flex;gap:9px">' +
             '<div class="bloc-champ" style="flex:0 0 110px"><label class="etiquette" for="cCp">Code postal</label>' +
-              '<input class="champ" id="cCp" inputmode="numeric" autocomplete="postal-code" value="' + esc(p.codePostal) + '" placeholder="56100"></div>' +
+              '<input class="champ" id="cCp" inputmode="numeric" autocomplete="postal-code" value="' + esc(p.codePostal) + '" placeholder="5 chiffres"></div>' +
             '<div class="bloc-champ" style="flex:1"><label class="etiquette" for="cVille">Ville</label>' +
-              '<input class="champ" id="cVille" autocomplete="address-level2" value="' + esc(p.ville) + '" placeholder="Lorient"></div>' +
+              '<input class="champ" id="cVille" autocomplete="address-level2" value="' + esc(p.ville) + '" placeholder="Votre ville"></div>' +
           '</div>'
         : '<div class="bandeau" style="margin-bottom:13px">' +
             '<b>Retrait sur place.</b> Le point de rendez-vous vous sera envoyé par la boutique ' +
@@ -1808,7 +1841,8 @@
           '</div>') +
       '<div class="bloc-champ"><label class="etiquette" for="cCreneau">Créneau souhaité</label>' +
         '<select class="champ" id="cCreneau">' +
-          ((ETAT.reglages && ETAT.reglages.livraison && ETAT.reglages.livraison.creneaux) || ["Dès que possible"])
+          /* V283 : une liste de créneaux vide donnait un menu vide ; on propose alors « Dès que possible ». */
+          (function () { var cr = ETAT.reglages && ETAT.reglages.livraison && ETAT.reglages.livraison.creneaux; return Array.isArray(cr) && cr.filter(Boolean).length ? cr.filter(Boolean) : ["Dès que possible"]; })()
             .map(function (c) {
               return '<option' + (c === ETAT.creneau ? " selected" : "") + '>' + esc(c) + '</option>';
             }).join("") +
@@ -2044,7 +2078,6 @@
     /* Le parrainage coupé ne s'affiche pas du tout : le
        commerçant l'allume depuis sa gestion. */
     if (!r.actif) return "";
-    var type = r.type === "fixe" ? "€" : " %";
     var info = ETAT.remiseInfo;
     var message = "";
     if (info && info.ok) {
@@ -2057,8 +2090,10 @@
       '<label class="etiquette" for="cParrain">Code parrainage (facultatif)</label>' +
       '<input class="champ" id="cParrain" autocomplete="off" placeholder="STV-XXXXX" value="' +
         esc(ETAT.codeParrain) + '" style="text-transform:uppercase">' +
-      '<p class="form__aide">Un code vous a été donné ? Saisissez-le : la remise s\'applique ' +
-        'immédiatement à votre panier.' + esc(type) + '</p>' +
+      /* V283 : l'unité « € » était collée seule en fin de phrase ; on annonce maintenant la remise réelle. */
+      '<p class="form__aide">Un code vous a été donné ? Saisissez-le : la remise s\'applique immédiatement à votre panier' +
+        (Number(r.filleul) > 0 ? ' (' + (r.type === "fixe" ? euros(Number(r.filleul)) : esc(String(Number(r.filleul))) + ' %') + ' de remise' +
+          (Number(r.minimum) > 0 ? ' dès ' + euros(Number(r.minimum)) + ' d\'achat' : '') + ')' : '') + '.</p>' +
       message +
     '</div>';
   }
@@ -2286,6 +2321,14 @@
   }
 
   function envoyerCommande() {
+    /* V283 : articles qui n'existent plus → retirés avant d'envoyer, avec un message clair. */
+    var retires = nettoyerPanier();
+    if (retires.length) {
+      dire((retires.length > 1 ? "Des articles ne sont plus disponibles et ont été retirés" : (retires[0] === "un article" ? "Un article n'est plus disponible et a été retiré" : "« " + retires[0] + " » n'est plus disponible et a été retiré")) + " de votre panier. Vérifiez puis confirmez à nouveau.", "ko");
+      if (!ETAT.panier.length) { aller("panier"); return; }
+      rendreCommander(); return;
+    }
+    if (!ETAT.panier.length) { dire("Votre panier est vide.", "ko"); aller("panier"); return; }
     var f = {
       nom: $("#cNom"), tel: $("#cTel"), adr: $("#cAdr"),
       cp: $("#cCp"), ville: $("#cVille"), creneau: $("#cCreneau"), note: $("#cNote")
@@ -3533,7 +3576,15 @@
         return;
       }
 
-      if (t.closest("[data-envoyer-commande]")) { envoyerCommande(); return; }
+      if (t.closest("[data-envoyer-commande]")) {
+        /* V283 : une erreur imprévue ne doit jamais laisser le bouton muet. */
+        try { envoyerCommande(); } catch (errCmd) {
+          try { console.error(errCmd); } catch (e2) {}
+          var bC = $("[data-envoyer-commande]"); if (bC) { bC.disabled = false; bC.textContent = "Confirmer la commande"; }
+          dire("La commande n'a pas pu partir. Réessayez ; si cela continue, contactez la boutique.", "ko");
+        }
+        return;
+      }
 
       var galerie = t.closest("[data-carrousel-go], [data-carrousel-prev], [data-carrousel-next]");
       if (galerie) {
@@ -3804,6 +3855,12 @@
       $("#marqueNom").innerHTML = marqueHTML(nomEnTete());
       $("#marqueTag").textContent = r.slogan || "";
       document.title = nomEnTete() + (r.slogan ? " — " + r.slogan : "");
+      /* V283 : le nom de la boutique est retenu pour la prochaine visite, puis l'en-tête s'affiche (plus de « ShopTavitrine » au démarrage). */
+      try { if (window.STVMarqueAttente && window.STVMarqueAttente.cle) localStorage.setItem(window.STVMarqueAttente.cle, nomEnTete()); } catch (e) {}
+      document.documentElement.removeAttribute("data-marque-attente");
+      /* V283 : boutique ouverte directement sur une autre page (mentions légales, commande…) : on prépare quand même
+         les sections de l'accueil, pour que le menu du haut ne montre que les liens qui mènent quelque part. */
+      if (ETAT.vue !== "boutique") { try { rendreAccueilMode(); } catch (eAcc) {} }
       /* V185 : nom de la boutique pour l'application installée (manifeste propre à la boutique). */
       try { document.dispatchEvent(new CustomEvent("corner69:boutique", { detail: { nom: nomEnTete(), icone: logoBoutique() } })); } catch (e) {}
       try { var at = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (at) at.setAttribute("content", nomEnTete()); } catch (e) {}

@@ -364,6 +364,20 @@
   }
   function styleTag() {
     return '<style>' +
+      /* V283 : choix de l'icône de catégorie */
+      '.c46-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;border:0!important}' +
+      '.c46 .c46-icone-choix{display:flex;align-items:center;gap:14px;margin:6px 0 4px}' +
+      '.c46 .c46-icone-apercu{flex:none;width:76px;height:76px;border-radius:20px;display:grid;place-items:center;font-size:40px;line-height:1;background:var(--c46-carte2,#211c18);border:1px solid var(--c46-bord2,#443a31);overflow:hidden}' +
+      '.c46 .c46-icone-apercu img{width:100%;height:100%;object-fit:cover}' +
+      '.c46 .c46-icone-actions{flex:1;min-width:0}.c46 .c46-icone-actions .c46-upload{display:grid;grid-template-columns:1fr;gap:8px;margin:0}' +
+      '.c46 label.c46-upload-btn.c46-icone-depot{justify-content:flex-start;gap:12px;min-height:76px;padding:10px 14px;border:1.5px solid var(--c46-accent,#e8a33d);border-style:solid;background:color-mix(in srgb,var(--c46-accent,#e8a33d) 12%,transparent);text-align:left}' +
+      '.c46 .c46-icone-depot__ico{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--c46-accent,#e8a33d)}' +
+      '.c46 .c46-icone-depot__txt{display:grid;gap:2px;min-width:0}.c46 .c46-icone-depot__txt b{font-size:15.5px}.c46 .c46-icone-depot__txt small{font-size:12.5px;font-weight:500;color:var(--c46-doux,#b8aea4)}' +
+      '.c46 .c46-icone-retirer{min-height:40px;font-size:13.5px}' +
+      '.c46 .c46-icone-bloc #c46-category-icon-preview{display:none}' +
+      '.c46 .c46-icone-ou{display:flex;align-items:center;gap:10px;margin:16px 0 10px;color:var(--c46-doux,#b8aea4);font-size:13px;text-transform:uppercase;letter-spacing:.08em}' +
+      '.c46 .c46-icone-ou::before,.c46 .c46-icone-ou::after{content:"";flex:1;height:1px;background:var(--c46-bord2,#443a31)}' +
+      '.c46 .c46-icone-bloc [data-c46-emoji][aria-pressed="true"]{outline:2px solid var(--c46-accent,#e8a33d);outline-offset:1px}' +
       /* V280 : statistiques */
       '.c46-st-periodes{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.c46 .c46-st-periodes button{flex:1;min-height:42px;border-radius:999px}.c46 .c46-st-periodes button[aria-pressed="true"]{background:var(--c-accent,#e8a33d);color:var(--c-accent-texte,#1a120a);border-color:var(--c-accent,#e8a33d);font-weight:800}' +
       '#pileGestion .c46 .c46-grid.c46-st-tuiles,.c46 .c46-grid.c46-st-tuiles,.c46-st-tuiles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:12px 0}.c46-st-tuiles .c46-card{display:flex;flex-direction:column;gap:3px;padding:12px 14px;margin:0}.c46-st-tuiles small{color:var(--c-doux,#b8aea4);font-size:12.5px}.c46-st-tuiles b{font-size:22px;line-height:1.2}' +
@@ -1008,8 +1022,14 @@
       (cartes ? '<div class="c46-catgrid">' + cartes + '</div>' : '<div class="c46-empty">Aucune catégorie pour l’instant.</div>') + '</div>' +
       '<div class="c46-card"><h2>Ajouter une catégorie</h2><p class="c46-muted">Choisissez un nom simple, puis une icône pour la reconnaître facilement. Vous pourrez ensuite y rattacher vos produits.</p><form id="c46-category" class="c46-category-editor"><input type="hidden" id="c46-cid" value="">' +
       '<div class="c46-cat-section"><span class="c46-cat-step">01 · Identité</span><label for="c46-cname">Nom de la catégorie</label><input id="c46-cname" required maxlength="100" placeholder="ex. Boissons chaudes"></div>' +
-      '<div class="c46-cat-section"><span class="c46-cat-step">02 · Icône</span><label for="c46-cemoji">Icône de la catégorie</label><input id="c46-cemoji" maxlength="8" placeholder="Choisissez une icône ci-dessous">' +
-      '<input type="hidden" id="c46-cicon" value=""><div class="c46-upload"><label class="c46-upload-btn" for="c46-category-icon">🖼️ Déposer une icône</label><input id="c46-category-icon" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif"><button type="button" class="c46-upload-btn" data-c46="category-icon-remove" hidden>Retirer l’icône</button></div><div id="c46-category-icon-preview" class="c46-media-grid"></div><p class="c46-muted">Déposez une image depuis votre téléphone. Elle remplacera l’emoji dans votre boutique.</p>' +
+      '<div class="c46-cat-section c46-icone-bloc"><span class="c46-cat-step">02 · Icône</span>' +
+      /* V283 : choix de l’icône plus clair — aperçu en grand, dépôt de sa propre image en premier, puis les emojis. */
+      '<div class="c46-icone-choix"><span class="c46-icone-apercu" id="c46-icone-apercu" aria-hidden="true">🏷️</span><div class="c46-icone-actions">' +
+      '<input type="hidden" id="c46-cicon" value=""><div class="c46-upload"><label class="c46-upload-btn c46-icone-depot" for="c46-category-icon"><span class="c46-icone-depot__ico" aria-hidden="true">📷</span><span class="c46-icone-depot__txt"><b>Déposer mon image</b><small>Photo ou logo, depuis votre téléphone</small></span></label>' +
+      '<input id="c46-category-icon" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif"><button type="button" class="c46-upload-btn c46-icone-retirer" data-c46="category-icon-remove" hidden>Retirer l’image</button></div></div></div>' +
+      '<div id="c46-category-icon-preview" class="c46-media-grid"></div>' +
+      '<p class="c46-icone-ou"><span>ou choisissez un emoji</span></p>' +
+      '<label for="c46-cemoji" class="c46-sr">Emoji de la catégorie</label><input id="c46-cemoji" class="c46-sr" maxlength="8" placeholder="Emoji">' +
       '<div class="c46-emojis">' + EMOJIS_CATEGORIES.map(function (e) { return '<button type="button" data-c46-emoji="' + e + '">' + e + '</button>'; }).join("") + '</div></div>' +
       '<div class="c46-cat-section"><span class="c46-cat-step">03 · Couleur</span><label for="c46-cbg">Fond de la catégorie</label><div class="c46-cat-colors"><input id="c46-cbg" type="color" value="#28221d" aria-label="Choisir la couleur du fond"><span>Choisissez une couleur pour distinguer ce rayon.</span></div><div class="c46-cat-swatches" aria-label="Couleurs rapides">' + ["#28221d","#e5a84b","#203b5b","#386b50","#70485f","#8a5638","#eee3d2","#171717"].map(function (v) { return '<button type="button" data-c46-color="' + v + '" style="background:' + v + '" aria-label="Couleur ' + v + '" aria-pressed="' + (v === "#28221d") + '"></button>'; }).join("") + '</div></div>' +
       '<div id="c46-category-live" class="c46-category-live"><span id="c46-category-live-icon">🏷️</span><strong id="c46-category-live-name">Aperçu de la catégorie</strong><small>APERÇU EN DIRECT</small></div>' +
@@ -3769,6 +3789,8 @@
     var ico = document.getElementById("c46-category-live-icon"), raw = (document.getElementById("c46-cicon") || {}).value || "", obj = null;
     try { obj = raw ? JSON.parse(raw) : null; } catch (_) {}
     if (ico) ico.innerHTML = obj && obj.url ? '<img src="' + escapeHtml(obj.url) + '" alt="">' : escapeHtml(emoji && emoji.value || "🏷️");
+    var ap = document.getElementById("c46-icone-apercu"); if (ap) { ap.innerHTML = ico ? ico.innerHTML : ""; ap.classList.toggle("c46-icone-apercu--image", !!(obj && obj.url)); }
+    Array.prototype.forEach.call(root.querySelectorAll("[data-c46-emoji]"), function (b) { b.setAttribute("aria-pressed", String(!(obj && obj.url) && !!emoji && b.getAttribute("data-c46-emoji") === emoji.value)); });
   }
   root.addEventListener("input", function (e) { if (e.target && e.target.id === "c46-osearch") { state.ordersQuery = e.target.value; filtrerCommandes(); } if (e.target && ["c46-cname","c46-cemoji","c46-cbg"].indexOf(e.target.id) >= 0) actualiserApercuCategorie(); });
   root.addEventListener("change", function (event) {
