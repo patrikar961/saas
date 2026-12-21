@@ -457,6 +457,19 @@
       '.c46-prev-ico{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--prev);color:#fff}.c46-prev-ico svg{width:20px;height:20px}.c46-prev-ico{--stv-ico-fond:var(--prev)}' +
       '.c46-prev-txt{min-width:0;display:flex;flex-direction:column;gap:2px}.c46-prev-txt b{font-size:14.5px;font-weight:700;line-height:1.25}.c46-prev-txt small{font-size:12.5px;line-height:1.35;opacity:.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
       '.c46-prev-fleche{flex:none;font-size:22px;line-height:1;color:var(--prev);padding:0 2px}' +
+      /* V286 : proposition flottante — carte nette, à la largeur de l'écran, au-dessus de la barre du bas. */
+      '.c46-prev-sous,.c46-prev-bulle,.c46-prev-cta{display:none}' +
+      '#c46-prevenir-flottant{box-sizing:border-box;width:auto!important;padding:0!important;max-width:460px!important;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}' +
+      '#c46-prevenir-flottant .c46-prevenir{display:block;border-radius:20px;background:color-mix(in srgb,var(--prev) 7%,#15171b);border:1px solid color-mix(in srgb,var(--prev) 40%,transparent);box-shadow:0 18px 44px rgba(0,0,0,.55),0 2px 0 rgba(255,255,255,.04) inset}' +
+      '#c46-prevenir-flottant a.c46-prevenir-go{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;row-gap:12px;align-items:center;padding:14px 14px 14px}' +
+      '#c46-prevenir-flottant .c46-prev-ico{width:44px;height:44px}#c46-prevenir-flottant .c46-prev-ico svg{width:23px;height:23px}' +
+      '#c46-prevenir-flottant .c46-prev-txt{padding-right:34px}#c46-prevenir-flottant .c46-prev-txt b{font-size:16px}#c46-prevenir-flottant .c46-prev-txt small,#c46-prevenir-flottant .c46-prev-fleche{display:none}' +
+      '#c46-prevenir-flottant .c46-prev-sous{display:block;font-style:normal;font-size:12.5px;opacity:.65;line-height:1.3}' +
+      '#c46-prevenir-flottant .c46-prev-bulle{display:block;grid-column:1/-1;padding:11px 13px;border-radius:16px 16px 16px 5px;background:rgba(255,255,255,.07);font-size:14px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere;max-height:6.6em;overflow:auto}' +
+      '#c46-prevenir-flottant .c46-prev-cta{display:flex;grid-column:1/-1;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;background:var(--prev);color:#062b12;font-size:16px;font-weight:800}' +
+      '#c46-prevenir-flottant .c46-prev-cta i{font-style:normal;font-size:22px;line-height:1}' +
+      '#c46-prevenir-flottant a.c46-prevenir-go:active .c46-prev-cta{transform:scale(.98)}' +
+      '#c46 #c46-prevenir-flottant .c46-prevenir-x,#c46-prevenir-flottant .c46-prevenir-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.08);opacity:.8;font-size:14px}' +
       '.c46 .c46-prevenir-x{flex:none;align-self:stretch;min-height:0;width:40px;padding:0;border:0;border-left:1px solid color-mix(in srgb,var(--prev) 20%,transparent);border-radius:0 14px 14px 0;background:none;color:var(--c-texte,#fff);opacity:.55;font-size:14px}.c46 .c46-prevenir-x:hover{opacity:1}' +
       '.c46-tg-option{margin:12px 0;padding:12px;border:1px solid var(--c46-bord2,#665747);border-radius:14px}.c46-tg-option>b{display:block;margin-bottom:4px}.c46 a.c46-tg-trouver{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;border:1px solid var(--c46-bord2,#665747);color:var(--c-texte,#fff);font-weight:700;text-decoration:none}' +
       '.c46 a.c46-tg-ouvrir{display:flex;align-items:center;justify-content:center;min-height:52px;margin:8px 0;border-radius:14px;background:#229ED9;color:#fff;font-weight:800;font-size:17px;text-decoration:none}.c46-tg-ok{color:#2ecc71;font-weight:700}.c46-tg-attente{display:inline-block;animation:c46-cli 1.2s ease-in-out infinite}@keyframes c46-cli{50%{opacity:.35}}' +
@@ -3796,7 +3809,12 @@
       '<a class="c46-prevenir-go" href="' + escapeHtml(lien) + '" target="_blank" rel="noopener noreferrer" data-c46="prevenir-ok">' +
         '<span class="c46-prev-ico">' + ico + '</span>' +
         '<span class="c46-prev-txt"><b>Prévenir ' + escapeHtml(client.nom || "le client") + (sms ? " par SMS" : " sur WhatsApp") + '</b>' +
-        '<small>« ' + escapeHtml(texte) + ' »</small></span><span class="c46-prev-fleche" aria-hidden="true">›</span></a>' +
+        '<small>« ' + escapeHtml(texte) + ' »</small>' +
+        /* V286 : version flottante (après un changement d'étape) — message complet en bulle et vrai bouton « Envoyer ». */
+        '<em class="c46-prev-sous">Message prêt · il s’ouvre ' + (sms ? "dans vos SMS" : "dans WhatsApp") + '</em></span>' +
+        '<span class="c46-prev-bulle">' + escapeHtml(texte) + '</span>' +
+        '<span class="c46-prev-cta">' + (sms ? "Envoyer le SMS" : "Envoyer sur WhatsApp") + ' <i aria-hidden="true">›</i></span>' +
+        '<span class="c46-prev-fleche" aria-hidden="true">›</span></a>' +
       (proposition ? '<button type="button" class="c46-prevenir-x" data-c46="prevenir-fermer" aria-label="Pas besoin de prévenir" title="Pas besoin">✕</button>' : '') + '</div>';
   }
   function prevenirFlottant() {
