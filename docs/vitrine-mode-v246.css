@@ -43,7 +43,7 @@
 :root[data-template-id="c69-51"]:not(#_):not(#_) .mode-hero-media { position: relative; }
 :root[data-template-id="c69-51"]:not(#_):not(#_) .mode-stock-badge {
   position: absolute; right: 12px; bottom: 12px; z-index: 2;
-  padding: 10px 15px; border-radius: 14px; background: var(--v246-accent); color: #14170a;
+  padding: 10px 15px; border-radius: 14px; background: var(--v246-accent); color: var(--c-pm-accent-texte, #14170a);
   font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 8px 22px rgba(0,0,0,.35);
 }
 @media (max-width: 700px) {
@@ -58,7 +58,7 @@
   background: transparent; border: 1px solid var(--v246-bord); color: #fff;
 }
 :root[data-template-id="c69-51"]:not(#_):not(#_) .filtres .puce[aria-pressed="true"] {
-  background: var(--v246-accent); border-color: var(--v246-accent); color: #14170a; font-weight: 800;
+  background: var(--v246-accent); border-color: var(--v246-accent); color: var(--c-pm-accent-texte, #14170a); font-weight: 800;
 }
 :root[data-template-id="c69-51"]:not(#_):not(#_) .mode-filtre-ligne,
 :root[data-template-id="c69-51"]:not(#_):not(#_) .mode-filtre-taille:not([hidden]) {
@@ -79,7 +79,7 @@
 }
 :root[data-template-id="c69-51"]:not(#_):not(#_) #grille .carte__etat--badge {
   position: absolute; left: 10px; top: 10px; right: auto; bottom: auto; width: auto; height: auto;
-  border: 0; background: var(--v246-accent); color: #14170a;
+  border: 0; background: var(--v246-accent); color: var(--c-pm-accent-texte, #14170a);
   font-size: 10.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
 }
 :root[data-template-id="c69-51"]:not(#_):not(#_) #grille .carte__etat--rupture { position: absolute; left: 10px; top: 10px; right: auto; bottom: auto; width: auto; height: auto; }
@@ -142,7 +142,7 @@
 :root[data-template-id="c69-51"]:not(#_):not(#_) .mode-arrivage__corps { min-width: 0; }
 :root[data-template-id="c69-51"]:not(#_):not(#_) .mode-arrivage__corps strong { display: block; font-size: 15px; line-height: 1.25; }
 :root[data-template-id="c69-51"]:not(#_):not(#_) .mode-arrivage__corps span { display: block; margin-top: 3px; font-size: 12px; color: var(--v246-doux); }
-:root[data-template-id="c69-51"]:not(#_):not(#_) .mode-arrivage__btn { min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--v246-accent); color: #14170a; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+:root[data-template-id="c69-51"]:not(#_):not(#_) .mode-arrivage__btn { min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--v246-accent); color: var(--c-pm-accent-texte, #14170a); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
 
 /* V248 — éléments propres au modèle Streetwear : jamais visibles dans les autres boutiques. */
 :root:not([data-template-id="c69-51"]) .mode-hero-cta,
