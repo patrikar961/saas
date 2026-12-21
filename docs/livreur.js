@@ -437,6 +437,18 @@
       if (prec) prec.disabled = i <= 0;
       if (suiv) suiv.disabled = i >= cartes.length - 1;
       if (cartes[i]) ETAT.arretRef = cartes[i].getAttribute("data-ref");
+      ajusterHauteur(i);
+    }
+    /* V278 : la piste prend la hauteur de l'arrêt affiché (plus de grand vide sous un arrêt court). */
+    var suivi = null;
+    function ajusterHauteur(i) {
+      var el = cartes[i]; if (!el) return;
+      piste.style.height = el.offsetHeight + "px";
+      if (window.ResizeObserver) {
+        if (suivi) suivi.disconnect();
+        suivi = new ResizeObserver(function () { piste.style.height = el.offsetHeight + "px"; });
+        suivi.observe(el);
+      }
     }
     var depart = 0;
     if (ETAT.arretRef) cartes.forEach(function (el, i) { if (el.getAttribute("data-ref") === ETAT.arretRef) depart = i; });
@@ -692,7 +704,7 @@
           '<button class="btn btn--fantome btn--mini btn-canal" type="button" data-contact-client="' + esc(c.ref) + '">' + icoContact(c) + '<span>' + esc(actionCanal(c)) + '</span></button>' +
           ((!API.enLigne || API.livreurNote) ? '<button class="btn btn--fantome btn--mini" type="button" data-note-client="' + esc(c.ref) + '">' + (API.enLigne ? 'Envoyer au suivi client' : 'Ajouter au suivi démo') + '</button>' : '') +
         '</div>' +
-        '<small class="r-aide">Le canal sélectionné par le client est conservé. Le message reste à valider dans l’application de messagerie.</small>' +
+        '<small class="r-aide">Touchez un message tout prêt, puis envoyez-le. Vous le validez dans votre messagerie.</small>' +
       '</div>' +
     '</article>';
   }
@@ -714,7 +726,7 @@
   }
 
   function pastille(i) {
-    var e = ["🧾 Reçue", "📦 En préparation", "🛵 En tournée", "🎯 En route", "✅ Livrée"];
+    var e = ["🧾 Reçue", "📦 En préparation", "🛍️ Prête à partir", "🎯 En route", "✅ Livrée"]; /* V278 : « Prête à partir » au lieu de « En tournée » (le bouton dit « Partir vers ce client »). */
     return e[Math.max(0, Math.min(4, i))];
   }
 
@@ -850,6 +862,12 @@
       var m = MESSAGES_RAPIDES[Number(rapide.getAttribute("data-msg-rapide"))], refR = rapide.getAttribute("data-ref-msg");
       var zoneR = rapide.closest(".g-cmd"), champR = zoneR && zoneR.querySelector("textarea");
       if (m && champR) { champR.value = m[1]; ETAT.brouillons[refR] = m[1]; try { champR.focus({ preventScroll: true }); } catch (e2) {} }
+      /* V278 : le message est prêt → le bouton d'envoi s'allume pour montrer l'étape suivante. */
+      if (zoneR) {
+        $$(".lv-rapide", zoneR).forEach(function (x) { x.classList.toggle("on", x === rapide); });
+        var envoyer = zoneR.querySelector("[data-contact-client]");
+        if (envoyer) { envoyer.classList.add("lv-pret"); try { envoyer.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e3) {} }
+      }
       return;
     }
     var lv = e.target.closest("[data-livre]");
