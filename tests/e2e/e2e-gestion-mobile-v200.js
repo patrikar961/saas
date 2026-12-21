@@ -22,7 +22,7 @@ async function entrer(p,U){await p.goto(U+"gestion.html?mode=local&boutique=mobi
  const plus=await p.$$eval(".c46-plus__feuille [data-tab]",bs=>bs.map(x=>x.getAttribute("data-tab")));
  for(const t of ["categories","couriers","business","settings"])assert.ok(plus.includes(t),t);
  assert.ok(await p.$('.c46-plus__feuille [data-c46="logout"]'));ok("« Plus » ouvre catégories, livreurs, avis, réglages, voir ma boutique et déconnexion");
- await p.click('.c46-plus__fond');await p.waitForTimeout(150);assert.equal(await p.isVisible("#c46-plus"),false);ok("toucher le fond referme « Plus »");
+ const hautFeuille=await p.evaluate(()=>document.querySelector('.c46-plus__feuille').getBoundingClientRect().top);await p.click('.c46-plus__fond',{position:{x:200,y:Math.max(60,Math.round(hautFeuille)-12)}}); /* V276 : la feuille est plus haute, on touche la zone sombre juste au-dessus */await p.waitForTimeout(150);assert.equal(await p.isVisible("#c46-plus"),false);ok("toucher le fond referme « Plus »");
  await p.click('.c46-barre [data-c46="plus"]');await p.click('.c46-plus__feuille [data-tab="settings"]');await p.waitForTimeout(900);
  assert.match(await p.textContent("#c46-content"),/Réglages de la boutique/);assert.match(await p.getAttribute('.c46-barre [data-c46="plus"]',"class"),/active/);
  const sauver=await p.$eval('[data-c46="save-settings"]',e=>e.closest(".c46-sticky").getBoundingClientRect().bottom),barre=await p.$eval(".c46-barre",e=>e.getBoundingClientRect().top);
@@ -31,7 +31,7 @@ async function entrer(p,U){await p.goto(U+"gestion.html?mode=local&boutique=mobi
  assert.equal(await p.$eval(".c46-kpis",e=>getComputedStyle(e).gridTemplateColumns.split(" ").length),2);ok("chiffres du jour en 2 × 2");
  await p.click('[data-c46="masquer-pas"]');await p.waitForTimeout(300);assert.equal(await p.$(".c46-debut"),null);
  await entrer(p,U);assert.equal(await p.$(".c46-debut"),null);ok("« Masquer » retire les premiers pas, même après rechargement");
- assert.equal(await p.isVisible(".liens--interne"),false);assert.match(await p.getAttribute(".c46-voir","href"),/index\.html\?boutique=mobile-e2e$/);ok("liens techniques masqués ; « Voir ma boutique » pointe vers la vitrine");
+ assert.equal(await p.isVisible(".liens--interne"),false);assert.match(await p.getAttribute(".c46-voir","href"),/index\.html\?boutique=mobile-e2e&mode=local(&|$)/);ok("liens techniques masqués ; « Voir ma boutique » pointe vers la vitrine (en démo : garde le mode local, V27x)");
  const d=await (await b.newContext({viewport:{width:1280,height:800}})).newPage();d.on("pageerror",e=>errs.push(e.message));await d.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
  await entrer(d,U);assert.equal(await d.isVisible(".c46-barre"),false);assert.equal(await d.isVisible(".c46-tabs"),true);ok("ordinateur : navigation inchangée, pas de barre du bas");
  assert.equal(errs.length,0,errs.join("|"));ok("aucune erreur JavaScript");

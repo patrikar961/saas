@@ -11,8 +11,8 @@ checks = {
     "couleur enregistrée": "bg_color:" in admin,
     "édition catégorie existante": 'data-c46="edit-category"' in admin,
     "couleur transmise à la vitrine": 'bg_color: c.bg_color' in store,
-    "cache admin actualisé": "tenant-central-gestion.js?v=262" in loader,
-    "cache vitrine actualisé": "tenant-central-storefront.js?v=262" in loader,
+    "cache admin actualisé (V276 : version libre, synchro testée à part)": bool(__import__("re").search(r"tenant-central-gestion\.js\?v=\d+", loader)),
+    "cache vitrine actualisé": bool(__import__("re").search(r"tenant-central-storefront\.js\?v=\d+", loader)),
 }
 for name, ok in checks.items():
     print(("OK" if ok else "ÉCHEC") + " — " + name)

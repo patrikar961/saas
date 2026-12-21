@@ -10,9 +10,9 @@
   function aEncaisser(items){var l=items.filter(function(b){var a=abos[b.slug];return a&&a.offre==="aucune"&&b.statut!=="archivee"&&b.statut!=="suspendue";});if(!l.length)return "";
     return '<section class="a-encaisser" aria-label="À encaisser"><h3>📥 À encaisser ('+l.length+')</h3><p>Ces commerçants se sont inscrits et attendent votre réponse pour régler leur offre. Une fois payé, ouvrez leur boutique pour la durée réglée.</p><ul>'+
       l.map(function(b){return '<li><b>'+esc(b.nom)+'</b> <small>'+esc(b.slug)+' · inscrit le '+esc(dateFr(b.cree_le))+'</small><br><a href="mailto:'+esc(b.owner_email||"")+'?subject='+encodeURIComponent("Votre boutique "+b.nom+" sur ShopTavitrine")+'">'+esc(b.owner_email||"")+'</a></li>';}).join("")+
-      '</ul><p class="a-encaisser__aide">Le bouton « Offrir la Complète » de sa fiche ouvre la boutique (7 à 90 jours). Chaque nouvel ajout s’ajoute à la date déjà prévue.</p></section>';}
+      '</ul><p class="a-encaisser__aide">Sur sa fiche, ouvrez « Réglages et informations avancées » : le bouton « Offrir la Complète » ouvre la boutique (7 à 90 jours). Chaque nouvel ajout s’ajoute à la date déjà prévue.</p></section>';}
   var selectedStoreSlug="";
-  function normaliserRecherche(v){return String(v||"").toLocaleLowerCase("fr").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim();}
+  function normaliserRecherche(v){return String(v||"").toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();}
   function etatAttention(b){return b.statut!=="active"||b.central_runtime_status!=="ready"||(b.domains||[]).some(function(d){return d.kind==="custom_domain"&&d.statut!=="verified";});}
   function mettreAJourSelectBoutiques(items){
     var sel=$("storeSelect"),current=selectedStoreSlug;

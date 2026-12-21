@@ -46,12 +46,13 @@ assert 'window.TelegramWebviewProxy' in app
 assert 'window.TelegramWebviewProxy' in guide
 
 # Latest scripts are cache-busted on platform entry points.
-assert '"icones-canaux.js?v=260"' in loader
-assert '"tenant-central-gestion.js?v=264"' in loader
-assert '"app.js?v=265"' in loader
-assert '"tenant-central-storefront.js?v=263"' in loader
-assert 'tenant-loader.js?v=267' in index
-assert 'tenant-loader.js?v=265' in dashboard
+# V276 : numéros libres ; chaque module doit être chargé, et un même fichier porte le même numéro partout
+# (contrôle général : test-v276-versions-synchro.py).
+import re
+for nom in ["icones-canaux.js", "tenant-central-gestion.js", "app.js", "tenant-central-storefront.js"]:
+    assert re.search(r'"' + re.escape(nom) + r'\?v=\d+"', loader), nom
+vi = re.search(r'tenant-loader\.js\?v=(\d+)', index); vd = re.search(r'tenant-loader\.js\?v=(\d+)', dashboard)
+assert vi and vd and vi.group(1) == vd.group(1), "vitrine et gestion doivent charger le même chargeur"
 
 print("OK — catégories : icône, fond, palettes et aperçu en direct")
 print("OK — la fenêtre PWA est masquée dans le navigateur Telegram")

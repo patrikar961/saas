@@ -15,10 +15,11 @@ def ok(c, m):
     n += 1; print("OK —", m)
 ok('"^" + id + "/catalog/[0-9a-f-]{36}' in res, "image acceptée seulement si déposée dans l'espace de CETTE boutique")
 ok('getPublicUrl(chemin)' in res, "adresse publique de l'image recalculée côté serveur (jamais celle du navigateur)")
-ok("p.actif !== true) return null" in res, "préchargeur désactivé : rien n'est publié")
+# V276 : depuis la V24x le résolveur renvoie aussi le logo (logo en filigrane) ; le préchargeur désactivé reste non publié.
+ok("p.actif !== true) return { pl: null, logo };" in res, "préchargeur désactivé : rien n'est publié (seul le logo de la boutique l'est)")
 ok("bornePl(p.taille_logo, 40, 240" in res and "bornePl(p.taille, 50, 200" in res, "tailles bornées côté serveur")
 ok("STYLES_PL.includes(p.style)" in res and "HEX_PL.test" in res, "style et couleurs en liste blanche")
-ok("catch { return null; }" in res, "une erreur de lecture ne bloque jamais l'ouverture de la boutique")
+ok("catch { return { pl: null, logo: null }; }" in res, "une erreur de lecture ne bloque jamais l’ouverture de la boutique")
 ok(pl.count('["') >= 18 and "zoom" in pl, "18 styles disponibles")
 ok('prechargeur.js?v=' in idx and idx.index('id="chargeEcran"') < idx.index("prechargeur.js"), "vitrine : module chargé juste après l'écran de chargement")
 ok("STVPrechargeur.depuisBoutique(data.boutique)" in ld, "le résolveur applique le préchargeur dès que la boutique est connue")
