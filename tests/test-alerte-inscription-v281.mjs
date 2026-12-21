@@ -70,6 +70,11 @@ ok("nouvelle inscription : seul le téléphone de l'administrateur est prévenu 
 const src = (await import("node:fs")).readFileSync(path.join(ICI, "..", "supabase/functions/push-api/index.ts"), "utf8");
 assert.match(src, /titre: "🆕 Nouvelle inscription"/); assert.match(src, /offre \$\{ab\?\.offre === "essentielle" \? "Essentielle" : "Complète"\} · à encaisser/); assert.match(src, /url: siteA \? `\$\{siteA\}\/admin\.html`/);
 ok("message : « 🆕 Nouvelle inscription — nom · offre · à encaisser · e-mail », ouvre l'administration");
+envois.length = 0; r = await appel({ action: "evenement", type: "alerte", titre: "⚠️ Problème", corps: "Vitrines : réponse 500" });
+assert.equal(r.status, 401); assert.equal(envois.length, 0);
+r = await appel({ action: "evenement", type: "alerte", titre: "⚠️ Problème", corps: "Vitrines : réponse 500" }, { "x-push-secret": "s".repeat(40) });
+assert.equal(r.body.envoyes, 1); assert.deepEqual(envois, ["https://fcm.googleapis.com/fcm/send/admin-1"]);
+ok("V282 : alerte de surveillance → seul le téléphone de l'administrateur, et seulement avec le secret interne");
 r = await appel({ action: "desabonner", endpoint: "https://fcm.googleapis.com/fcm/send/admin-1" });
 assert.equal(T.platform_admin_push.length, 0); ok("désabonner retire aussi le téléphone de l'administrateur");
 console.log("\nTOTAL " + n + " contrôles OK");

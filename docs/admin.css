@@ -97,3 +97,14 @@
 .alertes-admin__btns button{min-height:44px}
 .alertes-admin__msg:empty{display:none}
 .alertes-admin__msg[data-ok="0"]{color:#f87171}
+/* V282 : état du site */
+.surveillance__tete{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.surveillance h2{margin:0 0 6px}.surveillance__tete p{margin:0 0 6px}
+.surveillance__tete button{min-height:44px}
+.surv-resume{font-weight:800;font-size:1.05rem;margin:10px 0}.surv-resume small{font-weight:500;opacity:.75}
+.surv-resume--ko{color:#f87171}.surv-resume--ok{color:#a3e635}
+.surv-liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.surv-liste li{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.surv-liste li.ko{border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.08)}
+.surv-liste small{opacity:.7;white-space:nowrap}
+.surv-hist,.surv-vide{opacity:.8;margin:10px 0 0}
