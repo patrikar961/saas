@@ -58,7 +58,7 @@
     var b = etat.racine.querySelector("[data-carte-moi]");
     if (!b) return;
     var actif = etat.watch !== null;
-    var txt = actif ? "🙈 Masquer ma position" : (etat.suiviGpsAutorise ? "📍 Partager ma position avec les clients" : "📍 Ma position (locale)");
+    var txt = actif ? "🙈 Masquer ma position" : (etat.suiviGpsAutorise ? "📍 Partager ma position avec les clients" : "📍 Voir ma position sur la carte");
     if (b.textContent !== txt) b.textContent = txt;
     b.classList.toggle("lv-actif", actif);
     b.setAttribute("aria-pressed", actif ? "true" : "false");
@@ -170,7 +170,7 @@
       '<div class="lv-carte__barre">' +
         '<b>Carte de la tournée</b>' +
         '<span class="lv-carte__actions">' +
-          '<button class="btn btn--fantome btn--mini" type="button" data-carte-moi>📍 ' + (etat.suiviGpsAutorise ? 'Partager ma position avec les clients' : 'Ma position (locale)') + '</button>' +
+          '<button class="btn btn--fantome btn--mini" type="button" data-carte-moi>📍 ' + (etat.suiviGpsAutorise ? 'Partager ma position avec les clients' : 'Voir ma position sur la carte') + '</button>' +
         '</span>' +
       '</div>' +
       '<p class="lv-carte__envoi" data-gps-envoi role="status" aria-live="polite" hidden></p>' +

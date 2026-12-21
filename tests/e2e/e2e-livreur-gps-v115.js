@@ -56,7 +56,7 @@ const CENTRAL = "https://wsvhjliujvgsarjcnuzt.supabase.co", CORS = { "access-con
     /* 5. commerçant qui retire l'autorisation : le bouton redevient local */
     gpsAutorise = false; await p.fill("#lMdp", "secret"); await p.click("#lEntrer"); await p.waitForTimeout(1800);
     txt = await p.evaluate(() => document.querySelector("[data-carte-moi]").textContent);
-    assert.match(txt, /Ma position \(locale\)/); ok("si le commerçant n'autorise pas le suivi, la position reste locale");
+    assert.match(txt, /Voir ma position sur la carte/); assert.ok(!/Partager ma position avec les clients/.test(txt)); ok("si le commerçant n'autorise pas le suivi, la position reste locale");
     assert.deepEqual(erreurs, [], erreurs.join(" | ")); ok("aucune erreur JavaScript");
     await ctx.close();
   } finally { await b.close(); serveur.close(); }
