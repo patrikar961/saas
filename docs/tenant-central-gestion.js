@@ -385,6 +385,10 @@
       '.c46 .c46-ban-opt:has(input:checked){border-color:var(--c46-accent,#e8a33d);box-shadow:0 0 0 2px color-mix(in srgb,var(--c46-accent,#e8a33d) 35%,transparent)}' +
       '.c46 .c46-ban-opt:has(input:focus-visible){outline:2px solid var(--c46-accent,#e8a33d);outline-offset:2px}' +
       '.c46 .c46-ban-ico{font-size:24px}.c46 .c46-ban-opt b{font-size:14px}.c46 .c46-ban-opt small{font-size:11.5px;line-height:1.3;color:var(--c46-doux,#b8aea4)}' +
+      /* V294 : emoji personnel d'une catégorie */
+      '.c46 .c46-emoji-perso{display:grid;gap:6px;margin-top:14px}.c46 .c46-emoji-perso label{font-size:13.5px;color:var(--c46-doux,#b8aea4)}' +
+      '.c46 .c46-emoji-perso input{min-height:56px;font-size:26px;text-align:center;border-radius:14px}' +
+      '.c46 .c46-emoji-perso input::placeholder{font-size:14px}' +
       /* V289 : son de la boutique */
       '.c46 .c46-son-fichier{display:flex;align-items:center;gap:10px;margin:10px 0 8px;padding:12px 14px;border-radius:14px;background:var(--c46-carte2,#211c18);border:1px solid var(--c46-bord2,#443a31);font-weight:700;overflow-wrap:anywhere}' +
       '.c46 .c46-upload.c46-son-actions{display:grid;grid-template-columns:1fr;gap:8px}' +
@@ -1066,8 +1070,10 @@
       '<input id="c46-category-icon" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif"><button type="button" class="c46-upload-btn c46-icone-retirer" data-c46="category-icon-remove" hidden>Retirer l’image</button></div></div></div>' +
       '<div id="c46-category-icon-preview" class="c46-media-grid"></div>' +
       '<p class="c46-icone-ou"><span>ou choisissez un emoji</span></p>' +
-      '<label for="c46-cemoji" class="c46-sr">Emoji de la catégorie</label><input id="c46-cemoji" class="c46-sr" maxlength="8" placeholder="Emoji">' +
-      '<div class="c46-emojis">' + EMOJIS_CATEGORIES.map(function (e) { return '<button type="button" data-c46-emoji="' + e + '">' + e + '</button>'; }).join("") + '</div></div>' +
+      '<div class="c46-emojis">' + EMOJIS_CATEGORIES.map(function (e) { return '<button type="button" data-c46-emoji="' + e + '">' + e + '</button>'; }).join("") + '</div>' +
+      /* V294 : le champ pour taper son propre emoji (caché par erreur en V283) est de retour, sous la grille. */
+      '<div class="c46-emoji-perso"><label for="c46-cemoji">Votre emoji n’est pas dans la liste ? Tapez-le ici</label>' +
+      '<input id="c46-cemoji" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Touchez ici, puis le clavier emoji 🙂"></div></div>' +
       '<div class="c46-cat-section"><span class="c46-cat-step">03 · Couleur</span><label for="c46-cbg">Fond de la catégorie</label><div class="c46-cat-colors"><input id="c46-cbg" type="color" value="#28221d" aria-label="Choisir la couleur du fond"><span>Choisissez une couleur pour distinguer ce rayon.</span></div><div class="c46-cat-swatches" aria-label="Couleurs rapides">' + ["#28221d","#e5a84b","#203b5b","#386b50","#70485f","#8a5638","#eee3d2","#171717"].map(function (v) { return '<button type="button" data-c46-color="' + v + '" style="background:' + v + '" aria-label="Couleur ' + v + '" aria-pressed="' + (v === "#28221d") + '"></button>'; }).join("") + '</div></div>' +
       '<div id="c46-category-live" class="c46-category-live"><span id="c46-category-live-icon">🏷️</span><strong id="c46-category-live-name">Aperçu de la catégorie</strong><small>APERÇU EN DIRECT</small></div>' +
       '<label for="c46-cposition">Ordre d’affichage</label><input id="c46-cposition" type="number" inputmode="numeric" min="-10000" max="10000" step="1" value="' + (state.categories.length + 1) + '">' +
