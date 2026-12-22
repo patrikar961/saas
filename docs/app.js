@@ -642,6 +642,7 @@
     if (layoutChoisi) document.documentElement.setAttribute("data-catalog-layout", layoutChoisi);
     var heroT = (r.infos && r.infos.hero_titre) || profilSecteur.hero, heroA = (r.infos && r.infos.hero_accent) || profilSecteur.accent;
     $("#herosTitre").innerHTML = esc(heroT) + '<br><em>' + esc(heroA) + '</em>';
+    ajusterAccentTitre();
     $("#herosTexte").textContent = r.accroche || profilSecteur.description || "";
     var oeilHero = document.querySelector(".heros .oeil"); if (oeilHero) oeilHero.textContent = r.slogan || r.nom || nomEnregistre() || profilSecteur.nom || "La boutique";
     /* V114 : « Dès 45 € de panier » était écrit en dur dans index.html, quel que soit le réglage. */
@@ -3468,6 +3469,35 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  /* V291 : un mot trop long pour la largeur de l'écran dans le grand titre (ex. « COMMENCE » en très gros sur le modèle
+     Néon) sortait de l'écran, coupé. On réduit sa taille juste ce qu'il faut ; un titre qui tient ne change pas. */
+  function ajusterAccentTitre() {
+    var em = document.querySelector("#herosTitre em"); if (!em) return;
+    em.style.fontSize = "";
+    var cs = getComputedStyle(em), taille = parseFloat(cs.fontSize), mini = 36, garde = 0;
+    if (!em.clientWidth || !(taille > mini)) return;
+    var largeurMot = function () {
+      var max = 0;
+      var mots = em.textContent.split(/\s+/).filter(Boolean);
+      var mesure = document.createElement("span"); mesure.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font:inherit;letter-spacing:inherit;text-transform:inherit";
+      em.appendChild(mesure);
+      mots.forEach(function (m) { mesure.textContent = m; max = Math.max(max, mesure.getBoundingClientRect().width); });
+      em.removeChild(mesure); return max;
+    };
+    /* 10 % de marge : le texte penché (Néon, Streetwear) déborde un peu à droite. Calcul direct (la largeur d'un mot
+       est proportionnelle à la taille), puis un dernier contrôle. */
+    var cible = em.clientWidth * 0.9, large = largeurMot();
+    if (large <= cible) return;
+    taille = Math.max(mini, Math.floor(taille * cible / large));
+    em.style.fontSize = taille + "px";
+    while (taille > mini && largeurMot() > cible && garde++ < 10) { taille -= 2; em.style.fontSize = taille + "px"; }
+  }
+  window.addEventListener("resize", function () { clearTimeout(ajusterAccentTitre.t); ajusterAccentTitre.t = setTimeout(ajusterAccentTitre, 150); });
+  /* La police du titre arrive parfois après le premier calcul : on recalcule quand elle est chargée. */
+  if (document.fonts) {
+    if (document.fonts.ready) document.fonts.ready.then(function () { ajusterAccentTitre(); });
+    if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", function () { ajusterAccentTitre(); });
+  }
   var ficheSonJouee = null;
   function afficher() {
     $$(".vue").forEach(function (v) {

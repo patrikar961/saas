@@ -31,6 +31,9 @@
 :root[data-template-style="neon"]:not(#_) .mode-nav a{font-family:var(--neon-titre);font-weight:400;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:#fff;text-decoration:none;padding:8px 0 9px;border-bottom:3px solid transparent;white-space:nowrap}
 :root[data-template-style="neon"]:not(#_) .mode-nav a:first-child{color:var(--neon);border-bottom-color:var(--neon)}
 :root[data-template-style="neon"]:not(#_) .tete{flex-wrap:wrap}
+/* V291 : un long slogan n'envoie plus la recherche et le panier sur une ligne à part : il se coupe proprement (…). */
+:root[data-template-style="neon"]:not(#_) .tete .marque{flex:1 1 0;min-width:0}
+:root[data-template-style="neon"]:not(#_) .tete .marque__tag{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- Grande photo pleine largeur ---------- */
 :root[data-template-style="neon"]:not(#_) #banniere{width:100vw;margin:0 0 18px calc(50% - 50vw)}
@@ -58,10 +61,10 @@
 /* ---------- Accueil : « NOUS SOMMES DE / RETOUR ! » ---------- */
 :root[data-template-style="neon"]:not(#_) .heros{background:none;border:0;border-radius:0;box-shadow:none;padding:4px 0 8px;margin-bottom:26px;text-align:left}
 :root[data-template-style="neon"]:not(#_) .heros::before,:root[data-template-style="neon"]:not(#_) .heros::after{display:none}
-:root[data-template-style="neon"]:not(#_) .heros .oeil{display:flex;align-items:center;gap:14px;font-size:11.5px;letter-spacing:.3em;font-weight:700;text-transform:uppercase;color:#fff;margin-bottom:14px}
+:root[data-template-style="neon"]:not(#_) .heros .oeil{display:flex;align-items:center;gap:14px;font-size:11.5px;line-height:1.5;letter-spacing:.18em;font-weight:700;text-transform:uppercase;color:#fff;margin-bottom:14px}
 :root[data-template-style="neon"]:not(#_) .heros .oeil::before{content:"";width:44px;height:2px;background:var(--neon);flex:none}
 :root[data-template-style="neon"]:not(#_) .heros h1{font-family:var(--neon-titre);font-weight:400;font-size:clamp(30px,9vw,46px);line-height:1;text-transform:uppercase;letter-spacing:.3px;margin:0 0 22px;color:#fff}
-:root[data-template-style="neon"]:not(#_) .heros h1 em{display:block;font-style:normal;color:var(--neon);font-size:clamp(70px,24vw,132px);line-height:.92;letter-spacing:-.5px;transform:skewX(-10deg);transform-origin:left;margin-top:4px}
+:root[data-template-style="neon"]:not(#_) .heros h1 em{display:block;font-style:normal;color:var(--neon);font-size:clamp(70px,24vw,132px);line-height:.92;letter-spacing:-.5px;transform:skewX(-10deg);transform-origin:left bottom;margin-top:4px}
 :root[data-template-style="neon"]:not(#_) .heros #herosTexte{font-size:19px;line-height:1.6;color:#fff;max-width:40ch;padding-left:18px;border-left:5px solid var(--neon);margin:0 0 6px}
 :root[data-template-style="neon"]:not(#_) .heros #herosTexte mark{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--neon) 38%,transparent) 58%);color:inherit;font-weight:700;padding:0 1px}
 :root[data-template-style="neon"]:not(#_) .preuves{gap:10px;margin-top:22px;padding:0}
