@@ -1094,3 +1094,17 @@ main > p.liens a{display:inline-flex;align-items:center;min-height:44px;padding:
 /* V274 : icônes personnelles dans la fenêtre « Ajouter à l'écran d'accueil » */
 .accueil-invite--v220 .ai-plus li span.stv-ico--perso{padding:5px;box-sizing:border-box}
 .accueil-invite--v220 .ai-plus li span .stv-ico-perso{width:100%;height:100%;object-fit:contain}
+
+/* V292 : bannière animée — diaporama et vidéo en fond (tous les modèles) */
+.banniere-cadre{position:relative;margin:0 0 20px}
+.banniere-cadre .banniere{margin:0}
+.banniere .banniere__diapo,.banniere .banniere__fond{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.banniere .banniere__diapo{opacity:0;transition:opacity .9s ease}
+.banniere .banniere__diapo.est-active{opacity:1}
+.banniere-cadre .banniere__points{position:absolute;left:8px;right:auto;top:15px;bottom:auto;display:flex;gap:2px;justify-content:flex-start;z-index:3}
+.banniere-cadre .banniere__points button{width:26px;height:26px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.banniere-cadre .banniere__points button::before{content:"";width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(0,0,0,.25);transition:width .25s,background .25s}
+.banniere-cadre .banniere__points button[aria-current="true"]::before{width:20px;border-radius:5px;background:#fff}
+.banniere-cadre .banniere__pause{position:absolute;top:10px;right:10px;z-index:3;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.banniere-cadre .banniere__pause:focus-visible,.banniere-cadre .banniere__points button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.banniere .banniere__diapo{transition:none}}
