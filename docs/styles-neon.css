@@ -17,7 +17,10 @@
 :root[data-template-style="neon"]:not(#_) .tete{background:rgba(5,6,5,.92);background:color-mix(in srgb,var(--c-pm-fond,#050605) 92%,transparent);border-bottom:1px solid rgba(255,255,255,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 :root[data-template-style="neon"]:not(#_) .marque__nom{font-family:var(--neon-titre);font-weight:400;font-size:24px;text-transform:uppercase;letter-spacing:.5px;display:inline-block;transform:skewX(-9deg);
   color:#fff;text-shadow:0 0 1px var(--neon),0 0 10px color-mix(in srgb,var(--neon) 65%,transparent),0 0 22px color-mix(in srgb,var(--neon) 35%,transparent)}
-:root[data-template-style="neon"]:not(#_) .marque__nom b{color:var(--neon)}
+:root[data-template-style="neon"]:not(#_) .marque__nom b{color:var(--neon);
+  /* V290 : le halo de la même couleur que les chiffres les rendait flous ; contour net + lueur plus légère. */
+  text-shadow:0 0 1px rgba(0,0,0,.55),0 0 6px color-mix(in srgb,var(--neon) 28%,transparent),0 0 14px color-mix(in srgb,var(--neon) 12%,transparent)}
+:root[data-template-style="neon"]:not(#_) .banniere__nom b{text-shadow:0 0 1px rgba(0,0,0,.55),0 0 8px color-mix(in srgb,var(--neon) 30%,transparent),0 0 20px color-mix(in srgb,var(--neon) 14%,transparent)}
 :root[data-template-style="neon"]:not(#_) .marque__tag{letter-spacing:.2em;text-transform:uppercase;font-size:9.5px;color:var(--c-doux)}
 :root[data-template-style="neon"]:not(#_) .rond{border-radius:50%;border:1px solid rgba(255,255,255,.16);background:transparent;color:#fff}
 :root[data-template-style="neon"]:not(#_) .mode-nav{display:flex!important;order:3;flex:0 0 100%;gap:22px;overflow-x:auto;scrollbar-width:none;padding:2px 0 0}
