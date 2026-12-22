@@ -20,11 +20,21 @@ const { connexionDemo } = require("./demo-console.js");
         txt: document.querySelector(".c46-icone-depot").textContent, ordre: !!(document.querySelector(".c46-icone-depot").compareDocumentPosition(document.querySelector(".c46-emojis")) & 4) }; });
     assert.equal(v.apercu, true); assert.equal(v.depot, true); assert.match(v.txt, /Déposer mon image/); assert.equal(v.ordre, true);
     ok("aperçu en grand + « 📷 Déposer mon image » au-dessus des emojis");
-    assert.equal(v.champ, false); assert.equal(v.ancien, false); assert.match(v.ou, /ou choisissez un emoji/); ok("plus de champ texte « Emoji » brut à l'écran, séparateur « ou choisissez un emoji »");
+    /* V294 : le champ pour taper son propre emoji doit rester visible (il avait été caché par erreur en V283). */
+    assert.equal(v.champ, true); assert.equal(v.ancien, false); assert.match(v.ou, /ou choisissez un emoji/);
+    assert.ok(await p.evaluate(() => !!(document.querySelector(".c46-emojis").compareDocumentPosition(document.getElementById("c46-cemoji")) & 4)));
+    ok("séparateur « ou choisissez un emoji », grille, puis champ visible pour taper son propre emoji");
     await p.click('[data-c46-emoji="👟"]'); await p.waitForTimeout(150);
     const e = await p.evaluate(() => ({ apercu: document.getElementById("c46-icone-apercu").textContent, champ: document.getElementById("c46-cemoji").value, presse: [...document.querySelectorAll("[data-c46-emoji][aria-pressed=true]")].map(x => x.textContent) }));
     assert.equal(e.apercu, "👟"); assert.equal(e.champ, "👟"); assert.deepEqual(e.presse, ["👟"]); ok("un emoji choisi s'affiche en grand et reste repérable (un seul à la fois)");
-    await p.fill("#c46-cname", "Baskets"); await p.locator(".c46-icone-bloc").screenshot({ path: process.env.CAPTURE || "/tmp/icone-v283.png" });
+    /* V294 : emoji tapé au clavier (pas dans la grille). */
+    await p.fill("#c46-cemoji", "🧽"); await p.waitForTimeout(150);
+    const t = await p.evaluate(() => ({ apercu: document.getElementById("c46-icone-apercu").textContent, presse: [...document.querySelectorAll("[data-c46-emoji][aria-pressed=true]")].length }));
+    assert.equal(t.apercu, "🧽"); assert.equal(t.presse, 0); ok("emoji tapé (🧽) : il s'affiche en grand, plus aucun emoji de la grille sélectionné");
+    await p.fill("#c46-cname", "Mousse"); await p.click('#c46-category button[type="submit"]'); await p.waitForTimeout(900);
+    const cats = await p.evaluate(() => (JSON.parse(localStorage.getItem("corner69.categories.perso") || "[]") || []).find(x => x && /Mousse/.test(JSON.stringify(x))) || null);
+    assert.ok(cats && (cats.emoji === "🧽" || (cats.contenu && cats.contenu.emoji === "🧽")), "catégorie enregistrée : " + JSON.stringify(cats)); ok("catégorie « Mousse » enregistrée avec l'emoji 🧽");
+    await p.click('[data-c46-emoji="👟"]'); await p.fill("#c46-cname", "Baskets"); await p.locator(".c46-icone-bloc").screenshot({ path: process.env.CAPTURE || "/tmp/icone-v283.png" });
     assert.deepEqual(errs, [], errs.join(" | ")); ok("aucune erreur JavaScript");
   } finally { await b.close(); srv.close(); }
   console.log("\nTOTAL " + n + " contrôles OK");
