@@ -962,20 +962,41 @@
     });
   }
 
+  /* V293 : une variante ressemble-t-elle à une taille ? (XS…XXL, 3XL, TU, 38, 42.5, 38/40, 36-38) */
+  var ORDRE_LETTRES = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL", "2XL", "3XL", "4XL", "5XL", "TU", "TAILLE UNIQUE"];
+  function estTaille(nom) {
+    var t = String(nom || "").trim().toUpperCase();
+    return ORDRE_LETTRES.indexOf(t) >= 0 || /^\d{1,2}([.,]5)?$/.test(t) || /^\d{2}\s*[\/-]\s*\d{2}$/.test(t);
+  }
+  function ordreTailles(x, y) {
+    var a = ORDRE_LETTRES.indexOf(String(x).trim().toUpperCase()), b = ORDRE_LETTRES.indexOf(String(y).trim().toUpperCase());
+    if (a >= 0 && b >= 0) return a - b;
+    if (a >= 0) return -1; if (b >= 0) return 1;
+    return (parseFloat(String(x).replace(",", ".")) || 0) - (parseFloat(String(y).replace(",", ".")) || 0) || String(x).localeCompare(String(y));
+  }
   /* V245.2 : liste des tailles issue des options « Taille / Pointure » des produits publiés (modèle c69-51 uniquement). */
   function rendreFiltreTaille() {
     var zone = $("#modeFiltreTailleZone"), sel = $("#modeFiltreTaille");
     if (!zone || !sel) return;
     var tailles = [];
     if (modeleAttribue() === "c69-51") {
+      /* V293 : avant, seules les variantes nommées « Taille » ou « Pointure » comptaient : les vêtements (XS…XXL) dont la
+         variante n'avait pas de nom étaient absents. On reconnaît aussi des variantes sans nom qui sont des tailles. */
       ETAT.produits.forEach(function (p) {
-        if (!/taille|pointure/i.test(String(p.options_label || ""))) return;
-        (p.options || []).forEach(function (o) { if (o.nom && o.stock !== "rupture" && tailles.indexOf(o.nom) < 0) tailles.push(o.nom); });
+        var lib = String(p.options_label || ""), opts = (p.options || []).filter(function (o) { return o && o.nom; });
+        var nomme = /taille|pointure|size/i.test(lib), sansNom = !lib || /^variantes?$/i.test(lib.trim());
+        if (!nomme && !(sansNom && opts.length && opts.every(function (o) { return estTaille(o.nom); }))) return;
+        opts.forEach(function (o) { if (o.stock !== "rupture" && tailles.indexOf(o.nom) < 0) tailles.push(o.nom); });
       });
-      tailles.sort(function (x, y) { return (parseFloat(x) || 0) - (parseFloat(y) || 0) || String(x).localeCompare(String(y)); });
+      tailles.sort(ordreTailles);
     }
     if (tailles.indexOf(ETAT.taille) < 0) ETAT.taille = "";
-    sel.innerHTML = '<option value="">Toutes</option>' + tailles.map(function (t) { return '<option value="' + esc(t) + '"' + (ETAT.taille === t ? " selected" : "") + ">" + esc(t) + "</option>"; }).join("");
+    var opt = function (t) { return '<option value="' + esc(t) + '"' + (ETAT.taille === t ? " selected" : "") + ">" + esc(t) + "</option>"; };
+    var lettres = tailles.filter(function (t) { return !/^\d/.test(t); }), chiffres = tailles.filter(function (t) { return /^\d/.test(t); });
+    /* Vêtements et chaussures dans la même boutique : deux groupes dans la liste. */
+    sel.innerHTML = '<option value="">Toutes</option>' + (lettres.length && chiffres.length
+      ? '<optgroup label="Tailles">' + lettres.map(opt).join("") + '</optgroup><optgroup label="Pointures">' + chiffres.map(opt).join("") + '</optgroup>'
+      : tailles.map(opt).join(""));
     zone.hidden = !tailles.length;
     if (!sel.dataset.lie) {
       sel.dataset.lie = "1";
