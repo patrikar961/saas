@@ -378,6 +378,13 @@
       '.c46 .c46-icone-ou{display:flex;align-items:center;gap:10px;margin:16px 0 10px;color:var(--c46-doux,#b8aea4);font-size:13px;text-transform:uppercase;letter-spacing:.08em}' +
       '.c46 .c46-icone-ou::before,.c46 .c46-icone-ou::after{content:"";flex:1;height:1px;background:var(--c46-bord2,#443a31)}' +
       '.c46 .c46-icone-bloc [data-c46-emoji][aria-pressed="true"]{outline:2px solid var(--c46-accent,#e8a33d);outline-offset:1px}' +
+      /* V292 : style de la bannière */
+      '.c46 .c46-choix-ban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}' +
+      '#pileGestion .c46 label.c46-ban-opt,.c46 label.c46-ban-opt{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;margin:0;padding:12px 6px 10px;border-radius:14px;border:1.5px solid var(--c46-bord2,#443a31);background:var(--c46-carte2,#211c18);text-align:center;cursor:pointer;color:var(--c-texte,#fff)}' +
+      '.c46 .c46-ban-opt input{position:absolute;opacity:0;pointer-events:none}' +
+      '.c46 .c46-ban-opt:has(input:checked){border-color:var(--c46-accent,#e8a33d);box-shadow:0 0 0 2px color-mix(in srgb,var(--c46-accent,#e8a33d) 35%,transparent)}' +
+      '.c46 .c46-ban-opt:has(input:focus-visible){outline:2px solid var(--c46-accent,#e8a33d);outline-offset:2px}' +
+      '.c46 .c46-ban-ico{font-size:24px}.c46 .c46-ban-opt b{font-size:14px}.c46 .c46-ban-opt small{font-size:11.5px;line-height:1.3;color:var(--c46-doux,#b8aea4)}' +
       /* V289 : son de la boutique */
       '.c46 .c46-son-fichier{display:flex;align-items:center;gap:10px;margin:10px 0 8px;padding:12px 14px;border-radius:14px;background:var(--c46-carte2,#211c18);border:1px solid var(--c46-bord2,#443a31);font-weight:700;overflow-wrap:anywhere}' +
       '.c46 .c46-upload.c46-son-actions{display:grid;grid-template-columns:1fr;gap:8px}' +
@@ -1865,7 +1872,10 @@
       (d.workflowPosition === "before" ? parcours : "") + grille + (d.workflowPosition === "after" ? parcours : "") + '</div>';
   }
   function collecterStudio(infos) {
-    if (document.getElementById("c46-r-hero-titre")) { infos.hero_titre = txt46("c46-r-hero-titre").slice(0, 60); infos.pastilles = [0, 1, 2].map(function (k) { return { b: txt46("c46-r-pa" + k + "-b").slice(0, 14), s: txt46("c46-r-pa" + k + "-s").slice(0, 34) }; }); infos.hero_accent = txt46("c46-r-hero-accent").slice(0, 60); var cbBandeau = document.getElementById("c46-r-bandeau"); if (cbBandeau) infos.bandeau_actif = !!cbBandeau.checked; }
+    if (document.getElementById("c46-r-hero-titre")) { infos.hero_titre = txt46("c46-r-hero-titre").slice(0, 60); infos.pastilles = [0, 1, 2].map(function (k) { return { b: txt46("c46-r-pa" + k + "-b").slice(0, 14), s: txt46("c46-r-pa" + k + "-s").slice(0, 34) }; }); infos.hero_accent = txt46("c46-r-hero-accent").slice(0, 60); var cbBandeau = document.getElementById("c46-r-bandeau"); if (cbBandeau) infos.bandeau_actif = !!cbBandeau.checked;
+      /* V292 : style de la bannière — photo (comme avant), diaporama ou vidéo en fond. */
+      var modeBandeau = txt46("c46-r-bandeau-mode"); if (/^(photo|diaporama|video)$/.test(modeBandeau)) infos.bandeau_mode = modeBandeau;
+      var vitesse = Number(txt46("c46-r-bandeau-vitesse")); if (vitesse >= 3 && vitesse <= 10) infos.bandeau_vitesse = vitesse; }
     if (!document.getElementById("c46-r-tpl")) return infos;
     var TD = window.Corner69TemplateDesign, tid = txt46("c46-r-tpl");
     var avant = typeof infos.template_id === "string" ? infos.template_id : "";
@@ -2040,6 +2050,21 @@
       champ46("c46-r-hero-titre", "Titre de la page d’accueil (1re ligne)", (st.infos || {}).hero_titre, "text", "Vide = texte proposé selon votre activité.") +
       champ46("c46-r-hero-accent", "Titre de la page d’accueil (2e ligne, en couleur)", (st.infos || {}).hero_accent) +
       '<label for="c46-r-bandeau" style="display:flex;gap:10px;align-items:flex-start;margin:14px 0"><input id="c46-r-bandeau" type="checkbox"' + (((st.infos || {}).bandeau_actif === true) ? " checked" : "") + ' style="width:auto;margin-top:3px"><span>Afficher mes médias du catalogue en bannière sur l’accueil<br><small class="c46-muted">Décoché : aucune bannière n’est ajoutée automatiquement.</small></span></label>' +
+      (function () {
+        var inf = st.infos || {}, mode = /^(photo|diaporama|video)$/.test(inf.bandeau_mode || "") ? inf.bandeau_mode : "photo";
+        var vit = [3, 4, 5, 6, 8, 10].indexOf(Number(inf.bandeau_vitesse)) >= 0 ? Number(inf.bandeau_vitesse) : 5;
+        var med = Array.isArray(st.catalogue_medias) ? st.catalogue_medias : [];
+        var nbP = med.filter(function (m) { return m && m.type === "image"; }).length, aV = med.some(function (m) { return m && m.type === "video"; });
+        /* V292 : trois styles de bannière, pour tous les modèles. */
+        return '<div class="c46-bandeau-mode"><p class="c46-son-titre">Style de la bannière</p><div class="c46-choix-ban" role="radiogroup" aria-label="Style de la bannière">' +
+          [["photo", "🖼️", "Photo", "Votre première photo en grand"], ["diaporama", "🎞️", "Diaporama", "Vos photos défilent toutes seules"], ["video", "🎬", "Vidéo", "Votre vidéo en fond, en boucle, sans son"]].map(function (o) {
+            return '<label class="c46-ban-opt"><input type="radio" name="c46-ban-mode" value="' + o[0] + '"' + (o[0] === mode ? " checked" : "") + '><span class="c46-ban-ico" aria-hidden="true">' + o[1] + '</span><b>' + o[2] + '</b><small>' + o[3] + '</small></label>';
+          }).join("") + '</div><input type="hidden" id="c46-r-bandeau-mode" value="' + mode + '">' +
+          '<label for="c46-r-bandeau-vitesse">Diaporama : une photo toutes les</label><select id="c46-r-bandeau-vitesse">' +
+          [3, 4, 5, 6, 8, 10].map(function (x) { return '<option value="' + x + '"' + (x === vit ? " selected" : "") + '>' + x + ' secondes</option>'; }).join("") + '</select>' +
+          '<p class="c46-muted" id="c46-ban-aide">Vos photos et votre vidéo s’ajoutent dans Produits → « Bannières du catalogue » (' + nbP + ' photo' + (nbP > 1 ? 's' : '') + (aV ? ', 1 vidéo' : ', aucune vidéo') + ' pour l’instant). ' +
+          'Vidéo conseillée : 5 à 15 secondes, sans texte important, moins de 15 Mo. Sans vidéo, c’est la photo qui s’affiche.</p></div>';
+      })() +
       '<h4>Pastilles de la page d’accueil</h4><p class="c46-muted">Trois petites cartes sous le titre. Laissez vide pour un texte automatique selon vos modes de service.</p>' +
       [0, 1, 2].map(function (k) { var pa = ((st.infos || {}).pastilles || [])[k] || {}; return champ46("c46-r-pa" + k + "-b", "Pastille " + (k + 1) + " : valeur (ex. 24 h)", pa.b) + champ46("c46-r-pa" + k + "-s", "Pastille " + (k + 1) + " : texte (ex. Livraison rapide)", pa.s); }).join("") +
       '<h3>Livraison</h3>' + '<div class="c46-live" data-live="livraison" aria-label="Aperçu du panier client"></div>' +
@@ -3309,6 +3334,12 @@
       var bt = root.querySelector('[data-c46="bot-img-retirer"]'); if (bt) bt.hidden = false;
       majApercusLive(); message("Image ajoutée. Enregistrez les réglages pour la publier.", "success");
     }).catch(function (err) { message(err.message, "error"); }).finally(function () { t.disabled = false; t.value = ""; });
+  });
+  /* V292 : style de la bannière. */
+  root.addEventListener("change", function (e) {
+    var t = e.target; if (!t || t.name !== "c46-ban-mode") return;
+    var h = document.getElementById("c46-r-bandeau-mode"); if (h) { h.value = t.value; }
+    var cb = document.getElementById("c46-r-bandeau"); if (cb && !cb.checked) { cb.checked = true; cb.dispatchEvent(new Event("change", { bubbles: true })); }
   });
   /* V289 : son de la boutique — écouter / retirer. */
   root.addEventListener("click", function (e) {

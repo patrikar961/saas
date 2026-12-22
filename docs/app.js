@@ -555,16 +555,85 @@
       var vid = med.filter(function (m) { return m && m.type === "video" && typeof m.url === "string" && m.url; })[0];
       /* V246 : jamais de bannière automatique — seulement si le commerçant l'a demandée dans ses réglages. */
       var voulu = !!(ETAT.reglages && ETAT.reglages.infos && ETAT.reglages.infos.bandeau_actif === true);
-      return { actif: voulu && !!(imgs.length || vid), medias: imgs, video: vid ? vid.url : "" };
+      var inf = (ETAT.reglages && ETAT.reglages.infos) || {};
+      return { actif: voulu && !!(imgs.length || vid), medias: imgs, video: vid ? vid.url : "",
+        mode: /^(diaporama|video)$/.test(inf.bandeau_mode || "") ? inf.bandeau_mode : "photo", vitesse: Number(inf.bandeau_vitesse) || 5 };
     }
     try { return JSON.parse(localStorage.getItem("corner69.bandeau")) || {}; }
     catch (e) { return {}; }
   }
 
+  /* V292 : bannière animée — calques (photos ou vidéo) + voile + textes, et commandes à côté (jamais dans le bouton). */
+  function banniereAnimee(p, titre, b, calques, genre, nb) {
+    var txt = '<span class="banniere__voile"></span><span class="banniere__txt"><span class="banniere__nom">' + esc(titre) + '</span>' +
+      (b.texte ? '<span class="banniere__accroche">' + esc(b.texte) + '</span>' : '') + (p ? '<span class="banniere__prix">' + euros(prixDe(p)) + '</span>' : '') + '</span>';
+    var corps = p ? '<button class="banniere banniere--' + genre + '" type="button" data-ouvrir="' + esc(p.id) + '">' + calques + txt + '</button>'
+      : '<div class="banniere banniere--statique banniere--' + genre + '">' + calques + txt + '</div>';
+    var points = genre === "diaporama" ? '<div class="banniere__points" role="group" aria-label="Choisir une photo">' + Array.apply(null, Array(nb)).map(function (_, i) {
+      return '<button type="button" data-diapo="' + i + '" aria-label="Photo ' + (i + 1) + ' sur ' + nb + '"' + (i === 0 ? ' aria-current="true"' : '') + '></button>';
+    }).join("") + '</div>' : '';
+    return '<div class="banniere-cadre" data-banniere="' + genre + '" data-vitesse="' + Math.min(10, Math.max(3, b.vitesse || 5)) + '">' + corps + points +
+      '<button type="button" class="banniere__pause" data-banniere-pause aria-label="Mettre en pause">❚❚</button></div>';
+  }
+  /* Démarrage : défilement / lecture automatique, sauf si l'appareil demande moins d'animations ou d'économiser les données.
+     Arrêt quand la bannière n'est plus visible ou que l'onglet est quitté. Glisser du doigt change de photo. */
+  var banniereEtat = { minuterie: null, pause: false, cadre: null, i: 0 };
+  function moinsDAnimations() {
+    try { if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return true; } catch (e) {}
+    return !!(navigator.connection && navigator.connection.saveData);
+  }
+  function diapoAller(i) {
+    var c = banniereEtat.cadre; if (!c) return;
+    var imgs = c.querySelectorAll(".banniere__diapo"), pts = c.querySelectorAll("[data-diapo]"); if (!imgs.length) return;
+    banniereEtat.i = (i + imgs.length) % imgs.length;
+    Array.prototype.forEach.call(imgs, function (im, k) { im.classList.toggle("est-active", k === banniereEtat.i); });
+    Array.prototype.forEach.call(pts, function (pt, k) { if (k === banniereEtat.i) pt.setAttribute("aria-current", "true"); else pt.removeAttribute("aria-current"); });
+  }
+  function banniereLancer() {
+    var c = banniereEtat.cadre; clearInterval(banniereEtat.minuterie); banniereEtat.minuterie = null;
+    if (!c || banniereEtat.pause || document.hidden) return;
+    if (c.getAttribute("data-banniere") === "video") { var v = c.querySelector("video"); if (v) { v.muted = true; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } }
+    else banniereEtat.minuterie = setInterval(function () { diapoAller(banniereEtat.i + 1); }, Number(c.getAttribute("data-vitesse")) * 1000);
+  }
+  function banniereArreter() {
+    clearInterval(banniereEtat.minuterie); banniereEtat.minuterie = null;
+    var c = banniereEtat.cadre, v = c && c.querySelector("video"); if (v) v.pause();
+  }
+  function banniereMajPause() {
+    var bt = banniereEtat.cadre && banniereEtat.cadre.querySelector("[data-banniere-pause]"); if (!bt) return;
+    bt.textContent = banniereEtat.pause ? "▶" : "❚❚";
+    bt.setAttribute("aria-label", banniereEtat.pause ? "Relancer l’animation" : "Mettre en pause");
+  }
+  function initBanniere() {
+    banniereArreter();
+    var c = document.querySelector("#banniere .banniere-cadre"); banniereEtat.cadre = c; banniereEtat.i = 0;
+    if (!c) return;
+    banniereEtat.pause = moinsDAnimations(); banniereMajPause();
+    if (!c.dataset.branche) {
+      c.dataset.branche = "1";
+      c.addEventListener("click", function (e) {
+        var pt = e.target.closest("[data-diapo]"); if (pt) { diapoAller(Number(pt.getAttribute("data-diapo"))); banniereLancer(); return; }
+        if (e.target.closest("[data-banniere-pause]")) { banniereEtat.pause = !banniereEtat.pause; banniereMajPause(); if (banniereEtat.pause) banniereArreter(); else banniereLancer(); }
+      });
+      var x0 = null, glisse = false;
+      c.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; glisse = false; }, { passive: true });
+      c.addEventListener("touchend", function (e) {
+        if (x0 === null || c.getAttribute("data-banniere") !== "diaporama") return;
+        var dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 40) { glisse = true; setTimeout(function () { glisse = false; }, 350); diapoAller(banniereEtat.i + (dx < 0 ? 1 : -1)); banniereLancer(); }
+      });
+      /* Un glissement ne doit pas ouvrir le produit mis en avant. */
+      c.addEventListener("click", function (e) { if (glisse) { glisse = false; e.stopPropagation(); e.preventDefault(); } }, true);
+      if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) banniereLancer(); else banniereArreter(); }); }, { threshold: 0.2 }).observe(c);
+    }
+    banniereLancer();
+  }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) banniereArreter(); else banniereLancer(); });
   function blocBandeauBoutique() {
     /* V245.3 : le modèle Streetwear affiche déjà ses visuels dans l'accueil (sélection de produits) : pas de seconde bannière. */
-    if (estStreetwear()) return "";
     var b = bandeauReglages();
+    /* V292 : en Streetwear, la bannière n'apparaît que si le commerçant a choisi le diaporama ou la vidéo. */
+    if (estStreetwear() && b.mode !== "diaporama" && b.mode !== "video") return "";
     if (!b.actif) return "";
     var p = b.produit ? articleDe(b.produit) : null;
     var galerie = Array.isArray(b.medias) ? b.medias.filter(function (m) { return typeof m === "string" && m; }) : [];
@@ -583,6 +652,13 @@
       return '<img src="' + esc(src) + '" alt="Visuel complémentaire ' + (i + 2) + '" loading="lazy">';
     }).join('') + '</div>' : '';
     var video = b.video ? '<div class="banniere__video">' + lecteurVideo(b.video) + '</div>' : '';
+    /* V292 : diaporama (au moins 2 photos) ou vidéo en fond (fichier vidéo du catalogue). Sinon : comme avant. */
+    var fichierVideo = b.video && !/youtu\.?be|vimeo\.com/i.test(b.video);
+    if (b.mode === "video" && fichierVideo) return banniereAnimee(p, titre, b, '<video class="banniere__fond" src="' + esc(b.video) + '"' + (photo ? ' poster="' + esc(photo) + '"' : '') +
+      ' muted loop playsinline preload="metadata" aria-hidden="true"></video>', "video", 0);
+    if (b.mode === "diaporama" && galerie.length > 1) return banniereAnimee(p, titre, b, galerie.slice(0, 8).map(function (src, i) {
+      return '<img class="banniere__diapo' + (i === 0 ? ' est-active' : '') + '" src="' + esc(src) + '" alt="' + (i === 0 ? esc(titre) : '') + '" loading="' + (i === 0 ? 'eager' : 'lazy') + '">';
+    }).join(""), "diaporama", Math.min(galerie.length, 8));
     return principal + secondaires + video;
   }
 
@@ -677,6 +753,7 @@
     $("#herosNote").textContent = (r.livraison && r.livraison.zone) ? ("Livraison : " + r.livraison.zone) : "";
     $("#compteProduits").textContent = l.length + (l.length > 1 ? " références" : " référence");
     $("#banniere") && ($("#banniere").innerHTML = blocBandeauBoutique());
+    initBanniere();
     lancerDefilementBanniere();
     blocsNeon(r);
     $("#grille").innerHTML = l.length
