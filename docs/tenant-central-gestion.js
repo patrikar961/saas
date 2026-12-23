@@ -381,6 +381,10 @@
       /* V292 : style de la bannière */
       '.c46 .c46-choix-ban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}' +
       '.c46 .c46-choix-ban.c46-choix-cadrage{grid-template-columns:repeat(2,minmax(0,1fr))}' +
+      '#pileGestion .c46 button.c46-live-bascule,.c46 button.c46-live-bascule{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:40px;margin:0 0 6px;padding:6px 2px;border:0;background:none;color:inherit;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;text-align:left;box-shadow:none;border-radius:0;max-height:44px}' +
+      '.c46-live-bascule b{font-size:12.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--c46-bord2,#443a31);white-space:nowrap}' +
+      '.c46-live-sticky[data-replie="1"] .c46-phone,.c46-live-sticky[data-replie="1"] .c46-live-legend{display:none}' +
+      '.c46-live-sticky[data-replie="1"]{padding-top:2px;padding-bottom:2px}.c46-live-sticky[data-replie="1"] .c46-live-bascule{margin:0}' +
       '.c46 .c46-lien-court{display:grid;gap:8px}.c46 .c46-lien-court__titre{margin:0;font-weight:800;font-size:16px}.c46 .c46-lien-court .c46-muted{margin:0}' +
       '.c46 .c46-lien-court__url{display:block;padding:12px 14px;border-radius:12px;border:1px dashed var(--c46-bord2,#443a31);font-weight:700;font-size:15px;word-break:break-all;text-decoration:none;color:inherit}' +
       '.c46 .c46-lien-court__actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.c46 .c46-debut__lien{display:block;font-size:12px;opacity:.75;word-break:break-all;margin-top:2px}' +
@@ -2084,7 +2088,7 @@
     var studio = studioView(st);
     var actifs = Array.isArray(infos.canaux_client) ? infos.canaux_client : CANAUX_CLIENT.map(function (c) { return c[0]; });
     function coche(id, texte, on) { return '<label class="c46-gps-optin"><input id="' + id + '" type="checkbox"' + (on ? " checked" : "") + '> ' + escapeHtml(texte) + '</label>'; }
-    return '<h3>Identité</h3>' + '<div class="c46-live c46-live-sticky" data-live="identite" aria-label="Aperçu en direct de votre page d’accueil"></div>' +
+    return '<h3>Identité</h3>' + '<div class="c46-live c46-live-sticky" data-live="identite" data-replie="1" aria-label="Aperçu en direct de votre page d’accueil"></div>' +
       champ46("c46-r-nom", "Nom de la boutique", st.nom) + champ46("c46-r-slogan", "Slogan", st.slogan) +
       champ46("c46-r-baseline", "Ligne d’horaires", st.baseline, "text", "Affichée dans la page Infos de la boutique.") +
       '<h4>Textes de la page d’accueil</h4>' +
@@ -3087,7 +3091,11 @@
           var b = valChamp("c46-r-pa" + i + "-b"), t = valChamp("c46-r-pa" + i + "-s");
           return '<span class="c46-ph-pill" data-k="pa' + i + '"><b>' + vide(b, "auto") + '</b><small>' + vide(t, "Automatique") + '</small></span>';
         }).join("");
-        h = '<div class="c46-phone" style="' + style + '"><div class="c46-ph-notch"></div>' +
+        /* V303 : l'aperçu se replie en une fine barre (il prenait la moitié de l'écran du téléphone pendant tout le défilement
+           des réglages) ; il s'ouvre tout seul sur les champs qu'il montre, ou d'un geste. */
+        var ouvert = z.getAttribute("data-replie") !== "1";
+        h = '<button type="button" class="c46-live-bascule" data-c46="live-bascule" aria-expanded="' + ouvert + '"><span>👁 Aperçu de votre page d’accueil</span><b>' + (ouvert ? "Réduire ▴" : "Afficher ▾") + '</b></button>' +
+          '<div class="c46-phone" style="' + style + '"><div class="c46-ph-notch"></div>' +
           '<div class="c46-ph-top"><span class="c46-ph-logo">' + escapeHtml((valChamp("c46-r-nom") || tenant.nom || "B").charAt(0).toUpperCase()) + '</span><div><b data-k="nom">' + vide(valChamp("c46-r-nom"), tenant.nom || "Nom de la boutique") + '</b><small data-k="slogan">' + vide(valChamp("c46-r-slogan"), "Votre slogan") + '</small></div></div>' +
           '<div class="c46-ph-hero"><div class="c46-ph-t1" data-k="t1">' + vide(valChamp("c46-r-hero-titre"), (sect && sect.hero) || "Votre titre") + '</div>' +
           '<div class="c46-ph-t2" data-k="t2">' + vide(valChamp("c46-r-hero-accent"), (sect && sect.accent) || "en couleur") + '</div>' +
@@ -3977,6 +3985,23 @@
   });
   root.addEventListener("change", function (e) { if (e.target && (/^c46-(r-|bot-)/.test(e.target.id || "") || e.target.id === "c46-theme" || e.target.id === "c46-category")) majApercusLive(); });
   root.addEventListener("focusin", function (e) { surbrillance(e.target); });
+  /* V303 : aperçu de la page d'accueil — ouvert sur les champs qu'il montre, replié ailleurs, ou au choix d'un geste. */
+  var CHAMPS_APERCU = /^c46-r-(nom|slogan|baseline|accroche|hero-titre|hero-accent|pa\d-[bs])$/;
+  function basculerApercu(ouvrir) {
+    var z = root.querySelector('[data-live="identite"]'); if (!z) return;
+    if ((z.getAttribute("data-replie") !== "1") === ouvrir) return;
+    z.setAttribute("data-replie", ouvrir ? "0" : "1");
+    var b = z.querySelector('[data-c46="live-bascule"]');
+    if (b) { b.setAttribute("aria-expanded", String(ouvrir)); b.querySelector("b").textContent = ouvrir ? "Réduire ▴" : "Afficher ▾"; }
+  }
+  root.addEventListener("focusin", function (e) {
+    var t = e.target; if (!t || !t.id || !/^c46-r-/.test(t.id)) return;
+    basculerApercu(CHAMPS_APERCU.test(t.id));
+  });
+  root.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest && e.target.closest('[data-c46="live-bascule"]'); if (!b) return;
+    var z = b.closest('[data-live="identite"]'); basculerApercu(z && z.getAttribute("data-replie") === "1");
+  });
   /* V183 : numéro WhatsApp / identifiant Telegram de la vérification = mêmes champs que les coordonnées (dans les deux sens). */
   root.addEventListener("input", function (e) {
     var t = e.target; if (!t || !t.id) return;
