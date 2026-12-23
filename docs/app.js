@@ -755,6 +755,7 @@
       if (pa.s) sp.textContent = pa.s;
       if (pa.b || pa.s) li.hidden = false;
     });
+    stylePastilles((r.infos || {}).pastilles_style);
     $("#herosNote").textContent = (r.livraison && r.livraison.zone) ? ("Livraison : " + r.livraison.zone) : "";
     $("#compteProduits").textContent = l.length + (l.length > 1 ? " références" : " référence");
     $("#banniere") && ($("#banniere").innerHTML = blocBandeauBoutique());
@@ -854,6 +855,48 @@
     else if (tel.replace(/\D/g, "").length >= 8) url = "sms:" + tel + "?&body=" + encodeURIComponent(texte);
     if (!url) { dire("La boutique n'a pas encore indiqué de contact pour être prévenue.", "erreur"); return; }
     window.open(url, "_blank", "noopener");
+  }
+
+  /* V304 : style des pastilles de l'accueil (taille, police, effet), réglé par le commerçant. */
+  var compteurPastillesJoue = false;
+  function stylePastilles(ps) {
+    ps = ps && typeof ps === "object" ? ps : {};
+    var R = document.documentElement;
+    var taille = /^(petite|grande|tres-grande)$/.test(ps.taille) ? ps.taille : "";
+    var police = /^(moderne|ronde|impact|epaisse|elegante|classique)$/.test(ps.police) ? ps.police : "";
+    var effet = /^(compteur|apparition|brillance|lueur)$/.test(ps.effet) ? ps.effet : "";
+    if (taille) R.setAttribute("data-pa-taille", taille); else R.removeAttribute("data-pa-taille");
+    if (police) R.setAttribute("data-pa-police", police); else R.removeAttribute("data-pa-police");
+    if (effet) R.setAttribute("data-pa-effet", effet); else R.removeAttribute("data-pa-effet");
+    /* Taille : chaque modèle a ses propres tailles ; on les agrandit ou réduit d'un même facteur. */
+    var k = { petite: .85, grande: 1.25, "tres-grande": 1.5 }[taille] || 1;
+    Array.prototype.forEach.call(document.querySelectorAll(".heros .preuves li b, .heros .preuves li span"), function (x) {
+      x.style.removeProperty("font-size");
+      if (k !== 1) x.style.setProperty("font-size", (parseFloat(getComputedStyle(x).fontSize) * k).toFixed(1) + "px", "important");
+    });
+    if (effet === "compteur" && !compteurPastillesJoue) lancerCompteurPastilles();
+  }
+  function lancerCompteurPastilles() {
+    var ul = document.querySelector(".heros .preuves"); if (!ul) return;
+    var calme = false; try { calme = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (calme) return;
+    var jouer = function () {
+      if (compteurPastillesJoue) return; compteurPastillesJoue = true;
+      Array.prototype.forEach.call(ul.querySelectorAll("li:not([hidden]) b"), function (b) {
+        var fin = b.textContent, nombres = fin.match(/\d+/g); if (!nombres) return;
+        var t0 = null, duree = 1300;
+        var pas = function (t) {
+          if (t0 === null) t0 = t; var k = Math.min(1, (t - t0) / duree), e = 1 - Math.pow(1 - k, 3);
+          b.textContent = k >= 1 ? fin : fin.replace(/\d+/g, function (m) { return String(Math.round(Number(m) * e)); });
+          if (k < 1) requestAnimationFrame(pas);
+        };
+        requestAnimationFrame(pas);
+      });
+    };
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) { io.disconnect(); jouer(); } }, { threshold: .4 });
+      io.observe(ul);
+    } else jouer();
   }
 
   /* V246 — modèle Streetwear : détails de la référence (marque, menu, pastille de stock, filtres, pied de page). */
