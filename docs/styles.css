@@ -1118,3 +1118,18 @@ main > p.liens a{display:inline-flex;align-items:center;min-height:44px;padding:
 :root[data-catalog-layout="premium"] #grille .carte__media img,
 :root[data-catalog-layout="editorial"] #grille .carte:nth-child(4n+1) .carte__media img,
 :root[data-catalog-layout="dynamic"] #grille .carte:nth-child(3n) .carte__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+
+/* V297 : catalogue — chaque produit se voit en entier, sans bandes.
+   La photo n'est jamais recadrée (contain, sur tous les modèles) ; derrière, la même photo floutée remplit le cadre.
+   Une photo sur fond blanc garde un fond blanc ; une photo en hauteur ou en largeur n'a plus de bandes unies. */
+#grille .carte__media{isolation:isolate}
+#grille .carte__media .carte__flou{position:absolute;inset:-14%;z-index:0;background-size:cover;background-position:center;filter:blur(16px) saturate(1.15);transform:translateZ(0);pointer-events:none}
+#grille .carte__media img.carte__photo{z-index:1;object-fit:contain!important;object-position:center!important;background:transparent!important;padding:0}
+#grille .carte__media img.carte__photo{position:relative}
+#grille .carte__media > .carte__etat,#grille .carte__media > .carte__apercu{z-index:2}
+
+/* V298 : vérification — lien « choisir dans ma galerie » sous chaque tuile */
+.verif-tuile-bloc{display:grid;gap:4px}
+.verif-galerie{position:relative;display:inline-flex;align-items:center;gap:6px;justify-self:start;min-height:40px;padding:6px 10px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.9}
+.verif-galerie input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.verif-boutique--fini .verif-galerie{display:none}

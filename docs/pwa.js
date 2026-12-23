@@ -128,16 +128,23 @@
          (jamais pendant une saisie, jamais en arrière-plan) ;
        - onglet du navigateur : rien à faire, la page suivante est déjà la nouvelle version (pages relues sur le réseau). */
     var enAttente = false;
+    /* V298 : jamais de rechargement pendant qu'un client prend / envoie une photo ou une vidéo (caméra ouverte, envoi en cours).
+       Tout champ « fichier » touché compte ; l'envoi de la vérification prolonge ou libère ce délai. */
+    function occupe() { try { return Date.now() < (window.STV_OCCUPE_JUSQUA || 0); } catch (e) { return false; } }
+    document.addEventListener("click", function (e) {
+      var t = e.target; if (!t || !t.closest) return;
+      if (t.closest('input[type="file"]')) { var j = Date.now() + 10 * 60 * 1000; if (!(window.STV_OCCUPE_JUSQUA > j)) window.STV_OCCUPE_JUSQUA = j; }
+    }, true);
     navigator.serviceWorker.addEventListener("controllerchange", function () {
       if (!avaitControleur || recharge) { avaitControleur = true; return; }
       if (!appliInstallee()) return;
-      if (document.visibilityState === "visible" && Date.now() - reprise < 15000) { recharge = true; location.reload(); }
+      if (document.visibilityState === "visible" && Date.now() - reprise < 15000 && !occupe()) { recharge = true; location.reload(); }
       else enAttente = true;
     });
     // Vérification au retour seulement dans l'application installée (dans un onglet, la page est déjà relue à chaque visite).
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState !== "visible" || !appliInstallee()) return;
-      if (enAttente && !recharge) { recharge = true; location.reload(); return; }
+      if (enAttente && !recharge) { if (occupe()) return; recharge = true; location.reload(); return; }
       verifierMaj();
     });
     window.addEventListener("pageshow", function (e) { if (e.persisted) verifierMaj(); });
