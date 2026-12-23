@@ -1108,3 +1108,13 @@ main > p.liens a{display:inline-flex;align-items:center;min-height:44px;padding:
 .banniere-cadre .banniere__pause{position:absolute;top:10px;right:10px;z-index:3;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .banniere-cadre .banniere__pause:focus-visible,.banniere-cadre .banniere__points button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){.banniere .banniere__diapo{transition:none}}
+
+/* V296 : photos en hauteur (9:16, prises au téléphone) dans les catalogues en liste ou à image latérale.
+   La photo dictait la hauteur de la carte : les cartes n'avaient plus la même taille, avec des bandes sur les côtés.
+   La photo remplit maintenant son cadre (recadrée au centre) sans jamais agrandir la carte. */
+:root[data-storefront-card="menu"] #grille .carte__media img,
+:root[data-storefront-card="grocery"] #grille .carte__media img,
+:root[data-catalog-layout="elegant"] #grille .carte__media img,
+:root[data-catalog-layout="premium"] #grille .carte__media img,
+:root[data-catalog-layout="editorial"] #grille .carte:nth-child(4n+1) .carte__media img,
+:root[data-catalog-layout="dynamic"] #grille .carte:nth-child(3n) .carte__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
