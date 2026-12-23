@@ -385,6 +385,8 @@
       '.c46 .c46-ban-opt:has(input:checked){border-color:var(--c46-accent,#e8a33d);box-shadow:0 0 0 2px color-mix(in srgb,var(--c46-accent,#e8a33d) 35%,transparent)}' +
       '.c46 .c46-ban-opt:has(input:focus-visible){outline:2px solid var(--c46-accent,#e8a33d);outline-offset:2px}' +
       '.c46 .c46-ban-ico{font-size:24px}.c46 .c46-ban-opt b{font-size:14px}.c46 .c46-ban-opt small{font-size:11.5px;line-height:1.3;color:var(--c46-doux,#b8aea4)}' +
+      /* V295 : nom de variante libre */
+      '.c46 .c46-var-perso{display:grid;gap:6px;margin:8px 0 4px}' +
       /* V294 : emoji personnel d'une catégorie */
       '.c46 .c46-emoji-perso{display:grid;gap:6px;margin-top:14px}.c46 .c46-emoji-perso label{font-size:13.5px;color:var(--c46-doux,#b8aea4)}' +
       '.c46 .c46-emoji-perso input{min-height:56px;font-size:26px;text-align:center;border-radius:14px}' +
@@ -894,7 +896,7 @@
     var stockOptions = state && state.editingProductId ? (state.products.find(function (p) { return p.id === state.editingProductId; }) || {}).stock : null;
     var qStock = stockOptions && stockOptions.options && stockOptions.options[o.id] !== undefined ? stockOptions.options[o.id] : "";
     return '<div class="c46-option-row" data-id="' + escapeHtml(o.id || "") + '" style="display:grid;grid-template-columns:minmax(0,1fr) 100px 92px auto;gap:8px;align-items:end;margin:8px 0">' +
-      '<div><label>Nom de la variante</label><input class="c46-opt-nom" maxlength="100" placeholder="ex. Grande taille" value="' + escapeHtml(o.nom || "") + '"></div>' +
+      '<div><label>Choix</label><input class="c46-opt-nom" maxlength="100" placeholder="ex. M, Rouge, 500 g" value="' + escapeHtml(o.nom || "") + '"></div>' +
       '<div><label>Prix (€)</label><input class="c46-opt-prix" inputmode="decimal" placeholder="0,00" value="' + (o.prix === undefined || o.prix === null || o.prix === "" ? "" : escapeHtml(String(o.prix).replace(".", ","))) + '"></div>' +
       '<div><label>Stock</label><input class="c46-opt-stock" type="number" min="0" max="10000000" step="1" inputmode="numeric" placeholder="Illimité" value="' + escapeHtml(qStock === "" ? "" : String(qStock)) + '"></div>' +
       '<button type="button" data-c46="remove-option" aria-label="Retirer cette variante">✕</button>' +
@@ -1037,7 +1039,16 @@
       '<div class="c46-upload"><label class="c46-upload-btn" for="c46-product-media">📷 Ajouter des photos</label><input id="c46-product-media" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif" multiple>' +
       '<label class="c46-upload-btn" for="c46-product-video">🎬 Ajouter une vidéo</label><input id="c46-product-video" class="c46-file" type="file" accept="video/mp4,video/webm,video/quicktime"></div>' +
       '<div class="c46-media-grid" id="c46-product-media-list">' + mediaCards(currentMedia, "product", editing ? editing.id : "") + '</div></div><div class="c46-form-section"><h3>3. Variantes (facultatif)</h3><p class="c46-muted">Choisissez le nom affiché au client : taille, quantité, couleur, pointure, etc. Chaque choix peut avoir son prix et son stock.</p>' +
-      '<label for="c46-options-label">Nom de la variante</label><select id="c46-options-label">' + optionsListe([["Variante","Variante"],["Taille","Taille"],["Pointure","Pointure"],["Quantité","Quantité / lot"],["Contenance","Contenance"],["Poids","Poids"],["Couleur","Couleur"],["Modèle","Modèle"],["Parfum","Parfum"],["Format","Format"]], content.options_label || "Variante") + '</select>' +
+      /* V295 : le nom de la variante n'est plus limité à la liste : « Autre » permet de l'écrire (Saveur, Arôme, Pierre…). */
+      (function () {
+        var LISTE_NOMS_VAR = [["Variante","Variante"],["Taille","Taille"],["Pointure","Pointure"],["Quantité","Quantité / lot"],["Contenance","Contenance"],["Poids","Poids"],["Couleur","Couleur"],["Modèle","Modèle"],["Parfum","Parfum"],["Format","Format"]];
+        var actuel = String(content.options_label || "Variante").trim() || "Variante";
+        var connu = LISTE_NOMS_VAR.some(function (o) { return o[0] === actuel; });
+        return '<label for="c46-options-label">Nom de la variante</label><select id="c46-options-label">' +
+          optionsListe(LISTE_NOMS_VAR.concat([["__autre", "Autre : je l’écris moi-même…"]]), connu ? actuel : "__autre") + '</select>' +
+          '<div class="c46-var-perso" id="c46-var-perso"' + (connu ? ' hidden' : '') + '><label for="c46-options-label-perso">Votre nom de variante</label>' +
+          '<input id="c46-options-label-perso" maxlength="40" autocomplete="off" placeholder="ex. Saveur, Arôme, Pierre, Longueur…" value="' + (connu ? '' : escapeHtml(actuel)) + '"></div>';
+      })() +
       selecteurVariantes() +
       '<div id="c46-options-list">' + options.map(optionRowHtml).join("") + '</div>' +
       '<div class="c46-actions"><button type="button" class="c46-secondary" data-c46="add-option">+ Ajouter une variante</button></div></div>' +
@@ -3341,6 +3352,13 @@
       majApercusLive(); message("Image ajoutée. Enregistrez les réglages pour la publier.", "success");
     }).catch(function (err) { message(err.message, "error"); }).finally(function () { t.disabled = false; t.value = ""; });
   });
+  /* V295 : « Autre » dans le nom de la variante → champ libre. */
+  root.addEventListener("change", function (e) {
+    var t = e.target; if (!t || t.id !== "c46-options-label") return;
+    var z = document.getElementById("c46-var-perso"); if (!z) return;
+    z.hidden = t.value !== "__autre";
+    if (!z.hidden) { var i = document.getElementById("c46-options-label-perso"); if (i) i.focus(); }
+  });
   /* V292 : style de la bannière. */
   root.addEventListener("change", function (e) {
     var t = e.target; if (!t || t.name !== "c46-ban-mode") return;
@@ -4250,7 +4268,12 @@
     }
     contenu.description = description;
     contenu.options = options;
-    contenu.options_label = (document.getElementById("c46-options-label") || {}).value || "Variante";
+    var selNomVar = (document.getElementById("c46-options-label") || {}).value || "Variante";
+    if (selNomVar === "__autre") {
+      selNomVar = String((document.getElementById("c46-options-label-perso") || {}).value || "").trim().slice(0, 40);
+      if (!selNomVar) { message("Écrivez le nom de votre variante (ex. Saveur), ou choisissez-en un dans la liste.", "error"); var chp = document.getElementById("c46-options-label-perso"); if (chp) chp.focus(); return; }
+    }
+    contenu.options_label = selNomVar;
     var champMarque = document.getElementById("c46-marque");
     if (champMarque) { var vMarque = champMarque.value.trim().slice(0, 40); if (vMarque) contenu.marque = vMarque; else delete contenu.marque; }
     var champArrivage = document.getElementById("c46-arrivage");
