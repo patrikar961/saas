@@ -16,7 +16,7 @@ async function entrer(p,U){await p.goto(U+"gestion.html?mode=local&boutique=mobi
  const bas=await p.$eval(".c46-barre",e=>e.getBoundingClientRect().bottom);assert.ok(Math.abs(bas-844)<2);ok("la barre reste collée en bas de l'écran");
  assert.equal(await p.isVisible(".c46-debut"),true);assert.match(await p.textContent(".c46-debut h3"),/Premiers pas · \d \/ 5/ /* V222 : + « Être prévenu de vos commandes » */);
  await p.click('[data-c46="partager-lien"]');await p.waitForTimeout(500);
- const apres=await p.$(".c46-debut");if(apres){assert.match(await p.textContent(".c46-debut"),/Partager votre lien/);assert.equal(await p.$('[data-c46="partager-lien"]'),null);}
+ const apres=await p.$(".c46-debut");if(apres){assert.match(await p.textContent(".c46-debut"),/Partager votre lien/);assert.equal(await p.$('.c46-debut [data-c46="partager-lien"]'),null) /* V302 : la carte « Lien de votre boutique » garde son bouton */;}
  ok("premiers pas : « Partager » coche l'étape");
  await p.click('.c46-barre [data-c46="plus"]');await p.waitForTimeout(200);assert.equal(await p.isVisible("#c46-plus"),true);
  const plus=await p.$$eval(".c46-plus__feuille [data-tab]",bs=>bs.map(x=>x.getAttribute("data-tab")));
