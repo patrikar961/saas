@@ -17,7 +17,7 @@ const CAT = JSON.parse(fs.readFileSync(path.join(DON, "catalogue-streetwear-v283
   const b = await chromium.launch(); let n = 0; const ok = t => { n++; console.log("OK — " + t); }; const errs = [];
   async function mesurer(secteur, tpl) {
     const cat = JSON.parse(JSON.stringify(CAT));
-    Object.assign(cat.reglages.infos, { secteur, template_id: tpl || "" });
+    Object.assign(cat.reglages.infos, { secteur, template_id: tpl || "", photos_cadrage: process.env.CADRAGE || "entiere" }); /* V299 : réglage « Photo entière » */
     cat.produits.forEach((p, i) => { p.contenu.media_gallery = [{ type: "image", url: U + "donnees/" + (i % 2 ? "photo-carree.jpg" : "photo-portrait-9x16.jpg") }]; });
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
     await ctx.route(/^https?:\/\/(?!localhost)/, r => { const u = r.request().url(), rep = o => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(o) });

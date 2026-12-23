@@ -761,6 +761,9 @@
     initBanniere();
     lancerDefilementBanniere();
     blocsNeon(r);
+    /* V299 : cadrage des photos du catalogue, au choix du commerçant — « remplir » (par défaut : la photo épouse le cadre,
+       bords éventuellement rognés) ou « entiere » (produit en entier, bords remplis par la photo floutée). */
+    document.documentElement.setAttribute("data-photos-cadrage", ((r.infos || {}).photos_cadrage === "entiere") ? "entiere" : "remplir");
     $("#grille").innerHTML = l.length
       ? l.map(carteHTML).join("")
       : '<div class="vide" style="grid-column:1/-1"><p class="vide__ico">🔍</p><p>Aucun produit ne correspond.</p></div>';

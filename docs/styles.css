@@ -1133,3 +1133,8 @@ main > p.liens a{display:inline-flex;align-items:center;min-height:44px;padding:
 .verif-galerie{position:relative;display:inline-flex;align-items:center;gap:6px;justify-self:start;min-height:40px;padding:6px 10px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.9}
 .verif-galerie input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .verif-boutique--fini .verif-galerie{display:none}
+
+/* V299 : réglage « Cadrage des photos » (Réglages → Apparence). Par défaut « remplir » : la photo épouse exactement
+   le cadre, sans aucun bord (les bords de la photo peuvent être un peu rognés). « entiere » garde le rendu V297. */
+:root:not([data-photos-cadrage="entiere"]) #grille .carte__media .carte__flou{display:none}
+:root:not([data-photos-cadrage="entiere"]) #grille .carte__media img.carte__photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover!important;object-position:center!important;padding:0}
