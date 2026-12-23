@@ -1787,10 +1787,16 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || !d.ok) { var e = new Error(d.error || "Envoi impossible. Réessayez."); e.recus = d.recus; throw e; } return d; }); });
   }
   function blocVerificationBoutique(c, texte, secours) {
+    /* V298 : en plus de l'appareil photo, « choisir dans ma galerie » (photo ou vidéo déjà prise) : sur téléphone, filmer
+       depuis la page peut échouer (le téléphone recharge parfois la page au retour de la caméra). */
+    var champ = function (kind, accept, capture) {
+      return '<input type="file" accept="' + accept + '"' + (capture ? ' capture="' + capture + '"' : '') + ' data-verif-fichier="' + kind + '" data-ref="' + esc(c.ref) + '" data-jeton="' + esc(c.jeton) + '">';
+    };
     var tuile = function (kind, ico, titre, sous, accept, capture) {
-      return '<label class="verif-tuile" data-verif-tuile="' + kind + '"><input type="file" accept="' + accept + '" capture="' + capture + '" data-verif-fichier="' + kind + '" data-ref="' + esc(c.ref) + '" data-jeton="' + esc(c.jeton) + '">' +
+      return '<div class="verif-tuile-bloc"><label class="verif-tuile" data-verif-tuile="' + kind + '">' + champ(kind, accept, capture) +
         '<span class="verif-tuile__ico" aria-hidden="true">' + ico + '</span><span class="verif-tuile__txt"><b>' + titre + '</b><small>' + sous + '</small></span>' +
-        '<span class="verif-tuile__etat" data-verif-etat="' + kind + '">À faire</span></label>';
+        '<span class="verif-tuile__etat" data-verif-etat="' + kind + '">À faire</span></label>' +
+        '<label class="verif-galerie" data-verif-galerie="' + kind + '">' + champ(kind, accept, "") + '<span>🖼️ ' + (kind === "piece" ? "ou choisir une photo dans ma galerie" : "ou choisir une vidéo déjà filmée") + '</span></label></div>';
     };
     return '<div class="info-bloc verif-boutique" id="blocVerification" data-verif-ref="' + esc(c.ref) + '" data-verif-jeton="' + esc(c.jeton) + '">' +
       '<h3>🪪 Vérification d’identité</h3>' +
@@ -1823,8 +1829,14 @@
   }
   function envoyerVerif(input) {
     var f = input.files && input.files[0]; if (!f) return;
-    var kind = input.getAttribute("data-verif-fichier"), bloc = input.closest(".verif-boutique");
+    /* V298 : un seul envoi par fichier choisi (l'écouteur direct et l'écouteur général voient le même choix). */
+    if (input.__stvEnvoye === f) return; input.__stvEnvoye = f;
+    var kind = input.getAttribute("data-verif-fichier");
     var ref = input.getAttribute("data-ref"), jeton = input.getAttribute("data-jeton");
+    /* V298 : si la page a été redessinée pendant que la caméra était ouverte, on retrouve le bloc affiché. */
+    var bloc = (input.isConnected && input.closest(".verif-boutique")) || document.querySelector('.verif-boutique[data-verif-ref="' + String(ref).replace(/["\\]/g, "") + '"]');
+    if (!bloc) return;
+    occuper(10 * 60 * 1000);
     var etat = bloc.querySelector('[data-verif-etat="' + kind + '"]'), msg = bloc.querySelector("[data-verif-msg]");
     var mime = (f.type || (kind === "piece" ? "image/jpeg" : "video/mp4")).toLowerCase();
     if (etat) etat.textContent = "Envoi…";
@@ -1843,8 +1855,11 @@
       if (etat) etat.textContent = "À refaire";
       if (msg) { msg.className = "verif-msg verif-msg--ko"; msg.textContent = (e && e.message) || "Envoi impossible. Réessayez."; }
       var sec = bloc.querySelector("[data-verif-secours]"); if (sec) sec.hidden = false;
-    }).then(function () { input.value = ""; });
+    }).then(function () { input.value = ""; input.__stvEnvoye = null; occuper(0); });
   }
+  /* V298 : tant qu'un fichier est en cours de choix ou d'envoi, la page ne se recharge pas toute seule
+     (mise à jour de l'application) : sinon la photo ou la vidéo prise est perdue. */
+  function occuper(ms) { try { window.STV_OCCUPE_JUSQUA = ms ? Date.now() + ms : 0; } catch (e) {} }
   function blocVerificationCanaux(c, texte, boutons) {
     return '<div class="info-bloc" id="blocVerification" style="border:2px solid var(--c-accent);margin-bottom:14px">' +
       '<h3>🪪 Vérification d’identité demandée</h3>' +
@@ -3637,6 +3652,14 @@
   function brancher() {
     /* V230 : dépôt de la pièce d'identité et du selfie depuis la page de la commande. */
     document.addEventListener("change", function (e) { var i = e.target && e.target.closest && e.target.closest("[data-verif-fichier]"); if (i) envoyerVerif(i); });
+    /* V298 : au moment d'ouvrir la caméra, écouteur posé directement sur le champ : le choix arrive même si la page a été
+       redessinée entre-temps ; et pas de rechargement automatique pendant ce temps. */
+    document.addEventListener("click", function (e) {
+      var i = e.target && e.target.closest && e.target.closest("[data-verif-fichier]");
+      if (!i) return;
+      occuper(10 * 60 * 1000);
+      if (!i.__stvEcoute) { i.__stvEcoute = true; i.addEventListener("change", function () { envoyerVerif(i); }); }
+    }, true);
     document.addEventListener("click", function (e) {
       var t = e.target;
 
