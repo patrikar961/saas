@@ -140,11 +140,19 @@
     return p;
   }
 
+  /* V301 : certains modèles (Streetwear, Néon, Signature…) imposent leurs couleurs avec « !important » et lisent aussi
+     les variables --c-pm-* : les couleurs du logo sont donc posées en « important » et recopiées dans --c-pm-*,
+     sinon le réglage « couleurs du logo » restait sans effet sur ces modèles. */
+  var VARS_LOGO = ["--c-fond", "--c-carte", "--c-carte2", "--c-texte", "--c-doux", "--c-accent", "--c-accent-texte", "--c-degrade", "--c-lueur",
+    "--c-pm-fond", "--c-pm-fond2", "--c-pm-carte", "--c-pm-carte2", "--c-pm-accent", "--c-pm-accent2", "--c-pm-accent-texte"];
   function poserPalette(p) {
-    var s = RACINE.style;
-    s.setProperty("--c-fond", p.fond); s.setProperty("--c-carte", p.carte); s.setProperty("--c-carte2", p.carte2);
-    s.setProperty("--c-texte", p.texte); s.setProperty("--c-doux", p.doux); s.setProperty("--c-accent", p.accent);
-    s.setProperty("--c-accent-texte", p.aTexte); s.setProperty("--c-degrade", p.degrade); s.setProperty("--c-lueur", p.lueur);
+    var s = RACINE.style, I = "important";
+    s.setProperty("--c-fond", p.fond, I); s.setProperty("--c-carte", p.carte, I); s.setProperty("--c-carte2", p.carte2, I);
+    s.setProperty("--c-texte", p.texte, I); s.setProperty("--c-doux", p.doux, I); s.setProperty("--c-accent", p.accent, I);
+    s.setProperty("--c-accent-texte", p.aTexte, I); s.setProperty("--c-degrade", p.degrade, I); s.setProperty("--c-lueur", p.lueur, I);
+    s.setProperty("--c-pm-fond", p.fond, I); s.setProperty("--c-pm-fond2", p.carte, I); s.setProperty("--c-pm-carte", p.carte, I);
+    s.setProperty("--c-pm-carte2", p.carte2, I); s.setProperty("--c-pm-accent", p.accent, I); s.setProperty("--c-pm-accent2", p.degrade, I);
+    s.setProperty("--c-pm-accent-texte", p.aTexte, I);
     var mc = document.querySelector('meta[name="theme-color"]');
     if (mc) mc.setAttribute("content", p.fond);
     var cl = luminance(p.fond) > 148;
@@ -161,6 +169,9 @@
   /* Le mode clair/sombre vient de la palette choisie par le commerçant (avant adaptation) : on le garde. */
   var MODE_CLAIR = null;
   function modeClair() {
+    /* V301 : Streetwear et Néon sont des modèles sombres : la palette tirée du logo reste sombre. */
+    var tid = RACINE.getAttribute("data-template-id") || "";
+    if (tid === "c69-51" || RACINE.getAttribute("data-template-style") === "neon" || /^c69-(6[1-9]|70)$/.test(tid)) return false;
     if (MODE_CLAIR !== null) return MODE_CLAIR;
     var f = (getComputedStyle(RACINE).getPropertyValue("--c-fond") || "").trim();
     return /^#[0-9a-f]{6}$/i.test(f) ? luminance(f) > 148 : false;
@@ -192,6 +203,7 @@
   function retirerTheme() {
     if (!RACINE.hasAttribute("data-theme-logo")) return;
     RACINE.removeAttribute("data-theme-logo");
+    VARS_LOGO.forEach(function (k) { RACINE.style.removeProperty(k); });
     var nom = RACINE.getAttribute("data-theme");
     if (APPLIQUER_ORIGINE && nom) { try { APPLIQUER_ORIGINE(nom); } catch (e) {} }
   }
@@ -230,5 +242,8 @@
     else if (avant) retirerTheme();
   }
 
-  window.STVLogoTheme = { definir: definir, _construire: construire, _dominante: dominante };
+  /* V301 : rappelé quand une autre couche repose ses couleurs (palettes des modèles) : le logo garde la main. */
+  function reposer() { if (ETAT.theme && ETAT.palette && RACINE.hasAttribute("data-theme-logo")) poserPalette(ETAT.palette); }
+
+  window.STVLogoTheme = { definir: definir, reposer: reposer, _construire: construire, _dominante: dominante };
 })();
