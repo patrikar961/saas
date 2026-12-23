@@ -1916,7 +1916,7 @@
       (d.workflowPosition === "before" ? parcours : "") + grille + (d.workflowPosition === "after" ? parcours : "") + '</div>';
   }
   function collecterStudio(infos) {
-    if (document.getElementById("c46-r-hero-titre")) { infos.hero_titre = txt46("c46-r-hero-titre").slice(0, 60); infos.pastilles = [0, 1, 2].map(function (k) { return { b: txt46("c46-r-pa" + k + "-b").slice(0, 14), s: txt46("c46-r-pa" + k + "-s").slice(0, 34) }; }); infos.hero_accent = txt46("c46-r-hero-accent").slice(0, 60); var cbBandeau = document.getElementById("c46-r-bandeau"); if (cbBandeau) infos.bandeau_actif = !!cbBandeau.checked;
+    if (document.getElementById("c46-r-hero-titre")) { infos.hero_titre = txt46("c46-r-hero-titre").slice(0, 60); infos.pastilles = [0, 1, 2].map(function (k) { return { b: txt46("c46-r-pa" + k + "-b").slice(0, 14), s: txt46("c46-r-pa" + k + "-s").slice(0, 34) }; }); infos.hero_accent = txt46("c46-r-hero-accent").slice(0, 60); if (document.getElementById("c46-r-pa-taille")) { var paT = txt46("c46-r-pa-taille"), paP = txt46("c46-r-pa-police"), paE = txt46("c46-r-pa-effet"); infos.pastilles_style = { taille: /^(petite|normale|grande|tres-grande)$/.test(paT) ? paT : "normale", police: /^(modele|moderne|ronde|impact|epaisse|elegante|classique)$/.test(paP) ? paP : "modele", effet: /^(aucun|compteur|apparition|brillance|lueur)$/.test(paE) ? paE : "aucun" }; } var cbBandeau = document.getElementById("c46-r-bandeau"); if (cbBandeau) infos.bandeau_actif = !!cbBandeau.checked;
       /* V292 : style de la bannière — photo (comme avant), diaporama ou vidéo en fond. */
       var modeBandeau = txt46("c46-r-bandeau-mode"); if (/^(photo|diaporama|video)$/.test(modeBandeau)) infos.bandeau_mode = modeBandeau;
       var vitesse = Number(txt46("c46-r-bandeau-vitesse")); if (vitesse >= 3 && vitesse <= 10) infos.bandeau_vitesse = vitesse;
@@ -2142,6 +2142,15 @@
       })() +
       '<h4>Pastilles de la page d’accueil</h4><p class="c46-muted">Trois petites cartes sous le titre. Laissez vide pour un texte automatique selon vos modes de service.</p>' +
       [0, 1, 2].map(function (k) { var pa = ((st.infos || {}).pastilles || [])[k] || {}; return champ46("c46-r-pa" + k + "-b", "Pastille " + (k + 1) + " : valeur (ex. 24 h)", pa.b) + champ46("c46-r-pa" + k + "-s", "Pastille " + (k + 1) + " : texte (ex. Livraison rapide)", pa.s); }).join("") +
+      (function () { /* V304 : style des pastilles — taille, police, effet */
+        var ps = (st.infos || {}).pastilles_style || {};
+        var sel = function (id, lab, val, opts) { return '<label for="' + id + '">' + lab + '</label><select id="' + id + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === val ? " selected" : "") + '>' + o[1] + '</option>'; }).join("") + '</select>'; };
+        return '<div class="c46-pastilles-style"><p class="c46-son-titre">Style des pastilles</p>' +
+          sel("c46-r-pa-taille", "Taille", ps.taille || "normale", [["petite", "Petite"], ["normale", "Normale"], ["grande", "Grande"], ["tres-grande", "Très grande"]]) +
+          sel("c46-r-pa-police", "Police des valeurs", ps.police || "modele", [["modele", "Celle de mon modèle"], ["moderne", "Moderne (nette)"], ["ronde", "Ronde (douce)"], ["impact", "Impact (haute et serrée)"], ["epaisse", "Épaisse (très grasse)"], ["elegante", "Élégante (italique)"], ["classique", "Classique (avec empattements)"]]) +
+          sel("c46-r-pa-effet", "Effet", ps.effet || "aucun", [["aucun", "Aucun"], ["compteur", "Compteur : les chiffres défilent jusqu’à leur valeur"], ["apparition", "Apparition : les pastilles montent une à une"], ["brillance", "Brillance : un reflet passe sur les valeurs"], ["lueur", "Lueur : les valeurs brillent doucement"]]) +
+          '<p class="c46-muted">Les effets se jouent à l’arrivée sur la page. Ils sont coupés pour les clients qui ont demandé moins d’animations sur leur téléphone.</p></div>';
+      })() +
       '<h3>Livraison</h3>' + '<div class="c46-live" data-live="livraison" aria-label="Aperçu du panier client"></div>' +
       champ46("c46-r-zone", "Zone desservie", l.zone) + champ46("c46-r-frais", "Frais de livraison (€)", l.frais, "number") +
       champ46("c46-r-seuil", "Livraison offerte dès (€)", l.gratuiteAPartirDe, "number", "0 = pas de franchise.") +

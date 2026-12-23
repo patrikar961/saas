@@ -1138,3 +1138,29 @@ main > p.liens a{display:inline-flex;align-items:center;min-height:44px;padding:
    le cadre, sans aucun bord (les bords de la photo peuvent être un peu rognés). « entiere » garde le rendu V297. */
 :root:not([data-photos-cadrage="entiere"]) #grille .carte__media .carte__flou{display:none}
 :root:not([data-photos-cadrage="entiere"]) #grille .carte__media img.carte__photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover!important;object-position:center!important;padding:0}
+
+/* V304 : pastilles de l'accueil — meilleure lisibilité des petits textes, puis taille, police et effet au choix du commerçant. */
+:root[data-template-id="c69-51"]:not(#_):not(#_):not(#_) .heros .preuves li,
+:root[data-template-style="neon"]:not(#_):not(#_):not(#_) .heros .preuves li{font-size:12.5px;font-weight:600;letter-spacing:.07em;color:color-mix(in srgb,var(--c-texte) 85%,transparent)}
+:root[data-template-id="c69-51"]:not(#_):not(#_):not(#_) .heros .preuves li span,
+:root[data-template-style="neon"]:not(#_):not(#_):not(#_) .heros .preuves li span{font-size:12.5px;font-weight:600;letter-spacing:.07em;color:color-mix(in srgb,var(--c-texte) 85%,transparent)}
+:root[data-pa-taille="grande"]:not(#_):not(#_):not(#_) .heros .preuves,:root[data-pa-taille="tres-grande"]:not(#_):not(#_):not(#_) .heros .preuves{display:flex;flex-wrap:wrap;column-gap:clamp(16px,5vw,28px);row-gap:14px;justify-content:flex-start}
+:root[data-pa-taille="grande"]:not(#_):not(#_):not(#_) .heros .preuves li,:root[data-pa-taille="tres-grande"]:not(#_):not(#_):not(#_) .heros .preuves li{flex:0 1 auto;min-width:0}
+:root[data-pa-police="moderne"]:not(#_):not(#_):not(#_) .heros .preuves li b{font-family:"STV Inter",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;font-style:normal}
+:root[data-pa-police="ronde"]:not(#_):not(#_):not(#_) .heros .preuves li b{font-family:"STV DM Sans",system-ui,sans-serif;font-weight:700;letter-spacing:-.01em;font-style:normal}
+:root[data-pa-police="impact"]:not(#_):not(#_):not(#_) .heros .preuves li b{font-family:"STV Anton",Impact,sans-serif;font-weight:400;letter-spacing:.01em;text-transform:uppercase;font-style:normal}
+:root[data-pa-police="epaisse"]:not(#_):not(#_):not(#_) .heros .preuves li b{font-family:"STV Archivo Black",system-ui,sans-serif;font-weight:400;letter-spacing:-.01em;font-style:normal}
+:root[data-pa-police="elegante"]:not(#_):not(#_):not(#_) .heros .preuves li b{font-family:"STV Lora",Georgia,serif;font-style:italic;font-weight:600;letter-spacing:0;text-transform:none}
+:root[data-pa-police="classique"]:not(#_):not(#_):not(#_) .heros .preuves li b{font-family:"STV Cardo",Georgia,serif;font-weight:700;letter-spacing:0;font-style:normal;text-transform:none}
+@media (prefers-reduced-motion:no-preference){
+  :root[data-pa-effet="apparition"] .heros .preuves li{animation:stvPaMonte .7s cubic-bezier(.2,.8,.2,1) both}
+  :root[data-pa-effet="apparition"] .heros .preuves li:nth-child(2){animation-delay:.15s}
+  :root[data-pa-effet="apparition"] .heros .preuves li:nth-child(3){animation-delay:.3s}
+  :root[data-pa-effet="brillance"]:not(#_):not(#_):not(#_) .heros .preuves li b{background:linear-gradient(110deg,currentColor 40%,#fff 50%,currentColor 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:stvPaReflet 3.6s ease-in-out infinite}
+  :root[data-pa-effet="brillance"] .heros .preuves li:nth-child(2) b{animation-delay:.4s}
+  :root[data-pa-effet="brillance"] .heros .preuves li:nth-child(3) b{animation-delay:.8s}
+  :root[data-pa-effet="lueur"]:not(#_):not(#_):not(#_) .heros .preuves li b{animation:stvPaLueur 2.8s ease-in-out infinite}
+}
+@keyframes stvPaMonte{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes stvPaReflet{0%,35%{background-position:100% 0}65%,100%{background-position:0 0}}
+@keyframes stvPaLueur{0%,100%{text-shadow:0 0 0 transparent}50%{text-shadow:0 0 14px color-mix(in srgb,currentColor 70%,transparent),0 0 2px currentColor}}
