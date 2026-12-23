@@ -380,6 +380,7 @@
       '.c46 .c46-icone-bloc [data-c46-emoji][aria-pressed="true"]{outline:2px solid var(--c46-accent,#e8a33d);outline-offset:1px}' +
       /* V292 : style de la bannière */
       '.c46 .c46-choix-ban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}' +
+      '.c46 .c46-choix-ban.c46-choix-cadrage{grid-template-columns:repeat(2,minmax(0,1fr))}' +
       '#pileGestion .c46 label.c46-ban-opt,.c46 label.c46-ban-opt{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;margin:0;padding:12px 6px 10px;border-radius:14px;border:1.5px solid var(--c46-bord2,#443a31);background:var(--c46-carte2,#211c18);text-align:center;cursor:pointer;color:var(--c-texte,#fff)}' +
       '.c46 .c46-ban-opt input{position:absolute;opacity:0;pointer-events:none}' +
       '.c46 .c46-ban-opt:has(input:checked){border-color:var(--c46-accent,#e8a33d);box-shadow:0 0 0 2px color-mix(in srgb,var(--c46-accent,#e8a33d) 35%,transparent)}' +
@@ -1892,7 +1893,9 @@
     if (document.getElementById("c46-r-hero-titre")) { infos.hero_titre = txt46("c46-r-hero-titre").slice(0, 60); infos.pastilles = [0, 1, 2].map(function (k) { return { b: txt46("c46-r-pa" + k + "-b").slice(0, 14), s: txt46("c46-r-pa" + k + "-s").slice(0, 34) }; }); infos.hero_accent = txt46("c46-r-hero-accent").slice(0, 60); var cbBandeau = document.getElementById("c46-r-bandeau"); if (cbBandeau) infos.bandeau_actif = !!cbBandeau.checked;
       /* V292 : style de la bannière — photo (comme avant), diaporama ou vidéo en fond. */
       var modeBandeau = txt46("c46-r-bandeau-mode"); if (/^(photo|diaporama|video)$/.test(modeBandeau)) infos.bandeau_mode = modeBandeau;
-      var vitesse = Number(txt46("c46-r-bandeau-vitesse")); if (vitesse >= 3 && vitesse <= 10) infos.bandeau_vitesse = vitesse; }
+      var vitesse = Number(txt46("c46-r-bandeau-vitesse")); if (vitesse >= 3 && vitesse <= 10) infos.bandeau_vitesse = vitesse;
+      /* V299 : cadrage des photos du catalogue. */
+      var cadrage = txt46("c46-r-photo-cadrage"); if (cadrage === "remplir" || cadrage === "entiere") infos.photos_cadrage = cadrage; }
     if (!document.getElementById("c46-r-tpl")) return infos;
     var TD = window.Corner69TemplateDesign, tid = txt46("c46-r-tpl");
     var avant = typeof infos.template_id === "string" ? infos.template_id : "";
@@ -2081,6 +2084,15 @@
           [3, 4, 5, 6, 8, 10].map(function (x) { return '<option value="' + x + '"' + (x === vit ? " selected" : "") + '>' + x + ' secondes</option>'; }).join("") + '</select>' +
           '<p class="c46-muted" id="c46-ban-aide">Vos photos et votre vidéo s’ajoutent dans Produits → « Bannières du catalogue » (' + nbP + ' photo' + (nbP > 1 ? 's' : '') + (aV ? ', 1 vidéo' : ', aucune vidéo') + ' pour l’instant). ' +
           'Vidéo conseillée : 5 à 15 secondes, sans texte important, moins de 15 Mo. Sans vidéo, c’est la photo qui s’affiche.</p></div>';
+      })() +
+      (function () { /* V299 : cadrage des photos du catalogue */
+        var cad = ((st.infos || {}).photos_cadrage === "entiere") ? "entiere" : "remplir";
+        return '<div class="c46-photos-cadrage"><p class="c46-son-titre">Photos du catalogue</p><div class="c46-choix-ban c46-choix-cadrage" role="radiogroup" aria-label="Photos du catalogue">' +
+          [["remplir", "🔲", "Remplir le cadre", "La photo occupe tout le cadre, sans bord. Ses bords peuvent être un peu coupés."],
+           ["entiere", "🖼️", "Photo entière", "Le produit se voit en entier. Les côtés vides sont remplis par la photo floutée."]].map(function (o) {
+            return '<label class="c46-ban-opt"><input type="radio" name="c46-photo-cadrage" value="' + o[0] + '"' + (o[0] === cad ? " checked" : "") + '><span class="c46-ban-ico" aria-hidden="true">' + o[1] + '</span><b>' + o[2] + '</b><small>' + o[3] + '</small></label>';
+          }).join("") + '</div><input type="hidden" id="c46-r-photo-cadrage" value="' + cad + '">' +
+          '<p class="c46-muted">Conseil : prenez vos photos au même format (par exemple carrées) pour un catalogue bien aligné.</p></div>';
       })() +
       '<h4>Pastilles de la page d’accueil</h4><p class="c46-muted">Trois petites cartes sous le titre. Laissez vide pour un texte automatique selon vos modes de service.</p>' +
       [0, 1, 2].map(function (k) { var pa = ((st.infos || {}).pastilles || [])[k] || {}; return champ46("c46-r-pa" + k + "-b", "Pastille " + (k + 1) + " : valeur (ex. 24 h)", pa.b) + champ46("c46-r-pa" + k + "-s", "Pastille " + (k + 1) + " : texte (ex. Livraison rapide)", pa.s); }).join("") +
@@ -3358,6 +3370,11 @@
     var z = document.getElementById("c46-var-perso"); if (!z) return;
     z.hidden = t.value !== "__autre";
     if (!z.hidden) { var i = document.getElementById("c46-options-label-perso"); if (i) i.focus(); }
+  });
+  /* V299 : cadrage des photos du catalogue. */
+  root.addEventListener("change", function (e) {
+    var t = e.target; if (!t || t.name !== "c46-photo-cadrage") return;
+    var h = document.getElementById("c46-r-photo-cadrage"); if (h) h.value = t.value;
   });
   /* V292 : style de la bannière. */
   root.addEventListener("change", function (e) {
