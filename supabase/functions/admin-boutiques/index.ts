@@ -209,6 +209,10 @@ Deno.serve(async (req) => {
       notes: String(body.notes ?? "").slice(0, 2000), liens_legaux: existing?.liens_legaux ?? { mentions: true, cgv: true, confidentialite: true }, maj_le: new Date().toISOString(),
     };
     if (typeof body.telegram_active === "boolean") row.telegram_active = body.telegram_active;
+    // V305 : une boutique NOUVELLE n'a aucune ancienne donnée à migrer : elle naît sur le runtime central « ready »,
+    // comme une inscription autonome (platform_signup). Avant, elle restait « migration_pending » et son activation
+    // était refusée (422) sans issue. Les boutiques existantes gardent leur état et la règle d'activation est inchangée.
+    if (!existing) row.central_runtime_status = "ready";
     // V189 : modèles proposés au commerçant (tous / ceux de l'activité du modèle attribué / seulement le modèle attribué).
     if (["tous", "activite", "attribue"].includes(String(body.modeles_autorises))) row.modeles_autorises = String(body.modeles_autorises);
     // V193 : variante du bouton « + » du catalogue proposée par défaut (le commerçant peut en choisir une autre).
