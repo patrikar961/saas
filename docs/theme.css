@@ -251,6 +251,9 @@
 /* V252 — logo de la boutique en filigrane (option du commerçant : Réglages → Préchargeur → « Logo en arrière-plan »).
    Calque fixe derrière tout le contenu ; le fond de la page est porté par <html> pour que le logo reste visible. */
 html[data-logo-fond] body{background:transparent}
+/* V301 : certains modèles (Streetwear, Néon…) posent un fond opaque sur <body> avec une règle plus forte : le logo restait caché. */
+html[data-logo-fond]:not(#_):not(#_) body{background:transparent!important}
+html[data-logo-fond]{background-color:var(--c-fond)}
 #stv-logo-fond{position:fixed;inset:0;z-index:-1;pointer-events:none;background-repeat:no-repeat;background-position:center 42%;
   background-size:min(78vw,460px) auto;opacity:.09;-webkit-user-select:none;user-select:none}
 @media (min-width:900px){#stv-logo-fond{background-size:min(46vw,520px) auto}}

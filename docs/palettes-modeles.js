@@ -71,6 +71,8 @@
     VARS.forEach(function (k) { if (v) racine.style.setProperty(k, v[k]); else racine.style.removeProperty(k); });
     if (v) racine.setAttribute("data-palette-modele", normaliser(choix).id); else racine.removeAttribute("data-palette-modele");
     if (v) { var mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute("content", v["--c-pm-fond"]); }
+    /* V301 : si le commerçant a demandé les couleurs de son logo, elles restent prioritaires. */
+    if (racine === document.documentElement && window.STVLogoTheme && window.STVLogoTheme.reposer) { try { window.STVLogoTheme.reposer(); } catch (e) {} }
     return !!v;
   }
 

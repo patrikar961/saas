@@ -19,13 +19,13 @@
     !/VOTRE|YOUR_|CHANGE_ME|PLACEHOLDER/i.test(String(cfg.centralPublishableKey));
   var pagePath = location.pathname.toLowerCase();
   var common = ["catalog.js?v=226", "config.js?v=226", "supabase.js?v=226", "theme.js?v=237",
-    "template-design.js?v=226", "store-config.js?v=226", "parcours-metier.js?v=226", "icones-canaux.js?v=270", "palettes-modeles.js?v=285"];
+    "template-design.js?v=226", "store-config.js?v=226", "parcours-metier.js?v=226", "icones-canaux.js?v=270", "palettes-modeles.js?v=301"];
   var pages = {
     /* Audit synchro démo : la démo utilise la VRAIE console du produit, branchée sur un serveur simulé local. */
-    "gestion.html": ["storefront-templates.js?v=279", "prechargeur.js?v=236", "contacts.js?v=271", "legal.js?v=226", "demo-serveur.js?v=295", "tenant-central-gestion.js?v=299", "demo-mode.js?v=226"],
+    "gestion.html": ["storefront-templates.js?v=279", "prechargeur.js?v=236", "contacts.js?v=271", "legal.js?v=226", "demo-serveur.js?v=295", "tenant-central-gestion.js?v=300", "demo-mode.js?v=226"],
     "livreur.html": ["nav.js?v=226", "courier-api.js?v=226", "livreur-map.js?v=278", "livreur.js?v=278", "demo-mode.js?v=226"],
     "reglages.html": ["storefront-templates.js?v=279", "reglages.js?v=237", "demo-mode.js?v=226"],
-    "index.html": ["storefront-templates.js?v=279", "notif-push.js?v=281", "contacts.js?v=271", "paiement.js?v=226", "courier-api.js?v=226", "rendez-vous.js?v=226", "legal.js?v=226", "logo-theme.js?v=255", "protection-images.js?v=253", "son-boutique.js?v=289", "app.js?v=299", "demo-mode.js?v=226"]
+    "index.html": ["storefront-templates.js?v=279", "notif-push.js?v=281", "contacts.js?v=271", "paiement.js?v=226", "courier-api.js?v=226", "rendez-vous.js?v=226", "legal.js?v=226", "logo-theme.js?v=301", "protection-images.js?v=253", "son-boutique.js?v=289", "app.js?v=299", "demo-mode.js?v=226"]
   };
   var page = Object.keys(pages).find(function (name) {
     return pagePath.endsWith("/" + name) || pagePath === name;
@@ -279,7 +279,7 @@
     }
 
     var centralPageScripts = page === "gestion.html"
-      ? ["storefront-templates.js?v=279", "prechargeur.js?v=236", "contacts.js?v=271", "notif-push.js?v=281", "tenant-central-gestion.js?v=299"]
+      ? ["storefront-templates.js?v=279", "prechargeur.js?v=236", "contacts.js?v=271", "notif-push.js?v=281", "tenant-central-gestion.js?v=300"]
       : pages[page];
     return charger(common.concat(centralPageScripts));
   }).catch(function (error) {

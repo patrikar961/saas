@@ -381,6 +381,10 @@
       /* V292 : style de la bannière */
       '.c46 .c46-choix-ban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}' +
       '.c46 .c46-choix-ban.c46-choix-cadrage{grid-template-columns:repeat(2,minmax(0,1fr))}' +
+      '.c46 .c46-lien-partage{display:flex;gap:8px;align-items:center;margin:8px 0 12px}.c46 .c46-lien-partage code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:10px 12px;border-radius:10px;border:1px solid var(--c46-bord2,#443a31);font-size:13px}' +
+      '.c46 .c46-apercu-carte{display:flex;gap:10px;align-items:center;padding:8px;margin:0 0 12px;border-radius:12px;background:color-mix(in srgb,var(--c46-accent,#e8a33d) 8%,transparent);border:1px solid var(--c46-bord2,#443a31)}' +
+      '.c46 .c46-apercu-carte img,.c46 .c46-apercu-vide{flex:none;width:64px;height:64px;border-radius:8px;object-fit:cover;display:grid;place-items:center;font-size:28px;background:#0002}' +
+      '.c46 .c46-apercu-carte div{display:grid;gap:2px;min-width:0}.c46 .c46-apercu-carte small{font-size:12px;line-height:1.3;color:var(--c46-doux,#b8aea4);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.c46 .c46-apercu-site{font-size:11px;opacity:.7}' +
       '#pileGestion .c46 label.c46-ban-opt,.c46 label.c46-ban-opt{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;margin:0;padding:12px 6px 10px;border-radius:14px;border:1.5px solid var(--c46-bord2,#443a31);background:var(--c46-carte2,#211c18);text-align:center;cursor:pointer;color:var(--c-texte,#fff)}' +
       '.c46 .c46-ban-opt input{position:absolute;opacity:0;pointer-events:none}' +
       '.c46 .c46-ban-opt:has(input:checked){border-color:var(--c46-accent,#e8a33d);box-shadow:0 0 0 2px color-mix(in srgb,var(--c46-accent,#e8a33d) 35%,transparent)}' +
@@ -1313,6 +1317,12 @@
     }
     return url.href;
   }
+  /* V300 : lien à partager — shoptavitrine.com/b/<boutique>/ : son aperçu (WhatsApp, Instagram, SMS…) montre le nom,
+     le texte et la photo de la boutique. En démonstration, on garde le lien local. */
+  function urlPartage() {
+    if (tenant.localDemo || !/^[a-z0-9][a-z0-9-]{1,48}$/.test(tenant.slug || "")) return urlVitrine();
+    return new URL("b/" + tenant.slug + "/", location.href).href;
+  }
   function premiersPas() {
     if (drapeau("masque")) return "";
     var infos = (state.settings && state.settings.infos) || {};
@@ -1894,6 +1904,9 @@
       /* V292 : style de la bannière — photo (comme avant), diaporama ou vidéo en fond. */
       var modeBandeau = txt46("c46-r-bandeau-mode"); if (/^(photo|diaporama|video)$/.test(modeBandeau)) infos.bandeau_mode = modeBandeau;
       var vitesse = Number(txt46("c46-r-bandeau-vitesse")); if (vitesse >= 3 && vitesse <= 10) infos.bandeau_vitesse = vitesse;
+      /* V300 : aperçu du lien partagé. */
+      if (document.getElementById("c46-r-apercu-texte")) infos.apercu_texte = txt46("c46-r-apercu-texte").replace(/\s+/g, " ").slice(0, 200);
+      var apImg = txt46("c46-r-apercu-image"); if (/^(banniere|logo|produit)$/.test(apImg)) infos.apercu_image = apImg;
       /* V299 : cadrage des photos du catalogue. */
       var cadrage = txt46("c46-r-photo-cadrage"); if (cadrage === "remplir" || cadrage === "entiere") infos.photos_cadrage = cadrage; }
     if (!document.getElementById("c46-r-tpl")) return infos;
@@ -2093,6 +2106,23 @@
             return '<label class="c46-ban-opt"><input type="radio" name="c46-photo-cadrage" value="' + o[0] + '"' + (o[0] === cad ? " checked" : "") + '><span class="c46-ban-ico" aria-hidden="true">' + o[1] + '</span><b>' + o[2] + '</b><small>' + o[3] + '</small></label>';
           }).join("") + '</div><input type="hidden" id="c46-r-photo-cadrage" value="' + cad + '">' +
           '<p class="c46-muted">Conseil : prenez vos photos au même format (par exemple carrées) pour un catalogue bien aligné.</p></div>';
+      })() +
+      (function () { /* V300 : aperçu du lien partagé */
+        var inf = st.infos || {}, ch = ["banniere", "logo", "produit"].indexOf(inf.apercu_image) >= 0 ? inf.apercu_image : "banniere";
+        var med = Array.isArray(st.catalogue_medias) ? st.catalogue_medias : [];
+        var ban = (med.filter(function (m) { return m && m.type === "image" && m.url; })[0] || {}).url || "";
+        var logo = (st.prechargeur && st.prechargeur.image && st.prechargeur.image.url) || "";
+        var img = ch === "logo" ? (logo || ban) : (ban || logo);
+        var nomB = st.nom || tenant.nom || "Ma boutique";
+        return '<div class="c46-apercu-lien"><p class="c46-son-titre">Lien de votre boutique</p>' +
+          '<p class="c46-muted">Envoyez ce lien à vos clients (WhatsApp, Instagram, SMS…) : il s’affiche avec le nom, le texte et la photo de votre boutique.</p>' +
+          '<div class="c46-lien-partage"><code data-lien-partage>' + escapeHtml(urlPartage()) + '</code><button type="button" class="c46-primary" data-c46="partager-lien">Partager</button></div>' +
+          '<div class="c46-apercu-carte" aria-label="Aperçu du lien">' + (img ? '<img src="' + escapeHtml(img) + '" alt="" data-apercu-img>' : '<span class="c46-apercu-vide" data-apercu-img>🛍️</span>') +
+          '<div><b>' + escapeHtml(nomB) + '</b><small data-apercu-txt>' + escapeHtml(inf.apercu_texte || st.slogan || ("Découvrez " + nomB + " : commandez en ligne et suivez votre commande.")) + '</small><span class="c46-apercu-site">' + escapeHtml(location.host || "shoptavitrine.com") + '</span></div></div>' +
+          champ46("c46-r-apercu-texte", "Texte sous le lien", inf.apercu_texte, "text", "200 caractères maximum. Vide = votre slogan, ou un texte automatique.") +
+          '<label for="c46-r-apercu-image">Photo du lien</label><select id="c46-r-apercu-image">' +
+          [["banniere", "Ma photo de bannière"], ["logo", "Mon logo"], ["produit", "La photo d’un de mes produits"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === ch ? " selected" : "") + '>' + o[1] + '</option>'; }).join("") + '</select>' +
+          '<p class="c46-muted">Après un changement, l’aperçu se met à jour en 15 à 30 minutes. WhatsApp peut garder l’ancien aperçu d’un lien déjà envoyé dans une conversation.</p></div>';
       })() +
       '<h4>Pastilles de la page d’accueil</h4><p class="c46-muted">Trois petites cartes sous le titre. Laissez vide pour un texte automatique selon vos modes de service.</p>' +
       [0, 1, 2].map(function (k) { var pa = ((st.infos || {}).pastilles || [])[k] || {}; return champ46("c46-r-pa" + k + "-b", "Pastille " + (k + 1) + " : valeur (ex. 24 h)", pa.b) + champ46("c46-r-pa" + k + "-s", "Pastille " + (k + 1) + " : texte (ex. Livraison rapide)", pa.s); }).join("") +
@@ -3371,6 +3401,11 @@
     z.hidden = t.value !== "__autre";
     if (!z.hidden) { var i = document.getElementById("c46-options-label-perso"); if (i) i.focus(); }
   });
+  /* V300 : l'aperçu du lien suit le texte tapé. */
+  root.addEventListener("input", function (e) {
+    var t = e.target; if (!t || t.id !== "c46-r-apercu-texte") return;
+    var z = root.querySelector("[data-apercu-txt]"); if (z && t.value.trim()) z.textContent = t.value.trim().slice(0, 200);
+  });
   /* V299 : cadrage des photos du catalogue. */
   root.addEventListener("change", function (e) {
     var t = e.target; if (!t || t.name !== "c46-photo-cadrage") return;
@@ -3551,7 +3586,7 @@
     }
     if (event.target.closest('[data-c46="masquer-pas"]')) { poserDrapeau("masque"); return; }
     if (event.target.closest('[data-c46="partager-lien"]')) {
-      var url = urlVitrine(), fini = function (txt) { poserDrapeau("partage"); if (txt) message(txt, "success"); };
+      var url = urlPartage(), fini = function (txt) { poserDrapeau("partage"); if (txt) message(txt, "success"); };
       if (navigator.share) navigator.share({ title: tenant.nom || "Ma boutique", url: url }).then(function () { fini(""); }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { fini("Lien copié : collez-le dans vos stories, votre bio ou vos messages."); }).catch(function () { window.prompt("Copiez votre lien :", url); fini(""); });
       else { window.prompt("Copiez votre lien :", url); fini(""); }

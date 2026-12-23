@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page introuvable</title><meta name="robots" content="noindex">
+<script>
+/* V300 : lien de boutique shoptavitrine.com/b/<boutique>/ dont la page d'aperçu n'est pas encore prête
+   (boutique toute neuve) : on ouvre quand même la boutique. */
+(function () {
+  var m = location.pathname.match(/\/b\/([a-z0-9][a-z0-9-]{1,48})\/?$/);
+  if (m) location.replace(location.pathname.slice(0, m.index) + "/index.html?boutique=" + m[1] + location.search.replace(/^\?/, "&") + location.hash);
+})();
+</script>
+<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center}a{color:#fff}</style>
+</head><body><main><h1>Page introuvable</h1><p><a href="/">Retour à l’accueil</a></p></main></body></html>
