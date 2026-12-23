@@ -381,6 +381,9 @@
       /* V292 : style de la bannière */
       '.c46 .c46-choix-ban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}' +
       '.c46 .c46-choix-ban.c46-choix-cadrage{grid-template-columns:repeat(2,minmax(0,1fr))}' +
+      '.c46 .c46-lien-court{display:grid;gap:8px}.c46 .c46-lien-court__titre{margin:0;font-weight:800;font-size:16px}.c46 .c46-lien-court .c46-muted{margin:0}' +
+      '.c46 .c46-lien-court__url{display:block;padding:12px 14px;border-radius:12px;border:1px dashed var(--c46-bord2,#443a31);font-weight:700;font-size:15px;word-break:break-all;text-decoration:none;color:inherit}' +
+      '.c46 .c46-lien-court__actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.c46 .c46-debut__lien{display:block;font-size:12px;opacity:.75;word-break:break-all;margin-top:2px}' +
       '.c46 .c46-lien-partage{display:flex;gap:8px;align-items:center;margin:8px 0 12px}.c46 .c46-lien-partage code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:10px 12px;border-radius:10px;border:1px solid var(--c46-bord2,#443a31);font-size:13px}' +
       '.c46 .c46-apercu-carte{display:flex;gap:10px;align-items:center;padding:8px;margin:0 0 12px;border-radius:12px;background:color-mix(in srgb,var(--c46-accent,#e8a33d) 8%,transparent);border:1px solid var(--c46-bord2,#443a31)}' +
       '.c46 .c46-apercu-carte img,.c46 .c46-apercu-vide{flex:none;width:64px;height:64px;border-radius:8px;object-fit:cover;display:grid;place-items:center;font-size:28px;background:#0002}' +
@@ -1290,7 +1293,7 @@
   /* V200 : l'offre reste en tête seulement si elle demande une action (boutique fermée ou paiement en échec). */
   function homeView() {
     var b = state.billing || {}, urgent = b.offre === "aucune" || (b.abonnement && b.abonnement.statut === "impayee");
-    return urgent ? abonnementView() + premiersPas() + homeViewSansAbonnement() : premiersPas() + homeViewSansAbonnement() + abonnementView();
+    return urgent ? abonnementView() + carteLienCourt() + premiersPas() + homeViewSansAbonnement() : carteLienCourt() + premiersPas() + homeViewSansAbonnement() + abonnementView();
   }
   /* V200 : « Premiers pas » — disparaît quand tout est fait ou quand le commerçant la masque. */
   /* L'état des « Premiers pas » est gardé dans les réglages de la boutique (infos.premiers_pas), pas dans le navigateur :
@@ -1323,6 +1326,15 @@
     if (tenant.localDemo || !/^[a-z0-9][a-z0-9-]{1,48}$/.test(tenant.slug || "")) return urlVitrine();
     return new URL("b/" + tenant.slug + "/", location.href).href;
   }
+  /* V302 : le lien court de la boutique, toujours visible sur l'accueil de la gestion, prêt à copier ou partager. */
+  function carteLienCourt() {
+    var u = urlPartage(), court = u.replace(/^https?:\/\//, "");
+    return '<section class="c46-card c46-lien-court" aria-label="Lien de votre boutique"><p class="c46-lien-court__titre">🔗 Lien de votre boutique</p>' +
+      '<p class="c46-muted">Envoyez-le à vos clients : il s’affiche avec le nom et la photo de votre boutique.</p>' +
+      '<a class="c46-lien-court__url" data-lien-court href="' + escapeHtml(u) + '" target="_blank" rel="noopener">' + escapeHtml(court) + '</a>' +
+      '<div class="c46-lien-court__actions"><button type="button" class="c46-button c46-secondary" data-c46="copier-lien">📋 Copier</button>' +
+      '<button type="button" class="c46-primary" data-c46="partager-lien">Partager</button></div></section>';
+  }
   function premiersPas() {
     if (drapeau("masque")) return "";
     var infos = (state.settings && state.settings.infos) || {};
@@ -1332,14 +1344,14 @@
       ["Choisir le style de votre vitrine", !!infos.template_id, '<button type="button" data-tab="settings">Choisir</button>'],
       /* V222 : être prévenu de ses commandes, en un geste (ce téléphone ou Telegram). */
       ["Être prévenu de vos commandes", drapeau("alertes") || telegramRelie() || offreActuelle() === "essentielle", '<button type="button" data-c46="ouvrir-reglage" data-groupe="prevenu" data-sous="Sur ce téléphone">Activer</button>'],
-      ["Partager votre lien à vos clients", drapeau("partage"), '<button type="button" class="c46-primary" data-c46="partager-lien">Partager</button>']
+      ["Partager votre lien à vos clients", drapeau("partage"), '<button type="button" class="c46-primary" data-c46="partager-lien">Partager</button>', urlPartage().replace(/^https?:\/\//, "")]
     ];
     var faits = etapes.filter(function (e) { return e[1]; }).length;
     if (faits === etapes.length) return "";
     return '<div class="c46-card c46-debut"><div class="c46-debut__tete"><h3>Premiers pas · ' + faits + ' / ' + etapes.length + '</h3>' +
       '<button type="button" class="c46-debut__masquer" data-c46="masquer-pas" aria-label="Masquer les premiers pas">Masquer</button></div>' +
       '<div class="c46-debut__barre"><i style="width:' + Math.round(faits / etapes.length * 100) + '%"></i></div><ul>' + etapes.map(function (e) {
-        return '<li class="' + (e[1] ? "fait" : "") + '"><span class="c46-debut__rond" aria-hidden="true"></span><span class="c46-debut__txt">' + escapeHtml(e[0]) + '</span>' + (e[1] ? "" : e[2]) + '</li>';
+        return '<li class="' + (e[1] ? "fait" : "") + '"><span class="c46-debut__rond" aria-hidden="true"></span><span class="c46-debut__txt">' + escapeHtml(e[0]) + (e[3] && !e[1] ? '<small class="c46-debut__lien" data-lien-court-pas>' + escapeHtml(e[3]) + '</small>' : '') + '</span>' + (e[1] ? "" : e[2]) + '</li>';
       }).join("") + '</ul></div>';
   }
   function homeViewSansAbonnement() {
@@ -3585,6 +3597,14 @@
       return;
     }
     if (event.target.closest('[data-c46="masquer-pas"]')) { poserDrapeau("masque"); return; }
+    if (event.target.closest('[data-c46="copier-lien"]')) {
+      var lc = urlPartage(), bt = event.target.closest('[data-c46="copier-lien"]');
+      var fait = function () { poserDrapeau("partage"); message("Lien copié : collez-le dans vos messages, vos stories ou votre bio.", "success");
+        var b2 = root.querySelector('[data-c46="copier-lien"]') || bt; b2.textContent = "✓ Copié"; setTimeout(function () { var b3 = root.querySelector('[data-c46="copier-lien"]'); if (b3) b3.textContent = "📋 Copier"; }, 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText(lc).then(fait).catch(function () { window.prompt("Copiez votre lien :", lc); fait(); });
+      else { window.prompt("Copiez votre lien :", lc); fait(); }
+      return;
+    }
     if (event.target.closest('[data-c46="partager-lien"]')) {
       var url = urlPartage(), fini = function (txt) { poserDrapeau("partage"); if (txt) message(txt, "success"); };
       if (navigator.share) navigator.share({ title: tenant.nom || "Ma boutique", url: url }).then(function () { fini(""); }).catch(function () {});
