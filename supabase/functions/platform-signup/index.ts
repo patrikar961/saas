@@ -31,7 +31,11 @@ const MESSAGES: Record<string, [number, string]> = {
 Deno.serve(async (req) => {
   const origin = req.headers.get("Origin");
   if (!allowedOrigin || allowedOrigin === "*") return reply({ ok: false, error: "Origine frontend non configurée." }, 503, origin);
-  if (origin && origin !== allowedOrigin) return reply({ ok: false, error: "Origine non autorisée." }, 403, origin);
+  if (origin && origin !== allowedOrigin) {
+    // V305 : trace de l'adresse refusée (diagnostic d'une inscription bloquée ; aucune donnée personnelle).
+    console.warn("platform-signup origine refusée", String(origin).slice(0, 120));
+    return reply({ ok: false, error: "Origine non autorisée." }, 403, origin);
+  }
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: headers(origin) });
   if (req.method !== "POST") return reply({ ok: false, error: "Méthode non autorisée." }, 405, origin);
   try {
