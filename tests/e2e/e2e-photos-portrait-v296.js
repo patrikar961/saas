@@ -34,8 +34,8 @@ const CAT = JSON.parse(fs.readFileSync(path.join(DON, "catalogue-streetwear-v283
       const m = await mesurer(secteur);
       assert.ok(m.carte === "grocery" || m.carte === "menu", secteur + " : " + m.carte);
       assert.equal(new Set(m.hauteurs).size, 1, secteur + " hauteurs " + m.hauteurs.join(","));
-      assert.ok(m.fit.every(f => f === "cover"), m.fit.join(","));
-      ok("catalogue en liste (" + secteur + ", cartes « " + m.carte + " ») : photos en hauteur et carrées, toutes les cartes à " + m.hauteurs[0] + " px, photo qui remplit son cadre");
+      assert.ok(m.fit.every(f => f === "contain"), m.fit.join(",")); /* V297 : plus jamais recadrée */
+      ok("catalogue en liste (" + secteur + ", cartes « " + m.carte + " ») : photos en hauteur et carrées, toutes les cartes à " + m.hauteurs[0] + " px, photo entière");
     }
     const sw = await mesurer("mode", "c69-51");
     assert.equal(new Set(sw.hauteurs).size <= 2, true); ok("catalogue en grille (Streetwear) : inchangé");

@@ -493,8 +493,13 @@
     var cat = rayonDe(p.rayon);
     var rupture = enRupture(p);
     var arch = document.documentElement.getAttribute("data-storefront-card") || "editorial";
+    /* V297 : le produit se voit toujours en entier (jamais recadré) ; les bords vides sont remplis par la même photo,
+       floutée, au lieu de bandes unies. */
+    var urlFond = p.medias && p.medias[0] && /^(https?:|data:image\/|blob:|\/|[a-z0-9._-]+\/)/i.test(String(p.medias[0]))
+      ? String(p.medias[0]).replace(/["\\()\s]/g, function (c) { return encodeURIComponent(c); }) : "";
     var visuel = p.medias && p.medias[0]
-      ? '<img src="' + esc(p.medias[0]) + '" alt="' + esc(p.nom) + '" loading="lazy">'
+      ? (urlFond ? '<span class="carte__flou" style="background-image:url(&quot;' + esc(urlFond) + '&quot;)" aria-hidden="true"></span>' : '') +
+        '<img class="carte__photo" src="' + esc(p.medias[0]) + '" alt="' + esc(p.nom) + '" loading="lazy">'
       : '<span class="carte__placeholder">' + esc(p.emoji || "✦") + '</span>';
     var etat = rupture
       ? '<span class="carte__etat carte__etat--rupture">Épuisé</span>'
