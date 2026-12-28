@@ -37,6 +37,13 @@
     var t = (r.infos && r.infos.template_id) || document.documentElement.getAttribute("data-template-id") || modeleAttribue();
     return t === "c69-51";
   }
+  /* V309 : modèles « Drop » (c69-111 à c69-130) — comme Streetwear, les produits datés dans le futur sont annoncés
+     (sorties à venir) et pas encore vendus. Détecté aussi avant que le modèle ne soit posé sur la page. */
+  function estDrop() {
+    var r = (typeof ETAT !== "undefined" && ETAT.reglages) || {};
+    var t = (r.infos && r.infos.template_id) || document.documentElement.getAttribute("data-template-id") || modeleAttribue();
+    return /^c69-(11[1-9]|12[0-9]|130)$/.test(String(t || ""));
+  }
   /* V249 : palettes « Épuré clair / sombre » — même sobriété (pas d'émoji dans les filtres). */
   function estEpure() {
     var t = (ETAT.reglages && ETAT.reglages.theme) || document.documentElement.getAttribute("data-theme") || "";
@@ -777,6 +784,80 @@
       var cat = document.getElementById("catalogue"); if (cat && cat.parentNode) cat.parentNode.insertBefore(conf, cat.nextSibling);
     }
   }
+  /* V309 : structure « Drop » — bandeau qui défile, grande photo de la prochaine sortie avec compte à rebours en direct
+     et « Me prévenir » (message prêt à envoyer à la boutique, comme en Streetwear), puis les sorties à venir.
+     Une sortie = un produit dont le commerçant a mis la date d'arrivage dans le futur (il n'est pas vendu avant).
+     Sans sortie prévue : grande photo titrée avec le titre du commerçant, sans compte à rebours. */
+  var JOURS_COURTS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+  var dropMinuterie = null;
+  function dateSortie(iso) {
+    var d = new Date(iso + "T00:00:00");
+    return JOURS_COURTS[d.getDay()] + " " + d.getDate() + " " + MOIS_COURTS[d.getMonth()];
+  }
+  function majCompteDrop() {
+    var z = document.getElementById("dpCompte"); if (!z) { clearInterval(dropMinuterie); dropMinuterie = null; return; }
+    var reste = Math.max(0, Math.floor((new Date(z.getAttribute("data-cible") + "T00:00:00").getTime() - Date.now()) / 1000));
+    var v = [Math.floor(reste / 86400), Math.floor(reste % 86400 / 3600), Math.floor(reste % 3600 / 60), reste % 60];
+    Array.prototype.forEach.call(z.querySelectorAll("b"), function (b, i) { b.textContent = (v[i] < 10 ? "0" : "") + v[i]; });
+    z.setAttribute("aria-label", "Sortie dans " + v[0] + " jours, " + v[1] + " heures et " + v[2] + " minutes");
+  }
+  function blocsDrop(r, heroT, heroA) {
+    clearInterval(dropMinuterie); dropMinuterie = null;
+    var vieux = document.getElementById("dpAccueil"); if (vieux) vieux.remove();
+    var sty = document.documentElement.getAttribute("data-template-style");
+    if (sty !== "drop" && sty !== "drop-clair") return;
+    var photoDe = function (p) { return p && p.medias && typeof p.medias[0] === "string" ? p.medias[0] : ""; };
+    var aVenir = (ETAT.aVenir || []).slice().sort(function (x, y) { return x.arrivage < y.arrivage ? -1 : x.arrivage > y.arrivage ? 1 : 0; });
+    var prochain = aVenir[0] || null;
+    var tous = (ETAT.produits || []).filter(function (p) { return p && !p.rdv; });
+    var b = bandeauReglages() || {};
+    var galerie = Array.isArray(b.medias) ? b.medias.filter(function (m) { return typeof m === "string" && m; }) : [];
+    var photo = photoDe(prochain) || galerie[0] || photoDe(tous.filter(photoDe)[0]);
+    /* Bandeau : la prochaine sortie, puis les pastilles affichées (textes du commerçant, sinon automatiques). */
+    var items = [];
+    if (prochain) items.push("Prochaine sortie : " + dateSortie(prochain.arrivage));
+    Array.prototype.forEach.call(document.querySelectorAll(".heros .preuves li:not([hidden])"), function (li) {
+      var t = (String((li.querySelector("b") || {}).textContent || "").trim() + " " + String((li.querySelector("span") || {}).textContent || "").trim()).trim();
+      if (t) items.push(t);
+    });
+    var ruban = items.length ? '<div class="dp-ruban" role="note" aria-label="' + esc(items.join(" · ")) + '"><div class="dp-ruban__piste" aria-hidden="true">' +
+      [0, 1].map(function () { return items.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join(""); }).join("") + '</div></div>' : '';
+    var oeil = prochain ? "Prochaine sortie · " + dateSortie(prochain.arrivage) : (r.slogan || r.nom || nomEnregistre() || "");
+    var titre = prochain ? esc(prochain.nom) : esc(heroT) + (heroA ? '<br>' + esc(heroA) : '');
+    var compte = prochain ? '<div class="dp-compte" id="dpCompte" role="timer" data-cible="' + esc(prochain.arrivage) + '">' +
+      ["jours", "heures", "min", "sec"].map(function (l) { return '<div><b>00</b><span>' + l + '</span></div>'; }).join("") + '</div>' : '';
+    var action = prochain
+      ? '<button class="dp-btn" type="button" data-prevenir="' + esc(prochain.id) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Me prévenir de la sortie</button>'
+      : '<a class="dp-btn" href="#catalogue">Voir la boutique</a>';
+    var hero = '<section class="dp-hero' + (photo ? '' : ' dp-hero--sans-photo') + '" aria-label="' + (prochain ? "Prochaine sortie" : "Accueil") + '">' +
+      (photo ? '<img class="dp-hero__fond" src="' + esc(photo) + '" alt="" loading="eager">' : '') + '<span class="dp-hero__voile" aria-hidden="true"></span>' +
+      (oeil ? '<p class="dp-hero__oeil">' + esc(oeil) + '</p>' : '') + '<h1 class="dp-hero__titre">' + titre + '</h1>' +
+      '<div class="dp-hero__bas">' + (prochain ? '<p class="dp-hero__prix">' + euros(prixDe(prochain)) + '</p>' : (r.accroche ? '<p class="dp-hero__accroche">' + esc(r.accroche) + '</p>' : '')) + compte + action + '</div></section>';
+    var carte = function (p) {
+      var v = photoDe(p) ? '<img src="' + esc(photoDe(p)) + '" alt="" loading="lazy">' : '<span class="dp-carte__vide" aria-hidden="true">' + esc(p.emoji || "✦") + '</span>';
+      return '<article class="dp-carte"><div class="dp-carte__photo">' + v + '<span class="dp-carte__puce">Bientôt</span></div><div class="dp-carte__corps">' +
+        '<span class="dp-carte__date">' + esc(dateSortie(p.arrivage)) + '</span><b class="dp-carte__nom">' + esc(p.nom) + '</b>' +
+        '<span class="dp-carte__prix">' + euros(prixDe(p)) + '</span>' +
+        '<button class="dp-carte__btn" type="button" data-prevenir="' + esc(p.id) + '" aria-label="Me prévenir de la sortie de ' + esc(p.nom) + '">Me prévenir</button></div></article>';
+    };
+    var sorties = aVenir.length ? '<section class="dp-bloc" aria-labelledby="dpSortiesTitre"><h2 class="dp-bloc__titre" id="dpSortiesTitre">Sorties à venir</h2><div class="dp-rail">' +
+      aVenir.slice(0, 10).map(carte).join("") + '</div></section>' : '';
+    var zone = document.createElement("div"); zone.id = "dpAccueil"; zone.className = "dp-accueil";
+    zone.innerHTML = ruban + hero + sorties;
+    var accueil = document.getElementById("accueil"); if (accueil && accueil.parentNode) accueil.parentNode.insertBefore(zone, accueil);
+    if (prochain) {
+      majCompteDrop();
+      /* Le compte à rebours avance chaque seconde, sauf si l'appareil demande moins d'animations (il se met alors à jour chaque minute). */
+      dropMinuterie = setInterval(majCompteDrop, moinsDAnimations() ? 60000 : 1000);
+    }
+    if (!document.body.getAttribute("data-prevenir-ok")) {
+      document.body.setAttribute("data-prevenir-ok", "1");
+      document.addEventListener("click", function (e) {
+        var bt = e.target.closest ? e.target.closest("[data-prevenir]") : null; if (!bt) return;
+        e.preventDefault(); prevenirArrivage(bt.getAttribute("data-prevenir"));
+      });
+    }
+  }
   /* Un clic sur une catégorie de l'accueil emmène au catalogue filtré. */
   document.addEventListener("click", function (e) {
     var t = e.target && e.target.closest && e.target.closest("[data-st-voir]");
@@ -792,7 +873,7 @@
   }
   function partagerAVenir() {
     var tous = ETAT.produitsTous || ETAT.produits || [];
-    if (!estStreetwear()) { ETAT.aVenir = []; if (ETAT.produitsTous) ETAT.produits = tous.slice(); return; }
+    if (!estStreetwear() && !estDrop()) { ETAT.aVenir = []; if (ETAT.produitsTous) ETAT.produits = tous.slice(); return; }
     var auj = dateAujourdhui();
     ETAT.aVenir = tous.filter(function (p) { return p && p.arrivage && p.arrivage > auj; });
     ETAT.produits = tous.filter(function (p) { return !(p && p.arrivage && p.arrivage > auj); });
@@ -854,6 +935,7 @@
     blocsNeon(r);
     blocEnseigne(r);
     blocsStructure(r, heroT, heroA);
+    blocsDrop(r, heroT, heroA);
     /* V299 : cadrage des photos du catalogue, au choix du commerçant — « remplir » (par défaut : la photo épouse le cadre,
        bords éventuellement rognés) ou « entiere » (produit en entier, bords remplis par la photo floutée). */
     document.documentElement.setAttribute("data-photos-cadrage", ((r.infos || {}).photos_cadrage === "entiere") ? "entiere" : "remplir");
@@ -1166,7 +1248,7 @@
   }
 
   function rendreFiltres() {
-    var sw = estStreetwear() || estEpure() || estStructureEnseigne();
+    var sw = estStreetwear() || estEpure() || estStructureEnseigne() || estDrop();
     var cats = [{ id: "", nom: sw ? "Tous" : "Tout", emoji: sw ? "" : "✦" }].concat(window.CORNER69_CATEGORIES || []);
     $("#filtres").innerHTML = cats.map(function (c) {
       var ico = !sw && c.icon_url

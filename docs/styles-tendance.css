@@ -19,113 +19,113 @@
   --c-accent:#ffffff !important;--c-accent-texte:#111111 !important;--c-bordure:#2a2a2a !important;
   --en-photo:#161616;--en-vif:var(--c-pm-accent,#ff5f3a);--en-barre:#ffffff;--en-barre-texte:#111111;--en-ligne:#262626;
 }
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]){--en-titre:"STV Anton","Arial Narrow",Impact,sans-serif;--en-texte:"STV Inter",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) body{font-family:var(--en-texte);background:var(--c-fond);color:var(--c-texte);background-image:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]){--en-titre:"STV Anton","Arial Narrow",Impact,sans-serif;--en-texte:"STV Inter",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) body{font-family:var(--en-texte);background:var(--c-fond);color:var(--c-texte);background-image:none}
 
 /* ---------- Bandeau d'infos tout en haut (créé par app.js à partir des pastilles) ---------- */
 .en-barre{display:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .en-barre{display:block;background:var(--en-barre);color:var(--en-barre-texte);overflow:hidden;height:36px;position:relative}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .en-barre__piste{display:flex;flex-direction:column;animation:enDefile 12s infinite}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .en-barre__item{height:36px;flex:none;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]) .en-barre{display:block;background:var(--en-barre);color:var(--en-barre-texte);overflow:hidden;height:36px;position:relative}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]) .en-barre__piste{display:flex;flex-direction:column;animation:enDefile 12s infinite}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]) .en-barre__item{height:36px;flex:none;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;
   font-size:12.5px;font-weight:600;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .en-barre__item b{font-weight:800}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .en-barre[data-n="1"] .en-barre__piste{animation:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .en-barre[data-n="2"] .en-barre__piste{animation-name:enDefile2;animation-duration:8s}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]) .en-barre__item b{font-weight:800}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]) .en-barre[data-n="1"] .en-barre__piste{animation:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]) .en-barre[data-n="2"] .en-barre__piste{animation-name:enDefile2;animation-duration:8s}
 @keyframes enDefile{0%,28%{transform:translateY(0)}33%,61%{transform:translateY(-36px)}66%,94%{transform:translateY(-72px)}100%{transform:translateY(-108px)}}
 @keyframes enDefile2{0%,45%{transform:translateY(0)}50%,95%{transform:translateY(-36px)}100%{transform:translateY(-72px)}}
 
 /* ---------- En-tête minimal ---------- */
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .tete{flex-wrap:wrap;background:var(--c-fond);border-bottom:1px solid var(--en-ligne);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .tete .marque{flex:1 1 0;min-width:0}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .marque__nom{font-family:var(--en-titre);font-weight:400;font-size:24px;letter-spacing:.01em;text-transform:uppercase;line-height:1}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .marque__nom b{color:inherit}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .tete .marque__tag{display:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .rond{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--c-texte);box-shadow:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .rond:active{background:var(--c-carte2)}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .mode-nav{display:flex!important;order:3;flex:0 0 100%;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0;justify-content:flex-start}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .mode-nav::-webkit-scrollbar{display:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .mode-nav a[href="#arrivages"],
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .mode-nav a[href="#modeJournal"],
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .mode-nav a[href="#avis-accueil"]{display:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .mode-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .tete{flex-wrap:wrap;background:var(--c-fond);border-bottom:1px solid var(--en-ligne);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .tete .marque{flex:1 1 0;min-width:0}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .marque__nom{font-family:var(--en-titre);font-weight:400;font-size:24px;letter-spacing:.01em;text-transform:uppercase;line-height:1}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .marque__nom b{color:inherit}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .tete .marque__tag{display:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .rond{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--c-texte);box-shadow:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .rond:active{background:var(--c-carte2)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .mode-nav{display:flex!important;order:3;flex:0 0 100%;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0;justify-content:flex-start}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .mode-nav::-webkit-scrollbar{display:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .mode-nav a[href="#arrivages"],
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .mode-nav a[href="#modeJournal"],
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .mode-nav a[href="#avis-accueil"]{display:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .mode-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;
   color:var(--c-texte);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent;border-radius:0}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .mode-nav a:first-child{border-bottom-color:var(--c-texte);color:var(--c-texte);background:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .mode-nav a:first-child{border-bottom-color:var(--c-texte);color:var(--c-texte);background:none}
 
 /* ---------- Grande photo bord à bord ---------- */
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #banniere{width:100vw;margin:0 0 0 calc(50% - 50vw)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) #banniere{width:100vw;margin:0 0 0 calc(50% - 50vw)}
 /* la photo touche l'en-tête (pas de bande blanche au-dessus) */
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .vue[data-vue="boutique"] > #banniere:first-child:not(:empty){margin-top:calc(var(--en-haut,14px) * -1)}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .banniere{border-radius:0;border:0;box-shadow:none;aspect-ratio:4/5;min-height:0;max-height:82vh;width:100%;max-width:none;margin:0}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .banniere:active{transform:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .banniere__voile,
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .banniere__txt{display:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .banniere__galerie{padding:0 var(--marge,16px)}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .banniere__galerie img{border-radius:0}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .vue[data-vue="boutique"] > #banniere:first-child:not(:empty){margin-top:calc(var(--en-haut,14px) * -1)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .banniere{border-radius:0;border:0;box-shadow:none;aspect-ratio:4/5;min-height:0;max-height:82vh;width:100%;max-width:none;margin:0}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .banniere:active{transform:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .banniere__voile,
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .banniere__txt{display:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .banniere__galerie{padding:0 var(--marge,16px)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .banniere__galerie img{border-radius:0}
 
 /* ---------- Titre centré sous la photo ---------- */
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .heros{background:none;border:0;border-radius:0;box-shadow:none;padding:28px 0 8px;margin-bottom:34px;text-align:center}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .heros::before,
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .heros::after{display:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .heros .oeil{display:block;font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--c-texte);margin:0 0 10px}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .heros .oeil::before{display:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .heros h1{font-family:var(--en-titre);font-weight:400;font-size:clamp(46px,15vw,104px);line-height:.9;letter-spacing:.005em;text-transform:uppercase;margin:0 0 16px;color:var(--c-texte)}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .heros h1 em{display:block;font-style:normal;color:inherit;background:none;-webkit-text-fill-color:currentColor;transform:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .heros #herosTexte{font-size:16px;line-height:1.5;color:var(--c-texte);max-width:36ch;margin:0 auto 4px}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .heros #herosNote{color:var(--c-doux)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .heros{background:none;border:0;border-radius:0;box-shadow:none;padding:28px 0 8px;margin-bottom:34px;text-align:center}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .heros::before,
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .heros::after{display:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .heros .oeil{display:block;font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--c-texte);margin:0 0 10px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .heros .oeil::before{display:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .heros h1{font-family:var(--en-titre);font-weight:400;font-size:clamp(46px,15vw,104px);line-height:.9;letter-spacing:.005em;text-transform:uppercase;margin:0 0 16px;color:var(--c-texte)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .heros h1 em{display:block;font-style:normal;color:inherit;background:none;-webkit-text-fill-color:currentColor;transform:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .heros #herosTexte{font-size:16px;line-height:1.5;color:var(--c-texte);max-width:36ch;margin:0 auto 4px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .heros #herosNote{color:var(--c-doux)}
 /* Les pastilles passent dans le bandeau d'infos du haut. */
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_):not(#_):not(#_) .heros .preuves{display:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .mode-hero-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .mode-hero-cta a[href="#modeJournal"]{display:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .mode-btn--accent,
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .btn--accent{min-height:44px;border-radius:999px;background:var(--c-accent);color:var(--c-accent-texte);border:0;box-shadow:none;
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_):not(#_):not(#_) .heros .preuves{display:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .mode-hero-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .mode-hero-cta a[href="#modeJournal"]{display:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .mode-btn--accent,
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .btn--accent{min-height:44px;border-radius:999px;background:var(--c-accent);color:var(--c-accent-texte);border:0;box-shadow:none;
   font-family:var(--en-texte);font-weight:600;font-size:15px;letter-spacing:0;text-transform:none;padding:0 24px}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .btn{border-radius:999px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .btn{border-radius:999px}
 
 /* ---------- Catalogue : grille sans cadre ---------- */
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .sec__tete .oeil{display:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .titre--sec,
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .titre{font-family:var(--en-texte);font-weight:600;font-size:22px;letter-spacing:-.01em;line-height:1.2;text-transform:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .sec__compte{font-size:14px;color:var(--c-doux);letter-spacing:0;text-transform:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_):not(#_):not(#_) .puce{min-height:44px;padding:0 18px;border-radius:999px;border:0;box-shadow:none;font-weight:600;font-size:15px;letter-spacing:0;text-transform:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_):not(#_):not(#_) .puce:not([style]){background:var(--c-carte2);color:var(--c-texte)}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_):not(#_):not(#_) .puce[aria-pressed="true"]{background:var(--c-accent);color:var(--c-accent-texte)}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .champ{border-radius:999px;border:0;background:var(--c-carte2);min-height:44px}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 6px;align-items:start;margin-left:calc(var(--marge,16px) * -1 + 4px);margin-right:calc(var(--marge,16px) * -1 + 4px)}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_):not(#_):not(#_) #grille .carte:nth-child(n){grid-column:auto;grid-row:auto;margin:0;transform:none;align-self:start}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #grille .carte{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;display:flex;flex-direction:column;min-height:0;text-align:left}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #grille .carte__media{aspect-ratio:1/1;height:auto;min-height:0;border-radius:0;border:0;background:var(--en-photo);overflow:hidden}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #grille .carte__corps{padding:10px 8px 0;gap:2px}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #grille .carte__rayon{display:block;order:-1;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--en-vif)}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #grille .carte__nom{font-size:15px;font-weight:600;letter-spacing:0;line-height:1.3;text-transform:none;color:var(--c-texte)}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #grille .carte__format,
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #grille .carte__info{font-size:14px;color:var(--c-doux);font-weight:400}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #grille .carte__bas{margin-top:6px;align-items:center}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .prix{font-family:var(--en-texte);font-weight:600;font-size:15px;letter-spacing:0;color:var(--c-texte)}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .prix__prefixe{font-weight:400;color:var(--c-doux)}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .fiche__prix{font-family:var(--en-texte);font-weight:600;font-size:22px;letter-spacing:0}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .mini-plus{min-width:44px;min-height:44px;border-radius:999px;background:transparent;color:var(--c-texte);border:1.5px solid var(--en-ligne);box-shadow:none;font-weight:600}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .mini-plus--choisir{padding:0 14px;font-size:13.5px}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .mini-plus:active{background:var(--c-carte2)}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .carte__etat{border-radius:999px;border:0;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;padding:5px 10px;background:var(--c-fond);color:var(--c-texte)}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .carte__etat--badge{background:var(--c-fond);color:var(--en-vif)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .sec__tete .oeil{display:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .titre--sec,
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .titre{font-family:var(--en-texte);font-weight:600;font-size:22px;letter-spacing:-.01em;line-height:1.2;text-transform:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .sec__compte{font-size:14px;color:var(--c-doux);letter-spacing:0;text-transform:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_):not(#_):not(#_) .puce{min-height:44px;padding:0 18px;border-radius:999px;border:0;box-shadow:none;font-weight:600;font-size:15px;letter-spacing:0;text-transform:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_):not(#_):not(#_) .puce:not([style]){background:var(--c-carte2);color:var(--c-texte)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_):not(#_):not(#_) .puce[aria-pressed="true"]{background:var(--c-accent);color:var(--c-accent-texte)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .champ{border-radius:999px;border:0;background:var(--c-carte2);min-height:44px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) #grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 6px;align-items:start;margin-left:calc(var(--marge,16px) * -1 + 4px);margin-right:calc(var(--marge,16px) * -1 + 4px)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_):not(#_):not(#_) #grille .carte:nth-child(n){grid-column:auto;grid-row:auto;margin:0;transform:none;align-self:start}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) #grille .carte{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;display:flex;flex-direction:column;min-height:0;text-align:left}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) #grille .carte__media{aspect-ratio:1/1;height:auto;min-height:0;border-radius:0;border:0;background:var(--en-photo);overflow:hidden}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) #grille .carte__corps{padding:10px 8px 0;gap:2px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) #grille .carte__rayon{display:block;order:-1;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--en-vif)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) #grille .carte__nom{font-size:15px;font-weight:600;letter-spacing:0;line-height:1.3;text-transform:none;color:var(--c-texte)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) #grille .carte__format,
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) #grille .carte__info{font-size:14px;color:var(--c-doux);font-weight:400}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) #grille .carte__bas{margin-top:6px;align-items:center}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .prix{font-family:var(--en-texte);font-weight:600;font-size:15px;letter-spacing:0;color:var(--c-texte)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .prix__prefixe{font-weight:400;color:var(--c-doux)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .fiche__prix{font-family:var(--en-texte);font-weight:600;font-size:22px;letter-spacing:0}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .mini-plus{min-width:44px;min-height:44px;border-radius:999px;background:transparent;color:var(--c-texte);border:1.5px solid var(--en-ligne);box-shadow:none;font-weight:600}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .mini-plus--choisir{padding:0 14px;font-size:13.5px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .mini-plus:active{background:var(--c-carte2)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .carte__etat{border-radius:999px;border:0;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;padding:5px 10px;background:var(--c-fond);color:var(--c-texte)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .carte__etat--badge{background:var(--c-fond);color:var(--en-vif)}
 
 /* ---------- Barre du bas ---------- */
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .onglets{background:var(--c-fond);border-top:1px solid var(--en-ligne);-webkit-backdrop-filter:none;backdrop-filter:none}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .onglet{color:var(--c-doux)}
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .onglet.actif,
-:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .onglet[aria-current="page"]{color:var(--c-texte);font-weight:700}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .onglets{background:var(--c-fond);border-top:1px solid var(--en-ligne);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .onglet{color:var(--c-doux)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .onglet.actif,
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_) .onglet[aria-current="page"]{color:var(--c-texte);font-weight:700}
 
 /* ---------- Ergonomie commune aux modèles modernes (V307) : Lumière, Minuit, Enseigne, Enseigne Noir ---------- */
 :root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .mode-nav a{display:inline-flex;align-items:center;min-height:44px}
 :root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_):not(#_):not(#_) .puce{min-height:44px}
 :root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .mini-plus{min-width:44px;min-height:44px}
-:root:is([data-template-style="lumiere"],[data-template-style="minuit"],[data-template-style="enseigne"],[data-template-style="enseigne-noir"]) :is(a,button,input,select,textarea,[tabindex]):focus-visible{
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"],[data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]) :is(a,button,input,select,textarea,[tabindex]):focus-visible{
   outline:3px solid var(--c-texte);outline-offset:2px}
 :root[data-template-style="lumiere"] :is(a,button,input,select,textarea,[tabindex]):focus-visible{outline-color:#ff5a1f}
 @media (prefers-reduced-motion:reduce){
-  :root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .en-barre__piste{animation:none}
+  :root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]) .en-barre__piste{animation:none}
 }
 
 /* V307 : une seule barre de navigation. Le menu du haut doublait la barre du bas (Boutique, Panier, Suivi…) :
    sur les modèles modernes, il est masqué ; la barre du bas reste (sur ordinateur, elle monte dans l'en-tête). */
-:root:is([data-template-style="lumiere"],[data-template-style="minuit"],[data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_):not(#_) .mode-nav{display:none!important}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"],[data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"]):not(#_):not(#_) .mode-nav{display:none!important}

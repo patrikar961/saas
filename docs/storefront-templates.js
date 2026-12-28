@@ -132,6 +132,18 @@
     TEMPLATES.push({ id: "c69-" + (101 + i), name: ARCHITECTURES[arch].name + " · Enseigne Noir", family: "signature", familyName: "Enseigne Noir", architecture: arch,
       description: "Version noire : grande photo titrée, catégories, carrousel de produits, fiche avec bouton toujours visible", recommended: false, signature: true, style: "enseigne-noir", ton: "sombre" });
   });
+  /* V309 : structure « Drop » (sorties limitées, façon streetwear) : compte à rebours jusqu'à la prochaine sortie,
+     sorties à venir avec « Me prévenir », catalogue en grille nette. Drop (sombre) : c69-111 à c69-120 ;
+     Drop Blanc (clair) : c69-121 à c69-130 (activité = numéro - 111 ou - 121). Base commune avec Enseigne
+     (styles-tendance.css, structures.css), habillage propre sous data-template-style="drop" ou "drop-clair". */
+  Object.keys(ARCHITECTURES).forEach(function (arch, i) {
+    TEMPLATES.push({ id: "c69-" + (111 + i), name: ARCHITECTURES[arch].name + " · Drop", family: "signature", familyName: "Drop", architecture: arch,
+      description: "Sorties limitées : compte à rebours, sorties à venir avec « Me prévenir », grille nette sur fond noir", recommended: false, signature: true, style: "drop", ton: "sombre" });
+  });
+  Object.keys(ARCHITECTURES).forEach(function (arch, i) {
+    TEMPLATES.push({ id: "c69-" + (121 + i), name: ARCHITECTURES[arch].name + " · Drop Blanc", family: "signature", familyName: "Drop Blanc", architecture: arch,
+      description: "Sorties limitées sur fond clair : compte à rebours, sorties à venir avec « Me prévenir », grille nette", recommended: false, signature: true, style: "drop-clair", ton: "clair" });
+  });
   /* V307 : ton de chaque modèle à couleurs fixes, pour le filtre « Clairs / Sombres » de la gestion
      (les autres suivent les couleurs choisies par le commerçant). */
   TEMPLATES.forEach(function (t) {
