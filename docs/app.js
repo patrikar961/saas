@@ -858,6 +858,39 @@
       });
     }
   }
+  /* V310 : structure « Éditorial » — titre à empattements, grande photo d'ambiance (visuel du catalogue, sinon photo
+     d'un produit) avec le produit mis en avant, texte de la maison (l'accroche du commerçant), puis le catalogue aéré
+     et un vrai avis client en citation (seulement s'il en existe un). Rien d'inventé. */
+  function blocsEdito(r, heroT, heroA) {
+    ["edAccueil", "edAvis"].forEach(function (id) { var x = document.getElementById(id); if (x) x.remove(); });
+    var sty = document.documentElement.getAttribute("data-template-style");
+    if (sty !== "edito" && sty !== "edito-nuit") return;
+    var photoDe = function (p) { return p && p.medias && typeof p.medias[0] === "string" ? p.medias[0] : ""; };
+    var tous = (ETAT.produits || []).filter(function (p) { return p && !p.rdv; });
+    var vedette = tous.filter(function (p) { return photoDe(p) && !enRupture(p); })[0] || tous.filter(photoDe)[0] || null;
+    var b = bandeauReglages() || {};
+    var galerie = Array.isArray(b.medias) ? b.medias.filter(function (m) { return typeof m === "string" && m; }) : [];
+    var visuel = galerie[0] || photoDe(vedette);
+    var oeil = r.slogan || "";
+    var intro = '<section class="ed-intro" aria-label="Accueil">' + (oeil ? '<p class="ed-oeil">' + esc(oeil) + '</p>' : '') +
+      '<h1 class="ed-titre">' + esc(heroT) + (heroA ? ' <em>' + esc(heroA) + '</em>' : '') + '</h1></section>';
+    var look = visuel ? '<section class="ed-look"><img class="ed-look__photo" src="' + esc(visuel) + '" alt="" loading="eager">' +
+      (vedette ? '<button class="ed-look__produit" type="button" data-ouvrir="' + esc(vedette.id) + '">' +
+        (photoDe(vedette) ? '<img src="' + esc(photoDe(vedette)) + '" alt="">' : '') +
+        '<span class="ed-look__txt"><span class="ed-look__nom">' + esc(vedette.nom) + '</span><span class="ed-look__prix">' + euros(prixDe(vedette)) + '</span></span>' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' : '') + '</section>' : '';
+    var histoire = r.accroche ? '<section class="ed-histoire" aria-labelledby="edHistoireTitre"><h2 class="ed-oeil" id="edHistoireTitre">La maison</h2>' +
+      '<p class="ed-histoire__texte">' + esc(r.accroche) + '</p><a class="ed-lien" href="#catalogue">Voir la sélection</a></section>' : '';
+    var zone = document.createElement("div"); zone.id = "edAccueil"; zone.className = "ed-accueil";
+    zone.innerHTML = intro + look + histoire;
+    var accueil = document.getElementById("accueil"); if (accueil && accueil.parentNode) accueil.parentNode.insertBefore(zone, accueil);
+    var avis = (ETAT.avis || []).filter(function (a) { return a && Number(a.note) >= 4 && String(a.texte || "").trim().length >= 20; })[0];
+    if (avis) {
+      var cit = document.createElement("section"); cit.id = "edAvis"; cit.className = "ed-avis"; cit.setAttribute("aria-label", "Avis client");
+      cit.innerHTML = '<blockquote class="ed-avis__texte">« ' + esc(String(avis.texte).trim()) + ' »</blockquote><p class="ed-avis__auteur">' + esc(avis.auteur || "Client") + '</p>';
+      var cat = document.getElementById("catalogue"); if (cat && cat.parentNode) cat.parentNode.insertBefore(cit, cat.nextSibling);
+    }
+  }
   /* Un clic sur une catégorie de l'accueil emmène au catalogue filtré. */
   document.addEventListener("click", function (e) {
     var t = e.target && e.target.closest && e.target.closest("[data-st-voir]");
@@ -936,6 +969,7 @@
     blocEnseigne(r);
     blocsStructure(r, heroT, heroA);
     blocsDrop(r, heroT, heroA);
+    blocsEdito(r, heroT, heroA);
     /* V299 : cadrage des photos du catalogue, au choix du commerçant — « remplir » (par défaut : la photo épouse le cadre,
        bords éventuellement rognés) ou « entiere » (produit en entier, bords remplis par la photo floutée). */
     document.documentElement.setAttribute("data-photos-cadrage", ((r.infos || {}).photos_cadrage === "entiere") ? "entiere" : "remplir");
@@ -1248,7 +1282,7 @@
   }
 
   function rendreFiltres() {
-    var sw = estStreetwear() || estEpure() || estStructureEnseigne() || estDrop();
+    var sw = estStreetwear() || estEpure() || estStructureEnseigne() || estDrop() || /^edito/.test(document.documentElement.getAttribute("data-template-style") || "");
     var cats = [{ id: "", nom: sw ? "Tous" : "Tout", emoji: sw ? "" : "✦" }].concat(window.CORNER69_CATEGORIES || []);
     $("#filtres").innerHTML = cats.map(function (c) {
       var ico = !sw && c.icon_url
