@@ -763,7 +763,7 @@
         '<span class="st-mini__nom">' + esc(p.nom) + '</span><span class="st-mini__cat">' + esc((p.marque || rayonDe(p.rayon).nom || "")) + '</span>' +
         '<span class="st-mini__prix">' + euros(prixDe(p)) + '</span></button>';
     };
-    var blocRail = rail.length >= 3 ? '<section class="st-bloc" aria-labelledby="stRailTitre"><div class="st-bloc__tete"><h2 id="stRailTitre">' + (nouveaux.length >= 2 ? "Les nouveautés" : "À la une") + '</h2>' +
+    var blocRail = rail.length >= (nouveaux.length >= 2 ? 2 : 3) ? '<section class="st-bloc" aria-labelledby="stRailTitre"><div class="st-bloc__tete"><h2 id="stRailTitre">' + (nouveaux.length >= 2 ? "Les nouveautés" : "À la une") + '</h2>' +
       '<a class="st-lien" href="#catalogue">Tout voir</a></div><div class="st-rail">' + rail.map(mini).join("") + '</div></section>' : '';
     var tuiles = cats.map(function (c) { return { c: c, p: avecPhoto.filter(function (p) { return p.rayon === c.id; })[0] }; }).filter(function (x) { return x.p; }).slice(0, 6);
     var blocTuiles = tuiles.length >= 2 ? '<section class="st-bloc" aria-labelledby="stCatTitre"><div class="st-bloc__tete"><h2 id="stCatTitre">Acheter par catégorie</h2></div><div class="st-tuiles">' +
