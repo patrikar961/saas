@@ -28,7 +28,7 @@
   /* V189 : modèle attribué à la boutique par ShopTavitrine (vide en démo locale ou si l'identifiant est inconnu). */
   function modeleAttribue() {
     var t = API.central && window.CORNER69_TENANT && window.CORNER69_TENANT.template_id;
-    return typeof t === "string" && /^c69-\d{2}$/.test(t) ? t : "";
+    return typeof t === "string" && /^c69-\d{2,3}$/.test(t) ? t : "";
   }
 
   /* V246 : le modèle Streetwear (c69-51) — détecté aussi avant que le modèle ne soit posé sur la page. */

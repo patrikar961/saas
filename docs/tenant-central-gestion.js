@@ -1724,6 +1724,8 @@
       if (t.style === "neon") SIGM = ["#050605", "#dcff4f", "#1a1f15"]; /* V279 : modèle Néon */
       if (t.style === "lumiere") SIGM = ["#f6f5f2", "#111111", "#ffffff"]; /* V306 : modèle Lumière */
       if (t.style === "minuit") SIGM = ["#09090b", "#8b7bff", "#1c1c21"]; /* V306 : modèle Minuit */
+      if (t.style === "brut") SIGM = ["#fff8e7", "#111111", "#ffd400"]; /* V307 : modèle Brut */
+      if (t.style === "pastel") SIGM = ["#fdf4fb", "#8b5cf6", "#f9a8d4"]; /* V307 : modèle Pastel */
       h = '<div style="flex:1;border-radius:6px;background:' + SIGM[0] + ';padding:6px;display:flex;flex-direction:column;gap:4px;border:1px solid rgba(0,0,0,.15)">' +
         '<div style="height:9px;width:70%;background:' + SIGM[1] + ';border-radius:2px"></div><div style="height:5px;width:45%;background:' + SIGM[1] + ';opacity:.55;border-radius:2px"></div>' +
         '<div style="display:flex;gap:4px;margin-top:auto"><div style="flex:1;height:26px;background:' + SIGM[2] + ';border-radius:4px"></div><div style="flex:1;height:26px;background:' + SIGM[2] + ';border-radius:4px"></div></div></div>';
@@ -1766,6 +1768,8 @@
   function rangeeModeles(arch, courant) {
     var TP = window.Corner69Templates, R = reglesModeles();
     var liste = TP ? TP.list.filter(function (t) { return t.architecture === arch && modelePropose(t, courant); }) : [];
+    /* V307 : filtre « Clairs / Sombres » (le modèle en place reste toujours visible). */
+    if (state.tplTon === "clair" || state.tplTon === "sombre") liste = liste.filter(function (t) { return t.ton === state.tplTon || t.id === courant; });
     liste.sort(function (x, y) { return (R.conseilles.indexOf(y.id) >= 0) - (R.conseilles.indexOf(x.id) >= 0); });
     var attribue = R.attribue && TP ? TP.get(R.attribue) : null;
     var items = [{ v: "", titre: "Automatique", desc: attribue ? "Le modèle préparé pour votre boutique" : "Le modèle conseillé pour votre activité", mock: mockModele(attribue) }].concat(liste.map(function (t) {
@@ -1788,7 +1792,11 @@
     var chips = activites.map(function (a) {
       return '<button type="button" class="c46-chip' + (a === arch ? " on" : "") + '" data-c46-arch="' + a + '">' + (EMOJI_ARCH[a] || "") + " " + escapeHtml(TP.architectures[a].name) + '</button>';
     }).join("");
+    var tons = [["", "Tous les styles"], ["clair", "☀️ Clairs"], ["sombre", "🌙 Sombres"]].map(function (o) {
+      return '<button type="button" class="c46-chip' + ((state.tplTon || "") === o[0] ? " on" : "") + '" data-c46-ton="' + o[0] + '" aria-pressed="' + ((state.tplTon || "") === o[0]) + '">' + o[1] + '</button>';
+    }).join("");
     return (activites.length > 1 ? '<div class="c46-chips" role="tablist" aria-label="Activité">' + chips + '</div>' : "") +
+      '<div class="c46-chips c46-chips-ton" aria-label="Style">' + tons + '</div>' +
       '<div class="c46-pickrow" data-pick-for="template" id="c46-tpl-row">' + rangeeModeles(arch, tid || "") + '</div>' +
       '<p class="c46-muted">' + (activites.length > 1 ? "Faites défiler et touchez un modèle. Les pastilles au-dessus montrent les modèles d’autres activités." : "Faites défiler et touchez un modèle. Ce sont les modèles préparés pour votre boutique.") + '</p>';
   }
@@ -3511,6 +3519,15 @@
     }).catch(function (err) { message(err.message, "error"); }).finally(function () { t.disabled = false; t.value = ""; });
   });
   root.addEventListener("click", function (event) {
+    /* V307 : filtre des modèles par style clair ou sombre. */
+    var chipT = event.target.closest("[data-c46-ton]");
+    if (chipT) {
+      state.tplTon = chipT.getAttribute("data-c46-ton");
+      Array.prototype.forEach.call(chipT.parentNode.querySelectorAll("[data-c46-ton]"), function (b) { b.classList.toggle("on", b === chipT); b.setAttribute("aria-pressed", String(b === chipT)); });
+      var rowF = document.getElementById("c46-tpl-row"), champF = document.getElementById("c46-r-tpl");
+      if (rowF) { rowF.innerHTML = rangeeModeles(state.tplArch, champF ? champF.value : ""); rowF.scrollLeft = 0; }
+      return;
+    }
     var chipA = event.target.closest("[data-c46-arch]");
     if (chipA) {
       state.tplArch = chipA.getAttribute("data-c46-arch");
