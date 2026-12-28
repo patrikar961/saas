@@ -1724,8 +1724,8 @@
       if (t.style === "neon") SIGM = ["#050605", "#dcff4f", "#1a1f15"]; /* V279 : modèle Néon */
       if (t.style === "lumiere") SIGM = ["#f6f5f2", "#111111", "#ffffff"]; /* V306 : modèle Lumière */
       if (t.style === "minuit") SIGM = ["#09090b", "#8b7bff", "#1c1c21"]; /* V306 : modèle Minuit */
-      if (t.style === "brut") SIGM = ["#fff8e7", "#111111", "#ffd400"]; /* V307 : modèle Brut */
-      if (t.style === "pastel") SIGM = ["#fdf4fb", "#8b5cf6", "#f9a8d4"]; /* V307 : modèle Pastel */
+      if (t.style === "enseigne") SIGM = ["#ffffff", "#111111", "#f5f5f5"]; /* V307 : modèle Enseigne */
+      if (t.style === "enseigne-noir") SIGM = ["#000000", "#ffffff", "#161616"]; /* V307 : modèle Enseigne Noir */
       h = '<div style="flex:1;border-radius:6px;background:' + SIGM[0] + ';padding:6px;display:flex;flex-direction:column;gap:4px;border:1px solid rgba(0,0,0,.15)">' +
         '<div style="height:9px;width:70%;background:' + SIGM[1] + ';border-radius:2px"></div><div style="height:5px;width:45%;background:' + SIGM[1] + ';opacity:.55;border-radius:2px"></div>' +
         '<div style="display:flex;gap:4px;margin-top:auto"><div style="flex:1;height:26px;background:' + SIGM[2] + ';border-radius:4px"></div><div style="flex:1;height:26px;background:' + SIGM[2] + ';border-radius:4px"></div></div></div>';

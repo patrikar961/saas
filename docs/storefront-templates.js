@@ -120,16 +120,17 @@
     TEMPLATES.push({ id: "c69-" + (81 + i), name: ARCHITECTURES[arch].name + " · Minuit", family: "signature", familyName: "Minuit", architecture: arch,
       description: "Sombre et moderne : reflets dégradés, cartes en verre, grands titres", recommended: false, signature: true, style: "minuit" });
   });
-  /* V307 : deux styles de plus, très demandés en ce moment, dessinés de zéro.
-     Brut (néo-brutalisme, clair) : c69-91 à c69-100 ; Pastel (doux, clair) : c69-101 à c69-110.
-     Dessinés dans styles-tendance.css, uniquement sous data-template-style="brut" ou "pastel". */
+  /* V307 : style « grande enseigne » (codes des sites des grandes marques de sport et de mode, dessiné de zéro) :
+     bandeau d'infos en haut, grande photo bord à bord, gros titre en capitales centré, grille produits sans cadre.
+     Enseigne (clair) : c69-91 à c69-100 ; Enseigne Noir (sombre) : c69-101 à c69-110.
+     Dessinés dans styles-tendance.css, uniquement sous data-template-style="enseigne" ou "enseigne-noir". */
   Object.keys(ARCHITECTURES).forEach(function (arch, i) {
-    TEMPLATES.push({ id: "c69-" + (91 + i), name: ARCHITECTURES[arch].name + " · Brut", family: "signature", familyName: "Brut", architecture: arch,
-      description: "Audacieux : gros contours noirs, ombres décalées, jaune et rose francs", recommended: false, signature: true, style: "brut", ton: "clair" });
+    TEMPLATES.push({ id: "c69-" + (91 + i), name: ARCHITECTURES[arch].name + " · Enseigne", family: "signature", familyName: "Enseigne", architecture: arch,
+      description: "Comme les grandes marques : photo bord à bord, gros titre, grille produits épurée", recommended: false, signature: true, style: "enseigne", ton: "clair" });
   });
   Object.keys(ARCHITECTURES).forEach(function (arch, i) {
-    TEMPLATES.push({ id: "c69-" + (101 + i), name: ARCHITECTURES[arch].name + " · Pastel", family: "signature", familyName: "Pastel", architecture: arch,
-      description: "Doux et arrondi : dégradés rose et lavande, bulles, boutons en dégradé", recommended: false, signature: true, style: "pastel", ton: "clair" });
+    TEMPLATES.push({ id: "c69-" + (101 + i), name: ARCHITECTURES[arch].name + " · Enseigne Noir", family: "signature", familyName: "Enseigne Noir", architecture: arch,
+      description: "Version noire : photo bord à bord, gros titre blanc, grille produits épurée", recommended: false, signature: true, style: "enseigne-noir", ton: "sombre" });
   });
   /* V307 : ton de chaque modèle à couleurs fixes, pour le filtre « Clairs / Sombres » de la gestion
      (les autres suivent les couleurs choisies par le commerçant). */
