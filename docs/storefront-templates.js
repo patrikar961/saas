@@ -144,16 +144,17 @@
     TEMPLATES.push({ id: "c69-" + (121 + i), name: ARCHITECTURES[arch].name + " · Drop Blanc", family: "signature", familyName: "Drop Blanc", architecture: arch,
       description: "Sorties limitées sur fond clair : compte à rebours, sorties à venir avec « Me prévenir », grille nette", recommended: false, signature: true, style: "drop-clair", ton: "clair" });
   });
-  /* V310 : structure « Éditorial » (lookbook, façon marque de créateur) : grands titres à empattements, grande photo
+  /* V310 : structure « Éditorial » — affichée « Magazine » / « Magazine Nuit » depuis V312, pour ne pas la confondre
+     avec la famille classique « Éditorial » (c69-x1). (lookbook, façon marque de créateur) : grands titres à empattements, grande photo
      d'ambiance avec le produit mis en avant, texte de la maison, catalogue aéré en quinconce, avis client en citation.
      Éditorial (clair, tons chauds) : c69-131 à c69-140 ; Éditorial Nuit (sombre) : c69-141 à c69-150
      (activité = numéro - 131 ou - 141). Base commune avec Enseigne, habillage sous data-template-style="edito" ou "edito-nuit". */
   Object.keys(ARCHITECTURES).forEach(function (arch, i) {
-    TEMPLATES.push({ id: "c69-" + (131 + i), name: ARCHITECTURES[arch].name + " · Éditorial", family: "signature", familyName: "Éditorial", architecture: arch,
+    TEMPLATES.push({ id: "c69-" + (131 + i), name: ARCHITECTURES[arch].name + " · Magazine", family: "signature", familyName: "Magazine", architecture: arch,
       description: "Comme un magazine : grands titres élégants, photo d'ambiance, catalogue aéré, tons chauds", recommended: false, signature: true, style: "edito", ton: "clair" });
   });
   Object.keys(ARCHITECTURES).forEach(function (arch, i) {
-    TEMPLATES.push({ id: "c69-" + (141 + i), name: ARCHITECTURES[arch].name + " · Éditorial Nuit", family: "signature", familyName: "Éditorial Nuit", architecture: arch,
+    TEMPLATES.push({ id: "c69-" + (141 + i), name: ARCHITECTURES[arch].name + " · Magazine Nuit", family: "signature", familyName: "Magazine Nuit", architecture: arch,
       description: "Comme un magazine, version sombre : grands titres élégants, photo d'ambiance, catalogue aéré", recommended: false, signature: true, style: "edito-nuit", ton: "sombre" });
   });
   /* V311 : structure « Appli rapide » (café, restaurant, épicerie, commande en quelques gestes) : recherche en premier,
