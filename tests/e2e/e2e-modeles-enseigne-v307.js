@@ -22,9 +22,9 @@ const lum = c => { const m = c.match(/\d+(\.\d+)?/g).map(Number); return (m[0] *
     if (u.includes("boutique-resolve")) return rep({ boutique: { slug: "t", nom: "Maison Rivage", secteur: sect, template_id: tpl }, runtime_ready: true });
     if (u.includes("tenant-storefront-api")) return rep(cat); return r.abort(); });
   const p = await ctx.newPage(); p.on("pageerror", e => errs.push(tpl + " : " + e.message));
-  const mesure = () => p.evaluate(() => { const R = document.documentElement, h1 = document.querySelector(".heros h1"), c = [...document.querySelectorAll("#grille .carte")], pu = document.querySelector(".puce");
+  const mesure = () => p.evaluate(() => { const R = document.documentElement, h1 = document.querySelector(".st-hero__titre") || document.querySelector(".heros h1"), c = [...document.querySelectorAll("#grille .carte")], pu = document.querySelector(".puce");
     return { style: R.getAttribute("data-template-style"), fond: getComputedStyle(document.body).backgroundColor, texte: getComputedStyle(document.body).color, poids: h1 ? getComputedStyle(h1).fontWeight : "", serre: h1 ? parseFloat(getComputedStyle(h1).letterSpacing) / parseFloat(getComputedStyle(h1).fontSize) : 0,
-      famille: h1 ? getComputedStyle(h1).fontFamily : "", rayon: c.length ? parseFloat(getComputedStyle(c[0]).borderTopLeftRadius) : 0, pilule: pu ? parseFloat(getComputedStyle(pu).borderTopLeftRadius) : 0, barre: (document.getElementById("enBarre") || {}).textContent || "", centre: document.querySelector(".heros") ? getComputedStyle(document.querySelector(".heros")).textAlign : "", majuscules: document.querySelector(".heros h1") ? getComputedStyle(document.querySelector(".heros h1")).textTransform : "", toucher: [...document.querySelectorAll(".mode-nav a, .puce, .mini-plus")].filter(x => x.offsetParent).map(x => Math.round(Math.min(x.getBoundingClientRect().height, x.getBoundingClientRect().width))),
+      famille: h1 ? getComputedStyle(h1).fontFamily : "", rayon: c.length ? parseFloat(getComputedStyle(c[0]).borderTopLeftRadius) : 0, pilule: pu ? parseFloat(getComputedStyle(pu).borderTopLeftRadius) : 0, barre: (document.getElementById("enBarre") || {}).textContent || "", centre: document.querySelector(".st-hero") ? (getComputedStyle(document.querySelector(".heros")).display === "none" ? "structure" : "double") : (document.querySelector(".heros") ? getComputedStyle(document.querySelector(".heros")).textAlign : ""), majuscules: h1 ? getComputedStyle(h1).textTransform : "", toucher: [...document.querySelectorAll(".mode-nav a, .puce, .mini-plus")].filter(x => x.offsetParent).map(x => Math.round(Math.min(x.getBoundingClientRect().height, x.getBoundingClientRect().width))),
       cols: c.slice(0, 4).map(x => Math.round(x.getBoundingClientRect().left)), deborde: document.documentElement.scrollWidth > innerWidth + 1, cartes: c.length }; });
   try {
     for (const [famille, base, style] of [["Enseigne", 91, "enseigne"], ["Enseigne Noir", 101, "enseigne-noir"]]) {
@@ -35,13 +35,13 @@ const lum = c => { const m = c.match(/\d+(\.\d+)?/g).map(Number); return (m[0] *
         assert.equal(m.style, style, tpl); assert.ok(m.cartes >= 4, tpl + " cartes");
         assert.ok(style === "enseigne" ? lum(m.fond) > 240 && lum(m.texte) < 40 : lum(m.fond) < 15 && lum(m.texte) > 240, tpl + " couleurs " + m.fond + " / " + m.texte);
         assert.equal(m.rayon, 0, tpl + " cartes sans cadre ni arrondi");
-        assert.equal(m.centre, "center", tpl); assert.equal(m.majuscules, "uppercase", tpl);
+        assert.equal(m.centre, "structure", tpl + " grande photo titrée à la place de l'ancien titre"); assert.equal(m.majuscules, "uppercase", tpl);
         assert.ok(m.barre.trim().length > 2, tpl + " bandeau d'infos");
         assert.ok(m.cols[0] === m.cols[2] && m.cols[1] === m.cols[3] && m.cols[0] < m.cols[1], tpl + " grille " + m.cols);
         assert.equal(m.deborde, false, tpl + " déborde");
         assert.ok(m.toucher.length && m.toucher.every(h => h >= 44), tpl + " toucher " + m.toucher);
       }
-      ok(famille + " : les 10 activités (c69-" + base + " à c69-" + (base + 9) + ") — bandeau d'infos en haut, titre en capitales centré, grille sans cadre, 44 px minimum, sans débordement");
+      ok(famille + " : les 10 activités (c69-" + base + " à c69-" + (base + 9) + ") — bandeau d'infos en haut, grande photo titrée en capitales (V308), grille sans cadre, 44 px minimum, sans débordement");
     }
     for (const t of ["c69-71", "c69-81"]) { tpl = t; sect = "mode"; await p.goto(U + "index.html?boutique=t&_=" + t); await p.waitForTimeout(1300);
       const m = await mesure(); assert.ok(m.toucher.length && m.toucher.every(h => h >= 44), t + " toucher " + m.toucher); }

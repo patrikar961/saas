@@ -126,11 +126,11 @@
      Dessinés dans styles-tendance.css, uniquement sous data-template-style="enseigne" ou "enseigne-noir". */
   Object.keys(ARCHITECTURES).forEach(function (arch, i) {
     TEMPLATES.push({ id: "c69-" + (91 + i), name: ARCHITECTURES[arch].name + " · Enseigne", family: "signature", familyName: "Enseigne", architecture: arch,
-      description: "Comme les grandes marques : photo bord à bord, gros titre, grille produits épurée", recommended: false, signature: true, style: "enseigne", ton: "clair" });
+      description: "Comme les grandes marques : grande photo titrée, catégories, carrousel de produits, fiche avec bouton toujours visible", recommended: false, signature: true, style: "enseigne", ton: "clair" });
   });
   Object.keys(ARCHITECTURES).forEach(function (arch, i) {
     TEMPLATES.push({ id: "c69-" + (101 + i), name: ARCHITECTURES[arch].name + " · Enseigne Noir", family: "signature", familyName: "Enseigne Noir", architecture: arch,
-      description: "Version noire : photo bord à bord, gros titre blanc, grille produits épurée", recommended: false, signature: true, style: "enseigne-noir", ton: "sombre" });
+      description: "Version noire : grande photo titrée, catégories, carrousel de produits, fiche avec bouton toujours visible", recommended: false, signature: true, style: "enseigne-noir", ton: "sombre" });
   });
   /* V307 : ton de chaque modèle à couleurs fixes, pour le filtre « Clairs / Sombres » de la gestion
      (les autres suivent les couleurs choisies par le commerçant). */

@@ -1,0 +1,123 @@
+/* =========================================================
+   SHOPTAVITRINE V308 — structure « Grande enseigne » (modèles Enseigne c69-91..100 et Enseigne Noir c69-101..110)
+   Accueil construit par app.js (blocsStructure) : grande photo avec le titre posé dessus, pastilles de catégories,
+   carrousel de produits, tuiles photo par catégorie, ligne de garanties sous le catalogue.
+   Rangé sous :root[data-template-style="enseigne"|"enseigne-noir"] : aucun autre modèle n'est touché.
+   Couleurs : variables de styles-tendance.css (--c-fond, --c-texte, --en-photo…), clair comme sombre.
+   ========================================================= */
+.st-accueil,.st-confiance{display:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]){--st-cote:var(--marge,16px)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .st-accueil{display:block}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .st-confiance{display:grid}
+/* L'ancien titre centré et la bannière laissent la place à la grande photo titrée. */
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_):not(#_) .vue[data-vue="boutique"] > #banniere,
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_):not(#_) .vue[data-vue="boutique"] > .heros{display:none}
+
+/* ---------- Grande photo, titre posé dessus ---------- */
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-hero{position:relative;overflow:hidden;width:100vw;margin:calc(var(--en-haut,14px) * -1) 0 0 calc(50% - 50vw);
+  height:min(78vh,620px);min-height:440px;background:var(--en-photo);color:#fff;display:flex;align-items:flex-end}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-hero__fond{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-hero__voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.62) 100%)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-hero--sans-photo{background:var(--c-texte);color:var(--c-fond);min-height:360px;height:auto}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-hero--sans-photo .st-hero__voile{display:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-hero__txt{position:relative;width:100%;max-width:1200px;margin:0 auto;box-sizing:border-box;padding:28px var(--st-cote) 26px;display:flex;flex-direction:column;gap:10px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .st-hero__oeil{margin:0;font-family:var(--en-texte);font-size:15px;font-weight:600;color:inherit;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .st-hero__titre{margin:0;font-family:var(--en-titre);font-weight:400;font-size:clamp(48px,15vw,112px);line-height:.9;letter-spacing:.005em;
+  text-transform:uppercase;color:inherit;text-shadow:0 2px 18px rgba(0,0,0,.25);overflow-wrap:anywhere}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .st-hero__titre span{color:inherit}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .st-hero__accroche{margin:2px 0 0;font-family:var(--en-texte);font-size:16px;line-height:1.45;max-width:38ch;color:inherit;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-hero__cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .st-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border-radius:999px;
+  font-family:var(--en-texte);font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;border:1.5px solid currentColor;background:transparent;color:inherit;letter-spacing:0;text-transform:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .st-btn--plein{background:#fff;color:#111;border-color:#fff}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .st-hero--sans-photo .st-btn--plein{background:var(--c-fond);color:var(--c-texte);border-color:var(--c-fond)}
+
+/* ---------- Pastilles de catégories ---------- */
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-puces{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;box-sizing:border-box;width:100vw;padding:16px var(--st-cote);margin:0 0 0 calc(50% - 50vw)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-puces::-webkit-scrollbar{display:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .st-puce{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--c-carte2);color:var(--c-texte);
+  font-family:var(--en-texte);font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .st-puce[aria-pressed="true"]{background:var(--c-texte);color:var(--c-fond)}
+
+/* ---------- Blocs : titre + « Tout voir » ---------- */
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-bloc{margin:8px 0 34px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-bloc__tete{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .st-bloc__tete h2{margin:0;font-family:var(--en-texte);font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.2;color:var(--c-texte);text-transform:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .st-lien{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;color:var(--c-texte);text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- Carrousel de produits ---------- */
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;box-sizing:border-box;width:100vw;padding:0 var(--st-cote);margin:0 0 0 calc(50% - 50vw);scroll-padding-inline:var(--st-cote)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-rail::-webkit-scrollbar{display:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .st-mini{flex:none;width:min(44vw,220px);scroll-snap-align:start;display:flex;flex-direction:column;gap:3px;padding:0;border:0;background:none;
+  color:var(--c-texte);text-align:left;font-family:var(--en-texte);cursor:pointer}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-mini__photo{display:block;width:100%;aspect-ratio:1/1;background:var(--en-photo);overflow:hidden;margin-bottom:8px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-mini__photo img{width:100%;height:100%;object-fit:cover;display:block}
+:root[data-photos-cadrage="entiere"]:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-mini__photo img{object-fit:contain}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-mini__vide{display:grid;place-items:center;height:100%;font-size:40px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-mini__tag{font-size:13.5px;font-weight:600;color:var(--en-vif)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-mini__nom{font-size:15px;font-weight:600;line-height:1.3}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-mini__cat{font-size:14px;color:var(--c-doux)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-mini__prix{font-size:15px;font-weight:600;margin-top:3px}
+
+/* ---------- Tuiles photo par catégorie ---------- */
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .st-tuile{position:relative;display:block;aspect-ratio:4/5;padding:0;border:0;overflow:hidden;background:var(--en-photo);cursor:pointer}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-tuile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-tuile:hover img{transform:scale(1.03)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-tuile span{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);min-height:36px;padding:0 14px;border-radius:999px;
+  background:var(--c-fond);color:var(--c-texte);font-family:var(--en-texte);font-size:14px;font-weight:600;display:inline-flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Garanties sous le catalogue ---------- */
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-confiance{grid-template-columns:repeat(var(--st-n,3),minmax(0,1fr));gap:10px;margin:30px 0 10px;padding:22px 0;border-top:1px solid var(--en-ligne);text-align:center}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-confiance[data-n="1"]{--st-n:1}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-confiance[data-n="2"]{--st-n:2}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-confiance__item{display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--en-texte);color:var(--c-texte);min-width:0}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-confiance__item svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:4px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-confiance__item b{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-confiance__item span{font-size:13px;color:var(--c-doux);line-height:1.35;overflow-wrap:anywhere}
+
+/* ---------- Catalogue ---------- */
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #catalogue{margin-top:6px}
+
+/* ---------- Fiche produit : photo bord à bord, tailles en grille, bouton toujours visible ---------- */
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche > [data-retour]{min-height:44px;border:0;background:none;padding:0 4px;font-size:15px;font-weight:600;color:var(--c-texte);box-shadow:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .fiche-carrousel,
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche > .fiche__visuel{width:100vw;margin:6px 0 14px calc(50% - 50vw);max-width:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .fiche__visuel{border-radius:0;border:0;box-shadow:none;background:var(--en-photo);aspect-ratio:1/1;height:auto;max-height:78vh}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .fiche__visuel img{width:100%;height:100%;object-fit:cover;border-radius:0}
+:root[data-photos-cadrage="entiere"]:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .fiche__visuel img{object-fit:contain}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .carrousel__vignettes{padding:0 var(--st-cote);gap:8px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .carrousel__vignette{border-radius:0;width:64px;height:64px;min-width:64px;background:var(--en-photo);border:2px solid transparent}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .carrousel__vignette[aria-pressed="true"]{border-color:var(--c-texte)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .carrousel__nav{border-radius:50%;background:var(--c-fond);color:var(--c-texte);border:0;width:44px;height:44px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche > .oeil{font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--en-vif);margin:4px 0 2px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .fiche__nom{font-family:var(--en-texte);font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.15;text-transform:none;margin:0}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .fiche__desc{font-size:15.5px;line-height:1.55;color:var(--c-texte)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .choix .etiquette{font-size:16px;font-weight:700;color:var(--c-texte);letter-spacing:0;text-transform:none;margin-bottom:10px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .choix__ligne{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .option{min-height:48px;border-radius:6px;border:1.5px solid var(--en-ligne);background:var(--c-fond);color:var(--c-texte);
+  font-family:var(--en-texte);font-size:15px;font-weight:600;box-shadow:none;padding:4px 8px;justify-content:center;text-align:center}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .option[aria-pressed="true"]{background:var(--c-texte);color:var(--c-fond);border-color:var(--c-texte)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .option--rupture{text-decoration:line-through;color:var(--c-doux);background:var(--c-carte2);border-color:transparent}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .option--rupture .option__epuise{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .choix--prix-unique .option__prix{display:none}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .quantite{margin-top:18px}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .pas{width:44px;height:44px;border-radius:50%}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .btn__groupe{position:sticky;bottom:calc(62px + var(--safe-bas,0px));z-index:6;box-sizing:border-box;width:100vw;margin:18px 0 0 calc(50% - 50vw);padding:10px var(--st-cote);
+  background:var(--c-fond);border-top:1px solid var(--en-ligne)}
+:root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .btn--large{min-height:54px;border-radius:999px;font-size:16px;font-weight:600;width:100%}
+@media (min-width:1024px){
+  :root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .btn__groupe{bottom:0;width:auto;margin:18px 0 0}
+  :root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche .fiche-carrousel,
+  :root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) #fiche > .fiche__visuel{width:auto;margin:6px 0 14px}
+}
+
+/* ---------- Ordinateur ---------- */
+@media (min-width:900px){
+  :root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-hero{height:min(80vh,720px)}
+  :root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-tuiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  :root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]):not(#_) .st-mini{width:240px}
+}
+@media (prefers-reduced-motion:reduce){
+  :root:is([data-template-style="enseigne"],[data-template-style="enseigne-noir"]) .st-tuile img{transition:none}
+}

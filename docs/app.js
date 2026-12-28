@@ -710,6 +710,79 @@
     barre.innerHTML = '<div class="en-barre__piste" aria-hidden="true">' + pas.map(item).join("") + (pas.length > 1 ? item(pas[0]) : "") + '</div>';
     var tete = document.querySelector(".tete"); if (tete && tete.parentNode) tete.parentNode.insertBefore(barre, tete);
   }
+  /* V308 : structure « Grande enseigne » (modèles Enseigne et Enseigne Noir) — accueil comme les grands sites de mode :
+     grande photo avec le titre posé dessus, catégories en pastilles, carrousel de produits, tuiles photo par catégorie,
+     puis le catalogue habituel et une ligne de garanties. Tout vient des réglages et du catalogue du commerçant
+     (aucun texte inventé). Les clics passent par les attributs habituels (data-ouvrir, data-filtre) : le panier,
+     la fiche produit et la commande ne changent pas. Rien n'est ajouté avec un autre modèle. */
+  function estStructureEnseigne() {
+    var s = document.documentElement.getAttribute("data-template-style");
+    return s === "enseigne" || s === "enseigne-noir";
+  }
+  function urlCss(u) { return String(u || "").replace(/["\\()\s]/g, function (c) { return encodeURIComponent(c); }); }
+  function blocsStructure(r, heroT, heroA) {
+    ["stAccueil", "stConfiance"].forEach(function (id) { var x = document.getElementById(id); if (x) x.remove(); });
+    if (!estStructureEnseigne()) return;
+    var tous = (ETAT.produits || []).filter(function (p) { return p && !p.rdv; });
+    var photoDe = function (p) { return p && p.medias && typeof p.medias[0] === "string" ? p.medias[0] : ""; };
+    var avecPhoto = tous.filter(photoDe);
+    /* Photo de tête : les visuels du catalogue choisis par le commerçant, sinon la photo du premier produit. */
+    var b = bandeauReglages() || {};
+    var galerie = Array.isArray(b.medias) ? b.medias.filter(function (m) { return typeof m === "string" && m; }) : [];
+    var fichierVideo = b.video && !/youtu\.?be|vimeo\.com/i.test(b.video) && b.mode === "video";
+    var photo = galerie[0] || photoDe(avecPhoto[0]);
+    var fond = fichierVideo
+      ? '<video class="st-hero__fond" src="' + esc(b.video) + '"' + (photo ? ' poster="' + esc(photo) + '"' : '') + ' muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>'
+      : (photo ? '<img class="st-hero__fond" src="' + esc(photo) + '" alt="" loading="eager">' : '');
+    var cats = (window.CORNER69_CATEGORIES || []).filter(function (c) { return c && c.id && tous.some(function (p) { return p.rayon === c.id; }); });
+    var oeil = r.slogan || r.nom || nomEnregistre() || "";
+    var cta2 = cats[0] ? '<button class="st-btn st-btn--contour" type="button" data-filtre="' + esc(cats[0].id) + '" data-st-voir>' + esc(cats[0].nom) + '</button>' : '';
+    var hero = '<section class="st-hero' + (fond ? '' : ' st-hero--sans-photo') + '" aria-label="Accueil">' + fond + '<span class="st-hero__voile" aria-hidden="true"></span>' +
+      '<div class="st-hero__txt">' + (oeil ? '<p class="st-hero__oeil">' + esc(oeil) + '</p>' : '') +
+      '<h1 class="st-hero__titre">' + esc(heroT) + (heroA ? '<br><span>' + esc(heroA) + '</span>' : '') + '</h1>' +
+      (r.accroche ? '<p class="st-hero__accroche">' + esc(r.accroche) + '</p>' : '') +
+      '<div class="st-hero__cta"><a class="st-btn st-btn--plein" href="#catalogue">Voir la boutique</a>' + cta2 + '</div></div></section>';
+    var puces = cats.length > 1 ? '<nav class="st-puces" aria-label="Catégories"><button class="st-puce" type="button" data-filtre="" data-st-voir aria-pressed="' + (ETAT.filtre ? 'false' : 'true') + '">Tout</button>' +
+      cats.map(function (c) { return '<button class="st-puce" type="button" data-filtre="' + esc(c.id) + '" data-st-voir aria-pressed="' + (ETAT.filtre === c.id ? 'true' : 'false') + '">' + esc(c.nom) + '</button>'; }).join("") + '</nav>' : '';
+    /* Carrousel : les produits marqués « Nouveau » par le commerçant s'il y en a au moins deux, sinon sa sélection. */
+    var dispo = tous.filter(function (p) { return !enRupture(p); });
+    var nouveaux = dispo.filter(function (p) { return /nouv|new/i.test(String(p.badge || "")); });
+    var rail = (nouveaux.length >= 2 ? nouveaux : dispo).slice(0, 10);
+    var mini = function (p) {
+      var v = photoDe(p) ? '<img src="' + esc(photoDe(p)) + '" alt="" loading="lazy">' : '<span class="st-mini__vide" aria-hidden="true">' + esc(p.emoji || "✦") + '</span>';
+      return '<button class="st-mini" type="button" data-ouvrir="' + esc(p.id) + '"><span class="st-mini__photo">' + v + '</span>' +
+        (p.badge ? '<span class="st-mini__tag">' + esc(p.badge) + '</span>' : '') +
+        '<span class="st-mini__nom">' + esc(p.nom) + '</span><span class="st-mini__cat">' + esc((p.marque || rayonDe(p.rayon).nom || "")) + '</span>' +
+        '<span class="st-mini__prix">' + euros(prixDe(p)) + '</span></button>';
+    };
+    var blocRail = rail.length >= 3 ? '<section class="st-bloc" aria-labelledby="stRailTitre"><div class="st-bloc__tete"><h2 id="stRailTitre">' + (nouveaux.length >= 2 ? "Les nouveautés" : "À la une") + '</h2>' +
+      '<a class="st-lien" href="#catalogue">Tout voir</a></div><div class="st-rail">' + rail.map(mini).join("") + '</div></section>' : '';
+    var tuiles = cats.map(function (c) { return { c: c, p: avecPhoto.filter(function (p) { return p.rayon === c.id; })[0] }; }).filter(function (x) { return x.p; }).slice(0, 6);
+    var blocTuiles = tuiles.length >= 2 ? '<section class="st-bloc" aria-labelledby="stCatTitre"><div class="st-bloc__tete"><h2 id="stCatTitre">Acheter par catégorie</h2></div><div class="st-tuiles">' +
+      tuiles.map(function (x) { return '<button class="st-tuile" type="button" data-filtre="' + esc(x.c.id) + '" data-st-voir><img src="' + esc(photoDe(x.p)) + '" alt="" loading="lazy"><span>' + esc(x.c.nom) + '</span></button>'; }).join("") + '</div></section>' : '';
+    var zone = document.createElement("div"); zone.id = "stAccueil"; zone.className = "st-accueil";
+    zone.innerHTML = hero + puces + blocRail + blocTuiles;
+    var accueil = document.getElementById("accueil"); if (accueil && accueil.parentNode) accueil.parentNode.insertBefore(zone, accueil);
+    if (fichierVideo && moinsDAnimations()) { var vd = zone.querySelector("video"); if (vd) { vd.removeAttribute("autoplay"); vd.pause && vd.pause(); } }
+    /* Garanties : les mêmes textes que les pastilles affichées (ceux du commerçant, sinon les textes automatiques). */
+    var pas = Array.prototype.map.call(document.querySelectorAll(".heros .preuves li:not([hidden])"), function (li) {
+      return { b: String((li.querySelector("b") || {}).textContent || "").trim(), s: String((li.querySelector("span") || {}).textContent || "").trim() };
+    }).filter(function (x) { return x.b || x.s; }).slice(0, 3);
+    if (pas.length) {
+      var ic = ['<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+        '<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>', '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'];
+      var conf = document.createElement("section"); conf.id = "stConfiance"; conf.className = "st-confiance"; conf.setAttribute("aria-label", "Nos engagements");
+      conf.setAttribute("data-n", String(pas.length));
+      conf.innerHTML = pas.map(function (x, i) { return '<div class="st-confiance__item"><svg viewBox="0 0 24 24" aria-hidden="true">' + ic[i] + '</svg><b>' + esc(x.b) + '</b>' + (x.s ? '<span>' + esc(x.s) + '</span>' : '') + '</div>'; }).join("");
+      var cat = document.getElementById("catalogue"); if (cat && cat.parentNode) cat.parentNode.insertBefore(conf, cat.nextSibling);
+    }
+  }
+  /* Un clic sur une catégorie de l'accueil emmène au catalogue filtré. */
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest && e.target.closest("[data-st-voir]");
+    if (!t) return;
+    setTimeout(function () { var c = document.getElementById("catalogue"); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: moinsDAnimations() ? "auto" : "smooth", block: "start" }); }, 30);
+  });
   function lancerDefilementBanniere() { /* Les visuels complémentaires restent consultables sous le bandeau. */ }
 
   /* V247 : un produit dont la date d'arrivage est à venir n'est pas vendu ; il est annoncé dans « Prochains arrivages ». */
@@ -780,6 +853,7 @@
     lancerDefilementBanniere();
     blocsNeon(r);
     blocEnseigne(r);
+    blocsStructure(r, heroT, heroA);
     /* V299 : cadrage des photos du catalogue, au choix du commerçant — « remplir » (par défaut : la photo épouse le cadre,
        bords éventuellement rognés) ou « entiere » (produit en entier, bords remplis par la photo floutée). */
     document.documentElement.setAttribute("data-photos-cadrage", ((r.infos || {}).photos_cadrage === "entiere") ? "entiere" : "remplir");
@@ -1092,7 +1166,7 @@
   }
 
   function rendreFiltres() {
-    var sw = estStreetwear() || estEpure();
+    var sw = estStreetwear() || estEpure() || estStructureEnseigne();
     var cats = [{ id: "", nom: sw ? "Tous" : "Tout", emoji: sw ? "" : "✦" }].concat(window.CORNER69_CATEGORIES || []);
     $("#filtres").innerHTML = cats.map(function (c) {
       var ico = !sw && c.icon_url
@@ -1208,11 +1282,11 @@
       '<p class="plomb" style="margin-bottom:0">' + (p.note ? "<i style='color:var(--c-accent)'>★</i> " + String(p.note).replace(".", ",") + " · " + p.nbAvis + " avis" : "Nouveau") + '</p>' +
       '<p class="fiche__prix">' + euros(o ? o.prix : prixDe(p)) + '</p>' +
       '<p class="fiche__desc">' + esc(p.description) + '</p>' +
-      '<div class="choix"><span class="etiquette">' + esc(p.options_label || "Variante") + (o && p.options.length > 1 ? ' : <b class="choix__courant">' + esc(o.nom) + '</b>' : '') + '</span><div class="choix__ligne">' +
+      '<div class="choix' + ((p.options || []).every(function (x) { return x.prix === (p.options[0] || {}).prix; }) ? ' choix--prix-unique' : '') + '"><span class="etiquette">' + esc(p.options_label || "Variante") + (o && p.options.length > 1 ? ' : <b class="choix__courant">' + esc(o.nom) + '</b>' : '') + '</span><div class="choix__ligne">' +
         p.options.map(function (x) {
           var indisponible = enRupture(p, x.id);
           return '<button class="option' + (indisponible ? ' option--rupture' : '') + '" type="button" data-option="' + esc(x.id) + '" aria-pressed="' +
-            (x.id === ETAT.option ? "true" : "false") + '"' + (indisponible ? ' disabled aria-disabled="true"' : '') + '>' + esc(x.nom) + ' · ' + euros(x.prix) + (indisponible ? ' · Épuisé' : '') + '</button>';
+            (x.id === ETAT.option ? "true" : "false") + '"' + (indisponible ? ' disabled aria-disabled="true"' : '') + '>' + esc(x.nom) + '<span class="option__prix"> · ' + euros(x.prix) + '</span>' + (indisponible ? '<span class="option__epuise"> · Épuisé</span>' : '') + '</button>';
         }).join("") +
       '</div></div>' +
       '<div class="quantite"><span class="etiquette" style="margin:0">Quantité</span>' +
