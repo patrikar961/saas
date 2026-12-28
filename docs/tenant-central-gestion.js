@@ -1044,6 +1044,7 @@
       '<label for="c46-stock-qty">Stock global (facultatif)</label><input id="c46-stock-qty" type="number" min="0" max="10000000" step="1" inputmode="numeric" placeholder="Vide = stock non suivi" value="' + escapeHtml(editing && editing.stock && editing.stock.quantite !== undefined ? String(editing.stock.quantite) : '') + '"><p class="c46-muted">Pour gérer chaque taille ou variante séparément, indiquez le stock dans sa ligne. Une case vide signifie stock non suivi.</p>' +
       '<label for="c46-category">Catégorie</label><div class="c46-inline"><select id="c46-category">' + optionsListe(catOptions, rayon) + '</select><button type="button" data-tab="categories" title="Gérer les catégories">＋</button></div>' +
       '<label for="c46-description">Description</label><textarea id="c46-description" class="c46-texte" rows="3" placeholder="Ce qui rend ce produit unique…">' + escapeHtml(content.description || '') + '</textarea>' +
+      '<label class="c46-switch"><input id="c46-nouveau" type="checkbox"' + (content.nouveau === true ? ' checked' : '') + '><span>Marquer comme nouveauté</span></label><p class="c46-muted">Affiche le badge « Nouveau » sur le produit. Avec les modèles Enseigne, les nouveautés passent en tête de l’accueil.</p>' +
       (modeleStreetwearActif() ? '<label for="c46-marque">Marque (facultatif)</label><input id="c46-marque" maxlength="40" placeholder="ex. Salomon" value="' + escapeHtml(content.marque || '') + '">' +
         '<label for="c46-arrivage">Date d’arrivage (produit à venir)</label><input id="c46-arrivage" type="date" value="' + escapeHtml(content.arrivage_date || '') + '"><p class="c46-muted">Avec une date à venir, le produit est annoncé (« Prochains arrivages », ou compte à rebours avec le modèle Drop) et n’est pas vendu avant ce jour. Vide = en vente tout de suite.</p>' : '') +
       champRdvProduit(content) +
@@ -4399,6 +4400,8 @@
       if (!selNomVar) { message("Écrivez le nom de votre variante (ex. Saveur), ou choisissez-en un dans la liste.", "error"); var chp = document.getElementById("c46-options-label-perso"); if (chp) chp.focus(); return; }
     }
     contenu.options_label = selNomVar;
+    var champNouveau = document.getElementById("c46-nouveau");
+    if (champNouveau) { if (champNouveau.checked) contenu.nouveau = true; else delete contenu.nouveau; }
     var champMarque = document.getElementById("c46-marque");
     if (champMarque) { var vMarque = champMarque.value.trim().slice(0, 40); if (vMarque) contenu.marque = vMarque; else delete contenu.marque; }
     var champArrivage = document.getElementById("c46-arrivage");

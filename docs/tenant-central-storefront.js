@@ -126,6 +126,9 @@
       stock: (p.stock === "rupture" || (toutes.length && !options.length)) ? "rupture" : "disponible",
       description: c.description || "",
       marque: String(c.marque || "").trim().slice(0, 40),
+      /* V314 : case « Nouveau » cochée par le commerçant dans la fiche produit → badge « Nouveau » sur la carte
+         et carrousel « Les nouveautés » (modèles Enseigne). */
+      badge: c.nouveau === true ? "Nouveau" : "",
       arrivage: /^\d{4}-\d{2}-\d{2}$/.test(String(c.arrivage_date || "")) ? String(c.arrivage_date) : "",
       options_label: c.options_label || "Variante",
       options: options,
