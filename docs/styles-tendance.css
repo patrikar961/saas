@@ -128,4 +128,4 @@
 
 /* V307 : une seule barre de navigation. Le menu du haut doublait la barre du bas (Boutique, Panier, Suivi…) :
    sur les modèles modernes, il est masqué ; la barre du bas reste (sur ordinateur, elle monte dans l'en-tête). */
-:root:is([data-template-style="lumiere"],[data-template-style="minuit"],[data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"],[data-template-style="edito"],[data-template-style="edito-nuit"],[data-template-style="appli"],[data-template-style="appli-nuit"]):not(#_):not(#_) .mode-nav{display:none!important}
+:root:is([data-template-style="neon"],[data-template-style="lumiere"],[data-template-style="minuit"],[data-template-style="enseigne"],[data-template-style="enseigne-noir"],[data-template-style="drop"],[data-template-style="drop-clair"],[data-template-style="edito"],[data-template-style="edito-nuit"],[data-template-style="appli"],[data-template-style="appli-nuit"]):not(#_):not(#_) .mode-nav{display:none!important}

@@ -1126,7 +1126,11 @@
     var p = (ETAT.aVenir || []).filter(function (x) { return x.id === id; })[0]; if (!p) return;
     var d = new Date(p.arrivage + "T12:00:00");
     var quand = (d.getDate() < 10 ? "0" : "") + d.getDate() + "/" + ((d.getMonth() + 1) < 10 ? "0" : "") + (d.getMonth() + 1);
-    var texte = "Bonjour, prévenez-moi dès l'arrivage de « " + p.nom + " » (prévu le " + quand + "). Merci !";
+    ecrireBoutique("Bonjour, prévenez-moi dès l'arrivage de « " + p.nom + " » (prévu le " + quand + "). Merci !");
+  }
+  /* V313 : lien vers la messagerie de la boutique (WhatsApp avec le message prêt, sinon Telegram, sinon SMS),
+     ou "" si le commerçant n'a indiqué aucun de ces contacts. */
+  function lienEcrireBoutique(texte) {
     var num = contactBoutique("whatsapp").replace(/\D/g, "");
     var tg = contactBoutique("telegram").trim().replace(/^https?:\/\//i, "").replace(/^(www\.)?t\.me\//i, "").replace(/^@/, "").replace(/\/+$/, "");
     var tel = (contactBoutique("sms") || contactBoutique("phone")).replace(/[^\d+]/g, "");
@@ -1134,6 +1138,10 @@
     if (num.length >= 8 && num.length <= 15) url = "https://wa.me/" + num + "?text=" + encodeURIComponent(texte);
     else if (/^[A-Za-z0-9_]{4,64}$/.test(tg)) url = "https://t.me/" + tg;
     else if (tel.replace(/\D/g, "").length >= 8) url = "sms:" + tel + "?&body=" + encodeURIComponent(texte);
+    return url;
+  }
+  function ecrireBoutique(texte) {
+    var url = lienEcrireBoutique(texte);
     if (!url) { dire("La boutique n'a pas encore indiqué de contact pour être prévenue.", "erreur"); return; }
     window.open(url, "_blank", "noopener");
   }
@@ -1487,13 +1495,19 @@
           '<div class="btn__groupe"><button class="btn btn--accent btn--large" type="button" data-reserver="' + esc(p.id) + '">📅 Réserver un créneau</button></div>'
         : enRupture(p, ETAT.option || (p.options[0] && p.options[0].id))
         ? '<div class="bandeau bandeau--alerte">Cette variante est épuisée. Choisissez une autre disponibilité.</div>' +
-          '<button class="btn btn--fantome btn--large" type="button" data-me-prevenir>Me prévenir du retour</button>'
+          /* V313 : plus de fausse promesse (« Nous vous préviendrons… » sans rien enregistrer) : le bouton ouvre un
+             message prêt à envoyer à la boutique, qui préviendra le client elle-même. Sans contact : pas de bouton. */
+          (lienEcrireBoutique("x") ? '<button class="btn btn--fantome btn--large" type="button" data-me-prevenir>Demander à être prévenu</button>' +
+            '<p class="plomb fiche__prevenir-aide">Un message prêt à envoyer à la boutique s’ouvre : elle vous préviendra du retour en stock.</p>' : '')
         : '<div class="btn__groupe"><button class="btn btn--accent btn--large" type="button" data-ajouter-fiche>Ajouter au panier</button></div>');
 
     if (enRupture(p, ETAT.option || (p.options[0] && p.options[0].id))) {
       var b = $("[data-me-prevenir]", $("#fiche"));
       if (b) b.addEventListener("click", function () {
-        dire("Nous vous préviendrons dès le retour en stock.", "ok");
+        var opt = (p.options || []).filter(function (x) { return x.id === (ETAT.option || (p.options[0] && p.options[0].id)); })[0];
+        var autreDispo = (p.options || []).some(function (x) { return !enRupture(p, x.id); });
+        var nomV = p.nom + (opt && p.options.length > 1 && autreDispo ? " (" + opt.nom + ")" : "");
+        ecrireBoutique("Bonjour, « " + nomV + " » est épuisé sur votre boutique : pouvez-vous me prévenir quand il sera de nouveau disponible ? Merci !");
       });
     }
     var ra = $("[data-retour]", $("#fiche"));
