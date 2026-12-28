@@ -475,6 +475,7 @@
     if (b) { b.textContent = n; b.hidden = n === 0; }
     var o = $("#pastilleOnglet");
     if (o) { o.textContent = n; o.hidden = n === 0; }
+    majBarrePanier();
   }
 
   /* =======================================================
@@ -891,6 +892,77 @@
       var cat = document.getElementById("catalogue"); if (cat && cat.parentNode) cat.parentNode.insertBefore(cit, cat.nextSibling);
     }
   }
+  /* V311 : structure « Appli rapide » — recherche en premier (ouvre la recherche habituelle), carte de la boutique avec
+     le mode de réception choisi dès l'accueil (le même que celui proposé à la commande), rayons en vignettes,
+     pastilles du commerçant en tuiles colorées, carte en liste, barre panier flottante. Rien d'inventé (pas de délai
+     de préparation ni de promotion qui n'existent pas dans les réglages). */
+  function estAppli() { var s = document.documentElement.getAttribute("data-template-style"); return s === "appli" || s === "appli-nuit"; }
+  function majBarrePanier() {
+    var bar = document.getElementById("apPanier");
+    if (!estAppli()) { if (bar) bar.remove(); return; }
+    var n = nbArticles();
+    if (!n) { if (bar) bar.remove(); return; }
+    if (!bar) {
+      bar = document.createElement("a"); bar.id = "apPanier"; bar.className = "ap-panier"; bar.href = "#/panier"; bar.setAttribute("data-aller", "panier");
+      document.body.appendChild(bar);
+    }
+    bar.innerHTML = '<span class="ap-panier__nb">' + n + '</span><span class="ap-panier__lib">Voir le panier</span><span class="ap-panier__total">' + euros(totalPanier()) + '</span>';
+    bar.setAttribute("aria-label", "Voir le panier : " + n + (n > 1 ? " articles, " : " article, ") + euros(totalPanier()));
+  }
+  function blocsAppli(r) {
+    var vieux = document.getElementById("apAccueil"); if (vieux) vieux.remove();
+    if (!estAppli()) { majBarrePanier(); return; }
+    var photoDe = function (p) { return p && p.medias && typeof p.medias[0] === "string" ? p.medias[0] : ""; };
+    var tous = (ETAT.produits || []).filter(function (p) { return p && !p.rdv; });
+    var nom = r.nom || nomEnregistre() || "";
+    var recherche = '<button class="ap-recherche" type="button" data-ap-recherche><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
+      '<span>Rechercher' + (nom ? ' chez ' + esc(nom) : '') + '…</span></button>';
+    var modes = modesOuverts(), actuel = modeReception();
+    var lib = function (m) { var d = window.Corner69Paiement && window.Corner69Paiement.modeDe(m); return (d && d.label) || m; };
+    var l = livraison(), ligne = [];
+    if (modes.indexOf("livraison") !== -1 || modes.indexOf("envoi") !== -1) {
+      if (l.frais <= 0) ligne.push("Livraison offerte");
+      else ligne.push("Livraison " + euros(l.frais) + (l.seuil > 0 ? " · offerte dès " + euros(l.seuil) : ""));
+    }
+    if (l.minimum > 0) ligne.push("Minimum " + euros(l.minimum));
+    var zoneL = r.livraison && r.livraison.zone ? String(r.livraison.zone) : "";
+    var carte = '<section class="ap-carte" aria-label="La boutique"><div class="ap-carte__txt">' + (nom ? '<b class="ap-carte__nom">' + esc(nom) + '</b>' : '') +
+      (r.slogan ? '<span class="ap-carte__slogan">' + esc(r.slogan) + '</span>' : '') +
+      (ligne.length ? '<span class="ap-carte__infos">' + esc(ligne.join(" · ")) + '</span>' : '') + (zoneL ? '<span class="ap-carte__infos">' + esc(zoneL) + '</span>' : '') + '</div>' +
+      (modes.length > 1 ? '<div class="ap-modes" role="group" aria-label="Mode de réception">' + modes.map(function (m) {
+        return '<button class="ap-mode" type="button" data-ap-mode="' + esc(m) + '" aria-pressed="' + (m === actuel ? 'true' : 'false') + '">' + esc(lib(m)) + '</button>'; }).join("") + '</div>'
+        : '<span class="ap-mode ap-mode--seul">' + esc(lib(modes[0])) + '</span>') + '</section>';
+    var cats = (window.CORNER69_CATEGORIES || []).filter(function (c) { return c && c.id && tous.some(function (p) { return p.rayon === c.id; }); });
+    var rayons = cats.length > 1 ? '<nav class="ap-rayons" aria-label="Rayons">' + cats.map(function (c) {
+      var p = tous.filter(function (x) { return x.rayon === c.id && photoDe(x); })[0];
+      var vis = c.icon_url ? '<img src="' + esc(c.icon_url) + '" alt="">' : (p ? '<img src="' + esc(photoDe(p)) + '" alt="">' : '<span aria-hidden="true">' + esc(c.emoji || "✦") + '</span>');
+      return '<button class="ap-rayon" type="button" data-filtre="' + esc(c.id) + '" data-st-voir aria-pressed="' + (ETAT.filtre === c.id ? 'true' : 'false') + '"><span class="ap-rayon__vis">' + vis + '</span>' + esc(c.nom) + '</button>';
+    }).join("") + '</nav>' : '';
+    var pas = Array.prototype.map.call(document.querySelectorAll(".heros .preuves li:not([hidden])"), function (li) {
+      return { b: String((li.querySelector("b") || {}).textContent || "").trim(), s: String((li.querySelector("span") || {}).textContent || "").trim() };
+    }).filter(function (x) { return x.b || x.s; }).slice(0, 3);
+    var tuiles = pas.length ? '<section class="ap-tuiles" data-n="' + pas.length + '" aria-label="Infos de la boutique">' + pas.map(function (x, i) {
+      return '<div class="ap-tuile ap-tuile--' + (i + 1) + '"><b>' + esc(x.b) + '</b>' + (x.s ? '<span>' + esc(x.s) + '</span>' : '') + '</div>'; }).join("") + '</section>' : '';
+    var zone = document.createElement("div"); zone.id = "apAccueil"; zone.className = "ap-accueil";
+    zone.innerHTML = recherche + carte + rayons + tuiles;
+    var accueil = document.getElementById("accueil"); if (accueil && accueil.parentNode) accueil.parentNode.insertBefore(zone, accueil);
+    majBarrePanier();
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest;
+    if (!t) return;
+    var m = e.target.closest("[data-ap-mode]");
+    if (m) {
+      ETAT.mode = m.getAttribute("data-ap-mode");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-ap-mode]"), function (b) { b.setAttribute("aria-pressed", b === m ? "true" : "false"); });
+      return;
+    }
+    if (e.target.closest("[data-ap-recherche]")) {
+      var z = document.getElementById("zoneRecherche"), btn = document.getElementById("btnRecherche");
+      if (z && z.hidden && btn) btn.click();
+      var champ = document.getElementById("recherche"); if (champ) { try { champ.focus(); } catch (er) {} }
+    }
+  });
   /* Un clic sur une catégorie de l'accueil emmène au catalogue filtré. */
   document.addEventListener("click", function (e) {
     var t = e.target && e.target.closest && e.target.closest("[data-st-voir]");
@@ -970,6 +1042,7 @@
     blocsStructure(r, heroT, heroA);
     blocsDrop(r, heroT, heroA);
     blocsEdito(r, heroT, heroA);
+    blocsAppli(r);
     /* V299 : cadrage des photos du catalogue, au choix du commerçant — « remplir » (par défaut : la photo épouse le cadre,
        bords éventuellement rognés) ou « entiere » (produit en entier, bords remplis par la photo floutée). */
     document.documentElement.setAttribute("data-photos-cadrage", ((r.infos || {}).photos_cadrage === "entiere") ? "entiere" : "remplir");
@@ -1282,7 +1355,7 @@
   }
 
   function rendreFiltres() {
-    var sw = estStreetwear() || estEpure() || estStructureEnseigne() || estDrop() || /^edito/.test(document.documentElement.getAttribute("data-template-style") || "");
+    var sw = estStreetwear() || estEpure() || estStructureEnseigne() || estDrop() || /^(edito|appli)/.test(document.documentElement.getAttribute("data-template-style") || "");
     var cats = [{ id: "", nom: sw ? "Tous" : "Tout", emoji: sw ? "" : "✦" }].concat(window.CORNER69_CATEGORIES || []);
     $("#filtres").innerHTML = cats.map(function (c) {
       var ico = !sw && c.icon_url
@@ -3872,6 +3945,8 @@
   }
   var ficheSonJouee = null;
   function afficher() {
+    /* V311 : vue affichée, pour les éléments propres à une vue (barre panier flottante du modèle Appli). */
+    document.documentElement.setAttribute("data-vue-active", ETAT.vue || "boutique");
     $$(".vue").forEach(function (v) {
       var etaitActive = v.classList.contains("actif");
       v.classList.toggle("actif", v.getAttribute("data-vue") === ETAT.vue);

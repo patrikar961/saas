@@ -79,7 +79,7 @@ const PROD = { id: "cappuccino", nom: "Cappuccino", rayon: "boissons-chaudes", p
     if (ex.refus !== "pas-de-fonction") { assert.match(ex.refus, /Boutique d’exemple : rien n’est vendu/); assert.ok(!ex.appels.includes("create-order")); ok("vitrine d'exemple : une commande est refusée sans rien envoyer au serveur"); }
     assert.equal(ex.tpl, "c69-06"); ok("vitrine d'exemple : son propre modèle sans paramètre");
     const exm = await vitrine(true, "c69-66"); assert.equal(exm.tpl, "c69-66"); ok("vitrine d'exemple + modele=c69-66 : aperçu de ce modèle");
-    const exk = await vitrine(true, "c69-151"); assert.equal(exk.tpl, "c69-06"); ok("modèle inconnu (c69-151) : ignoré");
+    const exk = await vitrine(true, "c69-171"); assert.equal(exk.tpl, "c69-06"); ok("modèle inconnu (c69-171) : ignoré");
     const norm = await vitrine(false, "c69-66"); assert.equal(norm.tpl, "c69-06"); ok("vraie boutique : le paramètre modele est ignoré (le choix du commerçant fait foi)");
     const nor = await vitrine(false);
     assert.equal(nor.bandeau, ""); ok("vitrine normale : pas de bandeau");
