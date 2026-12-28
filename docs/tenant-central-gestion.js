@@ -1005,7 +1005,7 @@
       .finally(function () { bouton.disabled = false; });
   }
   function categorieDe(id) { return state.categories.find(function (c) { return c.id === id; }) || null; }
-  function modeleStreetwearActif() { var inf = (state.settings && state.settings.infos) || {}; return inf.template_id === "c69-51"; }
+  function modeleStreetwearActif() { var inf = (state.settings && state.settings.infos) || {}; return inf.template_id === "c69-51" || /^c69-(11[1-9]|12[0-9]|130)$/.test(String(inf.template_id || "")); }
   function productsView() {
     var editing = state.products.find(function (p) { return p.id === state.editingProductId; }) || null;
     var content = editing && editing.contenu && typeof editing.contenu === "object" ? editing.contenu : {};
@@ -1045,7 +1045,7 @@
       '<label for="c46-category">Catégorie</label><div class="c46-inline"><select id="c46-category">' + optionsListe(catOptions, rayon) + '</select><button type="button" data-tab="categories" title="Gérer les catégories">＋</button></div>' +
       '<label for="c46-description">Description</label><textarea id="c46-description" class="c46-texte" rows="3" placeholder="Ce qui rend ce produit unique…">' + escapeHtml(content.description || '') + '</textarea>' +
       (modeleStreetwearActif() ? '<label for="c46-marque">Marque (facultatif)</label><input id="c46-marque" maxlength="40" placeholder="ex. Salomon" value="' + escapeHtml(content.marque || '') + '">' +
-        '<label for="c46-arrivage">Date d’arrivage (produit à venir)</label><input id="c46-arrivage" type="date" value="' + escapeHtml(content.arrivage_date || '') + '"><p class="c46-muted">Avec une date à venir, le produit est annoncé dans « Prochains arrivages » et n’est pas vendu avant ce jour. Vide = en vente tout de suite.</p>' : '') +
+        '<label for="c46-arrivage">Date d’arrivage (produit à venir)</label><input id="c46-arrivage" type="date" value="' + escapeHtml(content.arrivage_date || '') + '"><p class="c46-muted">Avec une date à venir, le produit est annoncé (« Prochains arrivages », ou compte à rebours avec le modèle Drop) et n’est pas vendu avant ce jour. Vide = en vente tout de suite.</p>' : '') +
       champRdvProduit(content) +
       '</div><div class="c46-form-section"><h3>2. Photos et vidéos</h3><p class="c46-muted">La première photo sert de vignette. Les photos sont réduites automatiquement ; vidéo : 50 Mo maximum.</p>' +
       '<div class="c46-upload"><label class="c46-upload-btn" for="c46-product-media">📷 Ajouter des photos</label><input id="c46-product-media" class="c46-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif" multiple>' +
