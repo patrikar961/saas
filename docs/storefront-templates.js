@@ -120,6 +120,25 @@
     TEMPLATES.push({ id: "c69-" + (81 + i), name: ARCHITECTURES[arch].name + " · Minuit", family: "signature", familyName: "Minuit", architecture: arch,
       description: "Sombre et moderne : reflets dégradés, cartes en verre, grands titres", recommended: false, signature: true, style: "minuit" });
   });
+  /* V307 : deux styles de plus, très demandés en ce moment, dessinés de zéro.
+     Brut (néo-brutalisme, clair) : c69-91 à c69-100 ; Pastel (doux, clair) : c69-101 à c69-110.
+     Dessinés dans styles-tendance.css, uniquement sous data-template-style="brut" ou "pastel". */
+  Object.keys(ARCHITECTURES).forEach(function (arch, i) {
+    TEMPLATES.push({ id: "c69-" + (91 + i), name: ARCHITECTURES[arch].name + " · Brut", family: "signature", familyName: "Brut", architecture: arch,
+      description: "Audacieux : gros contours noirs, ombres décalées, jaune et rose francs", recommended: false, signature: true, style: "brut", ton: "clair" });
+  });
+  Object.keys(ARCHITECTURES).forEach(function (arch, i) {
+    TEMPLATES.push({ id: "c69-" + (101 + i), name: ARCHITECTURES[arch].name + " · Pastel", family: "signature", familyName: "Pastel", architecture: arch,
+      description: "Doux et arrondi : dégradés rose et lavande, bulles, boutons en dégradé", recommended: false, signature: true, style: "pastel", ton: "clair" });
+  });
+  /* V307 : ton de chaque modèle à couleurs fixes, pour le filtre « Clairs / Sombres » de la gestion
+     (les autres suivent les couleurs choisies par le commerçant). */
+  TEMPLATES.forEach(function (t) {
+    if (t.ton) return;
+    if (t.style === "neon" || t.style === "minuit") t.ton = "sombre";
+    else if (t.style === "lumiere") t.ton = "clair";
+    else if (t.signature && !t.style) t.ton = ({ fashion: "sombre", cafe: "sombre", florist: "clair", restaurant: "sombre", service: "clair", grocery: "sombre" })[t.architecture] || "";
+  });
   function getSector(id) { return SECTOR_ARCH[id] || "grocery"; }
   function getWorkflow(sectorOrArchitecture) {
     var arch = ARCHITECTURES[sectorOrArchitecture] ? sectorOrArchitecture : getSector(sectorOrArchitecture);

@@ -23,6 +23,9 @@ assert(api.list.filter(function (t) { return t.style === "neon"; }).length === 1
 assert(Object.keys(api.architectures).every(function (a, i) { var t = api.get("c69-" + (61 + i)); return t && t.style === "neon" && t.architecture === a; }), "V279 : Néon c69-61..70 dans l'ordre des activités");
 /* V306 : Lumière (c69-71..80) et Minuit (c69-81..90), un par activité. */
 assert(Object.keys(api.architectures).every(function (a, i) { var l = api.get("c69-" + (71 + i)), m = api.get("c69-" + (81 + i)); return l && l.style === "lumiere" && l.architecture === a && m && m.style === "minuit" && m.architecture === a; }), "V306 : Lumière c69-71..80 et Minuit c69-81..90 dans le bon ordre");
+/* V307 : Brut (c69-91..100) et Pastel (c69-101..110), un par activité ; ton clair/sombre des modèles à couleurs fixes. */
+assert(Object.keys(api.architectures).every(function (a, i) { var b = api.get("c69-" + (91 + i)), p = api.get("c69-" + (101 + i)); return b && b.style === "brut" && b.architecture === a && b.ton === "clair" && p && p.style === "pastel" && p.architecture === a && p.ton === "clair"; }), "V307 : Brut et Pastel dans le bon ordre");
+assert(api.get("c69-61").ton === "sombre" && api.get("c69-81").ton === "sombre" && api.get("c69-71").ton === "clair" && !api.get("c69-06").ton, "V307 : ton des modèles");
 assert(Object.keys(api.architectures).length === 10, "Dix architectures doivent être présentes");
 assert(api.families.length === 5, "Cinq familles visuelles doivent être présentes");
 const original = api.list[0].id;
