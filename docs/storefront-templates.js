@@ -156,6 +156,18 @@
     TEMPLATES.push({ id: "c69-" + (141 + i), name: ARCHITECTURES[arch].name + " · Éditorial Nuit", family: "signature", familyName: "Éditorial Nuit", architecture: arch,
       description: "Comme un magazine, version sombre : grands titres élégants, photo d'ambiance, catalogue aéré", recommended: false, signature: true, style: "edito-nuit", ton: "sombre" });
   });
+  /* V311 : structure « Appli rapide » (café, restaurant, épicerie, commande en quelques gestes) : recherche en premier,
+     mode de réception (livraison, retrait…) choisi dès l'accueil, rayons en vignettes, carte en liste avec photo à droite,
+     barre panier flottante. Appli (clair) : c69-151 à c69-160 ; Appli Nuit (sombre) : c69-161 à c69-170
+     (activité = numéro - 151 ou - 161). Base commune avec Enseigne, habillage sous data-template-style="appli" ou "appli-nuit". */
+  Object.keys(ARCHITECTURES).forEach(function (arch, i) {
+    TEMPLATES.push({ id: "c69-" + (151 + i), name: ARCHITECTURES[arch].name + " · Appli", family: "signature", familyName: "Appli", architecture: arch,
+      description: "Comme une appli de commande : recherche, livraison ou retrait dès l'accueil, carte en liste, panier flottant", recommended: false, signature: true, style: "appli", ton: "clair" });
+  });
+  Object.keys(ARCHITECTURES).forEach(function (arch, i) {
+    TEMPLATES.push({ id: "c69-" + (161 + i), name: ARCHITECTURES[arch].name + " · Appli Nuit", family: "signature", familyName: "Appli Nuit", architecture: arch,
+      description: "Appli de commande en version sombre : recherche, livraison ou retrait dès l'accueil, carte en liste, panier flottant", recommended: false, signature: true, style: "appli-nuit", ton: "sombre" });
+  });
   /* V307 : ton de chaque modèle à couleurs fixes, pour le filtre « Clairs / Sombres » de la gestion
      (les autres suivent les couleurs choisies par le commerçant). */
   TEMPLATES.forEach(function (t) {
