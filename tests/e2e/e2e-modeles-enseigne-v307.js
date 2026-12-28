@@ -1,5 +1,6 @@
 "use strict";
-/* Test NAVIGATEUR V307 : modèles « Brut » (c69-91..100) et « Pastel » (c69-101..110), identifiants à 3 chiffres.
+/* Test NAVIGATEUR V307 : modèles « Enseigne » (clair, c69-91..100) et « Enseigne Noir » (c69-101..110), identifiants à 3 chiffres.
+   Codes des grandes enseignes : bandeau d'infos en haut, titre en capitales centré, grille produits sans cadre.
    Les 20 modèles s'affichent sans erreur ni débordement ; zones de toucher ≥ 44 px sur les 4 styles modernes ;
    un modèle à 3 chiffres est bien mémorisé pour le préchargement ; filtre « Clairs / Sombres » dans la gestion. */
 const http = require("http"), fs = require("fs"), path = require("path"), assert = require("assert");
@@ -23,22 +24,24 @@ const lum = c => { const m = c.match(/\d+(\.\d+)?/g).map(Number); return (m[0] *
   const p = await ctx.newPage(); p.on("pageerror", e => errs.push(tpl + " : " + e.message));
   const mesure = () => p.evaluate(() => { const R = document.documentElement, h1 = document.querySelector(".heros h1"), c = [...document.querySelectorAll("#grille .carte")], pu = document.querySelector(".puce");
     return { style: R.getAttribute("data-template-style"), fond: getComputedStyle(document.body).backgroundColor, texte: getComputedStyle(document.body).color, poids: h1 ? getComputedStyle(h1).fontWeight : "", serre: h1 ? parseFloat(getComputedStyle(h1).letterSpacing) / parseFloat(getComputedStyle(h1).fontSize) : 0,
-      famille: h1 ? getComputedStyle(h1).fontFamily : "", rayon: c.length ? parseFloat(getComputedStyle(c[0]).borderTopLeftRadius) : 0, pilule: pu ? parseFloat(getComputedStyle(pu).borderTopLeftRadius) : 0, toucher: [...document.querySelectorAll(".mode-nav a, .puce, .mini-plus")].filter(x => x.offsetParent).map(x => Math.round(Math.min(x.getBoundingClientRect().height, x.getBoundingClientRect().width))),
+      famille: h1 ? getComputedStyle(h1).fontFamily : "", rayon: c.length ? parseFloat(getComputedStyle(c[0]).borderTopLeftRadius) : 0, pilule: pu ? parseFloat(getComputedStyle(pu).borderTopLeftRadius) : 0, barre: (document.getElementById("enBarre") || {}).textContent || "", centre: document.querySelector(".heros") ? getComputedStyle(document.querySelector(".heros")).textAlign : "", majuscules: document.querySelector(".heros h1") ? getComputedStyle(document.querySelector(".heros h1")).textTransform : "", toucher: [...document.querySelectorAll(".mode-nav a, .puce, .mini-plus")].filter(x => x.offsetParent).map(x => Math.round(Math.min(x.getBoundingClientRect().height, x.getBoundingClientRect().width))),
       cols: c.slice(0, 4).map(x => Math.round(x.getBoundingClientRect().left)), deborde: document.documentElement.scrollWidth > innerWidth + 1, cartes: c.length }; });
   try {
-    for (const [famille, base, style] of [["Brut", 91, "brut"], ["Pastel", 101, "pastel"]]) {
+    for (const [famille, base, style] of [["Enseigne", 91, "enseigne"], ["Enseigne Noir", 101, "enseigne-noir"]]) {
       for (let i = 0; i < 10; i++) {
         tpl = "c69-" + (base + i); sect = ACT[i];
         await p.goto(U + "index.html?boutique=t&_=" + tpl); await p.waitForTimeout(1300);
         const m = await mesure();
         assert.equal(m.style, style, tpl); assert.ok(m.cartes >= 4, tpl + " cartes");
-        assert.ok(lum(m.fond) > 200 && lum(m.texte) < 70, tpl + " couleurs " + m.fond + " / " + m.texte);
-        assert.ok(m.rayon >= 12, tpl + " rayon " + m.rayon);
+        assert.ok(style === "enseigne" ? lum(m.fond) > 240 && lum(m.texte) < 40 : lum(m.fond) < 15 && lum(m.texte) > 240, tpl + " couleurs " + m.fond + " / " + m.texte);
+        assert.equal(m.rayon, 0, tpl + " cartes sans cadre ni arrondi");
+        assert.equal(m.centre, "center", tpl); assert.equal(m.majuscules, "uppercase", tpl);
+        assert.ok(m.barre.trim().length > 2, tpl + " bandeau d'infos");
         assert.ok(m.cols[0] === m.cols[2] && m.cols[1] === m.cols[3] && m.cols[0] < m.cols[1], tpl + " grille " + m.cols);
         assert.equal(m.deborde, false, tpl + " déborde");
         assert.ok(m.toucher.length && m.toucher.every(h => h >= 44), tpl + " toucher " + m.toucher);
       }
-      ok(famille + " : les 10 activités (c69-" + base + " à c69-" + (base + 9) + ") s'affichent sans erreur ni débordement, boutons et menus de 44 px minimum");
+      ok(famille + " : les 10 activités (c69-" + base + " à c69-" + (base + 9) + ") — bandeau d'infos en haut, titre en capitales centré, grille sans cadre, 44 px minimum, sans débordement");
     }
     for (const t of ["c69-71", "c69-81"]) { tpl = t; sect = "mode"; await p.goto(U + "index.html?boutique=t&_=" + t); await p.waitForTimeout(1300);
       const m = await mesure(); assert.ok(m.toucher.length && m.toucher.every(h => h >= 44), t + " toucher " + m.toucher); }
@@ -48,7 +51,7 @@ const lum = c => { const m = c.match(/\d+(\.\d+)?/g).map(Number); return (m[0] *
     const memo2 = await p.evaluate(() => Object.keys(localStorage).map(k => localStorage.getItem(k)).join(" "));
     assert.match(memo2, /c69-105/); ok("un modèle à trois chiffres (c69-105) est bien mémorisé pour l'écran de chargement suivant");
     tpl = "c69-61"; sect = "mode"; await p.goto(U + "index.html?boutique=t&_=n"); await p.waitForTimeout(1300);
-    let m = await mesure(); assert.equal(m.style, "neon"); assert.ok(m.rayon < 5); ok("Néon inchangé (angles droits, style néon)");
+    let m = await mesure(); assert.equal(m.style, "neon"); assert.ok(m.rayon < 5); assert.equal(m.barre, ""); ok("Néon inchangé, sans bandeau d'infos (réservé à Enseigne)");
     tpl = "c69-06"; sect = "cafe"; await p.goto(U + "index.html?boutique=t&_=c"); await p.waitForTimeout(1300);
     m = await mesure(); assert.equal(m.style, null); assert.ok(!(m.serre < -0.05), "lettres " + m.serre); assert.ok(m.rayon !== 24 || m.pilule < 99); ok("modèle classique inchangé (aucun style moderne posé)");
     assert.deepEqual(errs, [], errs.join(" | ")); ok("aucune erreur JavaScript sur toutes les vitrines");
@@ -64,9 +67,9 @@ const lum = c => { const m = c.match(/\d+(\.\d+)?/g).map(Number); return (m[0] *
     const ids = () => g.$$eval("#c46-tpl-row [data-pick]", x => x.map(y => y.getAttribute("data-pick")));
     const tous = await ids(); assert.ok(["c69-61", "c69-71", "c69-81", "c69-91", "c69-101"].every(i => tous.includes(i)), tous.join(","));
     await g.evaluate(() => document.querySelector('[data-c46-ton="sombre"]').click()); await g.waitForTimeout(200);
-    const sombres = await ids(); assert.ok(sombres.includes("c69-61") && sombres.includes("c69-81") && sombres.includes("c69-51") && !sombres.includes("c69-71") && !sombres.includes("c69-101"), sombres.join(","));
+    const sombres = await ids(); assert.ok(sombres.includes("c69-61") && sombres.includes("c69-81") && sombres.includes("c69-101") && sombres.includes("c69-51") && !sombres.includes("c69-71") && !sombres.includes("c69-91"), sombres.join(","));
     await g.evaluate(() => document.querySelector('[data-c46-ton="clair"]').click()); await g.waitForTimeout(200);
-    const clairs = await ids(); assert.ok(clairs.includes("c69-71") && clairs.includes("c69-91") && clairs.includes("c69-101") && !clairs.includes("c69-81"), clairs.join(","));
+    const clairs = await ids(); assert.ok(clairs.includes("c69-71") && clairs.includes("c69-91") && !clairs.includes("c69-101") && !clairs.includes("c69-81"), clairs.join(","));
     assert.equal(await g.getAttribute('[data-c46-ton="clair"]', "aria-pressed"), "true");
     ok("gestion : filtre « ☀️ Clairs / 🌙 Sombres » — seuls les modèles du bon ton restent (Automatique toujours proposé)");
     await g.evaluate(() => document.querySelector('[data-c46-ton=""]').click()); await g.waitForTimeout(200);

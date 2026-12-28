@@ -693,6 +693,23 @@
       (vus[1] ? '<a class="neon-cta__lien" data-cle="' + esc(vus[1].cle) + '" href="' + C.lien(vus[1].cle, vus[1].valeur) + '"' + cible(vus[1]) + '>' + C.logo(vus[1].cle, 22) + '<span>Nous contacter sur ' + esc(nomDe(vus[1])) + '</span><span aria-hidden="true">↗</span></a>' : '');
     var note = document.getElementById("herosNote"); if (note && note.parentNode) note.parentNode.insertBefore(cta, note);
   }
+  /* V307 : modèles « Enseigne » — bandeau d'infos tout en haut (comme les grandes enseignes), fait des pastilles
+     de l'accueil ; elles défilent une par une. Rien n'est ajouté avec un autre modèle. */
+  function blocEnseigne(r) {
+    var vieux = document.getElementById("enBarre"); if (vieux) vieux.remove();
+    var sty = document.documentElement.getAttribute("data-template-style");
+    if (sty !== "enseigne" && sty !== "enseigne-noir") return;
+    /* Mêmes textes que les pastilles affichées (ceux du commerçant, sinon les textes automatiques). */
+    var pas = Array.prototype.map.call(document.querySelectorAll(".heros .preuves li:not([hidden])"), function (li) {
+      return { b: (li.querySelector("b") || {}).textContent || "", s: (li.querySelector("span") || {}).textContent || "" };
+    }).filter(function (x) { return String(x.b).trim() || String(x.s).trim(); }).slice(0, 3);
+    if (!pas.length) return;
+    var item = function (x) { return '<span class="en-barre__item"><b>' + esc(String(x.b || "").trim()) + '</b>' + (String(x.s || "").trim() ? ' ' + esc(String(x.s).trim()) : '') + '</span>'; };
+    var barre = document.createElement("div"); barre.id = "enBarre"; barre.className = "en-barre"; barre.setAttribute("role", "note"); barre.setAttribute("data-n", String(pas.length));
+    barre.setAttribute("aria-label", pas.map(function (x) { return (String(x.b || "") + " " + String(x.s || "")).trim(); }).join(" · "));
+    barre.innerHTML = '<div class="en-barre__piste" aria-hidden="true">' + pas.map(item).join("") + (pas.length > 1 ? item(pas[0]) : "") + '</div>';
+    var tete = document.querySelector(".tete"); if (tete && tete.parentNode) tete.parentNode.insertBefore(barre, tete);
+  }
   function lancerDefilementBanniere() { /* Les visuels complémentaires restent consultables sous le bandeau. */ }
 
   /* V247 : un produit dont la date d'arrivage est à venir n'est pas vendu ; il est annoncé dans « Prochains arrivages ». */
@@ -762,6 +779,7 @@
     initBanniere();
     lancerDefilementBanniere();
     blocsNeon(r);
+    blocEnseigne(r);
     /* V299 : cadrage des photos du catalogue, au choix du commerçant — « remplir » (par défaut : la photo épouse le cadre,
        bords éventuellement rognés) ou « entiere » (produit en entier, bords remplis par la photo floutée). */
     document.documentElement.setAttribute("data-photos-cadrage", ((r.infos || {}).photos_cadrage === "entiere") ? "entiere" : "remplir");
