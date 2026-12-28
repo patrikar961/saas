@@ -846,9 +846,17 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:850}
     { nom: "Maison & déco", court: "Maison", slug: "exemple-maison", boutique: "Maison Sève", rang: 8, vitrines: [["exemple-maison", "Maison Sève", "Nordique"]] },
     { nom: "Sport", court: "Sport", slug: "exemple-sport", boutique: "Arena Sport", rang: 9, vitrines: [["exemple-sport", "Arena Sport", "Arène"]] }
   ];
+  /* V312 : les modèles modernes (un par activité, numéro = début de la plage + rang) sont proposés juste après la
+     boutique d'exemple, avant les modèles classiques. */
+  var MODERNES_EX = [["Enseigne", 91], ["Enseigne Noir", 101], ["Drop", 111], ["Drop Blanc", 121], ["Magazine", 131], ["Magazine Nuit", 141],
+    ["Appli", 151], ["Appli Nuit", 161], ["Lumière", 71], ["Minuit", 81]];
   var EXEMPLES = [];
   ACTIVITES_EX.forEach(function (a) {
     a.vitrines.forEach(function (v) { EXEMPLES.push({ id: v[0], slug: v[0], modele: "", groupe: a.nom, libelle: v[1] + " · " + v[2], boutique: v[1], style: v[2] }); });
+    MODERNES_EX.forEach(function (m) {
+      var id = "c69-" + (m[1] + a.rang);
+      EXEMPLES.push({ id: a.slug + "|" + id, slug: a.slug, modele: id, groupe: a.nom, libelle: a.court + " · " + m[0], boutique: a.boutique, style: m[0] });
+    });
     FAMILLES_EX.forEach(function (f, i) {
       var id = "c69-" + String(a.rang * 5 + i + 1).padStart(2, "0");
       EXEMPLES.push({ id: a.slug + "|" + id, slug: a.slug, modele: id, groupe: a.nom, libelle: a.court + " · " + f, boutique: a.boutique, style: f });

@@ -30,11 +30,13 @@ const PROD = { id: "cappuccino", nom: "Cappuccino", rayon: "boissons-chaudes", p
     assert.equal(await p.isVisible("#ex-panneau"), true); ok("le bouton « Exemples » ouvre le panneau");
     /* V287 : un sélecteur (au lieu de la grille) : les boutiques d'exemple + les modèles non montrés jusqu'ici. */
     const opts = await p.$$eval("#ex-select option", x => x.map(o => o.value));
-    assert.equal(opts.length, 70, "options : " + opts.length);
+    assert.equal(opts.length, 170, "options : " + opts.length);
     for (const s of ["exemple-streetwear", "exemple-cafe", "exemple-restaurant", "exemple-fleuriste", "exemple-beaute", "exemple-epicerie", "exemple-artisan", "exemple-tech", "exemple-maison", "exemple-sport"]) assert.ok(opts.includes(s), s);
     const ids = opts.filter(v => v.includes("|")).map(v => v.split("|")[1]).sort();
-    assert.deepEqual(ids, Array.from({ length: 50 }, (_, i) => "c69-" + String(i + 1).padStart(2, "0")).concat(Array.from({ length: 10 }, (_, i) => "c69-" + (61 + i))));
-    assert.equal(await p.$$eval("#ex-select optgroup", x => x.length), 10); ok("sélecteur : 10 activités, chaque boutique d'exemple + les 60 autres modèles (c69-01 à 50, Néon 61 à 70)");
+    assert.deepEqual(ids, Array.from({ length: 50 }, (_, i) => "c69-" + String(i + 1).padStart(2, "0")).concat(Array.from({ length: 110 }, (_, i) => "c69-" + (61 + i))).sort());
+    assert.equal(await p.$$eval("#ex-select optgroup", x => x.length), 10); ok("sélecteur : 10 activités, chaque boutique d'exemple + les 160 autres modèles (c69-01 à 50, 61 à 170 : Néon, Lumière, Minuit, Enseigne, Drop, Magazine, Appli)");
+    const cafe = await p.$$eval('#ex-select optgroup[label="Café"] option', x => x.map(o => o.textContent));
+    assert.deepEqual(cafe.slice(0, 5), ["Café Lumière · Comptoir", "Café · Enseigne", "Café · Enseigne Noir", "Café · Drop", "Café · Drop Blanc"]); ok("les modèles modernes viennent juste après la boutique d'exemple");
     assert.equal(await p.getAttribute("#ex-apercu", "src"), "index.html?boutique=exemple-streetwear"); ok("l'aperçu montre d'abord le streetwear");
     await p.selectOption("#ex-select", "exemple-fleuriste");
     assert.equal(await p.getAttribute("#ex-apercu", "src"), "index.html?boutique=exemple-fleuriste");
@@ -46,6 +48,8 @@ const PROD = { id: "cappuccino", nom: "Cappuccino", rayon: "boissons-chaudes", p
     await p.click("#ex-prec"); await p.click("#ex-prec"); assert.equal(await p.inputValue("#ex-select"), "exemple-cafe|c69-06"); ok("flèches ‹ › : modèle précédent / suivant");
     await p.selectOption("#ex-select", "exemple-mode|c69-61");
     assert.equal(await p.getAttribute("#ex-apercu", "src"), "index.html?boutique=exemple-streetwear&modele=c69-61"); ok("Mode · Néon s'affiche sur Avenue 69");
+    await p.selectOption("#ex-select", "exemple-mode|c69-111");
+    assert.equal(await p.getAttribute("#ex-apercu", "src"), "index.html?boutique=exemple-mode&modele=c69-111"); assert.match(await p.textContent("#ex-info"), /Drop.*Mode/); ok("Mode · Drop s'affiche sur la boutique d'exemple de la mode");
     await p.keyboard.press("Escape"); assert.equal(await p.isVisible("#ex-panneau"), false); ok("Échap ferme le panneau");
     await ctx.close();
 
