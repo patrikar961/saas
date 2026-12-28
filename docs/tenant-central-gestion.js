@@ -1722,6 +1722,8 @@
       var SIGM = { fashion: ["#0a0a0f", "#d4f24a", "#ececef"], cafe: ["#2b211b", "#e7b77d", "#fbf6ee"], florist: ["#fbf3f1", "#b9506f", "#f6e4e3"],
         restaurant: ["#0f1f19", "#c9a45c", "#1b3329"], service: ["#faf8f4", "#1d1b19", "#f1ece4"], grocery: ["#14532d", "#d9f99d", "#ffffff"] }[t.architecture] || ["#111", "#e8a33d", "#333"];
       if (t.style === "neon") SIGM = ["#050605", "#dcff4f", "#1a1f15"]; /* V279 : modèle Néon */
+      if (t.style === "lumiere") SIGM = ["#f6f5f2", "#111111", "#ffffff"]; /* V306 : modèle Lumière */
+      if (t.style === "minuit") SIGM = ["#09090b", "#8b7bff", "#1c1c21"]; /* V306 : modèle Minuit */
       h = '<div style="flex:1;border-radius:6px;background:' + SIGM[0] + ';padding:6px;display:flex;flex-direction:column;gap:4px;border:1px solid rgba(0,0,0,.15)">' +
         '<div style="height:9px;width:70%;background:' + SIGM[1] + ';border-radius:2px"></div><div style="height:5px;width:45%;background:' + SIGM[1] + ';opacity:.55;border-radius:2px"></div>' +
         '<div style="display:flex;gap:4px;margin-top:auto"><div style="flex:1;height:26px;background:' + SIGM[2] + ';border-radius:4px"></div><div style="flex:1;height:26px;background:' + SIGM[2] + ';border-radius:4px"></div></div></div>';

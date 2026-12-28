@@ -21,6 +21,8 @@ assert(api.list.filter(function (t) { return t.signature && !t.style; }).length 
 /* V279 : dix modèles Néon, un par activité (c69-61 à c69-70). */
 assert(api.list.filter(function (t) { return t.style === "neon"; }).length === 10, "V279 : dix modèles Néon");
 assert(Object.keys(api.architectures).every(function (a, i) { var t = api.get("c69-" + (61 + i)); return t && t.style === "neon" && t.architecture === a; }), "V279 : Néon c69-61..70 dans l'ordre des activités");
+/* V306 : Lumière (c69-71..80) et Minuit (c69-81..90), un par activité. */
+assert(Object.keys(api.architectures).every(function (a, i) { var l = api.get("c69-" + (71 + i)), m = api.get("c69-" + (81 + i)); return l && l.style === "lumiere" && l.architecture === a && m && m.style === "minuit" && m.architecture === a; }), "V306 : Lumière c69-71..80 et Minuit c69-81..90 dans le bon ordre");
 assert(Object.keys(api.architectures).length === 10, "Dix architectures doivent être présentes");
 assert(api.families.length === 5, "Cinq familles visuelles doivent être présentes");
 const original = api.list[0].id;

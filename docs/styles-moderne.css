@@ -1,0 +1,111 @@
+/* =========================================================
+   SHOPTAVITRINE V306 — modèles modernes « Lumière » (clair, c69-71 à c69-80) et « Minuit » (sombre, c69-81 à c69-90)
+   Dans l'esprit des sites qui marchent le mieux aujourd'hui : très grands titres serrés, un mot en italique,
+   cartes très arrondies, boutons « pilule », pastilles en grille « bento », en-tête flouté, verre dépoli (Minuit).
+   Dessiné de zéro : aucun logo, aucune image ni aucun texte d'une autre marque.
+   Tout est rangé sous :root[data-template-style="lumiere"|"minuit"] (posé par storefront-templates.js) :
+   aucun autre modèle n'est touché. Les données, le panier et la commande ne changent pas.
+   Polices déjà hébergées sur le site (STV Inter, STV Lora, licences OFL).
+   ========================================================= */
+
+/* ---------- Couleurs ---------- */
+:root[data-template-style="lumiere"]{
+  --c-fond:var(--c-pm-fond,#f6f5f2) !important;--c-carte:var(--c-pm-carte,#ffffff) !important;--c-carte2:var(--c-pm-carte2,#eeece7) !important;
+  --c-texte:#111111 !important;--c-doux:#6b6a66 !important;--c-accent:var(--c-pm-accent,#111111) !important;--c-accent-texte:var(--c-pm-accent-texte,#ffffff) !important;
+  --c-bordure:rgba(17,17,17,.09) !important;
+  --mo-vif:var(--c-pm-accent2,#ff5a1f);--mo-titre:"STV Inter",system-ui,-apple-system,sans-serif;--mo-italique:"STV Lora",Georgia,serif;
+  --mo-carte:#ffffff;--mo-bord:rgba(17,17,17,.08);--mo-ombre:0 1px 2px rgba(17,17,17,.04),0 8px 24px rgba(17,17,17,.06);--mo-verre:rgba(246,245,242,.82);
+}
+:root[data-template-style="minuit"]{
+  --c-fond:var(--c-pm-fond,#09090b) !important;--c-carte:var(--c-pm-carte,#131316) !important;--c-carte2:var(--c-pm-carte2,#1c1c21) !important;
+  --c-texte:#fafafa !important;--c-doux:#a1a1aa !important;--c-accent:var(--c-pm-accent,#fafafa) !important;--c-accent-texte:var(--c-pm-accent-texte,#09090b) !important;
+  --c-bordure:rgba(255,255,255,.09) !important;
+  --mo-vif:var(--c-pm-accent2,#8b7bff);--mo-vif2:#22d3ee;--mo-titre:"STV Inter",system-ui,-apple-system,sans-serif;--mo-italique:"STV Lora",Georgia,serif;
+  --mo-carte:rgba(255,255,255,.04);--mo-bord:rgba(255,255,255,.09);--mo-ombre:0 1px 0 rgba(255,255,255,.05) inset,0 10px 30px rgba(0,0,0,.35);--mo-verre:rgba(9,9,11,.72);
+}
+:root[data-template-style="lumiere"]:not(#_) body{font-family:var(--mo-titre);background:var(--c-pm-fond,#f6f5f2);color:#111}
+:root[data-template-style="minuit"]:not(#_) body{font-family:var(--mo-titre);color:#fafafa;background:var(--c-pm-fond,#09090b);
+  background-image:radial-gradient(60% 40% at 15% -5%,color-mix(in srgb,var(--mo-vif) 28%,transparent),transparent 70%),radial-gradient(50% 35% at 100% 10%,color-mix(in srgb,var(--mo-vif2) 16%,transparent),transparent 70%);
+  background-attachment:fixed;background-repeat:no-repeat}
+
+/* ---------- En-tête flouté, menu en pilules ---------- */
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .tete{flex-wrap:wrap;background:var(--mo-verre);border-bottom:1px solid var(--mo-bord);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px)}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .tete .marque{flex:1 1 0;min-width:0}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .marque__nom{font-family:var(--mo-titre);font-weight:800;font-size:21px;letter-spacing:-.035em}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .marque__nom b{color:var(--mo-vif)}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .tete .marque__tag{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;color:var(--c-doux);letter-spacing:0}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .rond{border-radius:999px;border:1px solid var(--mo-bord);background:var(--mo-carte);color:inherit;box-shadow:none}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .mode-nav{display:flex!important;order:3;flex:0 0 100%;gap:6px;overflow-x:auto;scrollbar-width:none;padding:4px 0 2px}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .mode-nav::-webkit-scrollbar{display:none}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .mode-nav a[href="#arrivages"],
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .mode-nav a[href="#modeJournal"],
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .mode-nav a[href="#avis-accueil"]{display:none}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .mode-nav a{font-size:13.5px;font-weight:600;letter-spacing:-.01em;text-transform:none;color:var(--c-doux);text-decoration:none;
+  padding:8px 14px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .mode-nav a:first-child{color:var(--c-accent-texte);background:var(--c-accent)}
+
+/* ---------- Grande photo arrondie ---------- */
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .banniere{border-radius:28px;border:1px solid var(--mo-bord);aspect-ratio:4/5;min-height:0;max-height:72vh;box-shadow:var(--mo-ombre);overflow:hidden}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .banniere:active{transform:none}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .banniere__voile{background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.6) 100%)}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .banniere__txt{left:20px;right:20px;bottom:20px;text-align:left}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .banniere__nom{font-family:var(--mo-titre);font-weight:800;font-size:clamp(34px,10vw,58px);line-height:.95;letter-spacing:-.045em;color:#fff;text-transform:none}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .banniere__accroche{display:block;margin-top:10px;font-size:15px;font-weight:500;color:rgba(255,255,255,.88);letter-spacing:-.01em}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .banniere__prix{border-radius:999px;font-weight:700;background:#fff;color:#111}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .banniere__galerie img{border-radius:16px}
+
+/* ---------- Accueil : très grand titre, un mot en italique ---------- */
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .heros{background:none;border:0;border-radius:0;box-shadow:none;padding:8px 0 6px;margin-bottom:24px;text-align:left}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .heros::before,
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .heros::after{display:none}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .heros .oeil{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;border:1px solid var(--mo-bord);
+  background:var(--mo-carte);font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:inherit;margin-bottom:18px}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .heros .oeil::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mo-vif);box-shadow:0 0 0 4px color-mix(in srgb,var(--mo-vif) 22%,transparent);flex:none}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .heros h1{font-family:var(--mo-titre);font-weight:800;font-size:clamp(40px,12.5vw,76px);line-height:.95;letter-spacing:-.055em;margin:0 0 18px;text-transform:none}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .heros h1 em{display:block;font-family:var(--mo-italique);font-style:italic;font-weight:500;letter-spacing:-.03em;margin-top:2px}
+:root[data-template-style="lumiere"]:not(#_) .heros h1 em{color:var(--mo-vif)}
+:root[data-template-style="minuit"]:not(#_) .heros h1 em{background:linear-gradient(90deg,var(--mo-vif),var(--mo-vif2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-right:.08em}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .heros #herosTexte{font-size:17px;line-height:1.55;color:var(--c-doux);max-width:38ch;margin:0 0 6px}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .heros #herosNote{color:var(--c-doux)}
+/* Pastilles en grille « bento » */
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .heros .preuves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px;padding:0}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .heros .preuves li{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-height:96px;padding:14px 16px;border-radius:22px;
+  border:1px solid var(--mo-bord);background:var(--mo-carte);box-shadow:var(--mo-ombre);font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--c-doux)}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .heros .preuves li:first-child{grid-column:1/-1;min-height:110px}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .heros .preuves li b{font-family:var(--mo-titre);font-weight:800;font-size:26px;line-height:1;letter-spacing:-.04em;color:var(--c-texte);text-transform:none}
+:root[data-template-style="lumiere"]:not(#_) .heros .preuves li:first-child{background:#111;color:rgba(255,255,255,.7);border-color:#111}
+:root[data-template-style="lumiere"]:not(#_) .heros .preuves li:first-child b{color:#fff}
+:root[data-template-style="minuit"]:not(#_) .heros .preuves li:first-child{background:linear-gradient(135deg,color-mix(in srgb,var(--mo-vif) 30%,transparent),color-mix(in srgb,var(--mo-vif2) 14%,transparent));border-color:color-mix(in srgb,var(--mo-vif) 40%,transparent)}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .heros .preuves li span{text-transform:none;letter-spacing:0}
+/* Boutons pilule */
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .mode-hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .mode-hero-cta a[href="#modeJournal"]{display:none}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .mode-btn--accent,
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .btn--accent{border-radius:999px;background:var(--c-accent);color:var(--c-accent-texte);font-weight:700;letter-spacing:-.01em;text-transform:none;border:0;padding-left:22px;padding-right:22px}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .btn{border-radius:999px}
+
+/* ---------- Catalogue : cartes très arrondies ---------- */
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .sec__tete .oeil{letter-spacing:0;text-transform:none;font-weight:600;color:var(--mo-vif)}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .titre--sec,
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .titre{font-family:var(--mo-titre);font-weight:800;font-size:34px;letter-spacing:-.045em;line-height:1;text-transform:none}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_):not(#_):not(#_) .puce{border-radius:999px;border:1px solid var(--mo-bord);background:var(--mo-carte);color:inherit;padding:9px 16px;font-weight:600;font-size:13.5px;letter-spacing:-.01em;text-transform:none}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_):not(#_):not(#_) .puce[aria-pressed="true"]{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-accent-texte)}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .champ{border-radius:999px;border-color:var(--mo-bord);background:var(--mo-carte)}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) #grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) #grille .carte{background:var(--mo-carte);border:1px solid var(--mo-bord);border-radius:24px;box-shadow:var(--mo-ombre);padding:6px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) #grille .carte__media{aspect-ratio:1/1;height:auto;min-height:0;border-radius:19px;overflow:hidden;border:0;background:var(--c-carte2)}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) #grille .carte__corps{padding:10px 8px 6px;gap:4px}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) #grille .carte__rayon{display:block;font-size:11.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--c-doux)}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) #grille .carte__nom{font-size:15px;font-weight:700;letter-spacing:-.02em;text-transform:none}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .prix{font-family:var(--mo-titre);font-weight:800;font-size:17px;letter-spacing:-.03em}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .fiche__prix{font-family:var(--mo-titre);font-weight:800;font-size:30px;letter-spacing:-.04em}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .mini-plus{border-radius:999px;width:36px;height:36px;background:var(--c-accent);color:var(--c-accent-texte);border:0;box-shadow:none}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .carte__etat{border-radius:999px;font-size:11px;font-weight:700;letter-spacing:0;text-transform:none;padding:5px 10px}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .carte__etat--badge{background:var(--mo-vif);color:#fff;border:0}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_):not(#_):not(#_) #grille .carte:nth-child(n){grid-column:auto;grid-row:auto;margin:0;transform:none;align-self:start}
+:root[data-template-style="minuit"]:not(#_) #grille .carte{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+/* ---------- Barre du bas en pilule flottante ---------- */
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .onglets{background:var(--mo-verre);border-top:1px solid var(--mo-bord);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px)}
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .onglet.actif,
+:root:is([data-template-style="lumiere"],[data-template-style="minuit"]):not(#_) .onglet[aria-current="page"]{color:var(--mo-vif)}

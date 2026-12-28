@@ -108,6 +108,18 @@
     TEMPLATES.push({ id: "c69-" + (61 + i), name: ARCHITECTURES[arch].name + " · Néon", family: "signature", familyName: "Néon", architecture: arch,
       description: "Noir et vert acide, grande photo, titres inclinés, gros boutons de contact", recommended: false, signature: true, style: "neon" });
   });
+  /* V306 : deux modèles modernes pour chaque activité, dans l'esprit des sites qui marchent le mieux aujourd'hui
+     (grands titres, cartes arrondies, boutons « pilule », grilles type « bento »), dessinés de zéro.
+     Lumière (clair) : c69-71 à c69-80 ; Minuit (sombre) : c69-81 à c69-90 (activité = numéro - 71 ou - 81).
+     Dessinés dans styles-moderne.css, uniquement sous data-template-style="lumiere" ou "minuit". */
+  Object.keys(ARCHITECTURES).forEach(function (arch, i) {
+    TEMPLATES.push({ id: "c69-" + (71 + i), name: ARCHITECTURES[arch].name + " · Lumière", family: "signature", familyName: "Lumière", architecture: arch,
+      description: "Clair et épuré : grands titres, cartes arrondies, boutons pilule", recommended: false, signature: true, style: "lumiere" });
+  });
+  Object.keys(ARCHITECTURES).forEach(function (arch, i) {
+    TEMPLATES.push({ id: "c69-" + (81 + i), name: ARCHITECTURES[arch].name + " · Minuit", family: "signature", familyName: "Minuit", architecture: arch,
+      description: "Sombre et moderne : reflets dégradés, cartes en verre, grands titres", recommended: false, signature: true, style: "minuit" });
+  });
   function getSector(id) { return SECTOR_ARCH[id] || "grocery"; }
   function getWorkflow(sectorOrArchitecture) {
     var arch = ARCHITECTURES[sectorOrArchitecture] ? sectorOrArchitecture : getSector(sectorOrArchitecture);
