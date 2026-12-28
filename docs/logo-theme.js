@@ -171,7 +171,9 @@
   function modeClair() {
     /* V301 : Streetwear et Néon sont des modèles sombres : la palette tirée du logo reste sombre. */
     var tid = RACINE.getAttribute("data-template-id") || "";
-    if (tid === "c69-51" || RACINE.getAttribute("data-template-style") === "neon" || /^c69-(6[1-9]|70)$/.test(tid)) return false;
+    var sty = RACINE.getAttribute("data-template-style");
+    if (tid === "c69-51" || sty === "neon" || sty === "minuit" || /^c69-(6[1-9]|70|8[1-9]|90)$/.test(tid)) return false;
+    if (sty === "lumiere" || /^c69-(7[1-9]|80)$/.test(tid)) return true; /* V306 : Lumière est un modèle clair */
     if (MODE_CLAIR !== null) return MODE_CLAIR;
     var f = (getComputedStyle(RACINE).getPropertyValue("--c-fond") || "").trim();
     return /^#[0-9a-f]{6}$/i.test(f) ? luminance(f) > 148 : false;
