@@ -1,19 +1,21 @@
-# V307 — Deux modèles de plus (« Brut » et « Pastel ») et une galerie plus simple à parcourir
+# V307 — Modèles « Enseigne » (codes des grandes marques) et une galerie plus simple à parcourir
 
-Nouveaux modèles, dessinés de zéro (aucun logo, image ni texte d'une autre marque), un par activité :
-- **Brut** (c69-91 à c69-100) — néo-brutalisme : fond crème pointillé, gros contours noirs, ombres décalées pleines,
-  jaune et rose francs, titres très gras en capitales, boutons qui « s'enfoncent » au toucher.
-- **Pastel** (c69-101 à c69-110) — doux et arrondi : dégradés rose-lavande-menthe, bulles très arrondies,
-  boutons et mots du titre en dégradé.
+Nouveaux modèles, un par activité, qui reprennent les codes des sites des grandes enseignes de sport et de mode,
+dessinés de zéro (aucun logo, police, image ni texte d'une autre marque) :
+- **Enseigne** (clair, c69-91 à c69-100) et **Enseigne Noir** (c69-101 à c69-110) :
+  - bandeau d'infos tout en haut, fait des pastilles de l'accueil, qui défilent une par une ;
+  - grande photo bord à bord (la bannière de la boutique), collée à l'en-tête ;
+  - gros titre en capitales serrées centré sous la photo, texte et boutons pilule centrés ;
+  - grille produits sans cadre : photos sur fond gris clair, catégorie en couleur, nom et prix en petit et net ;
+  - en-tête et menu minimalistes, barre du bas sobre.
+- (« Brut » et « Pastel », d'abord proposés, ont été retirés avant mise en ligne.)
 
 Ergonomie :
-- Gestion → choix du modèle : nouveau filtre « Tous les styles / ☀️ Clairs / 🌙 Sombres » (le modèle en place reste
-  toujours visible). Chaque modèle à couleurs fixes connaît son ton ; les autres suivent les couleurs du commerçant.
-- Lumière, Minuit, Brut, Pastel : menus, catégories et boutons « + » d'au moins 44 px (taille de doigt), contour
-  de focus visible au clavier, animations coupées pour qui les refuse.
-- Les identifiants de modèle passent à trois chiffres (c69-100+), pris en charge partout (vitrine, écran de
-  chargement, aperçu des exemples, administration).
+- Gestion → choix du modèle : filtre « Tous les styles / ☀️ Clairs / 🌙 Sombres » (le modèle en place reste toujours visible).
+- Lumière, Minuit, Enseigne, Enseigne Noir : menus, catégories et boutons d'au moins 44 px, contour de focus visible,
+  animations coupées pour qui les refuse.
+- Identifiants de modèle à trois chiffres (c69-100+) pris en charge partout.
 
-Serveur : migration `corner69_v307_modeles_brut_pastel` (jusqu'à c69-110 ; activité = numéro − 91 ou − 101), testée
-dans une transaction annulée puis appliquée ; `admin-boutiques` redéployée (v46, vérifiée identique au dépôt).
-Tests : `e2e-modeles-brut-pastel-v307.js` ; v189 et v27 comptent désormais 110 modèles. NON VÉRIFIÉ sur un vrai téléphone.
+Serveur : migration `corner69_v307_modeles_brut_pastel` (jusqu'à c69-110), testée dans une transaction annulée puis
+appliquée ; `admin-boutiques` v46, vérifiée identique au dépôt.
+Tests : `e2e-modeles-enseigne-v307.js` ; v189/v27 comptent 110 modèles. NON VÉRIFIÉ sur un vrai téléphone.

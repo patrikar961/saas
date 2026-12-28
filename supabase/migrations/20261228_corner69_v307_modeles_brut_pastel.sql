@@ -1,4 +1,5 @@
--- ShopTavitrine V307 — modèles « Brut » (c69-91 à c69-100) et « Pastel » (c69-101 à c69-110),
+-- ShopTavitrine V307 — modèles « Enseigne » (c69-91 à c69-100) et « Enseigne Noir » (c69-101 à c69-110)
+-- (d'abord prévus sous les noms « Brut » et « Pastel », d'où le nom de la migration déjà appliquée),
 -- un par activité (activité = numéro - 91, ou numéro - 101). Les identifiants passent à trois chiffres.
 -- Additive et rejouable : on accepte seulement de nouveaux identifiants ; aucune boutique n'est modifiée.
 begin;
